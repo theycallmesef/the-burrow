@@ -8,6 +8,8 @@ import { createApp } from '../server/app.ts';
 import { navigation } from '../server/modules/index.ts';
 import { readSkin, seedUsers, userId } from '../server/seed.ts';
 import { BAR_LABELS } from '../client/src/nav.ts';
+import { owleryCarrierName } from '../client/src/screens/Owlery.tsx';
+import { familyOwlLine } from '../client/src/screens/Family.tsx';
 import { bareName, DEFAULT_SKIN, inSentence, missingSkinKeys, resolveSkin, SKIN_KEYS, skinDelta, type Skin } from '../shared/skin.ts';
 import { Masthead } from '../client/src/wall/front/Masthead.tsx';
 import { KoinBadgeView } from '../client/src/wall/koin/KoinBadge.tsx';
@@ -245,6 +247,15 @@ describe('screens render the skin', () => {
     expect(portal).not.toContain('Burrow');
     expect(renderToStaticMarkup(createElement(Wordmark, { name: word('houseName'), emphasis: 'bold' }))).toBe('The Oak <b>House</b>');
     expect(renderToStaticMarkup(createElement(Wordmark, { name: 'Hollow', emphasis: 'bold' }))).toBe('<b>Hollow</b>');
+  });
+
+  test('the Owlery\'s letter and owl words come from the skin', () => {
+    const athena = { user_id: 'u1', portrait: 1 as const, name: 'Athena', care: { resting: true, hungry: false, ruffled: false, flights: 2 } };
+    expect(owleryCarrierName(null)).toBe('an owl');
+    expect(familyOwlLine(athena).dd).toBe('is resting · 2 letters flown');
+    setSkin(TEST_SKIN);
+    expect(owleryCarrierName(null)).toBe('Test anOwl');
+    expect(familyOwlLine(athena).dd).toBe('is resting · 2 Test letters flown');
   });
 
   test('the phone dock\'s short labels come from the skin', () => {

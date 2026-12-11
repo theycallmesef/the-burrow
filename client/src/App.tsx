@@ -768,8 +768,8 @@ function PerchBell({
           {letters > 0 ? (
             <button className="perch-line perch-letter-line" type="button" onClick={onLetters}>
               {letters === 1
-                ? `1 letter waits in ${word('theOwlery')}`
-                : `${letters} letters wait in ${word('theOwlery')}`}
+                ? `1 ${word('letter')} waits in ${word('theOwlery')}`
+                : `${letters} ${word('letters')} wait in ${word('theOwlery')}`}
             </button>
           ) : (
             <p className="perch-line">Nothing waits. All is well.</p>

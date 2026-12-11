@@ -485,8 +485,8 @@ function ActivityStatsArea() {
             <ul className="ad-activity-mix">
               <li><strong>{person.totals.reviews}</strong> memory cards</li>
               <li><strong>{Number(person.totals.minutes.toFixed(1))}</strong> study minutes</li>
-              <li><strong>{person.totals.letters}</strong> letters</li>
-              <li><strong>{person.totals.map}</strong> Map changes</li>
+              <li><strong>{person.totals.letters}</strong>{` ${word('letters')}`}</li>
+              <li><strong>{person.totals.map}</strong>{` ${wordBare('theMapShort')} changes`}</li>
               <li><strong>{person.totals.other}</strong> other changes</li>
             </ul>
           </article>

@@ -36,6 +36,8 @@ export const DEFAULT_SKIN = {
   /** Possessive, inline: "the Keeper's desk". */
   theKeepersPossessive: "the Keeper's",
   theKeepersDesk: "the Keeper's Desk",
+  /** A module's own parent desk, in a scope label: "Tasks · keeper's desk". */
+  keepersDesk: "keeper's desk",
 
   // ── modules ──
   tasks: 'Tasks',
@@ -121,8 +123,9 @@ export const SKIN_KEYS = Object.keys(DEFAULT_SKIN) as SkinKey[];
  * the skin for them again. Left out on purpose: "Music" (also the plain noun,
  * "Music is playing") and "Zone mode" (the client quotes Pat's spoken line,
  * which is a zone setting the family edits, not a skin word). Plain nouns that
- * double as ids or ordinary things stay out too: "letter"/"Letters" (the
- * keyboard's letters), "candle" (a candle on the table), "book", "shop".
+ * double as ids or ordinary things stay out as single words: "letter" and
+ * "owl" (guarded as Owlery phrases below), "candle" (a candle on the table),
+ * "book", "shop".
  */
 export const GUARDED_WORDS = [
   'Burrow',
@@ -141,9 +144,24 @@ export const GUARDED_WORDS = [
   'Groceries',
   'Tasks',
   'spells',
+  'Spells',
   'candles',
+  'Candles',
   'cast',
+  'Cast',
   'casting',
+  // The Owlery's object words, as phrases: alone, "letter" is also the alphabet's
+  // ("first letters", "Delete the last letter") and "owl" an icon id.
+  'a letter',
+  'your letter',
+  'letters wait',
+  'letters flown',
+  'Sealed letters',
+  'Sent letters',
+  'an owl',
+  'An owl',
+  'your owl',
+  'owls',
 ] as const;
 
 /** The navigation label key for each module id (and the shell's own doors). */
@@ -248,9 +266,8 @@ export function brandingOf(skin: Skin): HouseBranding {
  * The words of a skin that differ from the default: what the server sends.
  * Always measured against DEFAULT_SKIN, never against a look's own skin: the
  * client completes the rest from DEFAULT_SKIN, so a delta against anything
- * else would drop the look's words.
- * A house on today's words sends nothing, so its payloads are unchanged; the
- * client completes the rest from DEFAULT_SKIN (completeSkin).
+ * else would drop the look's words. A house on today's words sends nothing,
+ * so its payloads are unchanged.
  */
 export function skinDelta(skin: Skin): Partial<Skin> {
   const out: Partial<Skin> = {};

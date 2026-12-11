@@ -595,7 +595,6 @@ function scriptKindOf(filePath: string): ts.ScriptKind {
   return filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
 }
 
-/** The skin lookups (client/src/skin.ts): calling one reads the skin in use now. */
 /**
  * The skin lookups: every function client/src/skin.ts exports but setSkin.
  * Read from the module itself, so a new lookup is guarded the day it lands.

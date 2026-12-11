@@ -418,7 +418,7 @@ function scopeOptions(skin: Skin = readSkin()) {
     labels.set(`${module.id}:write`, `${title(module.id)} — write`);
   }
   const acts = `acts for a ${skin.keeper}`;
-  const desk = `${skin.keeper.toLowerCase()}'s desk`;
+  const desk = skin.keepersDesk;
   // The keeper-by-proxy scopes are enumerated by hand in `auth.ts`, so their
   // labels are written by hand here — one line each, beside the scope that
   // earned it. A scope with no label would render as an unnamed checkbox on a

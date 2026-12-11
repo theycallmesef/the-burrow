@@ -124,6 +124,13 @@ export function readBranding(configPath?: string): HouseBranding {
   return brandingOf(readSkin(configPath));
 }
 
+/** Each branding word and the env var that sets it over the family config. */
+const BRANDING_ENV = [
+  ['houseName', 'BURROW_HOUSE_NAME'],
+  ['dailyTitle', 'BURROW_DAILY_TITLE'],
+  ['coinName', 'BURROW_COIN_NAME'],
+] as const;
+
 /**
  * The branding words the family config or the env actually set. A word left
  * unset is absent, so the skin's own word shows instead.
@@ -131,11 +138,7 @@ export function readBranding(configPath?: string): HouseBranding {
 export function brandingOverrides(configPath = resolveFamilyConfigPath()): Partial<HouseBranding> {
   const raw = JSON.parse(readFileSync(configPath, 'utf8')) as Partial<Record<keyof HouseBranding, unknown>>;
   const out: Partial<HouseBranding> = {};
-  for (const [field, env] of [
-    ['houseName', 'BURROW_HOUSE_NAME'],
-    ['dailyTitle', 'BURROW_DAILY_TITLE'],
-    ['coinName', 'BURROW_COIN_NAME'],
-  ] as const) {
+  for (const [field, env] of BRANDING_ENV) {
     const fromEnv = process.env[env]?.trim();
     const fromConfig = configWord(raw[field]);
     if (fromEnv || fromConfig) out[field] = fromEnv || fromConfig;
@@ -144,16 +147,15 @@ export function brandingOverrides(configPath = resolveFamilyConfigPath()): Parti
 }
 
 /** The resolved skin the client is served: the default skin under the family's branding words. */
-export function readSkin(configPath = resolveFamilyConfigPath()): Skin {
+export function readSkin(configPath = resolveFamilyConfigPath()): Readonly<Skin> {
   // Read on every session, panel, home and habit request: parse the file again only when it
   // or a branding env var changed, so an edit still shows without a restart.
-  const key = [configPath, statSync(configPath).mtimeMs, ...BRANDING_ENV.map((env) => process.env[env] ?? '')].join('\u0000');
-  if (skinCache?.key !== key) skinCache = { key, skin: resolveSkin(null, brandingOverrides(configPath)) };
+  const key = [configPath, statSync(configPath).mtimeMs, ...BRANDING_ENV.map(([, env]) => process.env[env] ?? '')].join('\u0000');
+  if (skinCache?.key !== key) skinCache = { key, skin: Object.freeze(resolveSkin(null, brandingOverrides(configPath))) };
   return skinCache.skin;
 }
 
-const BRANDING_ENV = ['BURROW_HOUSE_NAME', 'BURROW_DAILY_TITLE', 'BURROW_COIN_NAME'] as const;
-let skinCache: { key: string; skin: Skin } | null = null;
+let skinCache: { key: string; skin: Readonly<Skin> } | null = null;
 
 export function initialCredentialsPath(dbPath = defaultDbPath()): string {
   return join(dirname(dbPath), 'initial-credentials.txt');
