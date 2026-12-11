@@ -33,7 +33,7 @@ import { markSeen, perchFor } from './perch.ts';
 import { mayHearVoice } from './modules/owlery/index.ts';
 import { maySeeCardMedia } from './modules/scriptorium/index.ts';
 import { readSkin } from './seed.ts';
-import { activeLook, THEME_WORD, type Look } from './looks.ts';
+import { activeLook, isThemeWord, type LookPack } from './looks.ts';
 import { brandingOf, skinDelta, type HouseBranding, type Skin } from '../shared/skin.ts';
 import { hasUntrustedProxyHeader, inNets } from './lib/nets.ts';
 import { houseTimeZone } from './modules/calendar/time.ts';
@@ -72,7 +72,7 @@ export type HouseSeason = { name: string; theme: string };
 export const EVERYDAY: HouseSeason = { name: 'base', theme: 'base' };
 
 /** Everyday as the chosen look paints it (BURROW_THEME): still no season, so the name stays `base`. */
-export function everydayOf(look: Look = activeLook()): HouseSeason {
+export function everydayOf(look: LookPack = activeLook()): HouseSeason {
   return { name: EVERYDAY.name, theme: look.theme };
 }
 
@@ -93,7 +93,7 @@ export function houseSeason(
     const answer = m.season?.({ db, ...viewer });
     if (!answer) continue;
     const theme = answer.look ?? answer.name;
-    if (typeof answer.name !== 'string' || !THEME_WORD.test(answer.name) || typeof theme !== 'string' || !THEME_WORD.test(theme)) {
+    if (!isThemeWord(answer.name) || !isThemeWord(theme)) {
       console.error(`[burrow] module ${m.id} answered a season that is not a theme word`, answer);
       return everyday;
     }
@@ -674,7 +674,7 @@ const TYPES: Record<string, string> = {
  * `theme` is checked again here because it lands inside served markup.
  */
 export function stampTheme(html: string, theme: string): string {
-  const word = THEME_WORD.test(theme) ? theme : everydayOf().theme;
+  const word = isThemeWord(theme) ? theme : everydayOf().theme;
   return html.replace(/<html\b[^>]*>/i, (tag) =>
     /\sdata-theme="[^"]*"/i.test(tag)
       ? tag.replace(/\sdata-theme="[^"]*"/i, ` data-theme="${word}"`)

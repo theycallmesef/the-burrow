@@ -10,7 +10,7 @@ import {
   upsertNote,
 } from './modules/scriptorium/index.ts';
 import { did, now, slugify } from './lib/ids.ts';
-import { activeLook, type Look } from './looks.ts';
+import { activeLook, type LookPack } from './looks.ts';
 import { brandingOf, DEFAULT_SKIN, resolveSkin, type HouseBranding, type Skin } from '../shared/skin.ts';
 import { setSecret } from './auth.ts';
 import { seedTasks } from './modules/tasks/seed.ts';
@@ -157,7 +157,7 @@ export function readSkin(configPath = resolveFamilyConfigPath()): Readonly<Skin>
   return skinCache.skin;
 }
 
-let skinCache: { key: string; look: Look; skin: Readonly<Skin> } | null = null;
+let skinCache: { key: string; look: LookPack; skin: Readonly<Skin> } | null = null;
 
 export function initialCredentialsPath(dbPath = defaultDbPath()): string {
   return join(dirname(dbPath), 'initial-credentials.txt');

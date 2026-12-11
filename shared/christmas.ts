@@ -31,6 +31,11 @@ export type SeasonPayload = { name: SeasonName; theme: string };
 
 export const BASE_SEASON: SeasonPayload = { name: 'base', theme: 'base' };
 
+/** No season, in whatever look the house wears every day (`theme` is the look pack's `data-theme`, if any). */
+export function everydaySeason(theme?: string): SeasonPayload {
+  return theme ? { name: 'base', theme } : BASE_SEASON;
+}
+
 export function isChristmasSeason(season: Pick<SeasonPayload, 'name'>): boolean {
   return season.name === 'christmas';
 }

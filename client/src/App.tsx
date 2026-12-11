@@ -53,7 +53,7 @@ import { Music } from './screens/Music.tsx';
 import { Pensieve } from './screens/Pensieve.tsx';
 import './grocery.css';
 import './calendar.css';
-import { BASE_SEASON, SEASON_THEMES, type SeasonPayload, type SeasonTheme } from '../../shared/christmas.ts';
+import { BASE_SEASON, everydaySeason, SEASON_THEMES, type SeasonPayload, type SeasonTheme } from '../../shared/christmas.ts';
 
 export function seasonFromDocument(): SeasonPayload {
   if (typeof document === 'undefined') return BASE_SEASON;
@@ -62,8 +62,7 @@ export function seasonFromDocument(): SeasonPayload {
     const theme = raw as SeasonTheme;
     return { name: theme === 'base' ? 'base' : 'christmas', theme };
   }
-  // Any other word is the look the house wears every day (a look pack): no season.
-  return raw ? { name: 'base', theme: raw } : BASE_SEASON;
+  return everydaySeason(raw);
 }
 
 export function usePaintedSeason(season: SeasonPayload | null): void {

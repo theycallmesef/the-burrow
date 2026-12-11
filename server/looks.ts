@@ -1,5 +1,5 @@
 /**
- * Look packs: one folder per house look (design/looks/<id>/).
+ * LookPack packs: one folder per house look (design/looks/<id>/).
  *
  *   look.json   the manifest: { "title": "…", "description": "…" }
  *   tokens.css  optional: the colour/type block, `:root[data-theme="<id>"] { … }`
@@ -20,7 +20,11 @@ import { join, relative, sep } from 'node:path';
 import { SKIN_KEYS } from '../shared/skin.ts';
 
 /** A `data-theme` word: it is stamped into served HTML, so nothing else gets through. */
-export const THEME_WORD = /^[a-z][a-z0-9-]{0,39}$/;
+const THEME_WORD = /^[a-z][a-z0-9-]{0,39}$/;
+
+export function isThemeWord(value: unknown): value is string {
+  return typeof value === 'string' && THEME_WORD.test(value);
+}
 
 export const LOOKS_DIR = join(import.meta.dir, '..', 'design', 'looks');
 const PUBLIC_DIR = join(import.meta.dir, '..', 'client', 'public');
@@ -29,7 +33,7 @@ const BASE_TOKENS = join(import.meta.dir, '..', 'design', 'tokens.css');
 /** The id of the default pack: today's look. */
 export const DEFAULT_LOOK_ID = 'base';
 
-export type Look = {
+export type LookPack = {
   id: string;
   /** The `data-theme` this pack paints: its own id when it ships a tokens.css, else `base`. */
   theme: string;
@@ -42,7 +46,7 @@ export type Look = {
 };
 
 /** What the house paints when no look is chosen: today's words, art and colours. */
-const DEFAULT_LOOK: Look = {
+const DEFAULT_PACK: LookPack = {
   id: DEFAULT_LOOK_ID,
   theme: 'base',
   title: 'The Burrow',
@@ -118,76 +122,88 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
   const publicDir = opts.publicDir ?? PUBLIC_DIR;
   const baseCss = readFileSync(opts.tokensPath ?? BASE_TOKENS, 'utf8');
   const baseTokens = blockTokens(baseCss, DEFAULT_LOOK_ID) ?? new Set<string>();
-  const issues: string[] = [];
-  const skinKeys = new Set<string>(SKIN_KEYS);
   const ids = packDirs(dir);
+  const issues: string[] = [];
   if (!ids.includes(DEFAULT_LOOK_ID)) issues.push(`looks: the default pack "${DEFAULT_LOOK_ID}" is missing`);
-
   for (const id of ids) {
-    const at = (file: string) => `looks/${id}/${file}`;
-    const root = join(dir, id);
-    if (!THEME_WORD.test(id)) {
+    if (!isThemeWord(id)) {
       issues.push(`looks/${id}: the folder name must be a lower-case theme word (a-z, 0-9, "-", at most 40)`);
       continue;
     }
-
-    const manifest = existsSync(join(root, 'look.json')) ? readJson(join(root, 'look.json')) : null;
-    if (!manifest) issues.push(`${at('look.json')}: the manifest is missing`);
-    else if (!manifest.ok) issues.push(`${at('look.json')}: not valid JSON (${manifest.error})`);
-    else if (!isObject(manifest.value)) issues.push(`${at('look.json')}: must be an object`);
-    else {
-      const m = manifest.value;
-      if (typeof m.title !== 'string' || !m.title.trim()) issues.push(`${at('look.json')}: "title" must be a non-empty string`);
-      if (m.description !== undefined && typeof m.description !== 'string') issues.push(`${at('look.json')}: "description" must be a string`);
-      for (const key of Object.keys(m)) if (!MANIFEST_KEYS.includes(key)) issues.push(`${at('look.json')}: unknown key "${key}"`);
-    }
-
-    if (existsSync(join(root, 'skin.json'))) {
-      const skin = readJson(join(root, 'skin.json'));
-      if (!skin.ok) issues.push(`${at('skin.json')}: not valid JSON (${skin.error})`);
-      else if (!isObject(skin.value)) issues.push(`${at('skin.json')}: must be an object of skin keys`);
-      else {
-        for (const [key, value] of Object.entries(skin.value)) {
-          if (!skinKeys.has(key)) issues.push(`${at('skin.json')}: unknown skin key "${key}" (the keys are in shared/skin.ts)`);
-          else if (typeof value !== 'string' || !value.trim()) issues.push(`${at('skin.json')}: "${key}" must be a non-empty string`);
-        }
-      }
-    }
-
+    const root = join(dir, id);
+    issues.push(...manifestIssues(root, id), ...skinIssues(root, id));
     const art = artFiles(join(root, 'art'));
-    const served = new Set(art);
-    let css = '';
-    if (existsSync(join(root, 'tokens.css'))) {
-      css = readFileSync(join(root, 'tokens.css'), 'utf8');
-      const own = blockTokens(css, id);
-      if (!own) issues.push(`${at('tokens.css')}: no \`:root[data-theme="${id}"] { … }\` block (its closing brace must start a line)`);
-      else {
-        const missing = [...baseTokens].filter((name) => !own.has(name));
-        if (missing.length) issues.push(`${at('tokens.css')}: the block lacks ${missing.length} token(s) the base block defines (${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ', …' : ''})`);
-      }
-      for (const theme of selectorThemes(css)) {
-        if (theme !== id) issues.push(`${at('tokens.css')}: selector for "${theme}" — a pack styles only its own id "${id}"`);
-      }
-      if (id === DEFAULT_LOOK_ID) issues.push(`${at('tokens.css')}: the base block lives in design/tokens.css`);
-    }
-
-    for (const path of art) {
-      const ext = path.slice(path.lastIndexOf('.')).toLowerCase();
-      if (!ART_EXTENSIONS.has(ext)) issues.push(`${at('art' + path)}: ${ext || 'no extension'} is not an art file type`);
-      else if (!path.startsWith('/look/') && !existsSync(join(publicDir, path))) {
-        issues.push(`${at('art' + path)}: nothing in client/public to replace (a file of your own goes under art/look/)`);
-      }
-    }
-    for (const [, ref] of css.matchAll(/url\(\s*['"]?(\/[^'")?#]+)/g)) {
-      if (!served.has(ref!) && !existsSync(join(publicDir, ref!))) issues.push(`${at('tokens.css')}: url(${ref}) is in neither the pack's art nor client/public`);
-    }
+    const css = existsSync(join(root, 'tokens.css')) ? readFileSync(join(root, 'tokens.css'), 'utf8') : null;
+    if (css !== null) issues.push(...tokenIssues(css, id, baseTokens));
+    issues.push(...artIssues(art, css ?? '', id, publicDir));
   }
   return issues;
 }
 
-/** One pack folder as a Look, or null when it cannot be read (bad id, manifest missing or not an object with a title). */
-function readLook(root: string, id: string): Look | null {
-  if (!THEME_WORD.test(id)) return null;
+function manifestIssues(root: string, id: string): string[] {
+  const at = `looks/${id}/look.json`;
+  const manifest = existsSync(join(root, 'look.json')) ? readJson(join(root, 'look.json')) : null;
+  if (!manifest) return [`${at}: the manifest is missing`];
+  if (!manifest.ok) return [`${at}: not valid JSON (${manifest.error})`];
+  if (!isObject(manifest.value)) return [`${at}: must be an object`];
+  const m = manifest.value;
+  const issues: string[] = [];
+  if (typeof m.title !== 'string' || !m.title.trim()) issues.push(`${at}: "title" must be a non-empty string`);
+  if (m.description !== undefined && typeof m.description !== 'string') issues.push(`${at}: "description" must be a string`);
+  for (const key of Object.keys(m)) if (!MANIFEST_KEYS.includes(key)) issues.push(`${at}: unknown key "${key}"`);
+  return issues;
+}
+
+function skinIssues(root: string, id: string): string[] {
+  if (!existsSync(join(root, 'skin.json'))) return [];
+  const at = `looks/${id}/skin.json`;
+  const skin = readJson(join(root, 'skin.json'));
+  if (!skin.ok) return [`${at}: not valid JSON (${skin.error})`];
+  if (!isObject(skin.value)) return [`${at}: must be an object of skin keys`];
+  const known = new Set<string>(SKIN_KEYS);
+  const issues: string[] = [];
+  for (const [key, value] of Object.entries(skin.value)) {
+    if (!known.has(key)) issues.push(`${at}: unknown skin key "${key}" (the keys are in shared/skin.ts)`);
+    else if (typeof value !== 'string' || !value.trim()) issues.push(`${at}: "${key}" must be a non-empty string`);
+  }
+  return issues;
+}
+
+function tokenIssues(css: string, id: string, baseTokens: ReadonlySet<string>): string[] {
+  const at = `looks/${id}/tokens.css`;
+  const issues: string[] = [];
+  const own = blockTokens(css, id);
+  if (!own) issues.push(`${at}: no \`:root[data-theme="${id}"] { … }\` block (its closing brace must start a line)`);
+  else {
+    const missing = [...baseTokens].filter((name) => !own.has(name));
+    if (missing.length) issues.push(`${at}: the block lacks ${missing.length} token(s) the base block defines (${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ', …' : ''})`);
+  }
+  for (const theme of selectorThemes(css)) {
+    if (theme !== id) issues.push(`${at}: selector for "${theme}" — a pack styles only its own id "${id}"`);
+  }
+  if (id === DEFAULT_LOOK_ID) issues.push(`${at}: the base block lives in design/tokens.css`);
+  return issues;
+}
+
+function artIssues(art: readonly string[], css: string, id: string, publicDir: string): string[] {
+  const issues: string[] = [];
+  const served = new Set(art);
+  for (const path of art) {
+    const ext = path.slice(path.lastIndexOf('.')).toLowerCase();
+    if (!ART_EXTENSIONS.has(ext)) issues.push(`looks/${id}/art${path}: ${ext || 'no extension'} is not an art file type`);
+    else if (!path.startsWith('/look/') && !existsSync(join(publicDir, path))) {
+      issues.push(`looks/${id}/art${path}: nothing in client/public to replace (a file of your own goes under art/look/)`);
+    }
+  }
+  for (const [, ref] of css.matchAll(/url\(\s*['"]?(\/[^'")?#]+)/g)) {
+    if (!served.has(ref!) && !existsSync(join(publicDir, ref!))) issues.push(`looks/${id}/tokens.css: url(${ref}) is in neither the pack's art nor client/public`);
+  }
+  return issues;
+}
+
+/** One pack folder as a LookPack, or null when it cannot be read (bad id, manifest missing or not an object with a title). */
+function readLook(root: string, id: string): LookPack | null {
+  if (!isThemeWord(id)) return null;
   const manifest = existsSync(join(root, 'look.json')) ? readJson(join(root, 'look.json')) : null;
   if (!manifest?.ok || !isObject(manifest.value) || typeof manifest.value.title !== 'string' || !manifest.value.title.trim()) return null;
   const skinFile = existsSync(join(root, 'skin.json')) ? readJson(join(root, 'skin.json')) : null;
@@ -207,7 +223,7 @@ function readLook(root: string, id: string): Look | null {
   );
   return {
     id,
-    theme: existsSync(join(root, 'tokens.css')) ? id : DEFAULT_LOOK.theme,
+    theme: existsSync(join(root, 'tokens.css')) ? id : DEFAULT_PACK.theme,
     title: manifest.value.title,
     description: typeof manifest.value.description === 'string' ? manifest.value.description : '',
     skin,
@@ -216,19 +232,19 @@ function readLook(root: string, id: string): Look | null {
 }
 
 /** Every readable pack under `dir`, by id. The default pack is always there, even if its folder is not. */
-export function loadLooks(dir: string = LOOKS_DIR): Map<string, Look> {
-  const looks = new Map<string, Look>();
+export function loadLooks(dir: string = LOOKS_DIR): Map<string, LookPack> {
+  const looks = new Map<string, LookPack>();
   for (const id of packDirs(dir)) {
     const look = readLook(join(dir, id), id);
     if (look) looks.set(id, look);
     else console.error(`[burrow] look pack "${id}" skipped: it needs a valid look.json and a theme-word folder name (bun run verify-custom says what is wrong)`);
   }
-  if (!looks.has(DEFAULT_LOOK_ID)) looks.set(DEFAULT_LOOK_ID, DEFAULT_LOOK);
+  if (!looks.has(DEFAULT_LOOK_ID)) looks.set(DEFAULT_LOOK_ID, DEFAULT_PACK);
   return looks;
 }
 
 let looksDir = LOOKS_DIR;
-const loaded = new Map<string, { stamp: number; looks: Map<string, Look> }>();
+const loaded = new Map<string, { stamp: number; looks: Map<string, LookPack> }>();
 
 /** Point the server at another packs folder (tests); no argument puts the real one back. */
 export function setLooksDir(dir: string = LOOKS_DIR): void {
@@ -236,7 +252,7 @@ export function setLooksDir(dir: string = LOOKS_DIR): void {
 }
 
 /** The packs on disk, read again only when the folder itself changed (a pack added or removed). */
-function currentLooks(): Map<string, Look> {
+function currentLooks(): Map<string, LookPack> {
   const stamp = existsSync(looksDir) ? statSync(looksDir).mtimeMs : 0;
   const hit = loaded.get(looksDir);
   if (hit?.stamp === stamp) return hit.looks;
@@ -252,16 +268,16 @@ const warned = new Set<string>();
  * silently. A value that is not a theme word, or names no pack, is the default
  * pack too, with one warning per distinct value (never per request).
  */
-export function chooseLook(raw: string | undefined, looks: ReadonlyMap<string, Look>, warn: (message: string) => void = console.warn): Look {
-  const fallback = looks.get(DEFAULT_LOOK_ID) ?? DEFAULT_LOOK;
+export function chooseLook(raw: string | undefined, looks: ReadonlyMap<string, LookPack>, warn: (message: string) => void = console.warn): LookPack {
+  const fallback = looks.get(DEFAULT_LOOK_ID) ?? DEFAULT_PACK;
   const wanted = raw?.trim();
   if (!wanted) return fallback;
-  const found = THEME_WORD.test(wanted) ? looks.get(wanted) : undefined;
+  const found = isThemeWord(wanted) ? looks.get(wanted) : undefined;
   if (found) return found;
   if (!warned.has(wanted)) {
     warned.add(wanted);
     warn(
-      THEME_WORD.test(wanted)
+      isThemeWord(wanted)
         ? `[burrow] BURROW_THEME="${wanted}" names no look pack (have: ${[...looks.keys()].join(', ')}); using "${fallback.id}"`
         : `[burrow] BURROW_THEME is not a theme word (a-z, 0-9, "-"); using "${fallback.id}"`,
     );
@@ -270,6 +286,6 @@ export function chooseLook(raw: string | undefined, looks: ReadonlyMap<string, L
 }
 
 /** The everyday look: what BURROW_THEME names, read on every call so a restart is the only thing it needs. */
-export function activeLook(env: Record<string, string | undefined> = process.env): Look {
+export function activeLook(env: Record<string, string | undefined> = process.env): LookPack {
   return chooseLook(env.BURROW_THEME, currentLooks());
 }
