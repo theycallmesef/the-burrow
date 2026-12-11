@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" width="120" height="160" role="img" aria-label="A little helper droid">
+<title>A little helper droid: white dome with a blue stripe and one big blue lens, silver body with an orange band, hovering</title>
+<defs><clipPath id="dome"><path d="M26 86 A34 34 0 0 1 94 86 Z"/></clipPath></defs>
+<ellipse cx="60" cy="152" rx="20" ry="5" fill="#6fe3ff" opacity=".35"/>
+<path d="M50 138 L70 138 L64 150 L56 150 Z" fill="#6fe3ff" opacity=".8"/>
+<rect x="24" y="100" width="9" height="24" rx="4.5" fill="#9aa4ae" stroke="#4b545d" stroke-width="2.5"/>
+<rect x="87" y="100" width="9" height="24" rx="4.5" fill="#9aa4ae" stroke="#4b545d" stroke-width="2.5"/>
+<rect x="34" y="90" width="52" height="48" rx="14" fill="#c3cad1" stroke="#4b545d" stroke-width="3"/>
+<rect x="34" y="110" width="52" height="11" fill="#f08a24" stroke="#4b545d" stroke-width="2"/>
+<path d="M26 86 A34 34 0 0 1 94 86 Z" fill="#f5f7f9" stroke="#4b545d" stroke-width="3" stroke-linejoin="round"/>
+<rect x="20" y="58" width="80" height="9" fill="#2f7de1" clip-path="url(#dome)"/>
+<line x1="60" y1="52" x2="60" y2="34" stroke="#4b545d" stroke-width="3" stroke-linecap="round"/>
+<circle cx="60" cy="31" r="4.5" fill="#f08a24" stroke="#4b545d" stroke-width="2"/>
+<circle cx="60" cy="76" r="13" fill="#10294d" stroke="#4b545d" stroke-width="3"/>
+<circle cx="60" cy="76" r="8.5" fill="#3fa0ff"/>
+<circle cx="56.5" cy="72.5" r="2.5" fill="#fff"/>
+</svg>

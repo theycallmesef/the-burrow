@@ -93,6 +93,16 @@ export const DEFAULT_SKIN = {
   music: 'Music',
   groceries: 'Groceries',
 
+  // ── the task moments: a finished day and an empty one (a look may add a mascot beside them, see Mascot.tsx) ──
+  /** A person's finished day, short, under her ring and over her list. */
+  tasksDone: 'All done!',
+  /** The cheer on her wall column when every task is ticked; {name} is hers (a look may leave it out). */
+  tasksDoneCheer: 'Every task today, {name}. Your ring is gold.',
+  /** Short: a person with nothing due today, under her ring. */
+  tasksNone: 'Nothing today',
+  /** Her wall column when nothing is on her list. */
+  tasksEmpty: 'Nothing on your list today.',
+
   // ── navigation labels (served by the server's navigation()) ──
   navHome: 'Home',
   navCalendar: 'The Calendar',

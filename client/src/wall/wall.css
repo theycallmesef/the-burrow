@@ -422,3 +422,8 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 }
 @keyframes wall-turn { to { transform: rotate(360deg); } }
 @keyframes wall-shine { 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--line) 12%, transparent); } }
+
+/* The look's mascot (mascot/Mascot.tsx): a look turns it on in its tokens.css, so the default look draws nothing. Each place gives it its size. */
+.look-mascot { display: none; flex: none; pointer-events: none; }
+.wall-ring > .look-mascot { position: absolute; right: -16px; bottom: -10px; width: 54px; height: 72px; z-index: 1; }
+.wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-ring > .look-mascot { right: -10px; width: 40px; height: 54px; }

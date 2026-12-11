@@ -1,4 +1,5 @@
 import type { TasksBoard } from '../../api.ts';
+import { word } from '../../skin.ts';
 import { TASK_PART_LABEL } from '../../tasks-client.ts';
 
 /**
@@ -34,7 +35,7 @@ export function taskRings(board: TasksBoard): TaskRing[] {
       total,
       pct: total === 0 ? 0 : Math.round((done / total) * 100),
       finished,
-      words: total === 0 ? 'Nothing today' : finished ? 'All done!' : `${done} of ${total}`,
+      words: total === 0 ? word('tasksNone') : finished ? word('tasksDone') : `${done} of ${total}`,
     };
   });
 }

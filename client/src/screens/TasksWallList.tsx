@@ -31,6 +31,7 @@ import { TASK_PART_LABEL, taskKey, taskPays, wallListPages, type TaskPerson, typ
 import { tapPoint, type TapPoint } from '../tick.ts';
 import { fitPageWords, useFitRows, type FitSelectors } from '../wall/views/fit-rows.ts';
 import { KitPicture } from '../wall/kit/KitPicture.tsx';
+import { Mascot } from '../wall/mascot/Mascot.tsx';
 import { TaskPersonMark, TaskPictureMark } from './TaskMarks.tsx';
 import './tasks-wall-list.css';
 
@@ -140,8 +141,9 @@ function Hooray({ name }: { name: string }) {
   return (
     <div className="twl-hooray" role="status">
       <span className="twl-hooray-stars" aria-hidden="true"><i /><i /><i /></span>
-      <b>All done!</b>
-      <span className="twl-hooray-words">Every task today, {name}. Your ring is gold.</span>
+      <Mascot />
+      <b>{word('tasksDone')}</b>
+      <span className="twl-hooray-words">{word('tasksDoneCheer').replace('{name}', name)}</span>
     </div>
   );
 }
@@ -169,7 +171,7 @@ function HerCard({ person, today, koin, canGet, onShop, shown, purse, celebrate 
         <TaskPersonMark id={person.id} name={person.name} size={236} />
         {celebrate ? <Crown /> : null}
       </div>
-      <p className="twl-count" role="status">{all ? 'All done!' : <>{done} of {total} <small>done</small></>}</p>
+      <p className="twl-count" role="status">{all ? word('tasksDone') : <>{done} of {total} <small>done</small></>}</p>
       {koin ? <>
         <div className="twl-rule" />
         <p className="label twl-label">My {word('coinName')} <em>only mine</em></p>
@@ -515,7 +517,7 @@ export function TasksWallList({ person, today, koin, canGet, saving, onMark, onH
             </div>
           </>}
           {pageCount > 1 ? <button type="button" className="btn btn-quiet tasks-list-more twl-more" data-wall-list-more="" onClick={() => setRowPage((onPage + 1) % pageCount)}>{fitPageWords(onPage, pageCount)}</button> : null}
-        </> : <h2 className="twl-empty">Nothing on your list today.</h2>}
+        </> : <h2 className="twl-empty"><Mascot />{word('tasksEmpty')}</h2>}
       </section>
       {flight ? (
         <div className="twl-flight" key={flight.seq} aria-hidden="true">

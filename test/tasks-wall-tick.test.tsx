@@ -123,7 +123,7 @@ describe('the all-done day: a gold ring under a drawn crown, "All done!" in word
     expect(done).toContain('<section class="card twl-her" data-all-done="true"');
     expect(done).toContain('<svg class="twl-crown"');
     expect(done).toContain('<p class="twl-count" role="status">All done!</p>');
-    expect(done).toContain('<div class="twl-hooray" role="status"><span class="twl-hooray-stars" aria-hidden="true"><i></i><i></i><i></i></span><b>All done!</b><span class="twl-hooray-words">Every task today, Cora. Your ring is gold.</span></div>');
+    expect(done).toContain('<div class="twl-hooray" role="status"><span class="twl-hooray-stars" aria-hidden="true"><i></i><i></i><i></i></span><span class="look-mascot" aria-hidden="true"></span><b>All done!</b><span class="twl-hooray-words">Every task today, Cora. Your ring is gold.</span></div>');
     // Her rows are all still there, each with its picture, under the banner.
     expect(done.match(/class="twl-row is-done"/g)).toHaveLength(3);
     expect(done.match(/data-task-picture="/g)?.length).toBe(3);

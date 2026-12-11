@@ -123,6 +123,9 @@
   font-family: var(--wall-serif);
 }
 
+/* the helper droid: drawn beside a finished day and an empty list (client/src/wall/mascot/Mascot.tsx). The words carry the meaning; the droid is only company. */
+:root[data-theme="starwars"] .look-mascot { display: block; background: url('/look/droid.svg') center / contain no-repeat; }
+
 /* The wall's ground: a starfield, a two-scale schematic grid (64 px minor, 256 px major) and faint
    nebula hazes, all CSS. Layers paint top to bottom; nothing here moves a pixel of layout.
    The Holonet layer (the front page) lies over the board on the same ground. */

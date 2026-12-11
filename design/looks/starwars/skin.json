@@ -15,6 +15,10 @@
   "keepersDesk": "armorer's desk",
 
   "tasks": "Missions",
+  "tasksDone": "Missions done!",
+  "tasksDoneCheer": "All missions done. This is the way.",
+  "tasksNone": "No missions",
+  "tasksEmpty": "No missions. Nap time.",
   "zoneMode": "Deploy",
   "zoneModeInline": "deploy",
   "pensieve": "Holocron",
