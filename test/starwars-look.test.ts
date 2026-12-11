@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { FrontPageView } from '../client/src/wall/front/FrontPageView.tsx';
+import { WallFacesProvider } from '../client/src/wall/people/faces.tsx';
+import { fillEdition, fillIssue } from '../client/src/wall/front/front.ts';
+import { setSkin } from '../client/src/skin.ts';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
 import { DEFAULT_SKIN, resolveSkin, SKIN_KEYS } from '../shared/skin.ts';
 import { themeTokens, tokensCss } from './fixtures/christmas-looks.ts';
@@ -109,5 +115,56 @@ describe('the starwars look pack', () => {
     const app = readFileSync(join(import.meta.dir, '..', 'client', 'src', 'App.tsx'), 'utf8');
     expect(app).toMatch(/if \(s\.user\) setSkin\(s\.skin\);/);
     expect(app).not.toMatch(/setBranding\(s\.branding\); setSkin\(s\.skin\)/);
+  });
+
+  describe('the Holonet (idle front page)', () => {
+    const NOW = new Date('2026-11-22T20:30:00Z');
+    const draw = () => renderToStaticMarkup(createElement(WallFacesProvider, {
+      people: [],
+      children: createElement(FrontPageView, { panel: null, now: NOW, lost: null, lead: null, timers: [], onOpen: () => {} }),
+    }));
+    const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+    test('the dateline reads "Bulletin no. N" and "<part of day> cycle" under the pack, and "Vol. · No." under the default', () => {
+      expect(fillIssue(skin().frontIssue, NOW)).toBe('Bulletin no. 326');
+      expect(fillEdition(skin().frontEdition, 'Morning')).toBe('Morning cycle');
+      setSkin(skin());
+      try {
+        const html = text(draw());
+        expect(html).toContain('Bulletin no. 326');
+        expect(html).not.toContain('Vol. I');
+      } finally { setSkin(null); }
+      const plain = text(draw());
+      expect(plain).toContain('Vol. I · No. 326');
+    });
+
+    test('the masthead art is the holo title with an emitter each side, its font embedded and no outside reference', () => {
+      const svg = readFileSync(look().art.get('/wall/kit/masthead.svg')!, 'utf8');
+      expect(svg).toContain('THE HOLONET');
+      expect(svg).toContain('data:font/woff2;base64,'); // an <img> cannot reach the page's fonts
+      expect(svg.match(/<polygon points="50,2 92,26/g)?.length).toBe(2);
+      expect(svg).not.toMatch(/<rect[^>]*width="1800"/); // glass shows through, no painted ground
+    });
+
+    test('the pack re-points the paper at holo light-on-glass, with scanlines over the photograph', () => {
+      const css = readFileSync(join(PACK, 'tokens.css'), 'utf8');
+      const paper = css.match(/\.wall-front-paper \{([^}]*)\}/)![1]!;
+      expect(paper).toContain('--news-paper:   var(--holo-glass)');
+      expect(paper).toContain('--news-ink:     var(--holo-ink)');
+      expect(css).toMatch(/\.wall-front-screen \{[^}]*repeating-linear-gradient\(0deg/);
+    });
+
+    test('holo text on the glass keeps WCAG AA (4.5:1)', () => {
+      const tokens = themeTokens('starwars', readFileSync(join(PACK, 'tokens.css'), 'utf8'));
+      const lum = (hex: string) => {
+        const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+      };
+      const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x! + 0.05) / (y! + 0.05); };
+      const ground = tokens.get('--holo-ground')!;
+      for (const key of ['--holo', '--holo-amber', '--holo-ink', '--holo-ink-2']) {
+        expect(ratio(tokens.get(key)!, ground), key).toBeGreaterThanOrEqual(4.5);
+      }
+    });
   });
 });

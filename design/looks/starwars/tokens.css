@@ -69,6 +69,16 @@
   --candle-halo: rgba(242,164,92,.30);
   --wash:        rgba(242,164,92,.16);
   --parch-stain: rgba(108,103,85,.08);
+
+  /* The Holonet (the idle front page): a holo bulletin, cyan keyline and glow, amber times. */
+  --holo:        #6fe3ff;
+  --holo-dim:    #2f8aa3;
+  --holo-ground: #0a1820;
+  --holo-glass:  rgba(10,24,32,.84);
+  --holo-glow:   rgba(111,227,255,.35);
+  --holo-amber:  #ffb454;
+  --holo-ink:    #e6f7fc;
+  --holo-ink-2:  #9fc9d6;
 }
 
 @font-face {
@@ -107,16 +117,17 @@
 /* The longest dock line ("Schematics · lights · protocols") must fit its door at 20 px or more. */
 :root[data-theme="starwars"] .wall-door-words > span { font-size: 20px; letter-spacing: 0; }
 
-/* The wall's scripture and newsprint keep their serif too: the verse card and the Daily front page. */
-:root[data-theme="starwars"] .wall-verse,
-:root[data-theme="starwars"] .wall-front-paper {
+/* The wall's scripture keeps its serif too: the verse card. (The front page is the Holonet, set in the pack's own faces, below.) */
+:root[data-theme="starwars"] .wall-verse {
   --wall-serif: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   font-family: var(--wall-serif);
 }
 
 /* The wall's ground: a starfield, a two-scale schematic grid (64 px minor, 256 px major) and faint
-   nebula hazes, all CSS. Layers paint top to bottom; nothing here moves a pixel of layout. */
-:root[data-theme="starwars"] .app.panel.wall {
+   nebula hazes, all CSS. Layers paint top to bottom; nothing here moves a pixel of layout.
+   The Holonet layer (the front page) lies over the board on the same ground. */
+:root[data-theme="starwars"] .app.panel.wall,
+:root[data-theme="starwars"] .wall-front {
   background-color: var(--bg);
   background-image:
     /* stars: three scales of speck */
@@ -143,3 +154,82 @@
     0 0, 0 0, 0 0, 0 0,
     0 0, 0 0, 0 0;
 }
+
+/* ============================================================
+   THE HOLONET: the idle front page under this look. Same markup and
+   geometry as the Daily Burrow; the paper's own --news tokens are re-pointed
+   at holo light-on-glass, so every rule that reads them follows. Text is
+   at least 20 px; contrast is checked in test/starwars-look.test.ts.
+   ============================================================ */
+:root[data-theme="starwars"] .wall-front-paper {
+  --news-paper:   var(--holo-glass);
+  --news-paper-2: var(--holo-ground);
+  --news-ink:     var(--holo-ink);
+  --news-ink-2:   var(--holo-ink-2);
+  --news-rule:    var(--holo-dim);
+  --bg:           var(--holo);        /* the kickers' ink */
+  --gold-ink:     var(--holo-amber);  /* times */
+  --wall-serif:   var(--body);
+  font-family: var(--body);
+  border: 2px solid var(--holo); border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--holo-dim), 0 0 40px var(--holo-glow), inset 0 0 70px rgba(111,227,255,.14);
+}
+/* the sheet's fold and yellowed edge give way to scanlines */
+:root[data-theme="starwars"] .wall-front-paper::after {
+  background: repeating-linear-gradient(0deg, rgba(111,227,255,.05) 0 1px, transparent 1px 4px);
+}
+:root[data-theme="starwars"] .wall-front-head {
+  background: none;
+}
+:root[data-theme="starwars"] .wall-front-ear {
+  background: rgba(111,227,255,.06); border: 2px solid var(--holo-dim); box-shadow: none;
+}
+:root[data-theme="starwars"] .wall-front-k,
+:root[data-theme="starwars"] .wall-front-kick {
+  font-family: var(--display); color: var(--holo); text-shadow: 0 0 10px var(--holo-glow); letter-spacing: .16em;
+}
+:root[data-theme="starwars"] .wall-front-tm { font-family: var(--mono); color: var(--holo-amber); letter-spacing: 0; }
+:root[data-theme="starwars"] .wall-front-wxrow b { font-family: var(--display); }
+:root[data-theme="starwars"] .wall-front-dline {
+  display: flex; justify-content: center; border-top: 1.5px solid var(--holo-dim); border-bottom: 1.5px solid var(--holo-dim);
+  font-family: var(--display); font-size: 22px; letter-spacing: .14em; color: var(--holo-ink-2);
+}
+:root[data-theme="starwars"] .wall-front-dc { font-size: 22px; letter-spacing: .14em; color: var(--holo-ink); }
+:root[data-theme="starwars"] .wall-front-dc::before,
+:root[data-theme="starwars"] .wall-front-dr::before { content: "\00B7"; margin: 0 20px; color: var(--holo-dim); }
+:root[data-theme="starwars"] .wall-front-dr[data-front-held] { color: var(--holo-amber); }
+:root[data-theme="starwars"] .wall-front-body::before,
+:root[data-theme="starwars"] .wall-front-news::before { border-left-color: var(--holo-dim); }
+:root[data-theme="starwars"] .wall-front-headline {
+  font-family: var(--display); font-size: 40px; font-weight: 700; color: var(--holo); text-shadow: 0 0 12px var(--holo-glow);
+}
+:root[data-theme="starwars"] .wall-front-e time,
+:root[data-theme="starwars"] .wall-front-count > b { font-family: var(--mono); }
+:root[data-theme="starwars"] .wall-front-count > b { font-family: var(--display); color: var(--holo-amber); }
+:root[data-theme="starwars"] .wall-front-soon { color: var(--holo); border-color: var(--holo); font-family: var(--display); }
+:root[data-theme="starwars"] .wall-front-heldbox,
+:root[data-theme="starwars"] .wall-front-nophoto,
+:root[data-theme="starwars"] .wall-front-notice { border-color: var(--holo-dim); box-shadow: none; }
+:root[data-theme="starwars"] .wall-front-chores { border-top: 2px solid var(--holo); }
+/* the lead: a holo window, dark behind the photograph, with scanlines over it */
+:root[data-theme="starwars"] .wall-front-lead {
+  --news-ink: var(--holo-ground);
+  box-shadow: 0 0 0 2px var(--holo), 0 0 22px var(--holo-glow);
+}
+:root[data-theme="starwars"] .wall-front-face { box-shadow: none; }
+:root[data-theme="starwars"] .wall-front-screen {
+  mix-blend-mode: normal; opacity: 1;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 2px, transparent 2px 4px), linear-gradient(0deg, rgba(111,227,255,.10), transparent 40%);
+}
+:root[data-theme="starwars"] .wall-front-vign { box-shadow: inset 0 0 70px var(--holo-ground); }
+:root[data-theme="starwars"] .wall-front-curl { background: linear-gradient(to left, var(--holo-glow) 0, transparent 110px); }
+/* STOP PRESS: a timer bar in holo too */
+:root[data-theme="starwars"] .wall-front-stop { background: rgba(111,227,255,.14); box-shadow: inset 0 0 0 2px var(--holo); color: var(--holo-ink); }
+:root[data-theme="starwars"] .wall-front-sp { background: var(--holo); color: var(--holo-ground); font-family: var(--display); }
+:root[data-theme="starwars"] .wall-front-left,
+:root[data-theme="starwars"] .wall-front-bar i { color: var(--holo-amber); }
+:root[data-theme="starwars"] .wall-front-bar i { background: var(--holo-amber); }
+:root[data-theme="starwars"] .wall-front-bar { border-color: var(--holo); }
+:root[data-theme="starwars"] .wall-front-left small,
+:root[data-theme="starwars"] .wall-front-more { color: var(--holo-ink); }
+:root[data-theme="starwars"] .wall-front-mid { font-family: var(--display); }

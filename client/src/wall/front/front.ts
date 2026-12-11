@@ -155,11 +155,19 @@ export const FIRST_VOLUME_YEAR = 2026;
 
 /** The paper's volume and number, both read from the house day: a volume a year from 2026, and the day of the year. */
 export function frontIssue(now: Date): string {
+  return fillIssue('Vol. {volume} · No. {number}', now);
+}
+
+/** A look's issue line ("Bulletin no. {number}") with the volume (roman) and the day-of-year number filled in. */
+export function fillIssue(template: string, now: Date): string {
   const day = houseDay(now);
   const year = Number(day.slice(0, 4));
   const ofYear = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.UTC(year, 0, 1)) / 86_400_000) + 1;
-  return `Vol. ${roman(year - FIRST_VOLUME_YEAR + 1)} · No. ${ofYear}`;
+  return template.replaceAll('{volume}', roman(year - FIRST_VOLUME_YEAR + 1)).replaceAll('{number}', String(ofYear));
 }
+
+/** A look's edition line template, with the edition (Morning, Afternoon, Evening) filled in. */
+export const fillEdition = (template: string, edition: string): string => template.replaceAll('{edition}', edition);
 
 // ---------------------------------------------------------------- the lead photograph
 

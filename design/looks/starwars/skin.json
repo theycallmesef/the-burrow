@@ -1,6 +1,8 @@
 {
   "houseName": "Clan {surname}",
   "dailyTitle": "The Holonet",
+  "frontIssue": "Bulletin no. {number}",
+  "frontEdition": "{edition} cycle",
   "coinName": "Credits",
   "coin": "Credits",
   "theShop": "requisitions",
