@@ -22,6 +22,7 @@ export function ruleLine(): string {
   return `${word('houseName')} drafted these when a verse was added. A draft is not in any deck number and nobody studies it until a parent approves it.`;
 }
 /** The rule line in the default skin's words. */
+/** The default-skin line, for tests only: the screen renders ruleLine() so it follows the skin. */
 export const RULE_LINE = ruleLine();
 export const GIRL_LINE = 'Only Daddy or Mommy can approve a meaning card. Meaning cards join your deck after one of them reads it and says yes.';
 export const EMPTY_LINE = 'No meaning cards are waiting for a parent.';
