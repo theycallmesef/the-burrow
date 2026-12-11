@@ -112,9 +112,10 @@ Read these carefully before writing a single line of CSS or React in `client/src
    - `overflow-x: hidden` turns an ancestor into a scroll container and silently breaks `position: sticky` headers. Use `overflow-x: clip`.
    - `min-height: 100%` cannot resolve against a `min-height` parent; use `100dvh`.
 7. **Names Come From the Skin, Never From Literals**:
-   - Every user-facing module, role, currency or screen name (the Owlery, the Keeper, Burrow Koin, spells, …) is a key in `shared/skin.ts`. Screens read it with `word('theOwlery')` or, at the start of a sentence, `Word('theOwlery')` from `client/src/skin.ts`. A value carries its own article, so a house look can rename it cleanly.
+   - Every user-facing module, role, currency or screen name (the Owlery, the Keeper, Burrow Koin, spells, …) is a key in `shared/skin.ts`. Screens read it with `word('theOwlery')` or, at the start of a sentence, `Word('theOwlery')` from `client/src/skin.ts`. A value carries its own article, so a house look can rename it cleanly. The house name mid-sentence is `wordInSentence('houseName')` ("the Burrow"); the wordmark is `<Wordmark/>` in `client/src/ui.tsx`.
    - Read a word at render time, never in a module-level constant: the skin arrives with `/api/session` and `/api/panel`, after modules load. Use a getter or a function.
-   - `bun run verify-custom` fails when a skin misses a key, or when a client file writes a guarded name (`GUARDED_WORDS` in `shared/skin.ts`) as a string or JSX literal.
+   - `bun run verify-custom` fails when a skin misses a key, when a client file writes a guarded name (`GUARDED_WORDS` in `shared/skin.ts`) as a string or JSX literal (JSX text is joined across elements), or when a module-level constant calls a skin lookup as the file loads.
+   - Server text a screen shows (Keeper's Desk activity lines, token scope labels) reads `readSkin()` in `server/seed.ts` at request time. Export files, logs and CLI messages keep their own words.
 
 ---
 
