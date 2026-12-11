@@ -10,6 +10,7 @@ import {
   upsertNote,
 } from './modules/scriptorium/index.ts';
 import { did, now, slugify } from './lib/ids.ts';
+import { activeLook, type Look } from './looks.ts';
 import { brandingOf, DEFAULT_SKIN, resolveSkin, type HouseBranding, type Skin } from '../shared/skin.ts';
 import { setSecret } from './auth.ts';
 import { seedTasks } from './modules/tasks/seed.ts';
@@ -146,16 +147,17 @@ export function brandingOverrides(configPath = resolveFamilyConfigPath()): Parti
   return out;
 }
 
-/** The resolved skin the client is served: the default skin under the family's branding words. */
+/** The resolved skin the client is served: the chosen look's skin (BURROW_THEME) under the family's branding words. */
 export function readSkin(configPath = resolveFamilyConfigPath()): Readonly<Skin> {
   // Read on every session, panel, home and habit request: parse the file again only when it
   // or a branding env var changed, so an edit still shows without a restart.
+  const look = activeLook();
   const key = [configPath, statSync(configPath).mtimeMs, ...BRANDING_ENV.map(([, env]) => process.env[env] ?? '')].join('\u0000');
-  if (skinCache?.key !== key) skinCache = { key, skin: Object.freeze(resolveSkin(null, brandingOverrides(configPath))) };
+  if (skinCache?.key !== key || skinCache.look !== look) skinCache = { key, look, skin: Object.freeze(resolveSkin(look.skin, brandingOverrides(configPath))) };
   return skinCache.skin;
 }
 
-let skinCache: { key: string; skin: Readonly<Skin> } | null = null;
+let skinCache: { key: string; look: Look; skin: Readonly<Skin> } | null = null;
 
 export function initialCredentialsPath(dbPath = defaultDbPath()): string {
   return join(dirname(dbPath), 'initial-credentials.txt');

@@ -1,10 +1,20 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const TOKENS_PATH = new URL('../../design/tokens.css', import.meta.url);
+const LOOKS_PATH = new URL('../../design/looks/', import.meta.url);
 
-/** design/tokens.css, as it is on disk now. */
+/**
+ * design/tokens.css as it is on disk now, followed by every look pack's own
+ * tokens.css (design/looks/<id>/tokens.css), so a sweep over the themes covers
+ * a new pack the moment its folder exists.
+ */
 export function tokensCss(): string {
-  return readFileSync(TOKENS_PATH, 'utf8');
+  const packs = readdirSync(LOOKS_PATH)
+    .sort()
+    .map((id) => new URL(`${id}/tokens.css`, `${LOOKS_PATH.href}`))
+    .filter((url) => existsSync(url))
+    .map((url) => readFileSync(url, 'utf8'));
+  return [readFileSync(TOKENS_PATH, 'utf8'), ...packs].join('\n');
 }
 
 /** Every `data-theme` that has its own block in tokens.css, in file order. Never empty. */

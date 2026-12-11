@@ -9,7 +9,7 @@ import {
   mobileNavigationModel,
 } from '../client/src/App.tsx';
 import type { NavItem } from '../client/src/api.ts';
-import { CHRISTMAS_THEMES, themeBlock, tokenThemes } from './fixtures/christmas-looks.ts';
+import { CHRISTMAS_THEMES, themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
 
 const ROOT = join(import.meta.dir, '..');
 
@@ -212,7 +212,7 @@ describe('The Calendar on glass', () => {
   });
 
   test('the two feed inks exist in EVERY theme and in BOTH ink scales', () => {
-    const tokens = source('design/tokens.css');
+    const tokens = tokensCss();
     // Christmas ISC-50: every theme in design/tokens.css, each block bounded by
     // its own closing brace, so a later block is never read as Halloween.
     expect(tokenThemes(tokens)).toEqual(expect.arrayContaining(['base', 'halloween', ...CHRISTMAS_THEMES]));

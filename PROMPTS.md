@@ -2,7 +2,7 @@
 
 Software is personal. You don't need to use our family names, our chore list, our floorplan, our hardware, or even the same smart-home and photo apps we use.
 
-Open **Claude Code**, **OpenAI Codex**, **Cursor**, or **Antigravity** inside this repository (your AI agent will automatically load [`AGENTS.md`](AGENTS.md) / [`CLAUDE.md`](CLAUDE.md)), then copy and paste any of the six prompts below.
+Open **Claude Code**, **OpenAI Codex**, **Cursor**, or **Antigravity** inside this repository (your AI agent will automatically load [`AGENTS.md`](AGENTS.md) / [`CLAUDE.md`](CLAUDE.md)), then copy and paste any of the seven prompts below.
 
 ---
 
@@ -127,4 +127,24 @@ Then:
 - Show me the exact `.env` variables to uncomment in `.env` (including `BURROW_WALL_NETS`, `BURROW_HASS_URL`, `BURROW_WEATHER_ENTITY`, `BURROW_ZONE_MODE_SCRIPT`, `BURROW_PAT_USERNAME`, and `BURROW_PAT_TOKEN_ID`).
 - If I am setting up a Raspberry Pi kiosk, verify the Pi scripts with `bash examples/video-577-pi-and-ha/wall/setup-pi.sh --dry-run` and run:
 bun run verify-custom
+```
+
+---
+
+## Prompt 7: Build a New Look (Colours, Names & Art)
+
+Want your Burrow to wear a different look (a favourite show, a school colour, a cozy cabin) without touching any screen code? Paste this prompt:
+
+```text
+Read docs/ADD-A-LOOK.md, AGENTS.md (sections 4 and 5), design/tokens.css, and shared/skin.ts.
+
+I want a new look pack for our Burrow. Interview me ONE question at a time:
+1. What is the look called, and what should it feel like (colours, mood)?
+2. Which names should change (tasks, the coin, the Owlery, the Keeper, the map…) and what should they become? Leave the Remembrall's scripture words alone.
+3. Do we have any artwork to use? (Only files we are free to use; never official logos or likenesses in this repo.)
+
+Then:
+- Build a standalone HTML mockup at `var/mockup-draft.html` using the base tokens, show me the colours on a cream card and on the ground, and wait for my approval.
+- After I approve, create `design/looks/<id>/` with `look.json`, `skin.json`, `tokens.css` (a complete block, every ink/ground pair readable) and any `art/` files.
+- Run `bun run verify-custom` and `bun test`, fix what they report, and tell me to set `BURROW_THEME=<id>` and restart.
 ```

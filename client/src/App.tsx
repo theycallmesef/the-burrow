@@ -62,7 +62,8 @@ export function seasonFromDocument(): SeasonPayload {
     const theme = raw as SeasonTheme;
     return { name: theme === 'base' ? 'base' : 'christmas', theme };
   }
-  return BASE_SEASON;
+  // Any other word is the look the house wears every day (a look pack): no season.
+  return raw ? { name: 'base', theme: raw } : BASE_SEASON;
 }
 
 export function usePaintedSeason(season: SeasonPayload | null): void {

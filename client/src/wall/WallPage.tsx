@@ -10,7 +10,9 @@ import { createAnswerOrder } from '../answer-order.ts';
 function seasonFromDocument(): SeasonPayload {
   if (typeof document === 'undefined') return BASE_SEASON;
   const theme = document.documentElement.dataset.theme;
-  return isSeasonTheme(theme) ? { name: 'christmas', theme } : BASE_SEASON;
+  if (isSeasonTheme(theme)) return { name: 'christmas', theme };
+  // Any other word is the look the house wears every day (a look pack): no season.
+  return theme ? { name: 'base', theme } : BASE_SEASON;
 }
 import { WALL_H, WALL_W, type WallDoor, type WallPanel, type WallView, type WallViewHostProps } from './contract.ts';
 import { HomeBoard } from './home/HomeBoard.tsx';

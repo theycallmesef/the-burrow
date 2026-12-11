@@ -1,0 +1,292 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createApp, everydayOf, houseSeason, stampTheme, staticFile } from '../server/app.ts';
+import { activeLook, chooseLook, LOOKS_DIR, loadLooks, lookIssues, setLooksDir } from '../server/looks.ts';
+import { readSkin } from '../server/seed.ts';
+import type { BurrowModule } from '../server/module.ts';
+import { DEFAULT_SKIN, skinDelta } from '../shared/skin.ts';
+import { tokenThemes } from './fixtures/christmas-looks.ts';
+
+/** The base block's token names, so a test pack can carry a complete block. */
+const BASE_TOKENS = `
+  --bg: #000000; --surface: #ffffff; --ink: #111111;`;
+
+let dir: string;
+let publicDir: string;
+let tokensPath: string;
+const savedTheme = process.env.BURROW_THEME;
+
+/** A pack folder in the temp packs dir. `files` maps a path under the pack to its text. */
+function pack(id: string, files: Record<string, string>): void {
+  for (const [path, text] of Object.entries(files)) {
+    const file = join(dir, id, path);
+    mkdirSync(join(file, '..'), { recursive: true });
+    writeFileSync(file, text);
+  }
+}
+
+const MANIFEST = JSON.stringify({ title: 'Test look' });
+const block = (id: string) => `:root[data-theme="${id}"] {${BASE_TOKENS}\n}\n`;
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'burrow-looks-'));
+  publicDir = mkdtempSync(join(tmpdir(), 'burrow-public-'));
+  tokensPath = join(publicDir, 'tokens.css');
+  writeFileSync(tokensPath, block('base'));
+  setLooksDir(dir);
+  delete process.env.BURROW_THEME;
+});
+
+afterEach(() => {
+  setLooksDir();
+  if (savedTheme === undefined) delete process.env.BURROW_THEME;
+  else process.env.BURROW_THEME = savedTheme;
+  rmSync(dir, { recursive: true, force: true });
+  rmSync(publicDir, { recursive: true, force: true });
+});
+
+describe('look packs are found by their folder', () => {
+  test('a folder with a manifest is a pack: its skin and art come with it, nothing else needs registering', () => {
+    pack('minimal', {
+      'look.json': JSON.stringify({ title: 'Minimal', description: 'A test look' }),
+      'skin.json': JSON.stringify({ coinName: 'Chips', theOwlery: 'Comms' }),
+      'tokens.css': block('minimal'),
+      'art/map/parchment.webp': 'pack-parchment',
+    });
+    const looks = loadLooks(dir);
+    const look = looks.get('minimal')!;
+    expect(look.title).toBe('Minimal');
+    expect(look.skin).toEqual({ coinName: 'Chips', theOwlery: 'Comms' });
+    expect(look.theme).toBe('minimal');
+    expect([...look.art.keys()]).toEqual(['/map/parchment.webp']);
+    expect(looks.has('base')).toBe(true);
+  });
+
+  test('a pack with no tokens.css paints base, since a data-theme word with no block paints no colours', () => {
+    pack('words-only', { 'look.json': MANIFEST, 'skin.json': JSON.stringify({ coinName: 'Chips' }) });
+    expect(loadLooks(dir).get('words-only')!.theme).toBe('base');
+  });
+
+  test('a folder that is not a theme word, or has no readable manifest, is not a pack', () => {
+    pack('Bad_Name', { 'look.json': MANIFEST });
+    pack('no-manifest', { 'skin.json': '{}' });
+    pack('broken', { 'look.json': '{ nope' });
+    const quiet = console.error;
+    console.error = () => {};
+    try {
+      expect([...loadLooks(dir).keys()]).toEqual(['base']);
+    } finally {
+      console.error = quiet;
+    }
+  });
+});
+
+describe('BURROW_THEME chooses the everyday look', () => {
+  const warnings = () => {
+    const seen: string[] = [];
+    return { seen, warn: (m: string) => void seen.push(m) };
+  };
+
+  test('unset or empty is the default look, silently', () => {
+    pack('minimal', { 'look.json': MANIFEST });
+    const looks = loadLooks(dir);
+    const { seen, warn } = warnings();
+    expect(chooseLook(undefined, looks, warn).id).toBe('base');
+    expect(chooseLook('  ', looks, warn).id).toBe('base');
+    expect(seen).toEqual([]);
+  });
+
+  test('a known pack is chosen', () => {
+    pack('minimal', { 'look.json': MANIFEST, 'tokens.css': block('minimal') });
+    expect(chooseLook('minimal', loadLooks(dir)).theme).toBe('minimal');
+  });
+
+  test('an unknown or unsafe value falls back to the default with a warning, once per value', () => {
+    pack('minimal', { 'look.json': MANIFEST });
+    const looks = loadLooks(dir);
+    const { seen, warn } = warnings();
+    expect(chooseLook('nope-once', looks, warn).id).toBe('base');
+    expect(chooseLook('nope-once', looks, warn).id).toBe('base');
+    expect(seen).toHaveLength(1);
+    expect(chooseLook('"><script>alert(1)</script>', looks, warn).id).toBe('base');
+    expect(chooseLook('../../etc', looks, warn).id).toBe('base');
+    expect(seen).toHaveLength(3);
+    expect(seen.join('\n')).not.toContain('<script>');
+  });
+
+  test('the house is in the chosen look; a season answer still wins', () => {
+    pack('minimal', { 'look.json': MANIFEST, 'tokens.css': block('minimal') });
+    process.env.BURROW_THEME = 'minimal';
+    const db = createApp(':memory:').db;
+    const viewer = { userId: null, family: true, today: new Date('2026-12-11T12:00:00Z') };
+    expect(houseSeason(db, viewer, [])).toEqual({ name: 'base', theme: 'minimal' });
+    const seasonal = { id: 'x', season: () => ({ name: 'christmas', look: 'christmas-evergreen' }) } as unknown as BurrowModule;
+    expect(houseSeason(db, viewer, [seasonal])).toEqual({ name: 'christmas', theme: 'christmas-evergreen' });
+    const broken = { id: 'y', season: () => ({ name: '"><x' }) } as unknown as BurrowModule;
+    const quiet = console.error;
+    console.error = () => {};
+    try {
+      expect(houseSeason(db, viewer, [broken])).toEqual({ name: 'base', theme: 'minimal' });
+    } finally {
+      console.error = quiet;
+    }
+  });
+
+  test('with BURROW_THEME unset the house is Everyday, as before', () => {
+    expect(everydayOf()).toEqual({ name: 'base', theme: 'base' });
+    expect(stampTheme('<!doctype html><html data-theme="base"><head></head></html>', 'nonsense!')).toContain('data-theme="base"');
+  });
+});
+
+describe('the chosen look is served', () => {
+  test('its skin goes over the default one, and the family branding words still win', () => {
+    pack('minimal', { 'look.json': MANIFEST, 'skin.json': JSON.stringify({ coinName: 'Chips', theOwlery: 'Comms', pensieve: '' }) });
+    expect(skinDelta(readSkin())).toEqual({});
+    process.env.BURROW_THEME = 'minimal';
+    const skin = readSkin();
+    expect(skin.theOwlery).toBe('Comms');
+    expect(skin.pensieve).toBe(DEFAULT_SKIN.pensieve);
+    expect(skin.thePensieve).toBe(DEFAULT_SKIN.thePensieve);
+    expect(skinDelta(skin).theOwlery).toBe('Comms');
+    delete process.env.BURROW_THEME;
+    expect(skinDelta(readSkin())).toEqual({});
+  });
+
+  test('/api/panel carries the look: its theme and its skin', async () => {
+    pack('minimal', { 'look.json': MANIFEST, 'tokens.css': block('minimal'), 'skin.json': JSON.stringify({ theOwlery: 'Comms' }) });
+    const app = createApp(':memory:');
+    const read = async () => (await (await app.fetch(new Request('http://localhost/api/panel'))).json()) as { season: { name: string; theme: string }; skin?: Record<string, string> };
+    const before = await read();
+    expect(before.season).toEqual({ name: 'base', theme: 'base' });
+    expect(before.skin).toBeUndefined();
+    process.env.BURROW_THEME = 'minimal';
+    const after = await read();
+    expect(after.season).toEqual({ name: 'base', theme: 'minimal' });
+    expect(after.skin?.theOwlery).toBe('Comms');
+  });
+
+  describe('art, one file at a time', () => {
+    let dist: string;
+    beforeEach(() => {
+      dist = mkdtempSync(join(tmpdir(), 'burrow-dist-'));
+      mkdirSync(join(dist, 'map'));
+      writeFileSync(join(dist, 'index.html'), '<!doctype html><html data-theme="base"><head></head><body></body></html>');
+      writeFileSync(join(dist, 'map', 'parchment.webp'), 'default-parchment');
+      writeFileSync(join(dist, 'map', 'other.webp'), 'default-other');
+      pack('minimal', {
+        'look.json': MANIFEST,
+        'tokens.css': block('minimal'),
+        'art/map/parchment.webp': 'pack-parchment',
+        'art/look/fonts/display.woff2': 'pack-font',
+      });
+      process.env.BURROW_THEME = 'minimal';
+    });
+    afterEach(() => rmSync(dist, { recursive: true, force: true }));
+
+    const text = async (path: string) => (await staticFile(path, dist).text());
+
+    test('a file the pack has replaces the default; a file it lacks falls back; a file only the pack has is served', async () => {
+      expect(await text('/map/parchment.webp')).toBe('pack-parchment');
+      expect(await text('/map/other.webp')).toBe('default-other');
+      expect(await text('/look/fonts/display.woff2')).toBe('pack-font');
+      expect(staticFile('/look/fonts/display.woff2', dist).headers.get('content-type')).toBe('font/woff2');
+    });
+
+    test('with no look chosen the default art is served and the pack\'s own files are not', async () => {
+      delete process.env.BURROW_THEME;
+      expect(await text('/map/parchment.webp')).toBe('default-parchment');
+      expect(await text('/look/fonts/display.woff2')).toContain('<html');
+    });
+
+    test('the page is stamped with the look, and nothing outside a pack\'s art is reachable through it', async () => {
+      expect(await text('/panel')).toContain('data-theme="minimal"');
+      expect(await text('/look/../../etc/passwd')).toContain('<html');
+      expect(await text('/look/fonts/')).toContain('<html');
+    });
+  });
+});
+
+describe('verify-custom checks every pack', () => {
+  const issues = () => lookIssues(dir, { publicDir, tokensPath });
+  const good = { 'look.json': MANIFEST, 'tokens.css': block('good'), 'skin.json': JSON.stringify({ coinName: 'Chips' }) };
+
+  beforeEach(() => pack('base', { 'look.json': MANIFEST }));
+
+  test('a sound pack has no issues', () => {
+    pack('good', good);
+    expect(issues()).toEqual([]);
+  });
+
+  test('a missing default pack, manifest or title is named', () => {
+    rmSync(join(dir, 'base'), { recursive: true });
+    expect(issues().join('\n')).toContain('default pack "base" is missing');
+    pack('base', { 'look.json': MANIFEST });
+    pack('notitle', { 'look.json': '{"title": ""}' });
+    pack('nomanifest', { 'skin.json': '{}' });
+    pack('stray', { 'look.json': JSON.stringify({ title: 'x', extra: 1 }) });
+    const all = issues().join('\n');
+    expect(all).toContain('looks/notitle/look.json: "title"');
+    expect(all).toContain('looks/nomanifest/look.json: the manifest is missing');
+    expect(all).toContain('looks/stray/look.json: unknown key "extra"');
+  });
+
+  test('an unknown skin key or a non-string value is named', () => {
+    pack('good', { ...good, 'skin.json': JSON.stringify({ theOwlry: 'x', coinName: 5, coin: ' ' }) });
+    const all = issues().join('\n');
+    expect(all).toContain('unknown skin key "theOwlry"');
+    expect(all).toContain('"coinName" must be a non-empty string');
+    expect(all).toContain('"coin" must be a non-empty string');
+  });
+
+  test('a folder name that is not a theme word is named', () => {
+    pack('Bad Name', { 'look.json': MANIFEST });
+    expect(issues().join('\n')).toContain('looks/Bad Name: the folder name must be');
+  });
+
+  test('a token block that is missing, for another theme, or short of tokens is named', () => {
+    pack('good', { ...good, 'tokens.css': ':root { --bg: #000000; }\n' });
+    expect(issues().join('\n')).toContain('no `:root[data-theme="good"]');
+    pack('good', { ...good, 'tokens.css': `${block('good')}${block('other')}` });
+    expect(issues().join('\n')).toContain('selector for "other"');
+    pack('good', { ...good, 'tokens.css': ':root[data-theme="good"] {\n  --bg: #000000;\n}\n' });
+    expect(issues().join('\n')).toContain('lacks 2 token(s)');
+  });
+
+  test('art must replace a file in client/public, or live under art/look/', () => {
+    mkdirSync(join(publicDir, 'map'));
+    writeFileSync(join(publicDir, 'map', 'parchment.webp'), 'x');
+    pack('good', {
+      ...good,
+      'art/map/parchment.webp': 'x',
+      'art/map/typo.webp': 'x',
+      'art/look/own.svg': '<svg/>',
+      'art/look/page.html': '<html>',
+    });
+    const all = issues().join('\n');
+    expect(all).toContain('art/map/typo.webp: nothing in client/public to replace');
+    expect(all).toContain('art/look/page.html: .html is not an art file type');
+    expect(all).not.toContain('parchment');
+    expect(all).not.toContain('own.svg');
+  });
+
+  test('a url() in the pack tokens must resolve', () => {
+    pack('good', { ...good, 'tokens.css': block('good').replace('--bg: #000000;', "--bg: #000000; --font: url('/look/missing.woff2');") });
+    expect(issues().join('\n')).toContain('url(/look/missing.woff2)');
+  });
+});
+
+describe('the packs in the repo', () => {
+  test('every one passes the checker, and the default pack is among them', () => {
+    setLooksDir();
+    expect(lookIssues(LOOKS_DIR)).toEqual([]);
+    expect(loadLooks(LOOKS_DIR).get('base')?.theme).toBe('base');
+    expect(activeLook({}).id).toBe('base');
+  });
+
+  test('every pack that paints its own colours is among the swept themes', () => {
+    const themes = tokenThemes();
+    for (const look of loadLooks(LOOKS_DIR).values()) expect(themes).toContain(look.theme);
+  });
+});

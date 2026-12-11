@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MAP_PLAN } from '../server/modules/map/plan.ts';
-import { CHRISTMAS_THEMES, themeBlock, tokenThemes } from './fixtures/christmas-looks.ts';
+import { CHRISTMAS_THEMES, themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
 import {
   api,
   mapCameraSnapshotUrl,
@@ -776,7 +776,7 @@ describe("Marauder's Map Phase 7 live layer", () => {
 
     // One --wash and one --candle-halo per theme block, every theme read from
     // tokens.css itself (Christmas ISC-50), the three Christmas looks among them.
-    const tokens = source('design/tokens.css');
+    const tokens = tokensCss();
     const themes = tokenThemes(tokens);
     expect(themes).toEqual(expect.arrayContaining(['base', 'halloween', ...CHRISTMAS_THEMES]));
     expect(tokens.match(/--wash:/g)).toHaveLength(themes.length);

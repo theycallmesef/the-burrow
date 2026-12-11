@@ -26,7 +26,8 @@ export type LookId = Look['id'];
 
 export const DEFAULT_LOOK: LookId = 'fireside';
 
-export type SeasonPayload = { name: SeasonName; theme: ThemeName };
+/** `theme` is any `data-theme` word with a token block: a season's, or the look pack BURROW_THEME chose. */
+export type SeasonPayload = { name: SeasonName; theme: string };
 
 export const BASE_SEASON: SeasonPayload = { name: 'base', theme: 'base' };
 
