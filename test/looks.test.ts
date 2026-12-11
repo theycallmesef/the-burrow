@@ -64,6 +64,11 @@ describe('look packs are found by their folder', () => {
     expect(looks.has('base')).toBe(true);
   });
 
+  test('a pack\'s page or script is never served in place of the app\'s own', () => {
+    pack('minimal', { 'look.json': MANIFEST, 'art/index.html': '<html>', 'art/assets/app.js': 'x', 'art/map/a.svg': '<svg/>' });
+    expect([...loadLooks(dir).get('minimal')!.art.keys()]).toEqual(['/map/a.svg']);
+  });
+
   test('a pack with no tokens.css paints base, since a data-theme word with no block paints no colours', () => {
     pack('words-only', { 'look.json': MANIFEST, 'skin.json': JSON.stringify({ coinName: 'Chips' }) });
     expect(loadLooks(dir).get('words-only')!.theme).toBe('base');

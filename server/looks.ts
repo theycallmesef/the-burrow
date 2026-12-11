@@ -198,7 +198,13 @@ function readLook(root: string, id: string): Look | null {
       if (typeof value === 'string' && value.trim()) skin[key] = value;
     }
   }
-  const art = new Map(artFiles(join(root, 'art')).map((path) => [path, join(root, 'art', path)] as const));
+  // Only art types are served from a pack, whatever verify-custom says: a stray index.html or script
+  // would otherwise shadow the app's own.
+  const art = new Map(
+    artFiles(join(root, 'art'))
+      .filter((path) => ART_EXTENSIONS.has(path.slice(path.lastIndexOf('.')).toLowerCase()))
+      .map((path) => [path, join(root, 'art', path)] as const),
+  );
   return {
     id,
     theme: existsSync(join(root, 'tokens.css')) ? id : DEFAULT_LOOK.theme,
