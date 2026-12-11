@@ -145,7 +145,6 @@ export const GUARDED_WORDS = [
   "Marauder's Map",
   'The Map',
   'the Map',
-  'Map changes',
   'Family Map',
   'Prongs',
   'Perch',

@@ -255,16 +255,19 @@ export function FamilyLetterPreview({ letter, from }: { letter: Letter | OutboxL
   );
 }
 
+/** This week's activity as the profile lists it, one line per kind of work done, in the skin's words. */
+export function weekLines(week: ActivityPerson['weeks'][number] | undefined): string[] {
+  if (!week) return [];
+  return [
+    week.reviews ? `${week.reviews} memory ${week.reviews === 1 ? 'card' : 'cards'} this week` : null,
+    week.letters ? `${week.letters} ${week.letters === 1 ? word('letter') : word('letters')} sent this week` : null,
+    week.map ? `${week.map} ${wordBare('theMapShort')} ${week.map === 1 ? 'change' : 'changes'} this week` : null,
+    week.other ? `${week.other} other ${wordBare('houseName')} ${week.other === 1 ? 'change' : 'changes'} this week` : null,
+  ].filter((line): line is string => line !== null);
+}
+
 export function ProfileActivity({ activity }: { activity: ActivityPerson }) {
-  const week = activity.weeks.at(-1);
-  const lines = week
-    ? [
-        week.reviews ? `${week.reviews} memory ${week.reviews === 1 ? 'card' : 'cards'} this week` : null,
-        week.letters ? `${week.letters} ${week.letters === 1 ? word('letter') : word('letters')} sent this week` : null,
-        week.map ? `${week.map} ${wordBare('theMapShort')} ${week.map === 1 ? 'change' : 'changes'} this week` : null,
-        week.other ? `${week.other} other ${wordBare('houseName')} ${week.other === 1 ? 'change' : 'changes'} this week` : null,
-      ].filter((line): line is string => line !== null)
-    : [];
+  const lines = weekLines(activity.weeks.at(-1));
 
   return (
     <section className="card fc-profile-card fc-activity" aria-labelledby="fc-activity">

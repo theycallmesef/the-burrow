@@ -10,6 +10,7 @@ import { readSkin, seedUsers, userId } from '../server/seed.ts';
 import { BAR_LABELS } from '../client/src/nav.ts';
 import { owleryCarrierName } from '../client/src/screens/Owlery.tsx';
 import { familyOwlLine } from '../client/src/screens/Family.tsx';
+import { weekLines } from '../client/src/screens/Profile.tsx';
 import { bareName, DEFAULT_SKIN, inSentence, missingSkinKeys, resolveSkin, SKIN_KEYS, skinDelta, type Skin } from '../shared/skin.ts';
 import { Masthead } from '../client/src/wall/front/Masthead.tsx';
 import { KoinBadgeView } from '../client/src/wall/koin/KoinBadge.tsx';
@@ -256,6 +257,13 @@ describe('screens render the skin', () => {
     setSkin(TEST_SKIN);
     expect(owleryCarrierName(null)).toBe('Test anOwl');
     expect(familyOwlLine(athena).dd).toBe('is resting · 2 Test letters flown');
+  });
+
+  test('a profile\'s week of activity names the map, the letters and the house in the skin\'s words', () => {
+    const week = { start: '2026-12-07', reviews: 0, minutes: 0, letters: 2, copywork: 0, map: 1, other: 3 };
+    expect(weekLines(week)).toEqual(['2 letters sent this week', '1 Map change this week', '3 other Burrow changes this week']);
+    setSkin({ letters: 'holo-messages', theMapShort: 'the Plan', houseName: 'The Oak House' });
+    expect(weekLines(week)).toEqual(['2 holo-messages sent this week', '1 Plan change this week', '3 other Oak House changes this week']);
   });
 
   test('the phone dock\'s short labels come from the skin', () => {
