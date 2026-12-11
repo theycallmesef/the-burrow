@@ -1965,7 +1965,7 @@ export function MapPresentation({
   still = false,
   problem,
   titleId,
-  title = 'The Family Map',
+  title = Word('theFamilyMap'),
   renderLabelsAsHtml = false,
   assetSources,
   busyDevices = new Set<string>(),
@@ -2059,7 +2059,7 @@ export function MapPresentation({
     ].filter(Boolean).join(' ')}>
       <header className="map-masthead">
         <p className="map-presents">
-          Messrs. Moony · Wormtail · Padfoot · Prongs{' '}
+          {word('mapPresenters')}{' '}
           <br />
           present
         </p>

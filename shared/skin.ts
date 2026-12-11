@@ -36,7 +36,11 @@ export const DEFAULT_SKIN = {
   /** Possessive, inline: "the Keeper's desk". */
   theKeepersPossessive: "the Keeper's",
   theKeepersDesk: "the Keeper's Desk",
-  /** A module's own parent desk, in a scope label: "Tasks · keeper's desk". */
+  /**
+   * A module's own parent desk, in a scope label: "Tasks · keeper's desk".
+   * Its own key, not derived from `keeper`: lower-casing would mangle a role
+   * word that is a proper noun. A look that renames `keeper` sets this too.
+   */
   keepersDesk: "keeper's desk",
 
   // ── modules ──
@@ -63,6 +67,10 @@ export const DEFAULT_SKIN = {
   theMap: "the Marauder's Map",
   /** The map's short name, inline: "the Map · lights · spells". */
   theMapShort: 'the Map',
+  /** The family map screen's title, inline. */
+  theFamilyMap: 'the Family Map',
+  /** Who presents the map, above its title. */
+  mapPresenters: 'Messrs. Moony · Wormtail · Padfoot · Prongs',
   /** The verb for using a spell, inline: "tap to cast" (Word('cast') for "Cast Lumos"). */
   cast: 'cast',
   /** The act of a spell under way, inline: "casting…". */
@@ -137,6 +145,9 @@ export const GUARDED_WORDS = [
   "Marauder's Map",
   'The Map',
   'the Map',
+  'Map changes',
+  'Family Map',
+  'Prongs',
   'Perch',
   'Remembrall',
   'Illuminator',
