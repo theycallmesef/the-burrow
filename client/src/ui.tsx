@@ -1,3 +1,5 @@
+import { word } from './skin.ts';
+import { DEFAULT_SKIN } from '../../shared/skin.ts';
 import type { ReactNode } from 'react';
 
 /** The four printed corner ornaments. Chrome only — never on a work surface. */
@@ -23,11 +25,11 @@ export function Masthead({ title, sub, small }: { title?: ReactNode; sub?: strin
   return (
     <div className="masthead">
       <p className="wordmark" style={small ? { fontSize: 15 } : undefined}>
-        {title ?? (
+        {title ?? (word('houseName') === DEFAULT_SKIN.houseName ? (
           <>
             The <span className="drop">Burrow</span>
           </>
-        )}
+        ) : word('houseName'))}
       </p>
       {sub ? <p className="subline">{sub}</p> : null}
       <div className="rule" />

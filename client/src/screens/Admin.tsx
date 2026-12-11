@@ -315,8 +315,8 @@ export function RemembrallMoved() {
       </div>
       <div className="card ad-card">
         <p>
-          Each deck's options, its verse order and one person's new cards a day are set from the
-          {`${word('remembrall')}'s deck list.`} Stats shows how everyone is doing.
+          Each deck's options, its verse order and one person's new cards a day are set from
+          {` ${word('theRemembrall')}'s deck list.`} Stats shows how everyone is doing.
         </p>
         <p>
           <a className="cta quiet" href="/remembrall">Open the deck list</a>{' '}

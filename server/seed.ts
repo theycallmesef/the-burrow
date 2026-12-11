@@ -120,12 +120,9 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
 }
 
 export function readBranding(configPath?: string): HouseBranding {
-  const cfg = readFamilyConfig(configPath);
-  return {
-    houseName: process.env.BURROW_HOUSE_NAME?.trim() || cfg.houseName,
-    dailyTitle: process.env.BURROW_DAILY_TITLE?.trim() || cfg.dailyTitle,
-    coinName: process.env.BURROW_COIN_NAME?.trim() || cfg.coinName,
-  };
+  // One reading of the config and env (brandingOverrides); a word nobody set is the default skin's.
+  const { houseName, dailyTitle, coinName } = DEFAULT_SKIN;
+  return { houseName, dailyTitle, coinName, ...brandingOverrides(configPath) };
 }
 
 /**
