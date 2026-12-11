@@ -289,10 +289,12 @@ describe('verify-custom checks every pack', () => {
       'art/map/typo.webp': 'x',
       'art/look/own.svg': '<svg/>',
       'art/look/page.html': '<html>',
+      'art/look/x.css': 'a{}',
     });
     const all = issues().join('\n');
     expect(all).toContain('art/map/typo.webp: nothing in client/public to replace');
     expect(all).toContain('art/look/page.html: .html is not an art file type');
+    expect(all).toContain('art/look/x.css: .css is not an art file type');
     expect(all).not.toContain('parchment');
     expect(all).not.toContain('own.svg');
   });

@@ -65,7 +65,7 @@ const DEFAULT_PACK: LookPack = {
 const MANIFEST_KEYS = ['title', 'description'];
 
 /** Served file types a pack's art may use (never a document or a script). */
-const ART_EXTENSIONS = new Set(['.css', '.json', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.woff2', '.ico']);
+const ART_EXTENSIONS = new Set(['.svg', '.png', '.jpg', '.jpeg', '.webp', '.woff2', '.ico']);
 
 function readJson(file: string): { ok: true; value: unknown } | { ok: false; error: string } {
   try {
@@ -82,6 +82,11 @@ function readPackJson(root: string, name: string): ReturnType<typeof readJson> |
 
 function extensionOf(path: string): string {
   return extname(path).toLowerCase();
+}
+
+/** A manifest title or a skin word: a string with something in it. */
+function isWord(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() !== '';
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -153,7 +158,8 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
     const root = join(dir, id);
     issues.push(...manifestIssues(root, id), ...skinIssues(root, id));
     const art = artFiles(join(root, 'art'));
-    const css = existsSync(join(root, 'tokens.css')) ? readFileSync(join(root, 'tokens.css'), 'utf8') : null;
+    const tokensFile = join(root, 'tokens.css');
+    const css = existsSync(tokensFile) ? readFileSync(tokensFile, 'utf8') : null;
     if (css !== null) issues.push(...tokenIssues(css, id, baseTokens));
     issues.push(...artIssues(art, css ?? '', id, publicDir));
   }
@@ -168,7 +174,7 @@ function manifestIssues(root: string, id: string): string[] {
   if (!isObject(manifest.value)) return [`${at}: must be an object`];
   const m = manifest.value;
   const issues: string[] = [];
-  if (typeof m.title !== 'string' || !m.title.trim()) issues.push(`${at}: "title" must be a non-empty string`);
+  if (!isWord(m.title)) issues.push(`${at}: "title" must be a non-empty string`);
   if (m.description !== undefined && typeof m.description !== 'string') issues.push(`${at}: "description" must be a string`);
   for (const key of Object.keys(m)) if (!MANIFEST_KEYS.includes(key)) issues.push(`${at}: unknown key "${key}"`);
   return issues;
@@ -184,7 +190,7 @@ function skinIssues(root: string, id: string): string[] {
   const issues: string[] = [];
   for (const [key, value] of Object.entries(skin.value)) {
     if (!known.has(key)) issues.push(`${at}: unknown skin key "${key}" (the keys are in shared/skin.ts)`);
-    else if (typeof value !== 'string' || !value.trim()) issues.push(`${at}: "${key}" must be a non-empty string`);
+    else if (!isWord(value)) issues.push(`${at}: "${key}" must be a non-empty string`);
   }
   return issues;
 }
@@ -225,13 +231,13 @@ function artIssues(art: readonly string[], css: string, id: string, publicDir: s
 function readLook(root: string, id: string): LookPack | null {
   if (!isThemeWord(id) || RESERVED_IDS.has(id)) return null;
   const manifest = readPackJson(root, 'look.json');
-  if (!manifest?.ok || !isObject(manifest.value) || typeof manifest.value.title !== 'string' || !manifest.value.title.trim()) return null;
+  if (!manifest?.ok || !isObject(manifest.value) || !isWord(manifest.value.title)) return null;
   const skinFile = readPackJson(root, 'skin.json');
   const skin: Record<string, string> = {};
   if (skinFile?.ok && isObject(skinFile.value)) {
     for (const key of SKIN_KEYS) {
       const value = skinFile.value[key];
-      if (typeof value === 'string' && value.trim()) skin[key] = value;
+      if (isWord(value)) skin[key] = value;
     }
   }
   // Only art types are served from a pack, whatever verify-custom says: a stray index.html or script
