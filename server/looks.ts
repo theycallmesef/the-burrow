@@ -16,14 +16,17 @@
  * Adding a look is adding a folder; `bun run verify-custom` checks every pack.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { extname, join, relative, sep } from 'node:path';
 import { SEASON_NAMES, THEME_NAMES } from '../shared/christmas.ts';
 import { SKIN_KEYS } from '../shared/skin.ts';
 
 /** A `data-theme` word: it is stamped into served HTML, so nothing else gets through. */
 const THEME_WORD = /^[a-z][a-z0-9-]{0,39}$/;
 
-/** Words a season owns: a pack named one would be mistaken for that season (and double its token block). */
+/**
+ * Words a season owns: a pack named one would be mistaken for that season (and double its token block).
+ * `base` is in THEME_NAMES too, but it is the default pack's own id, so it stays allowed.
+ */
 const RESERVED_IDS: ReadonlySet<string> = new Set([...SEASON_NAMES, ...THEME_NAMES].filter((word) => word !== 'base'));
 
 export function isThemeWord(value: unknown): value is string {
@@ -78,7 +81,7 @@ function readPackJson(root: string, name: string): ReturnType<typeof readJson> |
 }
 
 function extensionOf(path: string): string {
-  return path.slice(path.lastIndexOf('.')).toLowerCase();
+  return extname(path).toLowerCase();
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

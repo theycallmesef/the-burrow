@@ -275,6 +275,11 @@ describe('verify-custom checks every pack', () => {
     expect(issues().join('\n')).toContain('lacks 2 token(s)');
   });
 
+  test('an art file with no extension is named as such', () => {
+    pack('good', { ...good, 'art/look/Makefile': 'x' });
+    expect(issues().join('\n')).toContain('art/look/Makefile: no extension is not an art file type');
+  });
+
   test('art must replace a file in client/public, or live under art/look/', () => {
     mkdirSync(join(publicDir, 'map'));
     writeFileSync(join(publicDir, 'map', 'parchment.webp'), 'x');

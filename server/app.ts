@@ -68,12 +68,9 @@ import type { BurrowModule, Ctx, SeasonCtx } from './module.ts';
 /** What every surface paints: the season's name and the `data-theme` word. */
 export type HouseSeason = { name: string; theme: string };
 
-/** Everyday with the default look, when no registered module answers a season. */
-export const EVERYDAY: HouseSeason = { name: 'base', theme: 'base' };
-
 /** Everyday as the chosen look paints it (BURROW_THEME): still no season, so the name stays `base`. */
 export function everydayOf(look: LookPack = activeLook()): HouseSeason {
-  return { name: EVERYDAY.name, theme: look.theme };
+  return { name: 'base', theme: look.theme };
 }
 
 /**
