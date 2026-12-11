@@ -1,3 +1,4 @@
+import { word } from '../skin.ts';
 import { useRef, useState } from 'react';
 import { Icon, Seal } from '../icons.tsx';
 import type { TaskPerson } from '../tasks-client.ts';
@@ -119,8 +120,8 @@ export function ZoneScoreboard({ session, serverNow, onFace, done = null }: { se
   const rows = Math.max(1, Math.ceil(session.girls.length / 3));
   return (
     <>
-      <section className="zw-hero" aria-label="Zone mode">
-        <h1 className="zw-title"><Icon name="broom" />Zone mode<Icon name="broom" className="i flip" /></h1>
+      <section className="zw-hero" aria-label={word('zoneMode')}>
+        <h1 className="zw-title"><Icon name="broom" />{word('zoneMode')}<Icon name="broom" className="i flip" /></h1>
         <p className="zw-sub">{zonePartWords(session.part)} · {zoneStartedLine(session)}</p>
         <p className="zw-clock" role="timer" aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds left`}>{zoneClockText(left)}</p>
         <p className="zw-clock-l"><b>{moment.lastCall ? 'Last call' : 'minutes left'}</b> · ends <b>{zoneTime(session.ends_at, false)}</b></p>
@@ -228,7 +229,7 @@ export function ZoneWallEnd({ last, until, lock = null, done = null }: { last: Z
     return target && done ? <ZoneDoneButton name={name} busy={done.busy} onDone={() => done.onDone(target.user_id)} wall /> : null;
   };
   return (
-    <section className="zw-end" aria-live="polite" aria-label="Zone mode is over">
+    <section className="zw-end" aria-live="polite" aria-label={`${word('zoneMode')} is over`}>
       <h1 className={swept ? '' : 'big'}>{ending.title}</h1>
       <div className="sealwrap">
         {swept ? <><Seal />{WALL_SPARKS.map((s, i) => <span key={i} className="spark" style={{ left: `${s.left}px`, top: `${s.top}px`, animationDelay: `${s.delay}s` }} />)}</>
@@ -291,7 +292,7 @@ function ZoneFoot({ foot, kind }: { foot: ZoneWallFoot; kind: ZoneWallScreen['ki
         ) : (
           [...(foot.canUnlock ? [<button key="unlock" className="zbtn ground" type="button" disabled={foot.busy} onClick={() => setAsk('unlock')}><OpenLock />Unlock</button>] : []),
           ...foot.controls.map(action => action === 'start'
-            ? <button key={action} className="zbtn" type="button" disabled={foot.busy} onClick={() => press('start')}><Icon name="play" />{kind === 'running' ? 'Start zone mode' : 'Start zone mode again'}</button>
+            ? <button key={action} className="zbtn" type="button" disabled={foot.busy} onClick={() => press('start')}><Icon name="play" />{kind === 'running' ? `Start ${word('zoneModeInline')}` : `Start ${word('zoneModeInline')} again`}</button>
             : action === 'extend'
               ? <button key={action} className="zbtn" type="button" disabled={foot.busy} onClick={() => press('extend')}><b>+5</b>&nbsp;minutes</button>
               : action === 'restart'

@@ -4,6 +4,7 @@ import { musicCard } from './music.ts';
 import { wallKeepRoom, wallMusicChips, wallNowPlaying, wallPlayRooms } from './music-live.ts';
 import { useWallMusic, type WallMusic } from './useWallMusic.ts';
 import { MusicAsk, MusicSheet } from './MusicSheet.tsx';
+import { word } from '../../skin.ts';
 
 const BACK = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z" /></svg>;
 const NEXT = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z" /></svg>;
@@ -50,8 +51,8 @@ export function MusicCard({
 
   if (!live.state) {
     return (
-      <section className="wall-card wall-music" data-wall-card="music" data-playing={view.kind === 'player' && view.state === 'playing' ? 'true' : 'false'} aria-label="Music">
-        <h2 className="wall-label">Music {view.kind === 'player' ? <em>{view.rooms} · {view.state === 'playing' ? 'Playing' : 'Paused'}</em> : null}</h2>
+      <section className="wall-card wall-music" data-wall-card="music" data-playing={view.kind === 'player' && view.state === 'playing' ? 'true' : 'false'} aria-label={word('music')}>
+        <h2 className="wall-label">{`${word('music')} `}{view.kind === 'player' ? <em>{view.rooms} · {view.state === 'playing' ? 'Playing' : 'Paused'}</em> : null}</h2>
         {view.kind === 'unknown' ? (
           <div className="wall-np wall-np-idle">
             <div className="wall-disc" aria-hidden="true" />
@@ -60,7 +61,7 @@ export function MusicCard({
         ) : view.kind === 'idle' ? (
           <div className="wall-np wall-np-idle">
             <div className="wall-disc" aria-hidden="true" />
-            <div><b>Nothing playing</b><span>Music on the house speakers shows here</span></div>
+            <div><b>Nothing playing</b><span>{`${word('music')} on the house speakers shows here`}</span></div>
           </div>
         ) : (
           <div className="wall-np">
@@ -101,8 +102,8 @@ export function MusicCard({
   const lost = !state.connected && !np;
   return (
     <>
-      <section className="wall-card wall-music" data-wall-card="music" data-music="live" data-playing={np?.state === 'playing' ? 'true' : 'false'} aria-label="Music">
-        <h2 className="wall-label">Music {np ? <em>{np.rooms} · {np.state === 'playing' ? 'Playing' : 'Paused'}</em> : null}</h2>
+      <section className="wall-card wall-music" data-wall-card="music" data-music="live" data-playing={np?.state === 'playing' ? 'true' : 'false'} aria-label={word('music')}>
+        <h2 className="wall-label">{`${word('music')} `}{np ? <em>{np.rooms} · {np.state === 'playing' ? 'Playing' : 'Paused'}</em> : null}</h2>
         {np ? (
           <div className="wall-np">
             <div className="wall-disc" aria-hidden="true" />
@@ -128,7 +129,7 @@ export function MusicCard({
             <div className="wall-disc" aria-hidden="true" />
             <div>
               <b>{lost ? 'Not sure what is playing' : 'Nothing playing'}</b>
-              <span>{lost ? 'The speakers are not answering' : state.lists.length ? `Tap a list to play it in ${where}` : 'Heart a playlist in Music to play it here'}</span>
+              <span>{lost ? 'The speakers are not answering' : state.lists.length ? `Tap a list to play it in ${where}` : `Heart a playlist in ${word('music')} to play it here`}</span>
             </div>
           </div>
         )}

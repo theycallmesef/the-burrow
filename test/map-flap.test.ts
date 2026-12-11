@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { setSkin } from '../client/src/skin.ts';
 import type { MapDevice, MapState } from '../client/src/api.ts';
 import {
   FloorPlan,
@@ -365,5 +366,22 @@ describe("Marauder's Map room flap", () => {
     expect(css).toMatch(
       /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*\.map-room-flap\s*\{[^}]*animation:\s*none/s,
     );
+  });
+});
+
+describe('the map masthead reads the skin', () => {
+  test('its title and presenters are the skin\'s words', () => {
+    const plain = renderToStaticMarkup(createElement(MapPresentation, { state, still: true, problem: '' }));
+    expect(plain).toContain('Messrs. Moony · Wormtail · Padfoot · Prongs');
+    expect(plain).toContain('>The Family Map</h1>');
+    try {
+      setSkin({ theFamilyMap: 'the house plan', mapPresenters: 'The Archivists' });
+      const themed = renderToStaticMarkup(createElement(MapPresentation, { state, still: true, problem: '' }));
+      expect(themed).toContain('The Archivists');
+      expect(themed).toContain('>The house plan</h1>');
+      expect(themed).not.toContain('Prongs');
+    } finally {
+      setSkin(null);
+    }
   });
 });

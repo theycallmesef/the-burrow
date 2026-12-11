@@ -53,6 +53,7 @@ When adding or removing a module, update this exact checklist:
 | `server/auth.ts` | Add `'<id>:keeper'` to `KEEPER_SCOPES` (hand-written by design so registering a module never silently opens an admin-by-proxy lane). If the module is family-only or parents-only, add `'<id>'` to `FAMILY_ONLY_MODULES` or `PARENTS_ONLY_MODULES`. |
 | `server/admin.ts` | Add a human-readable label for `'<id>:keeper'` in `scopeOptions`. |
 | `client/src/nav.ts` | Add the module's `href` (`/<id>`) to its group in `NAV_GROUPS` and map its icon in `NAV_ICON`. |
+| `shared/skin.ts` | Add a key for every user-facing name the module shows (its nav label in `NAV_KEYS`, its title in `TITLE_KEYS`, role and object words) to `DEFAULT_SKIN`. Screens read them through `word()` / `Word()` in `client/src/skin.ts`. |
 | `client/src/api.ts`, `client/src/App.tsx`, `client/src/screens/Home.tsx`, `client/src/screens/Panel.tsx` | Add TypeScript response types, the route screen in `client/src/App.tsx`, the home widget card in `client/src/screens/Home.tsx`, and (if shown on the kitchen wall) the wall place in `client/src/screens/Panel.tsx` / `client/src/wall/contract.ts` (`WALL_BLOCK_PLACES`). |
 | `server/restore-drill.ts` | If your module creates any intentionally transient or cache tables, list each one in `NOT_IN_THE_EXPORT` with a clear explanation. Every durable table **must** be exported in `module.exportContent()` and restored in `module.restore()`. |
 
@@ -110,6 +111,11 @@ Read these carefully before writing a single line of CSS or React in `client/src
 6. **Use `overflow-x: clip` (Not `hidden`) and `100dvh` (Not `100%`)**:
    - `overflow-x: hidden` turns an ancestor into a scroll container and silently breaks `position: sticky` headers. Use `overflow-x: clip`.
    - `min-height: 100%` cannot resolve against a `min-height` parent; use `100dvh`.
+7. **Names Come From the Skin, Never From Literals**:
+   - Every user-facing module, role, currency or screen name (the Owlery, the Keeper, Burrow Koin, spells, …) is a key in `shared/skin.ts`. Screens read it with `word('theOwlery')` or, at the start of a sentence, `Word('theOwlery')` from `client/src/skin.ts`. A value carries its own article, so a house look can rename it cleanly. The house name mid-sentence is `wordInSentence('houseName')` ("the Burrow"); the wordmark is `<Wordmark/>` in `client/src/ui.tsx`.
+   - Read a word at render time, never in a module-level constant: the skin arrives with `/api/session` and `/api/panel`, after modules load. Use a getter or a function.
+   - `bun run verify-custom` fails when a skin misses a key, when a client file writes a guarded name (`GUARDED_WORDS` in `shared/skin.ts`) as a string or JSX literal (JSX text is joined across elements), or when a module-level constant calls a skin lookup as the file loads.
+   - Server text a screen shows (Keeper's Desk activity lines, token scope labels) reads `readSkin()` in `server/seed.ts` at request time. Export files, logs and CLI messages keep their own words.
 
 ---
 

@@ -2,7 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DEFAULT_SKIN } from '../shared/skin.ts';
 import {
+  findLoadTimeSkinReads,
+  findSkinLiterals,
+  verifySkinLiterals,
+  verifySkins,
   verifyAgentsDoc,
   verifyClientCss,
   verifyCssFile,
@@ -150,5 +155,84 @@ describe('ISC-27, ISC-48, ISC-50 verify-custom customization & documentation val
     expect(security).toContain('BURROW_TRUST_PROXY=1');
     expect(security).toContain('127.0.0.1,::1');
     expect(security).toContain('0.0.0.0:7780');
+  });
+});
+
+describe('verify-custom guards the skin', () => {
+  test('passes on the repository: every skin is whole and no client file writes a guarded name', () => {
+    expect(verifySkins()).toEqual([]);
+    expect(verifySkinLiterals()).toEqual([]);
+  });
+
+  test('fails when a skin is missing a key', () => {
+    const { theOwlery: _dropped, ...partial } = DEFAULT_SKIN;
+    const issues = verifySkins({ default: DEFAULT_SKIN, broken: partial });
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.check).toBe('skin');
+    expect(issues[0]!.message).toContain('"broken"');
+    expect(issues[0]!.message).toContain('"theOwlery"');
+  });
+
+  test('fails when a client file writes a module or role name as a literal again', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'burrow-skin-literal-'));
+    try {
+      const file = join(dir, 'Screen.tsx');
+      writeFileSync(
+        file,
+        [
+          "export const help = `Ask the Keeper first`;",
+          "export function Screen() { return <h1>The Marauder&apos;s Map</h1>; }",
+        ].join('\n'),
+      );
+      const issues = verifySkinLiterals(dir, [file]);
+      expect(issues.map((i) => i.check)).toEqual(['skin', 'skin']);
+      expect(issues[0]!.message).toContain('"Keeper"');
+      expect(issues[1]!.message).toContain("\"Marauder's Map\"");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('catches a name split across JSX elements, and the module names and mid-sentence house name', () => {
+    const source = [
+      'export const mark = <p>The <b>Burrow</b></p>;',
+      "export const lost = 'That did not reach the Burrow.';",
+      "export const nav = ['Tasks', 'Groceries', 'The Calendar'];",
+      'export const house = `the Map · lights`;',
+    ].join('\n');
+    const names = findSkinLiterals('Fixture.tsx', source).map((hit) => hit.match(/"([^"]+)"/)![1]);
+    expect(names).toEqual(['Burrow', 'Burrow', 'Tasks', 'Groceries', 'Calendar', 'the Map']);
+  });
+
+  test('class names, routes, identifiers, imports and comments are not names a person reads', () => {
+    const source = [
+      "import { KeeperMap } from './KeeperMap.tsx';",
+      '// The Owlery is drawn here.',
+      "export const css = 'map-spells-strip owlery-card tasks-wall';",
+      "export const path = '/api/m/pensieve/faces';",
+      'export function generateIlluminatorSet() { return KeeperMap; }',
+      "export const help = <p className=\"pensieve-ring\">{'not a name'}</p>;",
+      "export const header = { 'X-Burrow-Wall-Session': '1' };",
+      "export const title = word('spells') + Word('cast');",
+    ].join('\n');
+    expect(findSkinLiterals('Fixture.tsx', source)).toEqual([]);
+  });
+
+  test('fails when a module-level constant reads the skin as the file loads (AGENTS.md §5 rule 7)', () => {
+    const source = [
+      "import { word } from './skin.ts';",
+      "export const TITLE = word('theOwlery');",
+      "export function ruleLine() { return `${word('houseName')} drafted these.`; }",
+      'export const RULE_LINE = ruleLine();',
+      "export const LABELS = { get owl() { return word('theOwlery'); } };",
+      "export const line = () => word('houseName');",
+      "export function Screen() { const t = word('theOwlery'); return t; }",
+      "export const HOUSE = wordBare('houseName');",
+    ].join('\n');
+    expect(findLoadTimeSkinReads('Fixture.ts', source)).toEqual([
+      '2: TITLE calls word() when the file loads',
+      '4: RULE_LINE calls ruleLine() when the file loads',
+      '8: HOUSE calls wordBare() when the file loads',
+    ]);
   });
 });

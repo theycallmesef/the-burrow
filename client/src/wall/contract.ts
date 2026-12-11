@@ -4,6 +4,7 @@
  * pat owns her presence. Every lane carries this file word for word.
  */
 import type { api, MapDevice } from '../api.ts';
+import { word } from '../skin.ts';
 
 export const WALL_W = 1920;
 export const WALL_H = 1080;
@@ -29,7 +30,7 @@ export const WALL_DOCK = [
   { id: 'day', label: 'THE DAY', sub: 'calendar · photos' },
   { id: 'family', label: 'FAMILY', sub: 'tasks · verses' },
   { id: 'pat', label: 'PAT', sub: 'say "Hey Pat" or tap' },
-  { id: 'house', label: 'THE HOUSE', sub: 'the Map · lights · spells' },
+  { id: 'house', label: 'THE HOUSE', get sub() { return `${word('theMapShort')} · lights · ${word('spells')}`; } },
 ] as const;
 
 /** Where each /api/panel block is shown: the home board, a door, or both (ISC-13). */

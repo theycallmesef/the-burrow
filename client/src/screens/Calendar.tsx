@@ -12,6 +12,7 @@ import { kept } from '../kept.ts';
 import { LONG_DATE, Masthead, plural, SHORT_DATE } from '../ui.tsx';
 import { lockBodyScroll } from '../App.tsx';
 import { Icon } from '../icons.tsx';
+import { word, Word } from '../skin.ts';
 
 /**
  * THE CALENDAR — the month.
@@ -264,7 +265,7 @@ export function calendarSync(input: {
 }): CalendarSync {
   const live = input.feeds.filter((feed) => feed.state !== 'not_connected');
   if (!input.reachable || live.length === 0) {
-    return { kind: 'none', text: "The Calendar isn't connected yet" };
+    return { kind: 'none', text: `${Word('theCalendar')} isn't connected yet` };
   }
   if (!input.synced_at) return { kind: 'never', text: 'never synced yet' };
   if (input.stale) {
@@ -278,7 +279,7 @@ export function calendarSync(input: {
 
 export function feedStateNote(feed: CalendarFeed): string | null {
   if (feed.state === 'paused') return 'paused';
-  if (feed.state === 'disconnected') return 'disconnected — the Keeper can reconnect it';
+  if (feed.state === 'disconnected') return `disconnected — ${word('theKeeper')} can reconnect it`;
   if (feed.state === 'not_connected') return 'not connected yet';
   if (feed.stale) return 'may be out of date';
   return null;
@@ -404,7 +405,7 @@ export function DayDetail({
     <section
       className="card cal-detail"
       role="group"
-      aria-label={`${LONG_DATE(noonUtc(day))} in The Calendar`}
+      aria-label={`${LONG_DATE(noonUtc(day))} in ${Word('theCalendar')}`}
       data-cal-detail={day}
     >
       <div className="cal-detail-head">
@@ -494,13 +495,13 @@ export function CalendarView({
 
   return (
     <main className="cal-page">
-      <Masthead title="The Calendar" sub={sync.text} />
+      <Masthead title={Word('theCalendar')} sub={sync.text} />
       <div className="cal-stack">
         <CalendarLegend feeds={feeds} />
 
         {sync.kind === 'none' ? (
           <p className="cal-quiet" role="status" data-cal-state="not-connected">
-            The Calendar isn&apos;t connected yet. Once the Keeper drops the Google
+            {Word('theCalendar')} isn&apos;t connected yet. Once {word('theKeeper')} drops the Google
             credentials in, the family and work months appear here on their own.
           </p>
         ) : null}
@@ -672,7 +673,7 @@ export function CalendarView({
 
         {keeper ? (
           <button className="cal-keeper-link" type="button" onClick={onKeeper}>
-            Open the Keeper&apos;s calendar desk
+            Open {word('theKeepersPossessive')} calendar desk
           </button>
         ) : null}
       </div>

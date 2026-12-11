@@ -4,6 +4,7 @@
  * header the UI gets and a token holder does not.
  */
 
+import type { Skin } from '../../shared/skin.ts';
 import { musicFailure, MusicRequestError } from './music-errors.ts';
 import { ANSWERED_AS_HEADER } from '../../shared/answered-as.ts';
 import {
@@ -114,6 +115,8 @@ export type SessionPayload = {
   /** The house season and this person's theme in it; signed in only (D-season). */
   season?: SeasonPayload;
   branding?: HouseBranding;
+  /** The resolved skin: every user-facing name (shared/skin.ts). */
+  skin?: Partial<Skin>;
   impersonating?: {
     as: { id: string; name: string; glyph: string };
     real: { id: string; name: string };
@@ -3711,6 +3714,8 @@ export const api = {
       /** The house season; the wall follows a parent's switch on its next read. */
       season?: SeasonPayload;
       branding?: HouseBranding;
+      /** The resolved skin: every user-facing name (shared/skin.ts). */
+      skin?: Partial<Skin>;
       blocks: {
         christmas?: ChristmasPanelBlock;
         scriptorium?: { people: PanelProgress[]; verse: { reference: string; text: string } | null };

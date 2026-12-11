@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { documentRetired, onRetired, takeDown, watchDocument } from './kept.ts';
 import { personActed } from './kept.ts';
+import { wordInSentence } from './skin.ts';
 import './app.css';
 import './map-batch.css';
 import './owlery-canvas.css';
@@ -55,7 +56,7 @@ function neutralScreen(reload: () => void): HTMLElement {
   screen.className = 'app';
   screen.setAttribute('role', 'status');
   const words = document.createElement('p');
-  words.textContent = 'Opening the Burrow again…';
+  words.textContent = `Opening ${wordInSentence('houseName')} again…`;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn';

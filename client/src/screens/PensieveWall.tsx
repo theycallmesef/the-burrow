@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PensievePanelBlock, PensieveSlide } from '../api.ts';
 import { namesLine, pensieveSrc, staleLine, statusLine } from '../pensieve.ts';
+import { word, Word } from '../skin.ts';
 import '../pensieve.css';
 
 /** One memory at a time; the next one after thirty seconds (wall mockup A). */
@@ -59,8 +60,8 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
   const stale = staleLine(block.status, block.asOf, now);
   if (line) {
     return (
-      <section className="pv-panel" aria-label="The Pensieve">
-        <p className="pv-eyebrow">The Pensieve · on this day</p>
+      <section className="pv-panel" aria-label={Word('thePensieve')}>
+        <p className="pv-eyebrow">{Word('thePensieve')} · {word('onThisDay')}</p>
         <p className="pv-wall-line" data-pensieve-status={block.status}>{line}</p>
       </section>
     );
@@ -81,7 +82,7 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
     />
   ));
   return (
-    <section className="pv-panel" aria-label="The Pensieve">
+    <section className="pv-panel" aria-label={Word('thePensieve')}>
       <div className="pv-one-row">
         {onOpen ? (
           <button
@@ -89,7 +90,7 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
             className="pv-one pv-open"
             data-pensieve-open=""
             disabled={!ready}
-            aria-label={`On this day, ${current.year}, ${current.ago}. Open the day's photos.`}
+            aria-label={`${Word('onThisDay')}, ${current.year}, ${current.ago}. Open the day's photos.`}
             onClick={() => onOpen(current.src)}
           >
             {photos}
@@ -97,7 +98,7 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
           </button>
         ) : <div className="pv-one">{photos}</div>}
         <div className="pv-capside" aria-live="off">
-          <p className="pv-eyebrow">The Pensieve · on this day</p>
+          <p className="pv-eyebrow">{Word('thePensieve')} · {word('onThisDay')}</p>
           <div className="pv-yr">{current.year}</div>
           <div className="pv-k">{current.ago}</div>
           <div className="pv-t">{who || 'The Family'}</div>

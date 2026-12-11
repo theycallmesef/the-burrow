@@ -576,8 +576,8 @@ describe('The Calendar leaves the rest of the Burrow alone', () => {
     expect(app).toContain("import './calendar.css';");
     expect(screen).toContain("go('/calendar/keeper')");
     // The family name lives in the masthead only.
-    expect(screen).toContain('title="The Calendar"');
-    expect(keeper).toContain('title="The Calendar"');
+    expect(screen).toContain("title={Word('theCalendar')}");
+    expect(keeper).toContain("title={Word('theCalendar')}");
     expect(css).toContain('.cal-page');
     for (const text of corpus) {
       expect(text).not.toMatch(/["'`]\/calender/i);

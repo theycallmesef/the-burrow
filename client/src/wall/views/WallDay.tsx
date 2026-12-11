@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, type GroceryPanelState, type OwleryPanelBlock } from '../../api.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
+import { word, Word } from '../../skin.ts';
 import { CalendarPanelSection } from '../../screens/CalendarToday.tsx';
 import { PensieveWallSection, usePensieveTurn, wallSlides } from '../../screens/PensieveWall.tsx';
 import { BreadPanelSection, GroceryPanelSection, QuillPanelRows, runPanelGroceryAdd } from '../../screens/Panel.tsx';
@@ -32,8 +33,8 @@ import { WallFit } from './WallFit.tsx';
 export function WallGroceries({ state, needs, problem }: { state: GroceryPanelState | null; needs: number | null; problem: string }) {
   const count = state?.needs ?? needs;
   return (
-    <section className="panel-groceries wall-groceries" aria-label="Groceries">
-      <p className="label">{count === null ? 'Groceries' : `Groceries · ${count} needed`}</p>
+    <section className="panel-groceries wall-groceries" aria-label={word('groceries')}>
+      <p className="label">{count === null ? word('groceries') : `${word('groceries')} · ${count} needed`}</p>
       <div className="stack">
         {state === null && !problem ? (
           <p className="meta">Looking at the grocery list…</p>
@@ -62,7 +63,7 @@ export function WallPost({ post }: { post: OwleryPanelBlock | null | undefined }
           {post.flights.map((flight, index) => (
             <div className="ow-panel-flight" key={`${flight.to}-${index}`}>
               <FlyingOwl />
-              <span>An owl is winging its way to {flight.to}…</span>
+              <span>{`${Word('anOwl')} is winging its way to `}{flight.to}…</span>
             </div>
           ))}
         </div>
@@ -76,13 +77,13 @@ export function WallPost({ post }: { post: OwleryPanelBlock | null | undefined }
                   is what the wall truly holds. A letter must have words, a drawing or a voice (owlery_letters'
                   CHECK), so one with neither words nor a drawing is a voice letter, and the wall says so. */}
               <LayeredLetter letter={{ ...broadcast, voice: null }} from={broadcast.sender} className="ow-bcast-letter" />
-              {broadcast.body_text === null && broadcast.ink === null ? <p className="ow-panel-voice">A voice letter: listen to it in the Owlery.</p> : null}
+              {broadcast.body_text === null && broadcast.ink === null ? <p className="ow-panel-voice">{`A voice ${word('letter')}: listen to it in `}{word('theOwlery')}.</p> : null}
               <div className="ow-postmark">By {broadcast.carried_by} · {postDay(broadcast.day)}</div>
             </article>
           ))}
         </div>
       ) : null}
-      <p className="ow-panel-quiet">Sealed letters stay sealed. The wall only ever knows that an owl flew.</p>
+      <p className="ow-panel-quiet">{`Sealed ${word('letters')} stay sealed. The wall only ever knows that ${word('anOwl')} flew.`}</p>
     </section>
   );
 }
@@ -200,7 +201,7 @@ function useWallGroceries() {
  */
 function UnsureCalendar({ card }: { card: TodayView }) {
   return (
-    <section className="cal-panel" aria-label="The Calendar">
+    <section className="cal-panel" aria-label={Word('theCalendar')}>
       <p className="label">Today</p>
       <span className="cal-empty cal-empty-ground">{card.empty}</span>
       {card.notices.map((line) => <span key={line} className="cal-sync cal-sync-ground" role="status">{line}</span>)}
@@ -263,10 +264,10 @@ export function WallDay({ panel, onMemories }: { panel: WallPanel; onMemories?: 
           : <p className="wall-pane-empty">The calendar is not on the wall today.</p>}
       </WallFit>
       <div className="wall-day-middle">
-        <WallFit className="wall-day-photos" label="The Pensieve">
+        <WallFit className="wall-day-photos" label={Word('thePensieve')}>
           {blocks.pensieve ? <PensieveWallSection block={blocks.pensieve} index={turn} now={now} onOpen={onMemories} />
             // A block for today with no photos says so in its own words; a block the wall does not hold (withheld, not read yet) is not that.
-            : <p className="wall-pane-empty">The Pensieve is not on the wall today.</p>}
+            : <p className="wall-pane-empty">{Word('thePensieve')} is not on the wall today.</p>}
         </WallFit>
         <WallFit className="wall-day-bread" label="Today's Bread">
           {blocks.devotions ? <BreadPanelSection bread={blocks.devotions} />

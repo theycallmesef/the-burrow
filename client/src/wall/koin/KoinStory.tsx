@@ -11,6 +11,7 @@
  * kit's `task/any` as the fallback) or the coin; a kit without it leaves the box
  * empty, never a glyph.
  */
+import { word } from '../../skin.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { TaskTransport } from '../../tasks-client.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
@@ -32,19 +33,19 @@ export function KoinStoryView({ story, today, page, onNewer, onOlder, kit = KIT 
         <h2 className="label">My purse <em>only mine</em></h2>
         <div className="koin-purse-head">
           <span className="koin-purse-coin" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={PURSE_PX} kit={kit} /></span>
-          <div>{owes ? <><span>You owe</span><b>{-story.balance}</b><span>Koin</span></> : <><b>{story.balance}</b><span>Koin to spend</span></>}</div>
+          <div>{owes ? <><span>You owe</span><b>{-story.balance}</b><span>{word('coin')}</span></> : <><b>{story.balance}</b><span>{word('coin')} to spend</span></>}</div>
         </div>
         {notice ? <p className="koin-notice" role="status">{notice}</p> : null}
         <div className="koin-week">
           <h3 className="label">This week <em>since Monday</em></h3>
           <p><span>Earned from tasks</span><b>{signed(story.week.earned)}</b></p>
           <p><span>Mom and Dad gave</span><b>{signed(story.week.given)}</b></p>
-          <p><span>Spent in the shop</span><b>{signed(story.week.spent)}</b></p>
+          <p><span>Spent in {word('theShop')}</span><b>{signed(story.week.spent)}</b></p>
           <p><span>Taken back</span><b>{signed(story.week.taken)}</b></p>
         </div>
       </section>
-      <section className="card" aria-label="My Koin story">
-        <h2 className="label">My Koin story <em>newest first · only you see this</em></h2>
+      <section className="card" aria-label={`My ${word('coin')} story`}>
+        <h2 className="label">My {word('coin')} story <em>newest first · only you see this</em></h2>
         {story.rows.length ? (
           <ul className="koin-rows">
             {days.map((group) => (
@@ -105,12 +106,12 @@ export function KoinStoryPage({ request, user, today }: { request: TaskTransport
     }).catch((error: unknown) => {
       if (!live) return;
       pendingRef.current = false;
-      setProblem(error instanceof Error ? error.message : 'My Koin did not answer.');
+      setProblem(error instanceof Error ? error.message : `My ${word('coin')} did not answer.`);
     });
     return () => { live = false; };
   }, [request, user, req]);
   const story = shown?.story ?? null;
-  if (!story || !shown) return <p role="status" className="tasks-message">{problem || 'Opening my Koin…'}</p>;
+  if (!story || !shown) return <p role="status" className="tasks-message">{problem || `Opening my ${word('coin')}…`}</p>;
   return (
     <>
       {problem ? <p role="alert" className="tasks-message">{problem}</p> : null}

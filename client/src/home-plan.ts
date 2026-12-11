@@ -15,6 +15,7 @@ import type {
   TellyState,
 } from './api.ts';
 import type { IconName } from './icons.tsx';
+import { word, Word } from './skin.ts';
 
 /**
  * THE DAY PLAN — what the home page says, worked out with no React in sight.
@@ -142,11 +143,11 @@ function lettersLine(widget: OwleryWidget | undefined): Line {
     pending: {
       key: 'letters',
       icon: 'letter',
-      title: one ? 'A letter is waiting for you' : `${widget.sealed} letters are waiting for you`,
-      meta: 'in the Owlery',
+      title: one ? `A ${word('letter')} is waiting for you` : `${widget.sealed} ${word('letters')} are waiting for you`,
+      meta: `in ${word('theOwlery')}`,
       href: '/owlery',
       slot: 'any',
-      cta: one ? 'Open your letter' : 'Open your letters',
+      cta: one ? `Open your ${word('letter')}` : `Open your ${word('letters')}`,
       letter: true,
     },
   };
@@ -163,7 +164,7 @@ function versesLine(widget: ScriptoriumWidget | AnkiWidget | StudyWidget | undef
   if (widget.mode === 'anki') return { pending: {
     key: 'verses', icon: 'orb', title: 'Your verses in Anki',
     meta: widget.due === null ? ('state' in widget.status && widget.status.state === 'switching' ? 'Moving to Anki' : 'Anki is not connected') : `${widget.due} waiting in Anki`,
-    href: '/remembrall', slot: 'any', cta: 'Open the Remembrall',
+    href: '/remembrall', slot: 'any', cta: `Open ${word('theRemembrall')}`,
   } };
   // A recitation keeps its own minutes, so it can have parts waiting after the
   // shared day is spent and the global count reads zero (Review.ts, 2026-11-12).
@@ -211,11 +212,11 @@ function studyLine(widget: StudyWidget): Line {
   const line: HomeItem = {
     key: 'verses',
     icon: 'orb',
-    title: 'Remembrall',
+    title: Word('remembrall'),
     meta: `${widget.waiting} waiting`,
     href: widget.href,
     slot: 'any',
-    cta: 'Open the Remembrall',
+    cta: `Open ${word('theRemembrall')}`,
     opens: true,
   };
   return widget.waiting > 0 ? { pending: line } : { done: line };
@@ -314,7 +315,7 @@ function keeperLines(
     out.push({
       key: 'keeper-grocery',
       icon: 'basket',
-      title: 'Groceries',
+      title: word('groceries'),
       meta: `${plural(grocery.needs, 'thing')} on the list, ready to order`,
       href: '/grocery',
       slot: 'any',
@@ -352,8 +353,8 @@ function keeperLines(
     out.push({
       key: 'keeper-wall',
       icon: 'door',
-      title: 'The kitchen wall',
-      meta: `${asksWaiting} ${asksWaiting === 1 ? 'ask' : 'asks'} waiting in the shop`,
+      title: word('navWall'),
+      meta: `${asksWaiting} ${asksWaiting === 1 ? 'ask' : 'asks'} waiting in ${word('theShop')}`,
       href: '/wall-settings/asks',
       slot: 'any',
       cta: 'Answer asks',

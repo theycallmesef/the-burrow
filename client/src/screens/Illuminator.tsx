@@ -10,6 +10,7 @@ import {
   type IlluminatorPassage,
 } from '../api.ts';
 import { Masthead, plural } from '../ui.tsx';
+import { Word } from '../skin.ts';
 
 type IlluminatorClient = Pick<
   typeof api,
@@ -204,7 +205,7 @@ export function Illuminator({
   return (
     <div className="il-page">
       <Masthead
-        title="The Illuminator"
+        title={Word('theIlluminator')}
         sub="Give it a passage. It sets the type; you approve the page."
       />
       <IlluminatorView
@@ -378,7 +379,7 @@ export function IlluminatorView({
             <p className="il-passage-note">
               {displayedPassage.existing ? (
                 <>
-                  This passage already lives in The Remembrall as{' '}
+                  {`This passage already lives in ${Word('theRemembrall')} as`}{' '}
                   <strong>
                     {displayedPassage.existing.reference ??
                       displayedPassage.canonical}

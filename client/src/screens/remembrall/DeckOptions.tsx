@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, call, type StudyOptions, type StudyOptionsChange, type StudyOptionsReply } from '../../api.ts';
 import { kept } from '../../kept.ts';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
+import { wordInSentence, wordBare } from '../../skin.ts';
 
 /**
  * Deck options (P8b): Anki's deck-options page with Anki's section and field names
@@ -120,7 +121,7 @@ export type DeckOptionsViewProps = {
   onSave: () => void;
 };
 
-const STATUS: Record<SaveState, string> = { clean: '', dirty: 'Not saved', sending: 'Saving', saved: 'Saved.', failed: 'Not saved: that did not reach the Burrow. Try again.' };
+const STATUS: Record<SaveState, string> = { clean: '', dirty: 'Not saved', sending: 'Saving', saved: 'Saved.', get failed() { return `Not saved: that did not reach ${wordInSentence('houseName')}. Try again.`; } };
 
 function Back({ go }: { go: (to: string) => void }) {
   const decks = REMEMBRALL_PATHS.decks();
@@ -216,7 +217,7 @@ export function DeckOptionsView(p: DeckOptionsViewProps) {
           {field('new_per_day', 'New cards/day')}
           {field('reviews_per_day', 'Maximum reviews/day')}
           <div className="do-people-head">
-            <p className="do-people-title">This person's new cards/day <span className="ak-tag">Burrow</span></p>
+            <p className="do-people-title">This person's new cards/day <span className="ak-tag">{wordBare('houseName')}</span></p>
             <p className="meta">A number here is for that person on {deck} only. Left blank, they get the deck's <b>{deckNew}</b>.</p>
           </div>
           {reply.people.map((person) => {

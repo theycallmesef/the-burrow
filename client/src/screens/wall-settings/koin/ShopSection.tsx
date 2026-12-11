@@ -9,6 +9,7 @@
  * its box draws the kit's `shop/<key>` (KitPicture, the file the wall draws too),
  * and stays empty when the kit holds no such picture. Nothing is preset. Taking a thing out keeps it, because a request names it.
  */
+import { word, Word } from '../../../skin.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { SHOP_PICTURES, shopPictureKey } from '../../../../../shared/koin-shop.ts';
@@ -33,7 +34,7 @@ export function ShopView({ shop, draft, saving, message, actions, kit = KIT }: {
     const price = priceCheck(draft.price), named = draft.name.trim().length > 0 && draft.name.trim().length <= 60, pictured = SHOP_PICTURES.some((p) => p.key === draft.picture);
     const set = (change: Partial<ShopDraft>) => actions.onDraft({ ...draft, ...change });
     return (
-      <section className="card koin-card" aria-label={draft.id ? `Change ${draft.name}` : 'A new thing for the shop'}>
+      <section className="card koin-card" aria-label={draft.id ? `Change ${draft.name}` : `A new thing for ${word('theShop')}`}>
         <label className="tasks-field">Name
           <input type="text" maxLength={60} value={draft.name} disabled={saving} onChange={(e) => { const name = e.currentTarget.value; set({ name }); }} />
         </label>
@@ -45,12 +46,12 @@ export function ShopView({ shop, draft, saving, message, actions, kit = KIT }: {
             </button>
           ))}
         </div>
-        <label className="tasks-field">Price in Koin
+        <label className="tasks-field">Price in {word('coin')}
           <input type="number" inputMode="numeric" min={1} max={10000} step={1} value={draft.price} disabled={saving} onChange={(e) => { const raw = e.currentTarget.value; set({ price: raw }); }} />
         </label>
         {!price.ok && draft.price !== '' ? <p className="koin-why">{price.why}</p> : null}
-        <button type="button" className="btn koin-send" disabled={saving || !price.ok || !named || !pictured} onClick={actions.onSave}>{draft.id ? 'Save' : 'Put it in the shop'}</button>
-        {draft.id ? <button type="button" className="btn btn-quiet koin-send" disabled={saving} onClick={actions.onTakeOut}>Take it out of the shop</button> : null}
+        <button type="button" className="btn koin-send" disabled={saving || !price.ok || !named || !pictured} onClick={actions.onSave}>{draft.id ? 'Save' : `Put it in ${word('theShop')}`}</button>
+        {draft.id ? <button type="button" className="btn btn-quiet koin-send" disabled={saving} onClick={actions.onTakeOut}>Take it out of {word('theShop')}</button> : null}
         <button type="button" className="btn btn-quiet" disabled={saving} onClick={actions.onClose}>Back to the price list</button>
         {message ? <p className="koin-message" role="status">{message}</p> : null}
       </section>
@@ -61,9 +62,9 @@ export function ShopView({ shop, draft, saving, message, actions, kit = KIT }: {
       <section className="card koin-card" aria-label="The price list">
         {shop.length ? shop.map((item) => (
           <button type="button" key={item.id} className="btn btn-quiet koin-shoprow" onClick={() => actions.onOpen({ id: item.id, name: item.name, picture: item.picture, price: String(item.price) })}>
-            <span className="koin-picture-box" data-picture={shopPictureKey(item.picture)} aria-hidden="true"><KitPicture place="shop" name={shopPictureKey(item.picture)} on="card" size={PICTURE_PX} kit={kit} /></span><b>{item.name}</b><span className="koin-shoprow-price">{item.price} Koin</span><span className="koin-shoprow-go">Change</span>
+            <span className="koin-picture-box" data-picture={shopPictureKey(item.picture)} aria-hidden="true"><KitPicture place="shop" name={shopPictureKey(item.picture)} on="card" size={PICTURE_PX} kit={kit} /></span><b>{item.name}</b><span className="koin-shoprow-price">{item.price} {word('coin')}</span><span className="koin-shoprow-go">Change</span>
           </button>
-        )) : <p className="koin-empty">The shop is empty. Add the first thing the kids can ask for.</p>}
+        )) : <p className="koin-empty">{Word('theShop')} is empty. Add the first thing the kids can ask for.</p>}
         <button type="button" className="btn koin-send" onClick={() => actions.onOpen({ id: null, name: '', picture: '', price: '' })}>Add a thing</button>
       </section>
       {message ? <p className="koin-message" role="status">{message}</p> : null}
@@ -97,15 +98,15 @@ export function ShopSection({ go }: WallSettingsSectionProps) {
       const price = priceCheck(draft.price);
       if (!price.ok) return;
       const fields = { name: draft.name.trim(), picture: draft.picture, price: price.price };
-      void run(() => (draft.id ? sendItem(draft.id, fields) : sendNewItem(fields)), `${fields.name} is in the shop at ${fields.price} Koin. The wall shows it now.`,
+      void run(() => (draft.id ? sendItem(draft.id, fields) : sendNewItem(fields)), `${fields.name} is in ${word('theShop')} at ${fields.price} ${word('coin')}. The wall shows it now.`,
         draft.id ? 'Tap Save again: it sets the same name, picture and price.' : 'Look at the price list first: if it is there, it was saved.', !draft.id);
     },
-    onTakeOut: () => { if (draft?.id) void run(() => sendTakeOut(draft.id!), `${draft.name} is out of the shop.`, 'Tap it again: taking it out twice is the same.'); },
+    onTakeOut: () => { if (draft?.id) void run(() => sendTakeOut(draft.id!), `${draft.name} is out of ${word('theShop')}.`, 'Tap it again: taking it out twice is the same.'); },
   };
   return (
-    <section className="koin-page" aria-label="The shop">
-      <KoinHead title="The shop" sub={family ? `${family.shop.length} ${family.shop.length === 1 ? 'thing' : 'things'} to ask for` : 'the price list the kids see'} go={go} />
-      {family ? <ShopView shop={family.shop} draft={draft} saving={saving} message={message} actions={actions} /> : <KoinWaiting problem={problem} message={message} opening="Opening the shop…" />}
+    <section className="koin-page" aria-label={Word('theShop')}>
+      <KoinHead title={Word('theShop')} sub={family ? `${family.shop.length} ${family.shop.length === 1 ? 'thing' : 'things'} to ask for` : 'the price list the kids see'} go={go} />
+      {family ? <ShopView shop={family.shop} draft={draft} saving={saving} message={message} actions={actions} /> : <KoinWaiting problem={problem} message={message} opening={`Opening ${word('theShop')}…`} />}
     </section>
   );
 }

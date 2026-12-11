@@ -42,6 +42,7 @@ import type { TimerFront } from '../timers/Timers.tsx';
 import { useFrontTimersRunning } from './timers-read.ts';
 import { LeadPhoto, type LeadEntry } from './LeadPhoto.tsx';
 import { Masthead } from './Masthead.tsx';
+import { word, Word, wordInSentence } from '../../skin.ts';
 import {
   aheadHeadline, calendarHeard, captionPeople, countWords, dayAhead, frontClock, frontDate, frontEdition, frontIssue,
   heardAt, leadCaption, leadHeadline,
@@ -247,7 +248,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
   const faces = lead ? captionPeople(lead.shown.slide, people) : [];
 
   return (
-    <div className="wall-front" data-front="layer" data-front-leaving={leaving ? 'true' : undefined} role="region" aria-label="The Daily Burrow">
+    <div className="wall-front" data-front="layer" data-front-leaving={leaving ? 'true' : undefined} role="region" aria-label={word('dailyTitle')}>
       <div className="wall-front-paper">
         <div className="wall-front-head">
           {weatherHeld ? (
@@ -314,9 +315,9 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
                 <div className="wall-front-kick">The day ahead</div>
                 {calendarHeld ? (
                   <Held
-                    head="The Calendar Has Not Called In"
+                    head={`${Word('theCalendar')} Has Not Called In`}
                     lines={[
-                      lost ? 'The wall has lost the house, so the day’s events are not printed.' : `The family calendar has not reached the Burrow${lastHeard ? ` since ${lastHeard}` : ' today'}.`,
+                      lost ? 'The wall has lost the house, so the day’s events are not printed.' : `The family calendar has not reached ${wordInSentence('houseName')}${lastHeard ? ` since ${lastHeard}` : ' today'}.`,
                       'Nothing older is printed in their place.',
                     ]}
                     when={lost ?? (lastHeard ? `Last heard from at ${lastHeard}` : null)}
@@ -391,7 +392,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
 
         <div className="wall-front-foot">
           <span>{lead ? 'Touch the photograph to open the album at this picture' : 'The family album has no Live Photos for today'}</span>
-          <span className="wall-front-mid">The Daily Burrow · Page one</span>
+          <span className="wall-front-mid">{`${word('dailyTitle')} · Page one`}</span>
           <span>Touch anywhere else for the board</span>
         </div>
       </div>

@@ -13,6 +13,7 @@ import {
 } from '../api.ts';
 import { CardFace } from '../CardFace.tsx';
 import { Masthead } from '../ui.tsx';
+import { word, wordInSentence } from '../skin.ts';
 
 const KINDS: { id: NoteKind; label: string; blurb: string }[] = [
   { id: 'basic', label: 'Basic', blurb: 'a question on the front, an answer on the back' },
@@ -47,7 +48,7 @@ export function illustrationFailureMessage(outcome: AiImageOutcome): string {
     case 'unavailable':
       return "The paints aren't out today.";
     case 'cap':
-      return "That's enough painting for today — the dial is on the Keeper's Desk.";
+      return `That's enough painting for today — the dial is on ${word('theKeepersDesk')}.`;
     case 'failed':
       return "The paint didn't take — try a different prompt.";
   }
@@ -530,7 +531,7 @@ function ImageGenerator({
           checked={houseStyle}
           onChange={(event) => setHouseStyle(event.target.checked)}
         />
-        <span>Use the Burrow house style</span>
+        <span>{`Use ${wordInSentence('houseName')} house style`}</span>
       </label>
 
       {phase === 'preview' && mediaId ? (

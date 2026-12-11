@@ -32,7 +32,8 @@ import { getMedia, storeMedia } from './media.ts';
 import { markSeen, perchFor } from './perch.ts';
 import { mayHearVoice } from './modules/owlery/index.ts';
 import { maySeeCardMedia } from './modules/scriptorium/index.ts';
-import { readBranding } from './seed.ts';
+import { readSkin } from './seed.ts';
+import { brandingOf, skinDelta, type HouseBranding, type Skin } from '../shared/skin.ts';
 import { hasUntrustedProxyHeader, inNets } from './lib/nets.ts';
 import { houseTimeZone } from './modules/calendar/time.ts';
 import { isDemoMode, isMapDemo, withRequestDemoMode } from './demo/index.ts';
@@ -116,6 +117,17 @@ export function documentViewer(db: DB, req: Request, path: string, today: Date):
 }
 
 const CLIENT_DIST = join(import.meta.dir, '..', 'client', 'dist');
+
+/** The skin as served: only the words that differ from the default, and no field at all when none do. */
+function servedSkin(skin: Skin): { skin?: Partial<Skin> } {
+  const delta = skinDelta(skin);
+  return Object.keys(delta).length ? { skin: delta } : {};
+}
+
+/** The branding words and the served skin, from one reading of the family config. */
+function brandedSkin(skin: Skin): { branding: HouseBranding; skin?: Partial<Skin> } {
+  return { branding: brandingOf(skin), ...servedSkin(skin) };
+}
 
 export function createApp(dbPath = defaultDbPath()): {
   db: DB;
@@ -338,6 +350,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
   if (path === '/api/session' && req.method === 'GET') {
     if (actor.kind !== 'user') return json({ user: null });
     const { id, name, glyph, role, slug } = actor.user;
+    const skin = readSkin();
     return json({
       user: {
         id, name, glyph, role, slug,
@@ -349,9 +362,9 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
         admin: isAdmin(actor),
         family: role !== 'guest',
         scopes: actor.scopes,
-      }),
+      }, skin),
       season: houseSeason(db, { userId: id, family: role !== 'guest', today: new Date() }),
-      branding: readBranding(),
+      ...brandedSkin(skin),
       ...(impersonating ? { impersonating } : {}),
     });
   }
@@ -376,7 +389,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     }
     // The wall belongs to the house, not a guest surface: it wears the house season.
     const season = houseSeason(db, { userId: null, family: true, today });
-    return json({ today: today.toISOString(), tz: houseTimeZone(), season, branding: readBranding(), blocks });
+    return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), blocks });
   }
 
   if (path.startsWith('/api/panel/m/')) {
@@ -489,6 +502,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
               scopes: actor.scopes,
             }
           : undefined,
+        readSkin(),
       ),
       widgets,
       ...(impersonating ? { impersonating } : {}),

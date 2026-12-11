@@ -11,6 +11,7 @@ import {
   type Progress,
 } from '../api.ts';
 import { Masthead } from '../ui.tsx';
+import { word, Word, wordBare } from '../skin.ts';
 import { back } from '../navigation.ts';
 import { familyLine, formatBirthday } from './Family.tsx';
 import { LayeredLetter, letterLayers, positionedTextReadingOrder, postDay, voiceLength } from './Owlery.tsx';
@@ -134,7 +135,7 @@ export function Profile({
         <div className="fc-ground-actions">
           <button className="fc-back" type="button" onClick={() => back('/family', go)}>← back to the family</button>
         </div>
-        <p className="fc-ground-note">Nobody by that name lives in The Burrow.</p>
+        <p className="fc-ground-note">{`Nobody by that name lives in ${word('houseName')}.`}</p>
       </main>
     );
   }
@@ -169,7 +170,7 @@ export function Profile({
             <div><dt>Birthday</dt><dd>{formatBirthday(person.birthday)}</dd></div>
             <div><dt>Joined</dt><dd>{formatJoined(person.created_at)}</dd></div>
           </dl>
-          {owl ? <p className="fc-owl-line">Their owl is {owl.name}</p> : null}
+          {owl ? <p className="fc-owl-line">{`Their ${word('owl')} is `}{owl.name}</p> : null}
         </section>
 
         <section className="card fc-profile-card" aria-labelledby="fc-memory">
@@ -188,7 +189,7 @@ export function Profile({
 
         {person.id !== me.id ? (
           <section className="card fc-profile-card" aria-labelledby="fc-letters">
-            <h2 id="fc-letters">Letters between you</h2>
+            <h2 id="fc-letters">{`${Word('letters')} between you`}</h2>
             {letters.length > 0 ? (
               <div className="fc-letters">
                 {letters.map(({ direction, letter }) => (
@@ -254,16 +255,19 @@ export function FamilyLetterPreview({ letter, from }: { letter: Letter | OutboxL
   );
 }
 
+/** This week's activity as the profile lists it, one line per kind of work done, in the skin's words. */
+export function weekLines(week: ActivityPerson['weeks'][number] | undefined): string[] {
+  if (!week) return [];
+  return [
+    week.reviews ? `${week.reviews} memory ${week.reviews === 1 ? 'card' : 'cards'} this week` : null,
+    week.letters ? `${week.letters} ${week.letters === 1 ? word('letter') : word('letters')} sent this week` : null,
+    week.map ? `${week.map} ${wordBare('theMapShort')} ${week.map === 1 ? 'change' : 'changes'} this week` : null,
+    week.other ? `${week.other} other ${wordBare('houseName')} ${week.other === 1 ? 'change' : 'changes'} this week` : null,
+  ].filter((line): line is string => line !== null);
+}
+
 export function ProfileActivity({ activity }: { activity: ActivityPerson }) {
-  const week = activity.weeks.at(-1);
-  const lines = week
-    ? [
-        week.reviews ? `${week.reviews} memory ${week.reviews === 1 ? 'card' : 'cards'} this week` : null,
-        week.letters ? `${week.letters} ${week.letters === 1 ? 'letter' : 'letters'} sent this week` : null,
-        week.map ? `${week.map} Map ${week.map === 1 ? 'change' : 'changes'} this week` : null,
-        week.other ? `${week.other} other Burrow ${week.other === 1 ? 'change' : 'changes'} this week` : null,
-      ].filter((line): line is string => line !== null)
-    : [];
+  const lines = weekLines(activity.weeks.at(-1));
 
   return (
     <section className="card fc-profile-card fc-activity" aria-labelledby="fc-activity">

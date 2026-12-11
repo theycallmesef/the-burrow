@@ -1,0 +1,286 @@
+/**
+ * The skin: every user-facing name The Burrow shows, as named keys.
+ *
+ * A screen never writes a module, role, currency or screen name as a literal.
+ * It asks the skin (`word(key)` in client/src/skin.ts), so a house look can
+ * rename the whole app without touching a screen. DEFAULT_SKIN holds today's
+ * exact words; with no look chosen, nothing a family sees changes.
+ *
+ * Only user-facing text lives here. Module ids, routes, table names, file and
+ * component names and GLOSSARY terms stay as they are.
+ *
+ * Grammar: a value carries its own article ("the Owlery"), so a look can drop
+ * or change it ("Comms"). Keys starting `the` are the inline form; a screen
+ * that needs it at the start of a sentence capitalises it (`Word(key)`).
+ *
+ * houseName, dailyTitle and coinName are the three branding words. The family
+ * config (data/family.json, data/family.local.json) and the BURROW_HOUSE_NAME,
+ * BURROW_DAILY_TITLE and BURROW_COIN_NAME env vars still win over the skin.
+ */
+export const DEFAULT_SKIN = {
+  // ── branding (family config and env override these) ──
+  houseName: 'The Burrow',
+  dailyTitle: 'The Daily Burrow',
+  coinName: 'Burrow Koin',
+
+  // ── the currency ──
+  /** The coin's short name, as in "12 Koin to spend". */
+  coin: 'Koin',
+  /** The place the coin is spent. */
+  theShop: 'the shop',
+
+  // ── roles ──
+  keeper: 'Keeper',
+  keepers: 'Keepers',
+  theKeeper: 'the Keeper',
+  /** Possessive, inline: "the Keeper's desk". */
+  theKeepersPossessive: "the Keeper's",
+  theKeepersDesk: "the Keeper's Desk",
+  /**
+   * A module's own parent desk, in a scope label: "Tasks · keeper's desk".
+   * Its own key, not derived from `keeper`: lower-casing would mangle a role
+   * word that is a proper noun. A look that renames `keeper` sets this too.
+   */
+  keepersDesk: "keeper's desk",
+
+  // ── modules ──
+  tasks: 'Tasks',
+  zoneMode: 'Zone mode',
+  /** Inline, mid-sentence: "Start zone mode". */
+  zoneModeInline: 'zone mode',
+  pensieve: 'Pensieve',
+  thePensieve: 'the Pensieve',
+  /** The photo memories' tag line, inline: "on this day". */
+  onThisDay: 'on this day',
+  owlery: 'Owlery',
+  theOwlery: 'the Owlery',
+  /** The Owlery's message, inline: "Send a letter". */
+  letter: 'letter',
+  letters: 'letters',
+  /** The bird that carries a letter, inline: "your owl". */
+  owl: 'owl',
+  owls: 'owls',
+  /** One owl with its own article, inline: "an owl flew" (a look's bird may take "a"). */
+  anOwl: 'an owl',
+  /** The family's notice nook in the portal header, inline. */
+  thePerch: 'the Perch',
+  theMap: "the Marauder's Map",
+  /** The map's short name, inline: "the Map · lights · spells". */
+  theMapShort: 'the Map',
+  /** The family map screen's title, inline. */
+  theFamilyMap: 'the Family Map',
+  /** Who presents the map, above its title. */
+  mapPresenters: 'Messrs. Moony · Wormtail · Padfoot · Prongs',
+  /** The verb for using a spell, inline: "tap to cast" (Word('cast') for "Cast Lumos"). */
+  cast: 'cast',
+  /** The act of a spell under way, inline: "casting…". */
+  casting: 'casting',
+  /** Where the spells are kept, inline: "6 in the book". */
+  book: 'book',
+  spell: 'spell',
+  spells: 'spells',
+  spellbook: 'spellbook',
+  candle: 'candle',
+  candles: 'candles',
+  remembrall: 'Remembrall',
+  theRemembrall: 'the Remembrall',
+  theIlluminator: 'the Illuminator',
+  theCalendar: 'the Calendar',
+  music: 'Music',
+  groceries: 'Groceries',
+
+  // ── navigation labels (served by the server's navigation()) ──
+  navHome: 'Home',
+  navCalendar: 'The Calendar',
+  navRemembrall: 'Remembrall',
+  navOwlery: 'The Owlery',
+  navMusic: 'Music',
+  navTasks: 'Tasks',
+  navGroceries: 'Groceries',
+  navPensieve: 'Pensieve',
+  navMap: "Marauder's Map",
+  navFamily: 'Family',
+  navWall: 'The kitchen wall',
+  navKeeper: 'Keeper',
+
+  // ── the phone dock's short labels ──
+  dockHome: 'Today',
+  dockRemembrall: 'Anki',
+  dockOwlery: 'Letters',
+} as const;
+
+export type SkinKey = keyof typeof DEFAULT_SKIN;
+
+/** The three branding words: the family config and env set them over any skin. */
+export type HouseBranding = Record<'houseName' | 'dailyTitle' | 'coinName', string>;
+export type Skin = Record<SkinKey, string>;
+
+/**
+ * Every skin the house can wear, by name. `default` is today's words; a look
+ * pack adds its own (a skin missing a key fails verify-custom, and falls back
+ * to the default word at run time).
+ */
+export const SKINS: Record<string, Partial<Record<string, unknown>>> = { default: DEFAULT_SKIN };
+
+export const SKIN_KEYS = Object.keys(DEFAULT_SKIN) as SkinKey[];
+
+/**
+ * The default-skin words that name a module or a role. `verify-custom` fails
+ * when one of these is written as a literal in client code (case-sensitive,
+ * whole word, JSX text joined across elements), so a screen can never bypass
+ * the skin for them again. Left out on purpose: "Music" (also the plain noun,
+ * "Music is playing") and "Zone mode" (the client quotes Pat's spoken line,
+ * which is a zone setting the family edits, not a skin word). Plain nouns that
+ * double as ids or ordinary things stay out as single words: "letter" and
+ * "owl" (guarded as Owlery phrases below), "candle" (a candle on the table),
+ * "book", "shop".
+ */
+export const GUARDED_WORDS = [
+  'Burrow',
+  'Koin',
+  'Keeper',
+  'Keepers',
+  'Pensieve',
+  'Owlery',
+  "Marauder's Map",
+  'The Map',
+  'the Map',
+  'Family Map',
+  'Prongs',
+  'Perch',
+  'Remembrall',
+  'Illuminator',
+  'Calendar',
+  'Groceries',
+  'Tasks',
+  'spells',
+  'Spells',
+  'candles',
+  'Candles',
+  'cast',
+  'Cast',
+  'casting',
+  // The Owlery's object words, as phrases: alone, "letter" is also the alphabet's
+  // ("first letters", "Delete the last letter") and "owl" an icon id.
+  'a letter',
+  'your letter',
+  'letters wait',
+  'letters flown',
+  'Sealed letters',
+  'Sent letters',
+  'an owl',
+  'An owl',
+  'your owl',
+  'owls',
+] as const;
+
+/** The navigation label key for each module id (and the shell's own doors). */
+export const NAV_KEYS: Record<string, SkinKey> = {
+  '/': 'navHome',
+  calendar: 'navCalendar',
+  scriptorium: 'navRemembrall',
+  owlery: 'navOwlery',
+  music: 'navMusic',
+  tasks: 'navTasks',
+  grocery: 'navGroceries',
+  pensieve: 'navPensieve',
+  map: 'navMap',
+  '/family': 'navFamily',
+  '/wall-settings': 'navWall',
+  '/admin': 'navKeeper',
+};
+
+/** The title key for each module id: the module's own name, as a heading shows it. */
+export const TITLE_KEYS: Record<string, SkinKey> = {
+  calendar: 'theCalendar',
+  scriptorium: 'theRemembrall',
+  owlery: 'theOwlery',
+  music: 'music',
+  tasks: 'tasks',
+  grocery: 'groceries',
+  pensieve: 'pensieve',
+  map: 'theMap',
+};
+
+/** A module's title in a skin ("The Owlery"); a module the skin has no key for keeps its own. */
+export function moduleTitle(id: string, fallback: string, skin: Skin): string {
+  const key = TITLE_KEYS[id];
+  return key ? capitalize(skin[key]) : fallback;
+}
+
+/** A name's last word: the short form of a coin name. */
+function lastWord(text: string): string {
+  return text.trim().split(/\s+/).pop()!;
+}
+
+/**
+ * A name as it reads mid-sentence: a leading "The" drops to "the"
+ * ("Opening the Burrow again"). A name without one is left as it is.
+ */
+export function inSentence(text: string): string {
+  return text.replace(/^The /, 'the ');
+}
+
+/** A name with no leading "The", as an adjective: "everyone's Burrow history". */
+export function bareName(text: string): string {
+  return text.replace(/^the /i, '');
+}
+
+/** A word's first letter in capitals, for the start of a sentence or a title. */
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * A whole skin from a partial one: every key the partial does not give (or
+ * gives as anything but a non-empty string) falls back to the default, and
+ * keys the skin does not know are dropped.
+ */
+export function completeSkin(partial?: Partial<Record<string, unknown>> | null, base: Skin = DEFAULT_SKIN): Skin {
+  const out = { ...base } as Skin;
+  if (!partial) return out;
+  for (const key of SKIN_KEYS) {
+    const value = partial[key];
+    if (typeof value === 'string' && value.trim()) out[key] = value;
+  }
+  return out;
+}
+
+/** The keys a skin is missing, in catalogue order. A complete skin answers []. */
+export function missingSkinKeys(skin: Partial<Record<string, unknown>>): SkinKey[] {
+  return SKIN_KEYS.filter((key) => typeof skin[key] !== 'string' || !(skin[key] as string).trim());
+}
+
+/**
+ * The skin a house is served: the look's skin, then the family's branding
+ * words on top (family config and env win over any skin).
+ */
+export function resolveSkin(
+  skin: Partial<Record<string, unknown>> | null | undefined,
+  branding?: Partial<HouseBranding>,
+): Skin {
+  const resolved = completeSkin(branding ?? null, completeSkin(skin));
+  // A family that renamed its coin sees the new name's last word as the short form
+  // ("Oak Hollow Acorns" → "12 Acorns"; "Burrow Koin" → "Koin"), unless the look names it.
+  if (branding?.coinName && resolved.coin === DEFAULT_SKIN.coin) resolved.coin = lastWord(branding.coinName);
+  return resolved;
+}
+
+/** The three branding words of a resolved skin, as the branding payload carries them. */
+export function brandingOf(skin: Skin): HouseBranding {
+  const { houseName, dailyTitle, coinName } = skin;
+  return { houseName, dailyTitle, coinName };
+}
+
+/**
+ * The words of a skin that differ from the default: what the server sends.
+ * Always measured against DEFAULT_SKIN, never against a look's own skin: the
+ * client completes the rest from DEFAULT_SKIN, so a delta against anything
+ * else would drop the look's words. A house on today's words sends nothing,
+ * so its payloads are unchanged.
+ */
+export function skinDelta(skin: Skin): Partial<Skin> {
+  const out: Partial<Skin> = {};
+  for (const key of SKIN_KEYS) if (skin[key] !== DEFAULT_SKIN[key]) out[key] = skin[key];
+  return out;
+}

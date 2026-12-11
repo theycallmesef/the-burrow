@@ -12,6 +12,7 @@
  */
 import type { ReactElement, Ref } from 'react';
 import type { MapDevice, MapRemote, MapRemoteCommand } from '../../api.ts';
+import { word } from '../../skin.ts';
 
 type PadCommand = Extract<MapRemoteCommand, 'up' | 'down' | 'left' | 'right' | 'select'>;
 
@@ -132,7 +133,7 @@ export function WallMapRemoteCard({
           {button('play_pause', 'Play or Pause', <><PlayPauseMark /><span>Play / Pause</span></>, 'wall-remote-word')}
         </div>
       </div>
-      {locked ? <p className="wall-remote-note" id={noteId}>A grown-up keeps this remote. Ask the Keeper to let the wall drive it.</p> : null}
+      {locked ? <p className="wall-remote-note" id={noteId}>A grown-up keeps this remote. Ask {word('theKeeper')} to let the wall drive it.</p> : null}
       {refusal ? <p className="wall-map-card-refusal" role="alert" data-wall-map-card-refusal="">{refusal}</p> : null}
       {closeButton}
     </section>

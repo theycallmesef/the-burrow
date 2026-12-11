@@ -37,6 +37,7 @@ import {
 } from './map-pins.ts';
 import { MapMusicModal } from './MapMusic.tsx';
 import { MapDinner } from './MapDinner.tsx';
+import { word, Word } from '../skin.ts';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
 import {
   MAP_HOUSE_BOX,
@@ -468,8 +469,8 @@ export function MapSpellsStrip({
   if (!spells.length) return null;
   const groups = groupMapSpells(spells, zones);
   return (
-    <section className="map-spells-strip" aria-label="House spells">
-      <p className="map-spells-title">Spells</p>
+    <section className="map-spells-strip" aria-label={`House ${word('spells')}`}>
+      <p className="map-spells-title">{Word('spells')}</p>
       {groups.map((group) => (
         <div
           key={group.id}
@@ -485,7 +486,7 @@ export function MapSpellsStrip({
                   key={spell.id}
                   type="button"
                   className="map-spell-button"
-                  aria-label={`Cast ${spell.display_name}`}
+                  aria-label={`${Word('cast')} ${spell.display_name}`}
                   aria-busy={busyEntityId === spell.entity_id}
                   disabled={busyEntityId !== null}
                   onClick={() => onCast(spell, verb)}
@@ -1639,7 +1640,7 @@ export function MapRemoteCard({
       </div>
       {locked ? (
         <p className="map-remote-note" id="map-remote-permission-note">
-          Ask the Keeper to let you drive the TV
+          Ask {word('theKeeper')} to let you drive the TV
         </p>
       ) : null}
       {problem ? <p className="map-remote-problem" role="alert">{problem}</p> : null}
@@ -1964,7 +1965,7 @@ export function MapPresentation({
   still = false,
   problem,
   titleId,
-  title = 'The Family Map',
+  title = Word('theFamilyMap'),
   renderLabelsAsHtml = false,
   assetSources,
   busyDevices = new Set<string>(),
@@ -2058,13 +2059,13 @@ export function MapPresentation({
     ].filter(Boolean).join(' ')}>
       <header className="map-masthead">
         <p className="map-presents">
-          Messrs. Moony · Wormtail · Padfoot · Prongs{' '}
+          {word('mapPresenters')}{' '}
           <br />
           present
         </p>
         <h1 id={titleId}>{title}</h1>
         <p className="map-subtitle">
-          being a true &amp; faithful survey of the house, its candles &amp; its comforts
+          being a true &amp; faithful survey of the house, its {word('candles')} &amp; its comforts
         </p>
         {stickerSpots?.masthead}
       </header>
@@ -2106,8 +2107,8 @@ export function MapPresentation({
         </div>
         {spellStrip}
         <div className="map-legend" aria-label="Map symbols">
-          <span><i className="map-legend-candle-lit" aria-hidden="true" />a candle burns</span>
-          <span><i className="map-legend-candle-sleeping" aria-hidden="true" />a candle sleeps</span>
+          <span><i className="map-legend-candle-lit" aria-hidden="true" />a {word('candle')} burns</span>
+          <span><i className="map-legend-candle-sleeping" aria-hidden="true" />a {word('candle')} sleeps</span>
           <span><i className="map-legend-eye" aria-hidden="true" />something watches</span>
           <span><i className="map-legend-gramophone" aria-hidden="true" />music lives here</span>
           <span><i className="map-legend-footprint" aria-hidden="true" />someone is about</span>
@@ -2256,7 +2257,7 @@ export function Map() {
               ? patchMapDeviceState(current, entityId, previousState)
               : current
           ));
-          setProblem(result.message || 'That candle would not answer.');
+          setProblem(result.message || `That ${word('candle')} would not answer.`);
         }
       } else {
         const confirmedEntity = result.entity;
@@ -2272,7 +2273,7 @@ export function Map() {
           ? patchMapDeviceState(current, entityId, previousState)
           : current
       ));
-      setProblem(error instanceof Error ? error.message : 'That candle would not answer.');
+      setProblem(error instanceof Error ? error.message : `That ${word('candle')} would not answer.`);
     } finally {
       await refreshAfterAction();
       if (mounted.current) markBusy(entityId, false);
@@ -2338,7 +2339,7 @@ export function Map() {
       await api.castMapSpell(spell.entity_id, verb);
     } catch (error) {
       setSpellProblem(
-        error instanceof Error ? error.message : 'That spell would not answer.',
+        error instanceof Error ? error.message : `That ${word('spell')} would not answer.`,
       );
     } finally {
       if (mounted.current) setBusySpell(null);

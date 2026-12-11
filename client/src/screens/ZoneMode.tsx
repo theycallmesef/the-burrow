@@ -1,3 +1,4 @@
+import { word } from '../skin.ts';
 import { useEffect, useRef, useState } from 'react';
 import { api, type Person, type TaskItem, type TasksToday, type ZoneModeView } from '../api.ts';
 import { Icon, Seal } from '../icons.tsx';
@@ -207,7 +208,7 @@ export function ZoneLockedHome({ me, lock, measure }: { me: Person; lock: ZoneLo
   return (
     <section className="home-sheet zm" aria-label="The house is locked" data-zone="locked" ref={measure}>
       <ZoneLockBlock lock={{ ...lock, open: [] }} />
-      <p className="zm-sub">{mine ? 'Finish your zones on your Tasks list to unlock them.' : 'Your zones are done. They unlock when every zone is done.'}</p>
+      <p className="zm-sub">{mine ? `Finish your zones on your ${word('tasks')} list to unlock them.` : 'Your zones are done. They unlock when every zone is done.'}</p>
     </section>
   );
 }
@@ -270,7 +271,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
       }
       else setProblem(answer.message);
     } catch (error) {
-      if (mounted.current) setProblem(error instanceof Error ? error.message : 'Zone mode did not answer.');
+      if (mounted.current) setProblem(error instanceof Error ? error.message : `${word('zoneMode')} did not answer.`);
     } finally {
       if (mounted.current) setBusy(false);
     }
@@ -290,7 +291,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
         <div className="zm-head">
           <span className="zm-broom" aria-hidden="true"><Icon name="broom" /></span>
           <div>
-            <h2 className="zm-title" id="zm-title">Zone mode</h2>
+            <h2 className="zm-title" id="zm-title">{word('zoneMode')}</h2>
             <p className="zm-sub">{minutes ?? 30} minutes. Pat calls it on every speaker, the lights turn zone blue, every screen counts down.</p>
           </div>
         </div>
@@ -298,7 +299,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
           doneIds={doneIds} onDone={girl => void run({ done: girl })} /> : null}
         {controls.includes('start') ? (
           <button className="home-cta zm-start" type="button" disabled={busy} onClick={() => press('start')}>
-            <Icon name="play" />{busy ? 'Starting…' : 'Start zone mode'}
+            <Icon name="play" />{busy ? 'Starting…' : `Start ${word('zoneModeInline')}`}
           </button>
         ) : null}
         {messages}
@@ -311,7 +312,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
   const confirm = ask ? zoneConfirm(ask, session.minutes) : null;
   return (
     <section className="home-sheet zm is-live" aria-labelledby="zm-title" data-zone="running" ref={measure}>
-      <h2 className="zm-live" id="zm-title"><span className="zm-dot" aria-hidden="true" />Zone mode is on · {session.part === 'morning' ? 'morning' : 'evening'}</h2>
+      <h2 className="zm-live" id="zm-title"><span className="zm-dot" aria-hidden="true" />{word('zoneMode')} is on · {session.part === 'morning' ? 'morning' : 'evening'}</h2>
       <div className="zm-clockrow">
         <p className="zm-clock" role="timer" aria-label={clockLabel(left)}>{zoneClockText(left)}</p>
         <div className="zm-clockmeta">
@@ -421,8 +422,8 @@ export function ZoneGirlView({ me, session, serverNow, today, problem = '', savi
   const doneCount = session.girls.filter(g => g.user_id === me.id ? finished || !!g.finished_at : !!g.finished_at).length;
   return (
     <div className="zg" data-zone="girl" data-no-page-motion="" ref={measure}>
-      <section className={`zg-banner${moment.lastCall ? ' is-lastcall' : ''}`} aria-label="Zone mode">
-        <p className="zg-live"><Icon name="broom" />Zone mode<Icon name="broom" className="i flip" /></p>
+      <section className={`zg-banner${moment.lastCall ? ' is-lastcall' : ''}`} aria-label={word('zoneMode')}>
+        <p className="zg-live"><Icon name="broom" />{word('zoneMode')}<Icon name="broom" className="i flip" /></p>
         <p className="zg-clock" role="timer" aria-label={clockLabel(left)}>{zoneClockText(left)}</p>
         <p className="zg-clock-l"><b>{moment.lastCall ? 'Last call' : 'minutes left'}</b> · ends <b>{zoneTime(session.ends_at, false)}</b></p>
         <ZoneTrack session={session} serverNow={serverNow} variant="zg" />

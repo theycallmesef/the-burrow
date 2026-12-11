@@ -7,6 +7,7 @@ import { deckListCounts } from './queue.ts';
 import { todayOf, type SchedClock } from './sched.ts';
 import { studySwitched } from './state.ts';
 import { actionsOn, answersOn, decksFor, getFinishedDay, recordFinishedDay } from './store.ts';
+import { readSkin } from '../../../seed.ts';
 
 /**
  * The daily Remembrall task (P9; ISC-72 to 77, 94, 111 to 113, 115, 130).
@@ -78,7 +79,7 @@ export function remembrallHabits({ db, userId, day, at }: DailyHabitsCtx): Provi
   return [
     {
       id: REMEMBRALL_HABIT_ID,
-      name: 'Remembrall',
+      name: readSkin().remembrall,
       picture: '📖',
       done: row !== null,
       streak: remembrallStreak(db, userId, today),

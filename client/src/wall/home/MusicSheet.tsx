@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, type WallMusicList, type WallMusicState } from '../../api.ts';
 import { useWallHold } from '../hold.ts';
 import { WALL_IDLE_MS } from '../views/auto-view.ts';
+import { word } from '../../skin.ts';
 import {
   WALL_MUSIC_LIST_PAGE, wallToggleRoom, wallVolumeStep, wallVolumeWords, type WallNowPlaying,
 } from './music-live.ts';
@@ -48,11 +49,11 @@ export function MusicSheet({
   const reachable = chosen.filter((id) => state.rooms.find((r) => r.id === id)?.playable);
   const join = nowPlaying ? reachable.filter((id) => !nowPlaying.members.includes(id)) : [];
   return (
-    <div className="wall-music-sheet" data-music="sheet" role="dialog" aria-modal="true" aria-label="Music rooms">
+    <div className="wall-music-sheet" data-music="sheet" role="dialog" aria-modal="true" aria-label={`${word('music')} rooms`}>
       <button type="button" className="wall-music-backdrop" data-no-press="" aria-label="Close music" onClick={onClose} />
       <div className="wall-music-sheet-card" onPointerDown={() => setTouched((n) => n + 1)}>
         <div className="wall-music-sheet-head">
-          <span className="wall-music-sheet-title">Music</span>
+          <span className="wall-music-sheet-title">{word('music')}</span>
           <button type="button" className="wall-music-button" data-music="close" onClick={onClose}>Done</button>
         </div>
         <div className="wall-music-sheet-body">
@@ -115,7 +116,7 @@ export function MusicSheet({
                   </li>
                 ))}
               </ul>
-            ) : <p className="wall-music-empty">Nothing hearted yet. Heart a playlist or album in Music and it shows here.</p>}
+            ) : <p className="wall-music-empty">{`Nothing hearted yet. Heart a playlist or album in ${word('music')} and it shows here.`}</p>}
             {pages > 1 ? (
               <div className="wall-music-pager">
                 <button type="button" className="wall-music-button" data-music="page-back" disabled={shownPage === 0} onClick={() => setPage(shownPage - 1)}>Back</button>

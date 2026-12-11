@@ -28,6 +28,7 @@ import { afterSave, edited, editedField, readSince, saveLanded, shown, shownFiel
 import { kept } from '../kept.ts';
 import { Masthead, plural } from '../ui.tsx';
 import { Icon } from '../icons.tsx';
+import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { GuidedSettings } from '../GuidedSettings.tsx';
 import { KeeperMapArea } from './KeeperMap.tsx';
 import { TasksKeeperArea } from './TasksKeeper.tsx';
@@ -57,10 +58,10 @@ export type GuestModuleOption = { id: string; label: string };
 
 const AREAS: { id: AdminView; label: string; note: string }[] = [
   { id: 'people', label: 'People & secrets', note: 'who lives here' },
-  { id: 'memory', label: 'The Remembrall', note: 'schedules & shelves' },
-  { id: 'map', label: 'The Map', note: 'rooms & live marks' },
-  { id: 'music', label: 'Music', note: 'home speakers' },
-  { id: 'tasks', label: 'Tasks', note: 'family lists and habits' },
+  { id: 'memory', get label() { return Word('theRemembrall'); }, note: 'schedules & shelves' },
+  { id: 'map', get label() { return Word('theMapShort'); }, note: 'rooms & live marks' },
+  { id: 'music', get label() { return word('music'); }, note: 'home speakers' },
+  { id: 'tasks', get label() { return word('tasks'); }, note: 'family lists and habits' },
   { id: 'stats', label: 'Family activity', note: 'counts & recent work' },
   { id: 'history', label: 'Sessions & the log', note: 'devices & changes' },
   { id: 'keys', label: 'Agent keys', note: 'careful access' },
@@ -165,7 +166,7 @@ export function bulkConfirmation(
     case 'forget-deck':
       return `Put the whole ${deckName ?? 'chosen'} deck back to new for ${person} — their review history stays.`;
     case 'forget-all':
-      return `Put every Remembrall card back to new for ${person} — their review history stays.`;
+      return `Put every ${word('remembrall')} card back to new for ${person} — their review history stays.`;
     case 'unsuspend-all':
       return `Return every put-away card to ${person}'s shelf — no schedule is otherwise changed.`;
     case 'clear-leeches':
@@ -308,14 +309,14 @@ export function RemembrallMoved() {
     <section className="ad-section" aria-labelledby="ad-memory-heading">
       <div className="ad-section-head">
         <div>
-          <p className="label">The Remembrall</p>
-          <h1 id="ad-memory-heading">Decks live in the Remembrall now</h1>
+          <p className="label">{Word('theRemembrall')}</p>
+          <h1 id="ad-memory-heading">{`Decks live in ${word('theRemembrall')} now`}</h1>
         </div>
       </div>
       <div className="card ad-card">
         <p>
-          Each deck's options, its verse order and one person's new cards a day are set from the
-          Remembrall's deck list. Stats shows how everyone is doing.
+          Each deck's options, its verse order and one person's new cards a day are set from
+          {` ${word('theRemembrall')}'s deck list.`} Stats shows how everyone is doing.
         </p>
         <p>
           <a className="cta quiet" href="/remembrall">Open the deck list</a>{' '}
@@ -346,11 +347,11 @@ export function Admin({ remembrall }: { remembrall?: Person['remembrall'] } = {}
 
   return (
     <main className="touch wide ad-page">
-      <Masthead title="The Keeper's Desk" sub="run the family without opening a shell" />
+      <Masthead title={Word('theKeepersDesk')} sub="run the family without opening a shell" />
       <p style={{ margin: '0 0 var(--sp-3)' }}>
         <a className="cta quiet" href="/wall-settings">The kitchen wall</a>
       </p>
-      <nav ref={areasRef} className="ad-areas" aria-label="Keeper's Desk areas">
+      <nav ref={areasRef} className="ad-areas" aria-label={`${wordBare('theKeepersDesk')} areas`}>
         {AREAS.map((area) => (
           <button
             className="ad-area"
@@ -484,8 +485,8 @@ function ActivityStatsArea() {
             <ul className="ad-activity-mix">
               <li><strong>{person.totals.reviews}</strong> memory cards</li>
               <li><strong>{Number(person.totals.minutes.toFixed(1))}</strong> study minutes</li>
-              <li><strong>{person.totals.letters}</strong> letters</li>
-              <li><strong>{person.totals.map}</strong> Map changes</li>
+              <li><strong>{person.totals.letters}</strong>{` ${word('letters')}`}</li>
+              <li><strong>{person.totals.map}</strong>{` ${wordBare('theMapShort')} changes`}</li>
               <li><strong>{person.totals.other}</strong> other changes</li>
             </ul>
           </article>
@@ -967,7 +968,7 @@ function PeopleArea() {
                 disabled={pending}
                 onClick={() => void seeBurrowAs(editingPerson)}
               >
-                See the Burrow as {editingPerson.name}
+                {`See ${wordInSentence('houseName')} as `}{editingPerson.name}
               </button>
             ) : null}
             {editingPerson.locked ? (
@@ -996,7 +997,7 @@ function PeopleArea() {
               <p className="label">{adding.role === 'guest' ? 'Add a guest' : 'Add a person'}</p>
               <h2>
                 {addConfirm
-                  ? `Bring ${adding.name || 'this person'} into The Burrow?`
+                  ? `Bring ${adding.name || 'this person'} into ${word('houseName')}?`
                   : adding.role === 'guest' ? 'A key for a guest' : 'A new family card'}
               </h2>
             </div>
@@ -1106,7 +1107,7 @@ export function PersonFields({
           <Field label="Role">
             <select value={value.role} onChange={(event) => onChange('role', event.currentTarget.value as PersonForm['role'])}>
               <option value="member">Member</option>
-              <option value="admin">Keeper</option>
+              <option value="admin">{word('keeper')}</option>
             </select>
           </Field>
           <Field label="Prayed for as">
@@ -1167,7 +1168,7 @@ function SecretPanel({
         <p className="label">Shown this once</p>
         <h2>{flow.name}'s new password — shown this once</h2>
         <output className="ad-secret">{flow.secret}</output>
-        <p className="meta">Once this panel closes, The Burrow cannot show it again.</p>
+        <p className="meta">{`Once this panel closes, ${word('houseName')} cannot show it again.`}</p>
         <button className="ad-button ad-button-primary btn" type="button" onClick={onDismiss}>
           I have it · dismiss
         </button>
@@ -1361,7 +1362,7 @@ function RemembrallArea() {
     <section className="ad-section" aria-labelledby="ad-memory-heading">
       <div className="ad-section-head">
         <div>
-          <p className="label">The Remembrall</p>
+          <p className="label">{Word('theRemembrall')}</p>
           <h1 id="ad-memory-heading">Everybody's shelf, one at a time</h1>
         </div>
       </div>
@@ -1824,7 +1825,7 @@ function IlluminatorAdminBlock() {
     <div className="card ad-card ad-dials ad-illuminator">
       <div className="ad-card-title">
         <div>
-          <p className="label">The Illuminator</p>
+          <p className="label">{Word('theIlluminator')}</p>
           <h2>Today&apos;s painting desk</h2>
         </div>
       </div>
@@ -1998,7 +1999,7 @@ function AgentKeysArea() {
       await api.adminRevokeToken(revoke.id);
       setRevoke(null);
       setTokens(await api.adminTokens());
-      setNotice('That key no longer opens The Burrow.');
+      setNotice(`That key no longer opens ${word('houseName')}.`);
     } catch (error) {
       setNotice(message(error));
     } finally {
@@ -2029,7 +2030,7 @@ function AgentKeysArea() {
         {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
         <aside className="card ad-card ad-reveal" role="status">
           <p className="label">Shown this once</p>
-          <h2>Copy it now — The Burrow keeps only its fingerprint</h2>
+          <h2>{`Copy it now — ${word('houseName')} keeps only its fingerprint`}</h2>
           <output className="ad-secret ad-token">{revealed}</output>
           <div className="ad-actions">
             <button className="ad-button ad-button-primary btn" type="button" onClick={copyToken}>Copy the key</button>
@@ -2232,5 +2233,5 @@ function deviceName(userAgent: string | null): string {
 }
 
 function message(error: unknown): string {
-  return error instanceof Error ? error.message : 'The Keeper\'s Desk did not answer.';
+  return error instanceof Error ? error.message : `${Word('theKeepersDesk')} did not answer.`;
 }

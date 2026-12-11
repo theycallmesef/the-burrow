@@ -7,6 +7,7 @@ import {
   type GroceryPanelState,
 } from '../api.ts';
 import { plural } from '../ui.tsx';
+import { word } from '../skin.ts';
 import { WallPage } from '../wall/WallPage.tsx';
 
 export function TellyPanelSection({ block }: { block: TellyPanelBlock | null }) {
@@ -119,8 +120,8 @@ export function GroceryPanelSection({
 }) {
   const needs = state?.needs ?? block?.needs ?? 0;
   return (
-    <section className={className ? `panel-groceries ${className}` : 'panel-groceries'} aria-label="Groceries">
-      <p className="label">Groceries · {needs} needed</p>
+    <section className={className ? `panel-groceries ${className}` : 'panel-groceries'} aria-label={word('groceries')}>
+      <p className="label">{`${word('groceries')} · `}{needs} needed</p>
       <div className="stack" style={{ marginTop: 20 }}>
         {state === null && !problem ? (
           <p className="meta">Looking at the grocery list…</p>

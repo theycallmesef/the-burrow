@@ -1,4 +1,5 @@
 import type { DB } from '../db.ts';
+import { DEFAULT_SKIN, NAV_KEYS, type Skin } from '../../shared/skin.ts';
 import type { BurrowModule } from '../module.ts';
 import { habitsFrom } from '../daily-habits.ts';
 import { scriptorium } from './scriptorium/index.ts';
@@ -45,7 +46,10 @@ export function allMigrations(mods: BurrowModule[] = MODULES) {
 export function navigation(
   mods: BurrowModule[] = MODULES,
   viewer?: { admin?: boolean; family?: boolean; scopes?: string[] },
+  skin: Skin = DEFAULT_SKIN,
 ) {
+  // Every label a person reads comes from the skin; a module the skin has no key for keeps its own.
+  const label = (key: string, fallback: string) => (NAV_KEYS[key] ? skin[NAV_KEYS[key]!] : fallback);
   const scopes = viewer?.scopes;
   const visibleModules = scopes
     ? mods.filter(
@@ -54,15 +58,15 @@ export function navigation(
       )
     : mods;
   return [
-    { label: 'Home', glyph: '🏠', href: '/', order: 10 },
-    ...visibleModules.filter(m => !m.parentsOnly || viewer?.admin === true).map((m) => m.nav),
+    { label: label('/', 'Home'), glyph: '🏠', href: '/', order: 10 },
+    ...visibleModules.filter(m => !m.parentsOnly || viewer?.admin === true).map((m) => ({ ...m.nav, label: label(m.id, m.nav.label) })),
     ...(viewer?.family === false
       ? []
-      : [{ label: 'Family', glyph: '🃏', href: '/family', order: 90 }]),
+      : [{ label: label('/family', 'Family'), glyph: '🃏', href: '/family', order: 90 }]),
     ...(viewer?.admin
       ? [
-          { label: 'The kitchen wall', glyph: '🖼', href: '/wall-settings', order: 79, adminOnly: true },
-          { label: 'Keeper', glyph: '🗝', href: '/admin', order: 95 },
+          { label: label('/wall-settings', 'The kitchen wall'), glyph: '🖼', href: '/wall-settings', order: 79, adminOnly: true },
+          { label: label('/admin', 'Keeper'), glyph: '🗝', href: '/admin', order: 95 },
         ]
       : []),
   ].sort((a, b) => a.order - b.order);

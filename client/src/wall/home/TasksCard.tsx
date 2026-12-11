@@ -1,3 +1,4 @@
+import { word } from '../../skin.ts';
 import type { CSSProperties } from 'react';
 import type { CalendarCountdown, TasksBoard } from '../../api.ts';
 import { taskRings, tasksPartLine } from './tasks.ts';
@@ -33,8 +34,8 @@ export function TasksCard({ board, onRing, countdowns, now, places = [] }: {
   const koin = places.includes('koin') && rows <= TASKS_WITH_KOIN.rows && Boolean(board?.lists.some((list) => list.koin));
   const countdown = places.includes('countdown');
   return (
-    <section className="wall-card wall-tasks" data-wall-card="tasks" data-rows={rows} data-koin={koin ? 'true' : undefined} aria-label="Tasks">
-      <h2 className="wall-label">Tasks {board ? <em>{tasksPartLine(board)}</em> : null}</h2>
+    <section className="wall-card wall-tasks" data-wall-card="tasks" data-rows={rows} data-koin={koin ? 'true' : undefined} aria-label={word('tasks')}>
+      <h2 className="wall-label">{word('tasks')} {board ? <em>{tasksPartLine(board)}</em> : null}</h2>
       {/* No board is not an empty board: the wall does not have today's (ISC-178), in FAMILY's words. */}
       {!board ? <p className="wall-tasks-none">No task lists are on the wall today</p> : rings.length === 0 ? <p className="wall-tasks-none">No task lists today</p> : (
         <div className="wall-girls">

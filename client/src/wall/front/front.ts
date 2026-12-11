@@ -28,6 +28,7 @@ import { pensieveSrc } from '../../pensieve.ts';
 import { HOUSE_TZ, houseDay } from '../home/header.ts';
 import { todayCard, type TodayRow } from '../home/today.ts';
 import { clipMayTry, clipWanted, refusedClips } from './clip.ts';
+import { word } from '../../skin.ts';
 
 /** Five quiet minutes bring the front page up (ISC-40). */
 export const FRONT_IDLE_MS = 5 * 60_000;
@@ -273,7 +274,7 @@ export function dayAhead(calendar: CalendarDayView | null | undefined, now: Date
 
 /** The day ahead's headline: "Three More Things Today". */
 export function aheadHeadline(count: number): string {
-  if (count === 0) return 'Nothing More on the Calendar Today';
+  if (count === 0) return `Nothing More on ${word('theCalendar')} Today`;
   return count === 1 ? 'One More Thing Today' : `${title(countWords(count))} More Things Today`;
 }
 

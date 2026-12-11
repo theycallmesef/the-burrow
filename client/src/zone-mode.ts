@@ -7,6 +7,7 @@
  * from the view alone. Nothing here talks to the network or the DOM, so every
  * rule below is tested directly (test/zone-mode-client.test.ts).
  */
+import { word } from './skin.ts';
 import type { ZoneModeView } from './api.ts';
 import type { TaskItem } from './api.ts';
 import { houseTimeZone } from './wall/home/header.ts';
@@ -249,7 +250,7 @@ export function zoneAsks(action: ZoneAction): boolean {
 
 export function zoneConfirm(action: 'stop' | 'restart', minutes: number) {
   return action === 'stop'
-    ? { question: 'Stop zone mode for everyone?', detail: 'Pat says “Zone mode is off” and the lights go back to normal. Checked zones stay checked.', yes: 'Yes, stop it' }
+    ? { question: `Stop ${word('zoneModeInline')} for everyone?`, detail: 'Pat says “Zone mode is off” and the lights go back to normal. Checked zones stay checked.', yes: 'Yes, stop it' }
     : { question: `Restart the ${minutes} minutes from now?`, detail: 'Pat announces the start again. Checked zones stay checked.', yes: 'Yes, restart' };
 }
 
@@ -258,8 +259,8 @@ export function zoneDoneLine(action: ZoneAction, view: ZoneModeView): string {
   const voice = view.session?.house.voice === 'ok';
   if (action === 'extend') return voice ? 'Five more minutes. Pat told the house.' : 'Five more minutes.';
   if (action === 'restart') return view.session ? `Restarted: a fresh ${view.session.minutes} minutes. Checked zones stayed checked.` : 'Restarted. Checked zones stayed checked.';
-  if (action === 'stop') return 'Zone mode is off. Checked zones stay checked.';
-  return voice ? 'Zone mode is on. Pat told the house.' : 'Zone mode is on.';
+  if (action === 'stop') return `${word('zoneMode')} is off. Checked zones stay checked.`;
+  return voice ? `${word('zoneMode')} is on. Pat told the house.` : `${word('zoneMode')} is on.`;
 }
 
 /**
@@ -340,21 +341,21 @@ export function zoneEnding(last: ZoneLast) {
   const at = zoneTime(last.ended_at);
   if (last.outcome === 'swept') return {
     title: 'Every zone is done!',
-    line: `Zone mode is over · swept at ${at}`,
+    line: `${word('zoneMode')} is over · swept at ${at}`,
     sub: `${finished} of ${of} kids finished${early >= 1 ? ` · ${early} minute${early === 1 ? '' : 's'} early` : ''}`,
     head: `Swept at ${zoneTime(last.ended_at, false)}`,
     more: 'every zone done',
   };
   if (last.outcome === 'buzzer') return {
     title: 'Time!',
-    line: `Zone mode is over · the buzzer went at ${at}`,
+    line: `${word('zoneMode')} is over · the buzzer went at ${at}`,
     sub: `${finished} of ${of} kids finished`,
     head: `Time ran out at ${zoneTime(last.ended_at, false)}`,
     more: `${finished} of ${of} finished`,
   };
   return {
-    title: 'Zone mode is off',
-    line: `Zone mode stopped at ${at}`,
+    title: `${word('zoneMode')} is off`,
+    line: `${word('zoneMode')} stopped at ${at}`,
     sub: `${finished} of ${of} kids finished`,
     head: `Stopped at ${zoneTime(last.ended_at, false)}`,
     more: last.ended_by_name ? `by ${last.ended_by_name}` : `${finished} of ${of} finished`,

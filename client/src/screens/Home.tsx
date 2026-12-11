@@ -1,3 +1,5 @@
+import { word } from '../skin.ts';
+import { Wordmark } from '../ui.tsx';
 import { useEffect, useState } from 'react';
 import {
   api,
@@ -68,7 +70,7 @@ export function Home({ me, go }: Props) {
   return (
     <div className={`home${young ? ' home-young' : ''}`} data-home-young={young ? 'true' : 'false'}>
       <div className="home-top touch-only">
-        <p className="home-wordmark">The <b>Burrow</b></p>
+        <p className="home-wordmark"><Wordmark name={word('houseName')} emphasis="bold" /></p>
       </div>
 
       <header className="home-greet">
@@ -89,7 +91,7 @@ export function Home({ me, go }: Props) {
             <HomeKeepers items={plan.keepers} go={go} />
           </div>
           <div className="home-right">
-            {widgets.tasks ? <TasksTodayCard key={me.id} initial={widgets.tasks} phoneTitle="Tasks" hideZones={zoneCountdown} /> : null}
+            {widgets.tasks ? <TasksTodayCard key={me.id} initial={widgets.tasks} phoneTitle={word('tasks')} hideZones={zoneCountdown} /> : null}
             {widgets.music ? (
               <MusicHomeCard initial={widgets.music} go={go} measure={(el) => recordFootprint('today.music', el)} />
             ) : withheld.has('widgets.music') ? (
@@ -251,7 +253,7 @@ export function HomeKeepers({ items, go }: { items: HomeItem[]; go: (href: strin
       aria-labelledby="home-keepers"
       ref={(el) => recordFootprint('today.keepers', el)}
     >
-      <SectionHead id="home-keepers" title="For the Keepers" />
+      <SectionHead id="home-keepers" title={`For the ${word('keepers')}`} />
       <ul className="home-sheet home-rows">
         {items.map((item) => <HomeRow key={item.key} item={item} go={go} end="chev" />)}
       </ul>

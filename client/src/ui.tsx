@@ -1,3 +1,4 @@
+import { word } from './skin.ts';
 import type { ReactNode } from 'react';
 
 /** The four printed corner ornaments. Chrome only — never on a work surface. */
@@ -19,15 +20,27 @@ export function Corners() {
   );
 }
 
+/**
+ * The house name as a wordmark, its last word set apart: "The <b>Burrow</b>".
+ * Built from the skin's word, so a renamed house wears the same mark.
+ */
+export function Wordmark({ name, emphasis }: { name: string; emphasis: 'bold' | 'drop' }) {
+  const cut = name.lastIndexOf(' ');
+  const lead = name.slice(0, cut + 1);
+  const last = name.slice(cut + 1);
+  return (
+    <>
+      {lead}
+      {emphasis === 'bold' ? <b>{last}</b> : <span className="drop">{last}</span>}
+    </>
+  );
+}
+
 export function Masthead({ title, sub, small }: { title?: ReactNode; sub?: string; small?: boolean }) {
   return (
     <div className="masthead">
       <p className="wordmark" style={small ? { fontSize: 15 } : undefined}>
-        {title ?? (
-          <>
-            The <span className="drop">Burrow</span>
-          </>
-        )}
+        {title ?? <Wordmark name={word('houseName')} emphasis="drop" />}
       </p>
       {sub ? <p className="subline">{sub}</p> : null}
       <div className="rule" />

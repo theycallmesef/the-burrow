@@ -1,4 +1,5 @@
 import type { PensieveItem, PensieveLibrary, PensieveStatus, PensieveWidget } from './api.ts';
+import { word, Word } from './skin.ts';
 
 /**
  * PENSIEVE — the words the three surfaces share (run ISA burrow-pensieve, F5).
@@ -65,7 +66,7 @@ export function formatAsOf(iso: string | null | undefined, now: Date = new Date(
  * the "as of" beside them, from `staleLine`.
  */
 export function statusLine(status: PensieveStatus, hasPhotos: boolean): string | null {
-  if (status === 'not_connected') return 'The Pensieve is not connected to the house photo server yet.';
+  if (status === 'not_connected') return `${Word('thePensieve')} is not connected to the house photo server yet.`;
   if (status === 'offline' && !hasPhotos) return 'The house photo server is not answering right now.';
   if (!hasPhotos) return 'No photos from this day yet.';
   return null;
@@ -187,7 +188,7 @@ export function pensieveHomeRow(widget: PensieveWidget, now: Date = new Date()):
   const who = namesLine(lead.item.people);
   return {
     kind: 'photos',
-    title: `On this day · ${lead.year}, ${lead.ago}${who ? ` · ${who}` : ''}`,
+    title: `${Word('onThisDay')} · ${lead.year}, ${lead.ago}${who ? ` · ${who}` : ''}`,
     strip: strip.map((entry) => ({ year: entry.year, ago: entry.ago, thumb: entry.item.thumb })),
     more: Math.max(0, widget.total - strip.length),
     meta: `${yearsOfThisDay(dayYears.length, monthDayOf(lead.item.takenAt))}${span}${stale ? ` · ${stale}` : ''}`,

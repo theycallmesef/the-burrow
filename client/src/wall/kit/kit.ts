@@ -15,6 +15,7 @@
  * by its bytes with nothing outside the Burrow in it, and every kit address in
  * the client names an entry. While both are empty the sweep says so and passes.
  */
+import { word } from '../../skin.ts';
 
 /** Where the kit is served from: client/public/wall/kit/ in the build. */
 export const KIT_ROOT = '/wall/kit';
@@ -43,10 +44,10 @@ export type KitEntry = {
  */
 export const KIT: Readonly<Record<KitPlace, readonly KitEntry[]>> = {
   root: [
-    { key: 'koin', label: 'Burrow Koin: a gold coin with a K', ground: true },
-    { key: 'koin-small', label: 'Burrow Koin, small: a gold coin with a K', ground: true },
+    { key: 'koin', get label() { return `${word('coinName')}: a gold coin with a K`; }, ground: true },
+    { key: 'koin-small', get label() { return `${word('coinName')}, small: a gold coin with a K`; }, ground: true },
     { key: 'family', label: 'The whole family: eight figures under the moon', ground: false },
-    { key: 'masthead', label: 'The Daily Burrow, the front page title', ground: false },
+    { key: 'masthead', get label() { return `${word('dailyTitle')}, the front page title`; }, ground: false },
   ],
   task: [
     { key: 'bed', label: 'Make the bed: a bed with a moon on the headboard', ground: true },

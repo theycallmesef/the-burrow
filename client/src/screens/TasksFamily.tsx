@@ -1,3 +1,4 @@
+import { word } from '../skin.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, isRefusal, type TasksFamilyPayload } from '../api.ts';
 import { TASK_PART_LABEL, taskDayLabel, type TaskTransport } from '../tasks-client.ts';
@@ -68,10 +69,10 @@ export function TasksFamily({ go, request = api.tasksRequest }: { go: (href: str
   }, [load]);
   return <div className="tasks-page tasks-family-page">
     {/* The desk keeps its head (Tasks / Family lists · the day); the phone's shorter pair keeps its subline on one line. One is visible at each width (phone pass 2026-11-01). */}
-    <div className="desk-only"><DeskMasthead heading="Family lists" title="Tasks" sub={family ? `Family lists · ${familyDayLine(family)}` : 'Family lists'}/></div>
+    <div className="desk-only"><DeskMasthead heading="Family lists" title={word('tasks')} sub={family ? `Family lists · ${familyDayLine(family)}` : 'Family lists'}/></div>
     <div className="touch-only"><DeskMasthead heading="Family lists" title="Family lists" sub={family ? familyDayLine(family) : undefined}/></div>
     <div className="tasks-family-content" inert={!!editing}>
-      <button className="btn tasks-ground-button tasks-back" onClick={() => back('/tasks', go)}>‹ Back to Tasks</button>
+      <button className="btn tasks-ground-button tasks-back" onClick={() => back('/tasks', go)}>‹ Back to {word('tasks')}</button>
       {problem ? <p className="tasks-message" role="alert">{problem}</p> : null}
       {family ? <TasksFamilyView family={family} go={go} onEdit={(person,taskId,row)=>{opener.current={row,header:row.closest('article')?.querySelector<HTMLElement>('.tasks-family-person')??null,taskId};setEditing({person,taskId});}}/> : problem ? null : <p role="status">Opening the family lists…</p>}
     </div>

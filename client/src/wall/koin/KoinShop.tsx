@@ -13,6 +13,7 @@
  * coin, and a prize's `shop/<key>` (the kit's `shop/any` for a key it does not
  * hold); a kit without it leaves the box empty, never a glyph.
  */
+import { word, Word } from '../../skin.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { TaskTransport } from '../../tasks-client.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
@@ -44,7 +45,7 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
         <h2 className="label">My purse <em>only mine</em></h2>
         <div className="koin-purse-head">
           <span className="koin-purse-coin" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={PURSE_PX} kit={kit} /></span>
-          <div>{owes ? <><span>You owe</span><b>{-shop.balance}</b><span>Koin</span></> : <><b>{shop.balance}</b><span>Koin to spend</span></>}</div>
+          <div>{owes ? <><span>You owe</span><b>{-shop.balance}</b><span>{word('coin')}</span></> : <><b>{shop.balance}</b><span>{word('coin')} to spend</span></>}</div>
         </div>
         {held ? <p className="koin-held">{held} set aside, waiting</p> : null}
         <h3 className="label koin-waiting-label">Waiting <em>up to {shop.most_waiting} at once</em></h3>
@@ -58,10 +59,10 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
             {shop.answered.slice(0, 2).map((a) => <li key={a.seq}><b>{a.item_name}</b><span>{answerWords(a).title}</span></li>)}
           </ul>
         ) : null}
-        <p className="koin-quiet koin-foot">Mom or Dad answer on their phone. If they say no, your Koin come back to you.</p>
+        <p className="koin-quiet koin-foot">Mom or Dad answer on their phone. If they say no, your {word('coin')} come back to you.</p>
       </section>
-      <section className="card" aria-label="The shop">
-        <h2 className="label">The shop <em>stocked by Mom and Dad</em></h2>
+      <section className="card" aria-label={Word('theShop')}>
+        <h2 className="label">{Word('theShop')} <em>stocked by Mom and Dad</em></h2>
         {line ? <p className="koin-line" role="status">{line}</p> : null}
         {shop.items.length ? (
           <ul className="koin-items">
@@ -79,10 +80,10 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
               </li>
             ))}
           </ul>
-        ) : <p className="koin-quiet">The shop is empty for now. Mom and Dad fill it on their phones.</p>}
+        ) : <p className="koin-quiet">{Word('theShop')} is empty for now. Mom and Dad fill it on their phones.</p>}
         {!canAsk ? <p className="koin-quiet">Ask with your own PIN.</p> : null}
         {pages > 1 ? (
-          <nav className="koin-pages" aria-label="Pages of the shop">
+          <nav className="koin-pages" aria-label={`Pages of ${word('theShop')}`}>
             <button type="button" className="btn btn-quiet" disabled={shown === 0} onClick={() => onPage(shown - 1)}>Back a page</button>
             <span>Page {shown + 1} of {pages}</span>
             <button type="button" className="btn btn-quiet" disabled={shown >= pages - 1} onClick={() => onPage(shown + 1)}>More things</button>
@@ -115,7 +116,7 @@ export function KoinShopPage({ request, user, parent }: { request: TaskTransport
   useEffect(() => {
     live.current = true;
     request<WallShop>('/koin/shop').then((read) => { if (live.current) { show(read); setProblem(''); } })
-      .catch((error: unknown) => { if (live.current) setProblem(error instanceof Error ? error.message : 'The shop did not answer.'); });
+      .catch((error: unknown) => { if (live.current) setProblem(error instanceof Error ? error.message : `${Word('theShop')} did not answer.`); });
     return () => { live.current = false; };
   }, [request, user]);
   const ask = async (id: string) => {
@@ -141,7 +142,7 @@ export function KoinShopPage({ request, user, parent }: { request: TaskTransport
       if (live.current) setAsking(null);
     }
   };
-  if (!shop) return <p role="status" className="tasks-message">{problem || 'Opening the shop…'}</p>;
+  if (!shop) return <p role="status" className="tasks-message">{problem || `Opening ${word('theShop')}…`}</p>;
   return <KoinShopView shop={shop} page={page} line={line} sheet={sheet} asking={asking} canAsk={!parent}
     onAsk={(id) => void ask(id)} onPage={setPage} onSheet={() => { if (sheet) markAnswerShown(user, sheet.seq); setSheet(unseenAnswer(shop.answered, [...shownAnswers(user), ...(sheet ? [sheet.seq] : [])])); }} />;
 }

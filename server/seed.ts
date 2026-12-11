@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { openDb, defaultDbPath, type DB } from './db.ts';
 import { allMigrations } from './modules/index.ts';
@@ -10,6 +10,7 @@ import {
   upsertNote,
 } from './modules/scriptorium/index.ts';
 import { did, now, slugify } from './lib/ids.ts';
+import { brandingOf, DEFAULT_SKIN, resolveSkin, type HouseBranding, type Skin } from '../shared/skin.ts';
 import { setSecret } from './auth.ts';
 import { seedTasks } from './modules/tasks/seed.ts';
 
@@ -80,20 +81,21 @@ export type FamilyConfig = {
   shop: [string, number][];
 };
 
-export type HouseBranding = {
-  houseName: string;
-  dailyTitle: string;
-  coinName: string;
-};
+export type { HouseBranding } from '../shared/skin.ts';
+
+/** A branding word as the family config gives it: trimmed, or '' when it is unset or not text. */
+function configWord(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
 
 export function readFamilyConfig(configPath = resolveFamilyConfigPath()): FamilyConfig {
   const raw = JSON.parse(readFileSync(configPath, 'utf8')) as Partial<FamilyConfig> & {
     members?: (Partial<SeedUser> & { role?: RawFamilyRole; pronoun?: string | null })[];
   };
   return {
-    houseName: typeof raw.houseName === 'string' && raw.houseName.trim() ? raw.houseName.trim() : 'The Burrow',
-    dailyTitle: typeof raw.dailyTitle === 'string' && raw.dailyTitle.trim() ? raw.dailyTitle.trim() : 'The Daily Burrow',
-    coinName: typeof raw.coinName === 'string' && raw.coinName.trim() ? raw.coinName.trim() : 'Burrow Koin',
+    houseName: configWord(raw.houseName) || DEFAULT_SKIN.houseName,
+    dailyTitle: configWord(raw.dailyTitle) || DEFAULT_SKIN.dailyTitle,
+    coinName: configWord(raw.coinName) || DEFAULT_SKIN.coinName,
     members: (raw.members ?? []).map((m, idx) => {
       const pronoun = normalizePronoun(m.pronoun);
       return {
@@ -119,13 +121,41 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
 }
 
 export function readBranding(configPath?: string): HouseBranding {
-  const cfg = readFamilyConfig(configPath);
-  return {
-    houseName: process.env.BURROW_HOUSE_NAME?.trim() || cfg.houseName,
-    dailyTitle: process.env.BURROW_DAILY_TITLE?.trim() || cfg.dailyTitle,
-    coinName: process.env.BURROW_COIN_NAME?.trim() || cfg.coinName,
-  };
+  return brandingOf(readSkin(configPath));
 }
+
+/** Each branding word and the env var that sets it over the family config. */
+const BRANDING_ENV = [
+  ['houseName', 'BURROW_HOUSE_NAME'],
+  ['dailyTitle', 'BURROW_DAILY_TITLE'],
+  ['coinName', 'BURROW_COIN_NAME'],
+] as const;
+
+/**
+ * The branding words the family config or the env actually set. A word left
+ * unset is absent, so the skin's own word shows instead.
+ */
+export function brandingOverrides(configPath = resolveFamilyConfigPath()): Partial<HouseBranding> {
+  const raw = JSON.parse(readFileSync(configPath, 'utf8')) as Partial<Record<keyof HouseBranding, unknown>>;
+  const out: Partial<HouseBranding> = {};
+  for (const [field, env] of BRANDING_ENV) {
+    const fromEnv = process.env[env]?.trim();
+    const fromConfig = configWord(raw[field]);
+    if (fromEnv || fromConfig) out[field] = fromEnv || fromConfig;
+  }
+  return out;
+}
+
+/** The resolved skin the client is served: the default skin under the family's branding words. */
+export function readSkin(configPath = resolveFamilyConfigPath()): Readonly<Skin> {
+  // Read on every session, panel, home and habit request: parse the file again only when it
+  // or a branding env var changed, so an edit still shows without a restart.
+  const key = [configPath, statSync(configPath).mtimeMs, ...BRANDING_ENV.map(([, env]) => process.env[env] ?? '')].join('\u0000');
+  if (skinCache?.key !== key) skinCache = { key, skin: Object.freeze(resolveSkin(null, brandingOverrides(configPath))) };
+  return skinCache.skin;
+}
+
+let skinCache: { key: string; skin: Readonly<Skin> } | null = null;
 
 export function initialCredentialsPath(dbPath = defaultDbPath()): string {
   return join(dirname(dbPath), 'initial-credentials.txt');

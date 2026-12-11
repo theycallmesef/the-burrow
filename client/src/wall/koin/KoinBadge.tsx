@@ -11,6 +11,7 @@
  * The coin is the kit's painted `koin` (KitPicture), `koin-small` for the 22 px
  * coins that fall; a kit without it leaves each box empty, never a glyph.
  */
+import { word } from '../../skin.ts';
 import { useEffect, useState } from 'react';
 import type { TasksKoinBoard } from '../../api.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
@@ -44,7 +45,7 @@ export function KoinBadgeView({ koin, name, arriving = null, kit = KIT }: KoinBa
       {arriving ? (
         <span className="wall-koin-arrive" key={arriving.seq} aria-hidden="true">
           {drop}{drop}{drop}
-          <span className="wall-koin-plus">+{arriving.amount}<small>Koin</small></span>
+          <span className="wall-koin-plus">+{arriving.amount}<small>{word('coin')}</small></span>
         </span>
       ) : null}
     </span>

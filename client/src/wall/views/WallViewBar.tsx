@@ -7,11 +7,12 @@
  */
 import type { ReactNode } from 'react';
 import type { WallDoor } from '../contract.ts';
+import { word } from '../../skin.ts';
 
 export const WALL_VIEW_TITLE: Record<WallDoor, { title: string; sub: string }> = {
   day: { title: 'THE DAY', sub: 'calendar · photos · the house list' },
   family: { title: 'FAMILY', sub: 'tasks · verses' },
-  house: { title: 'THE HOUSE', sub: 'the Map · lights · spells' },
+  house: { title: 'THE HOUSE', get sub() { return `${word('theMapShort')} · lights · ${word('spells')}`; } },
 };
 
 export function WallDoorIcon({ door }: { door: WallDoor | 'home' }) {

@@ -14,7 +14,10 @@
  *   4. AGENTS.md references existing file paths (including
  *      client/src/screens/Home.tsx and client/src/screens/Panel.tsx) and valid
  *      SQLite table names from the repository schema.
- *   5. TypeScript type-check (`bunx tsc --noEmit`).
+ *   5. The skin (shared/skin.ts): every skin defines every key, and no
+ *      client file writes a module or role name (GUARDED_WORDS) as a literal
+ *      in a string or JSX text instead of reading it from the skin.
+ *   6. TypeScript type-check (`bunx tsc --noEmit`).
  *
  * Flags:
  *   --media-clean           Verify no forbidden private paths exist and no file
@@ -33,11 +36,14 @@ import { extname, join, relative, resolve } from 'node:path';
 import { ROOMS } from '../server/modules/map/rooms.ts';
 import { MAP_PLAN } from '../server/modules/map/plan.ts';
 import { normalizeFamilyRole } from '../server/seed.ts';
+import ts from 'typescript';
+import { GUARDED_WORDS, missingSkinKeys, SKINS } from '../shared/skin.ts';
+import * as skinLookups from '../client/src/skin.ts';
 
 const REPO_ROOT = resolve(import.meta.dir, '..');
 
 export interface VerifyIssue {
-  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'tsc';
+  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'skin' | 'tsc';
   message: string;
 }
 
@@ -478,6 +484,215 @@ export function verifyAgentsDoc(
   return issues;
 }
 
+/** Every skin names every key: a missing one is caught here, before a screen shows the default by accident. */
+export function verifySkins(skins: Record<string, Partial<Record<string, unknown>>> = SKINS): VerifyIssue[] {
+  const issues: VerifyIssue[] = [];
+  for (const [name, skin] of Object.entries(skins)) {
+    for (const key of missingSkinKeys(skin)) {
+      issues.push({ check: 'skin', message: `Skin "${name}" is missing key "${key}" (shared/skin.ts)` });
+    }
+  }
+  return issues;
+}
+
+type GuardPattern = readonly [name: string, pattern: RegExp];
+
+/**
+ * Each word as a whole-word, case-sensitive pattern: `Keeper` matches "the
+ * Keeper", never `KeeperMap`. A word joined to an identifier, class name,
+ * route or header by `-`, `_`, `/` or a leading `.` (`map-spell-button`,
+ * `/api/perch`, `X-Burrow-Wall-Session`) is code, not a word a person reads.
+ */
+function guardPatterns(words: readonly string[]): GuardPattern[] {
+  return words.map((w) => [w, new RegExp(`(?<![A-Za-z_\\-/.])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z_\\-/])`)] as const);
+}
+
+const GUARDED_PATTERNS = guardPatterns(GUARDED_WORDS);
+
+/** JSX text keeps its entities and line breaks; read it the way a person does. */
+function asRead(text: string): string {
+  return text
+    .replace(/&apos;|&#39;|&rsquo;|’/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ');
+}
+
+/** The guarded names a piece of text holds. */
+function guardHits(text: string, patterns: readonly GuardPattern[]): string[] {
+  const read = asRead(text);
+  return patterns.filter(([, pattern]) => pattern.test(read)).map(([name]) => name);
+}
+
+/** A skin key handed to a lookup (`word('spells')`): a key, not a word a person reads. */
+function isSkinKey(node: ts.Node): boolean {
+  const call = node.parent;
+  return ts.isCallExpression(call) && ts.isIdentifier(call.expression) && SKIN_READERS.includes(call.expression.text);
+}
+
+/** The text a person reads in one node: a string (never an import path), a template piece or JSX text. */
+function userTextOf(node: ts.Node): string | null {
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+    const parent = node.parent;
+    const specifier = ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent) || ts.isExternalModuleReference(parent);
+    return specifier || isSkinKey(node) ? null : node.text;
+  }
+  if (ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node)) return node.text;
+  return null;
+}
+
+/**
+ * JSX text as a person reads it across elements: "The <b>Burrow</b>" reads
+ * "The Burrow". Nested elements join in; an expression breaks the run.
+ */
+function jsxRunText(node: ts.JsxElement | ts.JsxFragment): string {
+  return node.children
+    .map((c) => (ts.isJsxText(c) ? c.text : ts.isJsxElement(c) || ts.isJsxFragment(c) ? jsxRunText(c) : '\u0000'))
+    .join('');
+}
+
+/** The names an element's joined text holds that none of its own pieces holds alone (those are reported where they sit). */
+function jsxRunHits(node: ts.JsxElement | ts.JsxFragment, patterns: readonly GuardPattern[]): string[] {
+  const pieces = node.children.flatMap((c) =>
+    ts.isJsxText(c) ? [c.text] : ts.isJsxElement(c) || ts.isJsxFragment(c) ? [jsxRunText(c)] : [],
+  );
+  const alone = new Set(pieces.flatMap((piece) => guardHits(piece, patterns)));
+  return guardHits(jsxRunText(node), patterns).filter((name) => !alone.has(name));
+}
+
+/**
+ * The module and role names a client file writes as literals: every string,
+ * template piece and JSX text (joined across elements) that holds a
+ * GUARDED_WORDS name, whole word and case-sensitive. Class names
+ * (`map-spells`), routes and identifiers (`KeeperMap`) never match. Comments
+ * are not text a person reads.
+ */
+export function findSkinLiterals(
+  filePath: string,
+  source = readFileSync(filePath, 'utf8'),
+  words: readonly string[] = GUARDED_WORDS,
+): string[] {
+  const patterns = words === GUARDED_WORDS ? GUARDED_PATTERNS : guardPatterns(words);
+  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, scriptKindOf(filePath));
+  const hits: string[] = [];
+  const report = (node: ts.Node, name: string, text: string) => {
+    const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+    hits.push(`${line + 1}: "${name}" in ${JSON.stringify(asRead(text).trim().slice(0, 80))}`);
+  };
+  const visit = (node: ts.Node): void => {
+    const text = userTextOf(node);
+    if (text) for (const name of guardHits(text, patterns)) report(node, name, text);
+    if (ts.isJsxElement(node) || ts.isJsxFragment(node)) {
+      for (const name of jsxRunHits(node, patterns)) report(node, name, jsxRunText(node));
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return hits;
+}
+
+function scriptKindOf(filePath: string): ts.ScriptKind {
+  return filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+}
+
+/**
+ * The skin lookups: every function client/src/skin.ts exports but setSkin.
+ * Read from the module itself, so a new lookup is guarded the day it lands.
+ */
+const SKIN_READERS: readonly string[] = Object.entries(skinLookups)
+  .filter(([name, value]) => typeof value === 'function' && name !== 'setSkin')
+  .map(([name]) => name);
+
+/**
+ * The calls in a node that run when it runs: a nested function's calls wait
+ * for that function, unless `intoFunctions` asks for every call it can make.
+ */
+function callsNow(node: ts.Node, names: ReadonlySet<string>, { intoFunctions = false } = {}): string[] {
+  const found: string[] = [];
+  const visit = (n: ts.Node): void => {
+    if (n !== node && !intoFunctions && ts.isFunctionLike(n)) return;
+    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && names.has(n.expression.text)) found.push(n.expression.text);
+    ts.forEachChild(n, visit);
+  };
+  visit(node);
+  return found;
+}
+
+/** A top-level function's body, by name: `function f() {}` or `const f = () => …`. */
+function topLevelFunctions(sf: ts.SourceFile): Map<string, ts.Node> {
+  const out = new Map<string, ts.Node>();
+  for (const st of sf.statements) {
+    if (ts.isFunctionDeclaration(st) && st.name && st.body) out.set(st.name.text, st.body);
+    if (ts.isVariableStatement(st)) {
+      for (const d of st.declarationList.declarations) {
+        if (ts.isIdentifier(d.name) && d.initializer && (ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer))) {
+          out.set(d.name.text, d.initializer.body);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/** The skin lookups, plus every same-file top-level function that calls one, however deep. */
+function skinReadingFunctions(sf: ts.SourceFile): Set<string> {
+  const readers = new Set(SKIN_READERS);
+  const fns = topLevelFunctions(sf);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const [name, body] of fns) {
+      if (readers.has(name) || !callsNow(body, readers, { intoFunctions: true }).length) continue;
+      readers.add(name);
+      grew = true;
+    }
+  }
+  return readers;
+}
+
+/**
+ * Module-level constants that read the skin when the file loads (AGENTS.md §5
+ * rule 7): the skin arrives with /api/session and /api/panel, after modules
+ * load, so such a constant keeps the default word for good. A call to a
+ * same-file function that reads the skin counts too (`const LINE = line()`).
+ */
+export function findLoadTimeSkinReads(filePath: string, source = readFileSync(filePath, 'utf8')): string[] {
+  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, scriptKindOf(filePath));
+  const readers = skinReadingFunctions(sf);
+  const hits: string[] = [];
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st)) continue;
+    for (const d of st.declarationList.declarations) {
+      if (!d.initializer || ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer)) continue;
+      for (const name of new Set(callsNow(d.initializer, readers))) {
+        const { line } = sf.getLineAndCharacterOfPosition(d.getStart(sf));
+        hits.push(`${line + 1}: ${d.name.getText(sf)} calls ${name}() when the file loads`);
+      }
+    }
+  }
+  return hits;
+}
+
+/** No client file writes a module or role name as a literal: it reads the skin (client/src/skin.ts). */
+export function verifySkinLiterals(rootDir = REPO_ROOT, files?: string[]): VerifyIssue[] {
+  const targets = files ?? walkFiles(join(rootDir, 'client', 'src')).filter((f) => /\.tsx?$/.test(f) && !/\.d\.ts$/.test(f));
+  const issues: VerifyIssue[] = [];
+  for (const file of targets) {
+    for (const hit of findSkinLiterals(file)) {
+      issues.push({
+        check: 'skin',
+        message: `${relative(rootDir, file)}:${hit} is a literal module or role name; read it from the skin (word() in client/src/skin.ts)`,
+      });
+    }
+    for (const hit of findLoadTimeSkinReads(file)) {
+      issues.push({
+        check: 'skin',
+        message: `${relative(rootDir, file)}:${hit}; read the word at render time, in a function or getter (AGENTS.md §5 rule 7)`,
+      });
+    }
+  }
+  return issues;
+}
+
 export function verifyTypecheck(rootDir = REPO_ROOT): VerifyIssue[] {
   const res = Bun.spawnSync(['bunx', '--bun', 'tsc', '--noEmit'], {
     cwd: rootDir,
@@ -533,6 +748,8 @@ if (import.meta.main) {
     issues.push(...verifyMapRooms(opts.checkRoomIds, REPO_ROOT));
     issues.push(...verifyClientCss(opts.checkCssFiles, REPO_ROOT));
     issues.push(...verifyAgentsDoc(REPO_ROOT));
+    issues.push(...verifySkins());
+    issues.push(...verifySkinLiterals(REPO_ROOT));
     if (opts.mediaClean) {
       issues.push(...verifyMediaClean(REPO_ROOT));
     }
@@ -549,5 +766,5 @@ if (import.meta.main) {
     process.exit(1);
   }
 
-  console.log('verify-custom PASSED: family.json, Map rooms/SVGs, client CSS tokens, AGENTS.md, and checks clean.');
+  console.log('verify-custom PASSED: family.json, Map rooms/SVGs, client CSS tokens, AGENTS.md, skins, and checks clean.');
 }
