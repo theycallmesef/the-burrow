@@ -1,3 +1,4 @@
+import { word } from '../skin.ts';
 import { api, type Person, type TasksToday } from '../api.ts';
 import { DeskMasthead } from '../desk-head.tsx';
 import { TasksListView } from './TaskList.tsx';
@@ -17,7 +18,7 @@ export function TasksTodayCard({initial,deskHead=false,phoneTitle,hideZones=null
 }
 export function Tasks({me,go}:{me:Person;go:(href:string)=>void}) {
   return <div className="tasks-page">
-    <DeskMasthead heading="Yours today" title="Tasks" sub="Yours today"/>
+    <DeskMasthead heading="Yours today" title={word('tasks')} sub="Yours today"/>
     {me.role==='admin'?<nav className="tasks-bar"><button className="btn btn-quiet" onClick={()=>go('/tasks/family')}>Family lists</button></nav>:null}
     <TasksTodayCard key={me.id} deskHead/>
   </div>;

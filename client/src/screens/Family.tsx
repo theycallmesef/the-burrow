@@ -13,6 +13,7 @@ import {
 } from '../api.ts';
 import { kept } from '../kept.ts';
 import { Masthead } from '../ui.tsx';
+import { Word } from '../skin.ts';
 import { owlCornerCopy } from './Owlery.tsx';
 
 const ORDINAL = ['the first', 'the second', 'the third', 'the fourth', 'the fifth', 'the littlest'];
@@ -34,10 +35,10 @@ export function familySendState(
 ): FamilySendState {
   if (personId === meId) return { kind: 'none' };
   if (state.kind === 'loading') {
-    return { kind: 'disabled', label: 'The Owlery is opening…' };
+    return { kind: 'disabled', label: `${Word('theOwlery')} is opening…` };
   }
   if (state.kind === 'failed') {
-    return { kind: 'disabled', label: 'The Owlery could not open — try again soon' };
+    return { kind: 'disabled', label: `${Word('theOwlery')} could not open — try again soon` };
   }
   if (state.mailbox.owl && state.mailbox.owl_away) {
     return {

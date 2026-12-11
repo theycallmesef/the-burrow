@@ -4,6 +4,7 @@ import {
   type CalendarFeed,
   type CalendarPill,
 } from '../api.ts';
+import { Word } from '../skin.ts';
 import '../calendar-today.css';
 
 /**
@@ -146,7 +147,7 @@ export function CalendarDayBody({
   if (!calendarIsConnected(view.feeds)) {
     return (
       <span className={`cal-quiet cal-quiet-${surface}`} data-cal-state="not_connected">
-        The Calendar isn&apos;t connected yet
+        {Word('theCalendar')} isn&apos;t connected yet
       </span>
     );
   }
@@ -191,7 +192,7 @@ export function CalendarPanelSection({
 }) {
   if (!block) return null;
   return (
-    <section className="cal-panel" aria-label="The Calendar">
+    <section className="cal-panel" aria-label={Word('theCalendar')}>
       <p className="label">Today</p>
       <CalendarDayBody view={block} surface="ground" now={now} />
     </section>

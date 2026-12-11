@@ -9,6 +9,7 @@
  * is 15 minutes, and it saves as you tap." Until a parent sets them the hours
  * are 9 PM to 6 AM. The dial is a picture only; the controls are HTML buttons.
  */
+import { word } from '../../skin.ts';
 import { useEffect, useState } from 'react';
 import { call } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
@@ -155,7 +156,7 @@ export function NightHoursSection({ go }: WallSettingsSectionProps) {
     const asked = order.ask();
     call<NightPage>(NIGHT_PATH)
       .then((answer) => { if (live && order.show(asked)) setPage(answer); })
-      .catch((error: unknown) => { if (live && order.current(asked)) setProblem(error instanceof Error && error.message ? error.message : 'The Burrow did not answer. Try again.'); });
+      .catch((error: unknown) => { if (live && order.current(asked)) setProblem(error instanceof Error && error.message ? error.message : `${word('houseName')} did not answer. Try again.`); });
     return () => { live = false; };
   }, [order]);
 
@@ -169,7 +170,7 @@ export function NightHoursSection({ go }: WallSettingsSectionProps) {
       const answer = await call<NightPage>(NIGHT_PATH, { method: 'PUT', body: JSON.stringify(sent) });
       if (order.show(asked)) setPage(answer);
     } catch (error) {
-      setProblem(error instanceof Error && error.message ? error.message : 'The Burrow did not answer. Try again.');
+      setProblem(error instanceof Error && error.message ? error.message : `${word('houseName')} did not answer. Try again.`);
     } finally {
       setBusy(false);
     }

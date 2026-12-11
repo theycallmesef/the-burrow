@@ -14,6 +14,7 @@ import {
   type MapSpellZone,
 } from '../api.ts';
 import type { AnswerOrder } from '../answer-order.ts';
+import { word, Word } from '../skin.ts';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
 import { MAP_HOUSE_BOX, houseCanvasStyle } from './map-house.ts';
 import {
@@ -57,7 +58,7 @@ export function PanelMapSpellsCaster({
       await houseTook(() => api.panelCastMapSpell(spell.entity_id, verb));
     } catch (error) {
       setProblem(
-        error instanceof Error ? error.message : 'That spell would not answer.',
+        error instanceof Error ? error.message : `That ${word('spell')} would not answer.`,
       );
     } finally {
       setBusySpell(null);
@@ -144,7 +145,7 @@ export async function runPanelMapToggle({
       ));
     }
     setProblem(
-      error instanceof Error ? error.message : 'That candle would not answer.',
+      error instanceof Error ? error.message : `That ${word('candle')} would not answer.`,
     );
     return false;
   } finally {
@@ -280,7 +281,7 @@ function MiniFloor({
     <button
       type="button"
       className="map-panel-open"
-      aria-label={`Open the full Marauder's Map: ${floorName}, ${activeCount} active ${activeCount === 1 ? 'mark' : 'marks'}`}
+      aria-label={`Open the full ${word('navMap')}: ${floorName}, ${activeCount} active ${activeCount === 1 ? 'mark' : 'marks'}`}
       onClick={(event) => onExpand(event.currentTarget)}
     >
       <span className="map-panel-mini-title">{floorName}</span>
@@ -419,9 +420,9 @@ export function PanelMapView({
 }): ReactElement {
   if (!expanded) {
     return (
-      <section className="map-panel-compact" aria-label="The Marauder's Map">
+      <section className="map-panel-compact" aria-label={Word('theMap')}>
         <div className="map-panel-heading">
-          <p className="label">The Marauder's Map</p>
+          <p className="label">{Word('theMap')}</p>
           <p>The house is awake.</p>
         </div>
         <div className="map-panel-mini-grid">
@@ -465,7 +466,7 @@ export function PanelMapView({
         state={state}
         problem={problem}
         titleId="map-panel-title"
-        title="The Marauder's Map"
+        title={Word('theMap')}
         renderLabelsAsHtml
         assetSources={assetSources}
         busyDevices={busyDevices}

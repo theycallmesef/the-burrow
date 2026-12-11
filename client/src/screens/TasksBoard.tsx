@@ -1,3 +1,4 @@
+import { word } from '../skin.ts';
 import { useRef } from 'react';
 import type { TasksBoard } from '../api.ts';
 import { moreWords, useFitRows, type FitSelectors } from '../wall/views/fit-rows.ts';
@@ -30,14 +31,14 @@ function BoardCard({person,board,onFace,fit=false}:{person:BoardPerson;board:Tas
   </article>;
 }
 function BoardSummary({board,onFace}:{board:TasksBoard;onFace:BoardActions['onFace']}) {
-  return <section className="tasks-summary" aria-label="Tasks summary"><header className="tasks-bar"><h2 className="page-title">Tasks</h2><a className="btn tasks-ground-button" href="/panel/tasks">Open board ›</a></header><div className="tasks-summary-grid">
+  return <section className="tasks-summary" aria-label={`${word('tasks')} summary`}><header className="tasks-bar"><h2 className="page-title">{word('tasks')}</h2><a className="btn tasks-ground-button" href="/panel/tasks">Open board ›</a></header><div className="tasks-summary-grid">
     {board.lists.map(person=>{const open=taskPartGroups(person.items.filter(item=>!item.done),board.current_part).flatMap(group=>group.items);return <button key={person.id} className="card btn btn-quiet tasks-summary-person" onClick={()=>onFace(person)}><TaskPersonMark id={person.id} name={person.name} size={48}/><span className="tasks-summary-copy"><span className="tasks-summary-name">{person.name}<b>{open.length} left</b></span><span className="tasks-summary-next">{open[0]?<><TaskPictureMark picture={open[0].picture} name={open[0].name} size={32}/>{open[0].name}</>:'All done today'}</span></span></button>;})}
   </div></section>;
 }
 /** `fit`: drawn on the wall behind FAMILY, where no card scrolls; everywhere else the board is as it was. */
 export function TasksBoardView({board,compact=false,clock,onFace,onParent,fit=false}:{board:TasksBoard;compact?:boolean;clock?:string;fit?:boolean}&BoardActions) {
   if(compact)return <BoardSummary board={board} onFace={onFace}/>;
-  return <section className="tasks-board" aria-label="Tasks board" data-wall-fit={fit?'':undefined}><header className="tasks-bar"><h2 className="page-title">The Burrow</h2><span className="tasks-sub">{taskDayLabel(board.day)}</span><div className="tasks-now"><span className="chip">{TASK_PART_LABEL[board.current_part]} · now</span>{clock?<time>{clock}</time>:null}</div></header>
+  return <section className="tasks-board" aria-label={`${word('tasks')} board`} data-wall-fit={fit?'':undefined}><header className="tasks-bar"><h2 className="page-title">{word('houseName')}</h2><span className="tasks-sub">{taskDayLabel(board.day)}</span><div className="tasks-now"><span className="chip">{TASK_PART_LABEL[board.current_part]} · now</span>{clock?<time>{clock}</time>:null}</div></header>
     <div className="tasks-board-grid">{board.lists.map(person=><BoardCard key={person.id} person={person} board={board} onFace={onFace} fit={fit}/>)}{board.lists.length?null:<p className="tasks-sub">No task lists today.</p>}</div>
     <footer className="tasks-board-foot"><p>Tap your face, then your PIN, to tick your list.</p><span className="tasks-key"><span><span className="tasks-box" aria-hidden="true"/>to do</span><span><span className="tasks-box" data-tick="" aria-hidden="true"/>done</span><span><span className="tasks-flame" aria-hidden="true">streak</span>habit, streak alive</span></span><div className="tasks-parents"><span className="label">Parent</span>{[{id:'mum',name:'Mommy',glyph:'M'},{id:'dad',name:'Daddy',glyph:'D'}].map(person=><button key={person.id} className="btn tasks-ground-button" aria-label={`Open with ${person.name}’s PIN`} onClick={()=>onParent(person)}><span aria-hidden="true">{person.name[0]}</span></button>)}</div></footer>
   </section>;

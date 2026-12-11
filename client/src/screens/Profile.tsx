@@ -11,6 +11,7 @@ import {
   type Progress,
 } from '../api.ts';
 import { Masthead } from '../ui.tsx';
+import { word } from '../skin.ts';
 import { back } from '../navigation.ts';
 import { familyLine, formatBirthday } from './Family.tsx';
 import { LayeredLetter, letterLayers, positionedTextReadingOrder, postDay, voiceLength } from './Owlery.tsx';
@@ -134,7 +135,7 @@ export function Profile({
         <div className="fc-ground-actions">
           <button className="fc-back" type="button" onClick={() => back('/family', go)}>← back to the family</button>
         </div>
-        <p className="fc-ground-note">Nobody by that name lives in The Burrow.</p>
+        <p className="fc-ground-note">{`Nobody by that name lives in ${word('houseName')}.`}</p>
       </main>
     );
   }

@@ -1,3 +1,4 @@
+import { word } from '../skin.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { ZoneSettings } from '../api.ts';
 import type { TaskTransport } from '../tasks-client.ts';
@@ -62,7 +63,7 @@ export function ZoneSettingsSection({ request }: { request: TaskTransport }) {
     try {
       const value = await request<ZoneSettings>('/zone-mode/settings', 'PATCH', patch);
       if (!mounted.current) return;
-      setSaved(value); setDraft(draftOf(value)); setMessage('Zone mode settings saved.');
+      setSaved(value); setDraft(draftOf(value)); setMessage(`${word('zoneMode')} settings saved.`);
     } catch (error) {
       if (mounted.current) setMessage(error instanceof Error ? error.message : 'The settings could not be saved.');
     } finally {
@@ -71,7 +72,7 @@ export function ZoneSettingsSection({ request }: { request: TaskTransport }) {
   };
   return (
     <details className="card zone-settings">
-      <summary className="label">Zone mode · minutes, music and what Pat says</summary>
+      <summary className="label">{word('zoneMode')} · minutes, music and what Pat says</summary>
       <form className="tasks-form" onSubmit={e => { e.preventDefault(); void save(); }}>
         <label className="tasks-field">How many minutes
           <input type="number" inputMode="numeric" min={5} max={120} step={1} required value={draft.minutes} disabled={busy}
@@ -92,7 +93,7 @@ export function ZoneSettingsSection({ request }: { request: TaskTransport }) {
             </label>
           ))}
         </fieldset>
-        <button className="btn tasks-main" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save zone mode'}</button>
+        <button className="btn tasks-main" type="submit" disabled={busy}>{busy ? 'Saving…' : `Save ${word('zoneModeInline')}`}</button>
         <p className="tasks-meta" role="status">{message}</p>
       </form>
     </details>

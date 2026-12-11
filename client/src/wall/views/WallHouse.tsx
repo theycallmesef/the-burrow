@@ -21,6 +21,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { api, type MapDevice, type MapMediaAction, type MapPanelBlock, type MapRemoteCommand, type MapRoom, type MapSpell, type MapSpellVerb } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
+import { word } from '../../skin.ts';
 import type { MapSnapshotCard } from '../../screens/Map.tsx';
 import {
   houseTook,
@@ -443,7 +444,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
       // The house took it: the cast's moment, its name in words, for WALL_MAP_CAST_MS.
       showCast(spell.display_name);
     } catch (error) {
-      showRefusal(error instanceof Error ? error.message : 'That spell would not answer.');
+      showRefusal(error instanceof Error ? error.message : `That ${word('spell')} would not answer.`);
     } finally {
       // The house shows what the spell did (and clears any stale lost-house line if the link
       // recovered) without clobbering the refusal line.

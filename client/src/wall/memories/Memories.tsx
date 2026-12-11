@@ -20,6 +20,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { api, type PensieveSlide, type PensieveWallDay, type PensieveWallYearDay } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
+import { word, Word } from '../../skin.ts';
 import { WallDoorIcon } from '../views/WallViewBar.tsx';
 import {
   allPhotos, daySet, dayWords, fitPhoto, photosWords, slidePhoto, slidesSet, stayOrFirst, stepFrom, swipeStep, takeDay, thumbPage, THUMBS_PER_PAGE, whoLines, whoWords,
@@ -75,8 +76,8 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
       </button>
       <div className="wall-view-name">
         <div>
-          <h1>ON THIS DAY</h1>
-          <p>{date ? `${date} · from the Pensieve` : 'from the Pensieve'}</p>
+          <h1>{word('onThisDay').toUpperCase()}</h1>
+          <p>{date ? `${date} · from ${word('thePensieve')}` : `from ${word('thePensieve')}`}</p>
         </div>
       </div>
       {current ? (
@@ -90,7 +91,7 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
 
   if (!current) {
     return (
-      <section className="wall-memories" role="dialog" aria-modal="true" aria-label="On this day: the day's photos" data-wall-memories={set.source}>
+      <section className="wall-memories" role="dialog" aria-modal="true" aria-label={`${Word('onThisDay')}: the day's photos`} data-wall-memories={set.source}>
         {bar}
         <p className="wall-mem-empty" role="status">No photos from this day yet.</p>
       </section>
@@ -128,7 +129,7 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
   const fetching = moreState?.get(year.year);
 
   return (
-    <section className="wall-memories" role="dialog" aria-modal="true" aria-label="On this day: the day's photos" data-wall-memories={set.source}>
+    <section className="wall-memories" role="dialog" aria-modal="true" aria-label={`${Word('onThisDay')}: the day's photos`} data-wall-memories={set.source}>
       {bar}
 
       <nav className="wall-mem-years" aria-label="Years with photos from this day">
@@ -210,7 +211,7 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
       </div>
 
       <aside className="wall-card wall-mem-side" aria-label="About this photo">
-        <p className="wall-label">The Pensieve</p>
+        <p className="wall-label">{Word('thePensieve')}</p>
         <p className="wall-mem-yr">{current.year}</p>
         <p className="wall-mem-ago">{current.ago}</p>
         {who ? <p className="wall-mem-who" data-mem-who="" style={{ WebkitLineClamp: nameLines }}>{who}</p> : null}
@@ -231,7 +232,7 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
           </button>
         ) : more > 0 ? (
           <p className="wall-mem-more" data-mem-more={more}>
-            {more === 1 ? '1 more photo from this day is' : `${more} more photos from this day are`} on the Pensieve page.
+            {more === 1 ? '1 more photo from this day is' : `${more} more photos from this day are`} on {word('thePensieve')} page.
           </p>
         ) : null}
         <div className="wall-mem-thumbs">

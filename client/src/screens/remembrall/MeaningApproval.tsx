@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, type StudyDeckRef, type StudyMeaningDraft } from '../../api.ts';
 import { kept } from '../../kept.ts';
+import { word } from '../../skin.ts';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
 import { problemOf } from './pile-edit.ts';
 
@@ -16,7 +17,12 @@ import { problemOf } from './pile-edit.ts';
  * An approved draft becomes a New card at the end of its verse's pile (ISC-68, the server's).
  */
 
-export const RULE_LINE = 'The Burrow drafted these when a verse was added. A draft is not in any deck number and nobody studies it until a parent approves it.';
+/** The rule line, in the skin's words (read at render, so a chosen look renames it). */
+export function ruleLine(): string {
+  return `${word('houseName')} drafted these when a verse was added. A draft is not in any deck number and nobody studies it until a parent approves it.`;
+}
+/** The rule line in the default skin's words. */
+export const RULE_LINE = ruleLine();
 export const GIRL_LINE = 'Only Daddy or Mommy can approve a meaning card. Meaning cards join your deck after one of them reads it and says yes.';
 export const EMPTY_LINE = 'No meaning cards are waiting for a parent.';
 export const DELETE_QUESTION = 'Delete this draft? It will never be studied.';
@@ -156,7 +162,7 @@ export function MeaningView(p: MeaningViewProps) {
   return (
     <section className="ak-mean-screen" aria-label="Waiting for a parent">
       {head}
-      <p className="ma-rule">{RULE_LINE}</p>
+      <p className="ma-rule">{ruleLine()}</p>
       {general && <p className="ak-failed" role="alert">{general}</p>}
       {verses.length === 0 && (
         <section className="card ma-empty" aria-label="Nothing waiting">

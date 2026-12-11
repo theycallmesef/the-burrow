@@ -16,6 +16,7 @@ import { kept } from '../kept.ts';
 import { TickGuard, tapPoint, type TapPoint } from '../tick.ts';
 import { placeNotice } from '../notice.ts';
 import { Masthead } from '../ui.tsx';
+import { word } from '../skin.ts';
 
 type MaybeResult = boolean | void | Promise<boolean | void>;
 /** A read of the list: its place in the screen's order (`n`) and the save count when it was sent (`at`). */
@@ -187,7 +188,7 @@ export function GroceryUnavailable({
 }) {
   return (
     <main className="grocery-page">
-      <Masthead title="Groceries" sub="The family list" />
+      <Masthead title={word('groceries')} sub="The family list" />
       <div className="grocery-stack">
         {loaded ? (
           <section className="card grocery-card grocery-status-card" role="alert">
@@ -215,7 +216,7 @@ export function GroceryView({
 }: GroceryViewProps) {
   return (
     <main className="grocery-page">
-      <Masthead title="Groceries" sub="The family list" />
+      <Masthead title={word('groceries')} sub="The family list" />
       <div className="grocery-stack">
         {notice ? <p ref={(el) => placeNotice(el)} className="grocery-notice page-notice" role="status">{notice}</p> : null}
 

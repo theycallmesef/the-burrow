@@ -1,5 +1,6 @@
 import type { PensievePanelBlock } from '../../api.ts';
 import { statusLine } from '../../pensieve.ts';
+import { Word } from '../../skin.ts';
 import { PENSIEVE_TURN_MS, wallSlides } from '../../screens/PensieveWall.tsx';
 
 /** The photo card turns on the Pensieve's own interval (ISC-23). */
@@ -20,7 +21,7 @@ export function photoCard(block: PensievePanelBlock | null | undefined, index: n
   if (slides.length === 0) return { kind: 'empty', line: statusLine(block.status, false) ?? 'No photos from this day yet.' };
   const at = ((index % slides.length) + slides.length) % slides.length;
   const slide = slides[at]!;
-  return { kind: 'photo', src: slide.src, caption: `On this day, ${slide.year}`, ago: slide.ago };
+  return { kind: 'photo', src: slide.src, caption: `${Word('onThisDay')}, ${slide.year}`, ago: slide.ago };
 }
 
 /** A photo that would not open is tried again this long after it failed. */

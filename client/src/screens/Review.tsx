@@ -4,6 +4,7 @@ import { opensGuided } from '../guided-review.ts';
 import { GuidedReview, GuidedLoadError } from './GuidedReview.tsx';
 import { CardFace, isUsableScramble } from '../CardFace.tsx';
 import { Masthead } from '../ui.tsx';
+import { Word } from '../skin.ts';
 import { Icon } from '../icons.tsx';
 
 type Rating = 1 | 2 | 3 | 4;
@@ -212,7 +213,7 @@ export function ReviewMasthead({
       >
         <Icon name="arrowLeft" />
       </button>
-      <Masthead title="The Remembrall" sub={sub} />
+      <Masthead title={Word('theRemembrall')} sub={sub} />
       <span className="review-masthead-balance" aria-hidden="true" />
     </div>
   );

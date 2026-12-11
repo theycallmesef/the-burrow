@@ -116,7 +116,7 @@ export type SessionPayload = {
   season?: SeasonPayload;
   branding?: HouseBranding;
   /** The resolved skin: every user-facing name (shared/skin.ts). */
-  skin?: Skin;
+  skin?: Partial<Skin>;
   impersonating?: {
     as: { id: string; name: string; glyph: string };
     real: { id: string; name: string };
@@ -3715,7 +3715,7 @@ export const api = {
       season?: SeasonPayload;
       branding?: HouseBranding;
       /** The resolved skin: every user-facing name (shared/skin.ts). */
-      skin?: Skin;
+      skin?: Partial<Skin>;
       blocks: {
         christmas?: ChristmasPanelBlock;
         scriptorium?: { people: PanelProgress[]; verse: { reference: string; text: string } | null };

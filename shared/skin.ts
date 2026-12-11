@@ -42,6 +42,8 @@ export const DEFAULT_SKIN = {
   tasks: 'Tasks',
   task: 'Task',
   zoneMode: 'Zone mode',
+  /** Inline, mid-sentence: "Start zone mode". */
+  zoneModeInline: 'zone mode',
   pensieve: 'Pensieve',
   thePensieve: 'the Pensieve',
   /** The photo memories' tag line, inline: "on this day". */
@@ -157,4 +159,15 @@ export function resolveSkin(
   branding?: Partial<Record<'houseName' | 'dailyTitle' | 'coinName', string>>,
 ): Skin {
   return completeSkin(branding ?? null, completeSkin(skin));
+}
+
+/**
+ * The words of a skin that differ from the default: what the server sends.
+ * A house on today's words sends nothing, so its payloads are unchanged; the
+ * client completes the rest from DEFAULT_SKIN (completeSkin).
+ */
+export function skinDelta(skin: Skin): Partial<Skin> {
+  const out: Partial<Skin> = {};
+  for (const key of SKIN_KEYS) if (skin[key] !== DEFAULT_SKIN[key]) out[key] = skin[key];
+  return out;
 }

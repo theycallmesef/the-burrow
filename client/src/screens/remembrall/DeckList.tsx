@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, type StudyDeckList, type StudyListAction } from '../../api.ts';
 import { kept } from '../../kept.ts';
+import { Word } from '../../skin.ts';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
 
 /**
@@ -39,10 +40,10 @@ export function DeckListView(p: DeckListViewProps) {
   const [deckWord, ...numberWords] = list.columns;
   const numberKeys = ['new', 'learn', 'due'] as const;
   return (
-    <section className="ak-decks-screen" aria-label="Remembrall">
-      <h1 className="pvisually-hidden">Remembrall</h1>
+    <section className="ak-decks-screen" aria-label={Word('remembrall')}>
+      <h1 className="pvisually-hidden">{Word('remembrall')}</h1>
       {top.length > 0 && (
-        <nav className="ak-topbar" aria-label="Remembrall">
+        <nav className="ak-topbar" aria-label={Word('remembrall')}>
           {top.map((a: StudyListAction) => {
             const to = TOP_ROUTES[a.id]!(user);
             return (
@@ -180,7 +181,7 @@ export function DeckList({ go, user = null }: { go: (to: string) => void; user?:
 
   if (!list) {
     return (
-      <section className="ak-decks-screen" aria-label="Remembrall">
+      <section className="ak-decks-screen" aria-label={Word('remembrall')}>
         {failed ? (
           <p className="ak-failed" role="alert">
             The decks did not load.{' '}

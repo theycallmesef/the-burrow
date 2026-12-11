@@ -6,6 +6,7 @@
  * events" on or off, and asks for the account to be checked now. Nothing in it
  * is reachable from the wall; the routes it calls answer a parent alone.
  */
+import { word } from '../../skin.ts';
 import { useEffect, useState } from 'react';
 import { call, type CalendarWallState } from '../../api.ts';
 import type { WallSettingsSectionProps } from './sections.ts';
@@ -28,7 +29,7 @@ export function CalendarSection(_props: WallSettingsSectionProps) {
   const [busy, setBusy] = useState(false);
   const [words, setWords] = useState('');
   useEffect(() => {
-    call<CalendarWallState>(BASE).then(setView, () => setWords('The Burrow could not be reached. Try again.'));
+    call<CalendarWallState>(BASE).then(setView, () => setWords(`${word('houseName')} could not be reached. Try again.`));
   }, []);
   const run = async (work: () => Promise<CalendarWallState>) => {
     setBusy(true);

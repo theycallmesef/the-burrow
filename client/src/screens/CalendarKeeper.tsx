@@ -9,6 +9,7 @@ import {
 } from '../api.ts';
 import { kept } from '../kept.ts';
 import { Masthead } from '../ui.tsx';
+import { word, Word } from '../skin.ts';
 import { agoLabel, clockLabel } from './Calendar.tsx';
 
 /**
@@ -148,7 +149,7 @@ export function CalendarKeeperView({
   const empty = nothingConfigured(state);
   return (
     <main className="cal-keeper">
-      <Masthead title="The Calendar" sub="the Keeper's desk — two feeds, read only" />
+      <Masthead title={Word('theCalendar')} sub={`${word('theKeepers')} desk — two feeds, read only`} />
       <div className="cal-keeper-stack">
         {notice ? <p className="cal-keeper-notice" role="status">{notice}</p> : null}
         {empty ? (
@@ -173,7 +174,7 @@ export function CalendarKeeperView({
           ))}
         </ul>
         <p className="cal-keeper-foot">
-          The Burrow only ever reads these calendars. Nothing here writes back to Google.
+          {word('houseName')} only ever reads these calendars. Nothing here writes back to Google.
         </p>
       </div>
     </main>
@@ -191,12 +192,12 @@ export function CalendarKeeperUnavailable({
 }) {
   return (
     <main className="cal-keeper">
-      <Masthead title="The Calendar" sub="the Keeper's desk — two feeds, read only" />
+      <Masthead title={Word('theCalendar')} sub={`${word('theKeepers')} desk — two feeds, read only`} />
       <div className="cal-keeper-stack">
         {loaded ? (
           <>
             <p className="cal-keeper-empty" data-cal-state="unconfigured">
-              The Calendar isn&apos;t connected yet. Its Google credentials live in the
+              {Word('theCalendar')} isn&apos;t connected yet. Its Google credentials live in the
               env drop-in <code>{CALENDAR_DROP_IN}</code> on the Burrow&apos;s own box;
               until they are in place there is nothing here to sync.
             </p>

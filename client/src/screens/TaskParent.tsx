@@ -1,3 +1,4 @@
+import { word } from '../skin.ts';
 import { useState } from 'react';
 import type { SavedTask, TasksKeeperPayload, TaskSendBack } from '../api.ts';
 import { TASK_PART_LABEL, taskDayLabel, taskRows, taskWeekday, type TaskPerson, type TaskOccurrence } from '../tasks-client.ts';
@@ -27,7 +28,7 @@ export function TaskParent({payload,selectedDay,busy,onPick,onDay,onEdit,onAdd,o
   const selectedTasks=new Set(day.items.map(item=>item.id)),rows=taskRows(day.items,payload.today.current_part);
   return <section className="tasks-phone">
     {/* deskHead: the page's shared masthead carries "Tasks · the Keeper's desk" at desk width. */}
-    <header className="tasks-bar"><h1 className={deskHead?'page-title touch-only':'page-title'}>Tasks</h1><span className={deskHead?'label touch-only':'label'}>Keeper</span></header><p className="tasks-sub">Who are you setting up?</p>
+    <header className="tasks-bar"><h1 className={deskHead?'page-title touch-only':'page-title'}>{word('tasks')}</h1><span className={deskHead?'label touch-only':'label'}>{word('keeper')}</span></header><p className="tasks-sub">Who are you setting up?</p>
     <TaskFaces people={payload.people} user={payload.user_id} busy={busy} onPick={onPick} wall={wall}/>
     <div className="tasks-week" aria-label="Week ahead">{payload.week.map(d=><button key={d.day} className="btn btn-quiet" aria-pressed={d.day===day.day} onClick={()=>onDay(d.day)}><span>{taskWeekday(d.day,true)}</span><b>{Number(d.day.slice(-2))}</b><small>{new Set(d.items.map(item=>item.id)).size} due</small></button>)}</div>
     <section className="card"><h2 className="label">{person.name} · {taskDayLabel(day.day,true)} · tap a task to change it</h2>

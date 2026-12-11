@@ -33,6 +33,7 @@ import { markSeen, perchFor } from './perch.ts';
 import { mayHearVoice } from './modules/owlery/index.ts';
 import { maySeeCardMedia } from './modules/scriptorium/index.ts';
 import { readBranding, readSkin } from './seed.ts';
+import { skinDelta, type Skin } from '../shared/skin.ts';
 import { hasUntrustedProxyHeader, inNets } from './lib/nets.ts';
 import { houseTimeZone } from './modules/calendar/time.ts';
 import { isDemoMode, isMapDemo, withRequestDemoMode } from './demo/index.ts';
@@ -116,6 +117,12 @@ export function documentViewer(db: DB, req: Request, path: string, today: Date):
 }
 
 const CLIENT_DIST = join(import.meta.dir, '..', 'client', 'dist');
+
+/** The skin as served: only the words that differ from the default, and no field at all when none do. */
+function servedSkin(skin: Skin): { skin?: Partial<Skin> } {
+  const delta = skinDelta(skin);
+  return Object.keys(delta).length ? { skin: delta } : {};
+}
 
 export function createApp(dbPath = defaultDbPath()): {
   db: DB;
@@ -353,7 +360,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
       }, skin),
       season: houseSeason(db, { userId: id, family: role !== 'guest', today: new Date() }),
       branding: readBranding(),
-      skin,
+      ...servedSkin(skin),
       ...(impersonating ? { impersonating } : {}),
     });
   }
@@ -378,7 +385,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     }
     // The wall belongs to the house, not a guest surface: it wears the house season.
     const season = houseSeason(db, { userId: null, family: true, today });
-    return json({ today: today.toISOString(), tz: houseTimeZone(), season, branding: readBranding(), skin: readSkin(), blocks });
+    return json({ today: today.toISOString(), tz: houseTimeZone(), season, branding: readBranding(), ...servedSkin(readSkin()), blocks });
   }
 
   if (path.startsWith('/api/panel/m/')) {

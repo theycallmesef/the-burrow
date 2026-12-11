@@ -24,6 +24,7 @@
  *   all done          her ring turns gold under a drawn crown, "All done!" in words, and a banner over the
  *                     list says so (a drawn shape and words, never an emoji).
  */
+import { word, Word } from '../skin.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { TaskItem, TaskPart, TasksKoinBoard, TasksToday } from '../api.ts';
 import { TASK_PART_LABEL, taskKey, taskPays, wallListPages, type TaskPerson, type WallListPage } from '../tasks-client.ts';
@@ -119,9 +120,9 @@ export function allDone(today: TasksToday): boolean {
 }
 /** The shop door's words: the count her list's read gave ("4 things you can get"), or the plain door when it gave none. */
 export function shopDoorWords(canGet: number | null | undefined): { big: string; small: string } {
-  if (typeof canGet !== 'number') return { big: 'The shop', small: 'see what you can get' };
-  if (canGet === 0) return { big: 'Nothing you can get yet', small: 'in the shop' };
-  return { big: canGet === 1 ? '1 thing you can get' : `${canGet} things you can get`, small: 'in the shop' };
+  if (typeof canGet !== 'number') return { big: Word('theShop'), small: 'see what you can get' };
+  if (canGet === 0) return { big: 'Nothing you can get yet', small: `in ${word('theShop')}` };
+  return { big: canGet === 1 ? '1 thing you can get' : `${canGet} things you can get`, small: `in ${word('theShop')}` };
 }
 
 /** The crown over her ring on an all-done day: a drawn shape, presentation only. */
@@ -171,13 +172,13 @@ function HerCard({ person, today, koin, canGet, onShop, shown, purse, celebrate 
       <p className="twl-count" role="status">{all ? 'All done!' : <>{done} of {total} <small>done</small></>}</p>
       {koin ? <>
         <div className="twl-rule" />
-        <p className="label twl-label">My Burrow Koin <em>only mine</em></p>
-        <div className="twl-purse" role="img" aria-label={koin.balance < 0 ? `${person.name} owes ${-koin.balance} Burrow Koin` : `${person.name} has ${koin.balance} Burrow Koin to spend`}>
+        <p className="label twl-label">My {word('coinName')} <em>only mine</em></p>
+        <div className="twl-purse" role="img" aria-label={koin.balance < 0 ? `${person.name} owes ${-koin.balance} ${word('coinName')}` : `${person.name} has ${koin.balance} ${word('coinName')} to spend`}>
           <span className="twl-purse-coin" data-picture="koin" ref={purse}><KitPicture place="root" name="koin" on="card" size={118} /></span>
           {koin.balance < 0
             ? <span className="twl-owes"><small>owes</small><b>{-koin.balance}</b></span>
             : <b className="twl-balance" data-counting={shown !== null && shown !== koin.balance ? '' : undefined}>{shown ?? koin.balance}</b>}
-          <span className="twl-purse-word"><b>Koin</b>{koin.balance < 0 ? 'to earn back' : 'to spend'}</span>
+          <span className="twl-purse-word"><b>{word('coin')}</b>{koin.balance < 0 ? 'to earn back' : 'to spend'}</span>
         </div>
         <p className="twl-earned">earned today <b>{earned}</b></p>
         {onShop ? (
@@ -221,7 +222,7 @@ function Pays({ item, size }: { item: TaskItem; size: number }) {
   const pays = taskPays(item);
   if (pays === null) return null;
   return (
-    <span className="twl-pays" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} Burrow Koin`}>
+    <span className="twl-pays" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} ${word('coinName')}`}>
       <small>{item.done ? 'earned' : 'pays'}</small>
       <span className="twl-pays-coin" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={size} /></span>
       <b>{pays}</b>
@@ -256,7 +257,7 @@ function Row({ item, saving, onMark, onHear, readAloud, just }: { item: TaskItem
       </div>
       <Pays item={item} size={40} />
       <TickBox item={item} saving={saving(item)} onMark={onMark} size="row" />
-      {just && pays !== null ? <span className="twl-earnword" aria-hidden="true">+{pays}<small>Koin</small></span> : null}
+      {just && pays !== null ? <span className="twl-earnword" aria-hidden="true">+{pays}<small>{word('coin')}</small></span> : null}
     </div>
   );
 }
@@ -271,7 +272,7 @@ function Tile({ item, saving, onMark, onHear, readAloud, picture, just }: { item
       <Steps item={item} saving={saving} onMark={onMark} />
       <span className="twl-tile-foot">
         {pays !== null ? (
-          <span className="twl-coins" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} Burrow Koin`}>
+          <span className="twl-coins" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} ${word('coinName')}`}>
             {Array.from({ length: Math.min(pays, 5) }, (_, i) => <span key={i} className="twl-coin" aria-hidden="true"><KitPicture place="root" name="koin-small" on="card" size={44} /></span>)}
             <b>{pays}</b>
           </span>
@@ -279,7 +280,7 @@ function Tile({ item, saving, onMark, onHear, readAloud, picture, just }: { item
         <TickBox item={item} saving={saving(item)} onMark={onMark} size="tile" />
       </span>
       {item.state === 'sent_back' ? <span className="twl-sub">{rowWords(item)}</span> : null}
-      {just && pays !== null ? <span className="twl-earnword" aria-hidden="true">+{pays}<small>Koin</small></span> : null}
+      {just && pays !== null ? <span className="twl-earnword" aria-hidden="true">+{pays}<small>{word('coin')}</small></span> : null}
     </div>
   );
 }

@@ -1,4 +1,5 @@
-import { setSkin } from './skin.ts';
+import { setSkin, word } from './skin.ts';
+import { DEFAULT_SKIN } from '../../shared/skin.ts';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -259,8 +260,7 @@ export function App() {
   const [seasonHeard, setSeasonHeard] = useState(false);
   const [sessionReader] = useState(() => makeSessionReader(() => api.session(), s => {
     identify(s.user ? { person: s.impersonating?.real.id ?? s.user.id, viewedAs: s.impersonating?.as.id ?? null, role: s.user.role } : null);
-    setSkin(s.skin);
-    setMe(s.user); setNav(s.nav ?? []); setImpersonating(s.impersonating); setBranding(s.branding);
+    setMe(s.user); setNav(s.nav ?? []); setImpersonating(s.impersonating); setBranding(s.branding); setSkin(s.skin);
     if (s.user) { setSeason(s.season ?? BASE_SEASON); setSeasonHeard(true); }
   }));
   const [screenGen, setScreenGen] = useState(0);
@@ -464,7 +464,7 @@ export function App() {
     </HomeDoor>
   );
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
-  const houseName = branding?.houseName ?? 'The Burrow';
+  const houseName = branding?.houseName ?? word('houseName');
 
   return (
     <div className="app">
@@ -475,7 +475,7 @@ export function App() {
       <div className="shell">
         <aside className="side desk-only">
           <p className="wordmark">
-            {houseName === 'The Burrow' ? <>The <span className="drop">Burrow</span></> : houseName}
+            {houseName === DEFAULT_SKIN.houseName ? <>The <span className="drop">Burrow</span></> : houseName}
           </p>
           <nav aria-label={houseName} ref={sideDoors}>
             {navGroups.map((group) => (
@@ -491,7 +491,7 @@ export function App() {
           />
           <div className="side-foot">
             {keeperNav ? (
-              <nav aria-label="For the Keepers">
+              <nav aria-label={`For the ${word('keepers')}`}>
                 <SideLink item={keeperNav} active={active} go={go} />
               </nav>
             ) : null}
@@ -528,7 +528,7 @@ export function App() {
         }}
       />
       <EarlierCopyLine />
-      {signOutFailed ? <p className="signout-failed" role="alert">The Burrow couldn't sign you out. You're still signed in.</p> : null}
+      {signOutFailed ? <p className="signout-failed" role="alert">{`${word('houseName')} couldn't sign you out. You're still signed in.`}</p> : null}
     </div>
   );
 }
@@ -636,7 +636,7 @@ export function MobileNavigation({
 
   return (
     <>
-      <nav className="navbar family-mobile-nav touch-only" aria-label="The Burrow on this device">
+      <nav className="navbar family-mobile-nav touch-only" aria-label={`${word('houseName')} on this device`}>
         {model.pinned.map((item) => {
           const isActive = navHrefIsActive(item.href, path);
           return (
@@ -700,9 +700,9 @@ export function MobileNavigation({
             >
               <span aria-hidden="true" />
             </button>
-            <h2 id="family-more-title">All around The Burrow</h2>
-            <nav className="family-more-nav" aria-label="Every place in The Burrow">
-              {[...sheet.groups, ...(sheet.keeper ? [{ id: 'keeper', title: 'Keeper', items: [sheet.keeper] }] : [])].map((group) => (
+            <h2 id="family-more-title">{`All around ${word('houseName')}`}</h2>
+            <nav className="family-more-nav" aria-label={`Every place in ${word('houseName')}`}>
+              {[...sheet.groups, ...(sheet.keeper ? [{ id: 'keeper', title: word('keeper'), items: [sheet.keeper] }] : [])].map((group) => (
                 <div className="family-more-group" key={group.id}>
                   {group.title ? <p className="family-more-group-title">{group.title}</p> : null}
                   <div className="family-more-list">
@@ -768,8 +768,8 @@ function PerchBell({
           {letters > 0 ? (
             <button className="perch-line perch-letter-line" type="button" onClick={onLetters}>
               {letters === 1
-                ? '1 letter waits in the Owlery'
-                : `${letters} letters wait in the Owlery`}
+                ? `1 letter waits in ${word('theOwlery')}`
+                : `${letters} letters wait in ${word('theOwlery')}`}
             </button>
           ) : (
             <p className="perch-line">Nothing waits. All is well.</p>

@@ -13,6 +13,7 @@ import {
 import { kept, keptPage } from '../kept.ts';
 import { TickGuard, tapPoint, type TapPoint } from '../tick.ts';
 import { Masthead, plural } from '../ui.tsx';
+import { Word } from '../skin.ts';
 
 /**
  * The shelf: every deck in the house.
@@ -139,7 +140,7 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
 
   return (
     <div className="touch scripture-page">
-      <Masthead title="The Remembrall" sub="every deck in the house" />
+      <Masthead title={Word('theRemembrall')} sub="every deck in the house" />
 
       <div className="pad stack">
         {study && study.mode !== 'anki' ? (

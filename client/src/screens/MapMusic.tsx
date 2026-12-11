@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { api, type MapControls, type MapDevice, type MapMusicItem } from '../api.ts';
+import { word } from '../skin.ts';
 import './map-music.css';
 
 export type MapMusicChoice = { item: MapMusicItem; topology: string };
@@ -113,7 +114,7 @@ export function MapMusicModal({ device, onClose }: { device: MapDevice; onClose:
         if (flight.signal.aborted) return;
         rememberViewport();
         setItems(page.items); setNext(page.next_offset);
-      }).catch(error => { if (!flight.signal.aborted) { rememberViewport(); setItems([]); setNext(null); setCatalogueProblem(error instanceof Error ? error.message : 'Music library is unavailable.'); } })
+      }).catch(error => { if (!flight.signal.aborted) { rememberViewport(); setItems([]); setNext(null); setCatalogueProblem(error instanceof Error ? error.message : `${word('music')} library is unavailable.`); } })
         .finally(() => { if (!flight.signal.aborted) { rememberViewport(); setLoading(false); } });
     }, query.trim() ? 300 : 0);
     const hide = () => { if (document.visibilityState === 'hidden') { flight.abort(); clearTimeout(timer); setLoading(false); setItems([]); setSelected(null); } };
@@ -162,7 +163,7 @@ export function MapMusicModal({ device, onClose }: { device: MapDevice; onClose:
   return <div className="map-music-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
     <section className="map-music-dialog" role="dialog" aria-modal="true" aria-labelledby="map-music-title" tabIndex={-1} ref={dialog} onKeyDown={keyDown}>
       <button type="button" className="map-music-close" onClick={onClose} aria-label="Close music">×</button>
-      <h2 id="map-music-title">Music · {current?.display_name ?? device.display_name}</h2>
+      <h2 id="map-music-title">{word('music')} · {current?.display_name ?? device.display_name}</h2>
       <p>These controls change the real house speakers.</p>
       <p>{current?.extra?.title ?? 'No current song supplied'}{current?.extra?.artist ? ` · ${current.extra.artist}` : ''}</p>
       {current?.extra?.group_members && current.extra.group_members.length > 1 ? <p>Grouped with {current.extra.group_members.map(id => speakers.find(d => d.entity_id === id)?.display_name ?? 'another room').join(', ')}. A room action separates this speaker first.</p> : null}

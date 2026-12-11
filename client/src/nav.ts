@@ -1,5 +1,6 @@
 import type { NavItem } from './api.ts';
 import type { IconName } from './icons.tsx';
+import { word } from './skin.ts';
 
 /**
  * THE MENU, GROUPED — the desk sidebar and the phone's More sheet.
@@ -75,6 +76,6 @@ export const MOBILE_PINNED_HREFS = ['/', '/remembrall', '/tasks', '/owlery'] as 
 export const BAR_LABELS: Record<(typeof MOBILE_PINNED_HREFS)[number], string> = {
   '/': 'Today',
   '/remembrall': 'Anki',
-  '/tasks': 'Tasks',
+  get '/tasks'() { return word('tasks'); },
   '/owlery': 'Letters',
 };

@@ -1,5 +1,6 @@
 import type { PensieveWidget } from '../api.ts';
 import { pensieveHomeRow } from '../pensieve.ts';
+import { Word } from '../skin.ts';
 import '../pensieve.css';
 
 /**
@@ -23,7 +24,7 @@ export function PensieveHomeRow({
   const model = pensieveHomeRow(widget, now);
   return (
     <button className="home-hrow pv-hrow" type="button" data-href="/pensieve" onClick={() => go('/pensieve')}>
-      <span className="home-hk">Pensieve</span>
+      <span className="home-hk">{Word('pensieve')}</span>
       {model.kind === 'line' ? (
         <span className="home-hv">
           <span className="pv-hline" data-pensieve-status={widget.status}>{model.line}</span>

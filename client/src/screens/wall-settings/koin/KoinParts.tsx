@@ -4,6 +4,7 @@
  * row of girls to pick from, and the read of the parents' Koin page. Lane G's file.
  * A girl's state is always said in words beside her name, never by colour alone.
  */
+import { word } from '../../../skin.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 // The hub's address, written here rather than imported: sections.ts imports these pages, so importing it back would be a ring.
 const WALL_SETTINGS_PATH = '/wall-settings';
@@ -66,9 +67,9 @@ export function useKoinFamily() {
       if (live.current && mine === reads.current) { loaded.current = true; setFamily(value); setProblem(''); }
     } catch (error) {
       if (!live.current || mine !== reads.current) return;
-      const words = error instanceof Error && error.message ? error.message : 'The Burrow did not answer.';
+      const words = error instanceof Error && error.message ? error.message : `${word('houseName')} did not answer.`;
       if (loaded.current) setFamily(null);
-      setProblem(loaded.current ? `${words} This page could not read the newest Koin, so it stopped. Go back and open it again.` : words);
+      setProblem(loaded.current ? `${words} This page could not read the newest ${word('coin')}, so it stopped. Go back and open it again.` : words);
     }
   }, []);
   useEffect(() => { live.current = true; void reload(); return () => { live.current = false; }; }, [reload]);

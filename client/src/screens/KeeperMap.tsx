@@ -24,6 +24,7 @@ import {
 } from '../api.ts';
 import { edited, readSince, saveLanded, shown, type Edit } from '../draft.ts';
 import { kept } from '../kept.ts';
+import { word, Word } from '../skin.ts';
 import { MapDeviceGlyph } from './Map.tsx';
 import { MapRoomFlapShell, roomDeviceCoords } from './Map.tsx';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
@@ -858,7 +859,7 @@ export function KeeperMapEditor({
     <section className="ad-section ad-map" aria-labelledby="ad-map-heading">
       <div className="ad-section-head">
         <div>
-          <p className="label">The Marauder&apos;s Map</p>
+          <p className="label">{Word('theMap')}</p>
           <h1 id="ad-map-heading">Put every mark in its proper place</h1>
         </div>
         {onRefresh ? (
@@ -1077,7 +1078,7 @@ export function KeeperMapEditor({
           </span>
         </div>
         <p className="ad-map-drawer-help">
-          Hidden marks stay here so a Keeper can show or rename them again.
+          Hidden marks stay here so a {word('keeper')} can show or rename them again.
           Pick a different room and choose move to re-home a mark, or send it
           back to the drawer. Arrow keys move a focused mark one step; hold
           Shift for five.
@@ -1348,20 +1349,20 @@ export function KeeperSpellsManager({
     <section className="card ad-card ad-map-spells" aria-labelledby="ad-map-spells-heading">
       <div className="ad-card-title">
         <div>
-          <p className="label">Spells</p>
-          <h2 id="ad-map-spells-heading">Curate the house spells</h2>
+          <p className="label">{Word('spells')}</p>
+          <h2 id="ad-map-spells-heading">Curate the house {word('spells')}</h2>
         </div>
         <span className="ad-state">{spells.length} in the book</span>
       </div>
       <p className="ad-map-spells-help">
         Choose from the house&apos;s scenes, scripts, and automations. The family
-        will only see the spells kept in this book.
+        will only see the {word('spells')} kept in this book.
       </p>
       {notice ? <p className="ad-notice" role="status">{notice}</p> : null}
 
       <div className="ad-map-spells-grid">
-        <div className="ad-map-spellbook" aria-label="Curated spells">
-          <h3>In the spellbook</h3>
+        <div className="ad-map-spellbook" aria-label={`Curated ${word('spells')}`}>
+          <h3>In the {word('spellbook')}</h3>
           {spells.map((spell, index) => (
             <form
               className="ad-map-spell-row"
@@ -1446,7 +1447,7 @@ export function KeeperSpellsManager({
             </form>
           ))}
           {spells.length === 0 ? (
-            <p className="meta">The spellbook is waiting for its first spell.</p>
+            <p className="meta">The {word('spellbook')} is waiting for its first {word('spell')}.</p>
           ) : null}
         </div>
 
@@ -1482,8 +1483,8 @@ export function KeeperSpellsManager({
             {available.length === 0 ? (
               <p className="meta">
                 {candidates.length === 0
-                  ? 'Ask the house to reveal its available spells.'
-                  : 'No uncurated house spells match this search.'}
+                  ? `Ask the house to reveal its available ${word('spells')}.`
+                  : `No uncurated house ${word('spells')} match this search.`}
               </p>
             ) : null}
           </div>
@@ -1927,7 +1928,7 @@ export function KeeperMapArea({
         spells: [...current.spells, spell]
           .toSorted((left, right) => left.sort - right.sort || left.id - right.id),
       } : current);
-      setNotice(`${spell.display_name} is now in the spellbook.`);
+      setNotice(`${spell.display_name} is now in the ${word('spellbook')}.`);
     } catch (error) {
       setNotice(mapKeeperMessage(error));
     } finally {
@@ -1948,7 +1949,7 @@ export function KeeperMapArea({
       if ('sort' in patch) {
         const refreshed = await api.mapMapping();
         setMapping(refreshed);
-        setNotice(`${updated.display_name} moved in the spellbook.`);
+        setNotice(`${updated.display_name} moved in the ${word('spellbook')}.`);
       } else {
         setNotice(`${updated.display_name} has been updated.`);
       }
@@ -1974,7 +1975,7 @@ export function KeeperMapArea({
           .filter((candidate) => candidate.id !== spell.id)
           .map((candidate, sort) => ({ ...candidate, sort })),
       } : current);
-      setNotice(`${spell.display_name} has left the spellbook.`);
+      setNotice(`${spell.display_name} has left the ${word('spellbook')}.`);
     } catch (error) {
       setNotice(mapKeeperMessage(error));
     } finally {
@@ -2080,7 +2081,7 @@ export function KeeperMapArea({
       <section className="ad-section ad-map" aria-labelledby="ad-map-heading">
         <div className="ad-section-head">
           <div>
-            <p className="label">The Marauder&apos;s Map</p>
+            <p className="label">{Word('theMap')}</p>
             <h1 id="ad-map-heading">Put every mark in its proper place</h1>
           </div>
         </div>

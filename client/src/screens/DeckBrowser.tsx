@@ -1,3 +1,4 @@
+import { Word } from '../skin.ts';
 import { useEffect, useRef, useState } from 'react';
 import { api, isRefusal, type BrowserNote, type NoteKind, type Person } from '../api.ts';
 import { kept } from '../kept.ts';
@@ -221,7 +222,7 @@ export function DeckBrowser({
                 go('/illuminator');
               }}
             >
-              ✦ The Illuminator
+              {`✦ ${Word('theIlluminator')}`}
             </a>
           ) : null}
         </div>

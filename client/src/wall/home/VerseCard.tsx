@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { DevotionsPanelBlock } from '../../api.ts';
 import { useFitText, VERSE_SIZES } from './fit.ts';
+import { word } from '../../skin.ts';
 
 /** The read tick, drawn: the Pi's P052 face has no check-mark glyph. */
 const TICK = <svg className="wall-tick" data-tick="" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
@@ -42,7 +43,7 @@ export function VerseCard({
           {/* Its name and the day's reading on one line of their own, the reading whole (never cut to
               "Acts 1…"); a page that has stopped turning must not read as a page nobody has read (ISC-514). */}
           <p className="wall-bread-head"><b>Today&apos;s Bread</b>{bread.paused
-            ? <span>Paused<span className="wall-hidden">: the Keeper will turn the page again</span></span>
+            ? <span>Paused<span className="wall-hidden">{`: ${word('theKeeper')} will turn the page again`}</span></span>
             : bread.display ? <span>{bread.display}</span> : null}</p>
           {/* A paused page has no day's reading to have read, so it marks nobody, read or not. */}
           {bread.paused ? null : (

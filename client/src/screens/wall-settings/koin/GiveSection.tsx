@@ -8,6 +8,7 @@
  * sends it. A take never puts her below zero. The entry carries its own key,
  * kept until the server answers, so a retry never gives twice.
  */
+import { word } from '../../../skin.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { GirlPicker, KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
@@ -47,12 +48,12 @@ export function GiveView({ family, draft, saving, message, actions }: { family: 
           {check && !check.ok ? <p className="koin-why">{check.why}</p> : null}
           <button type="button" className="btn koin-send" disabled={saving || !check?.ok} onClick={actions.onSend}>{check?.ok ? check.label : draft.give ? 'Give' : 'Take'}</button>
           {girl.history.length ? (
-            <details className="koin-history"><summary>{girl.name}'s newest Koin</summary>
+            <details className="koin-history"><summary>{girl.name}'s newest {word('coin')}</summary>
               <ul>{girl.history.slice(0, 10).map((entry) => <li key={entry.seq}>{entryWords(entry)}</li>)}</ul>
             </details>
           ) : null}
         </section>
-      ) : <p className="koin-empty">Pick a kid to give or take Koin.</p>}
+      ) : <p className="koin-empty">Pick a kid to give or take {word('coin')}.</p>}
       {message ? <p className="koin-message" role="status">{message}</p> : null}
     </>
   );
@@ -95,9 +96,9 @@ export function GiveSection({ go }: WallSettingsSectionProps) {
     }
   };
   return (
-    <section className="koin-page" aria-label="Give or take Koin">
-      <KoinHead title="Give or take" sub="Koin by hand" go={go} />
-      {family ? <GiveView family={family} draft={draft} saving={saving} message={message} actions={{ onDraft, onSend: () => void onSend() }} /> : <KoinWaiting problem={problem} message={message} opening="Opening the kids’ Koin…" />}
+    <section className="koin-page" aria-label={`Give or take ${word('coin')}`}>
+      <KoinHead title="Give or take" sub={`${word('coin')} by hand`} go={go} />
+      {family ? <GiveView family={family} draft={draft} saving={saving} message={message} actions={{ onDraft, onSend: () => void onSend() }} /> : <KoinWaiting problem={problem} message={message} opening={`Opening the kids’ ${word('coin')}…`} />}
     </section>
   );
 }
