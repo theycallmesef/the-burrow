@@ -160,6 +160,21 @@ describe('the chosen look is served', () => {
     expect(skinDelta(readSkin())).toEqual({});
   });
 
+  test("a look's {surname} is the family's surname, else the last word of its house name", () => {
+    pack('clan', { 'look.json': MANIFEST, 'skin.json': JSON.stringify({ houseName: 'Clan {surname}' }) });
+    process.env.BURROW_THEME = 'clan';
+    const config = (extra: object) => {
+      const file = join(dir, `family-${Math.random()}.json`);
+      writeFileSync(file, JSON.stringify({ members: [], ...extra }));
+      return file;
+    };
+    // The shipped default is not a choice: the look's house name shows over it.
+    expect(readSkin(config({ houseName: 'The Burrow' })).houseName).toBe('Clan Burrow');
+    expect(readSkin(config({ surname: 'Rouggly' })).houseName).toBe('Clan Rouggly');
+    expect(readSkin(config({ houseName: 'Oak Hollow' })).houseName).toBe('Oak Hollow');
+    expect(readSkin(config({ houseName: 'Oak Hollow', surname: 'Hollow' })).houseName).toBe('Oak Hollow');
+  });
+
   test('/api/panel carries the look: its theme and its skin', async () => {
     pack('minimal', { 'look.json': MANIFEST, 'tokens.css': block('minimal'), 'skin.json': JSON.stringify({ theOwlery: 'Comms' }) });
     const app = createApp(':memory:');

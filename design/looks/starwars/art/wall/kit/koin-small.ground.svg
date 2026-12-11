@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 210 210" width="200" height="200" role="img" aria-label="Credits">
+<title>Credits: a gold credit chip</title>
+<polygon points="192.4,138.3 138.3,192.4 61.7,192.4 7.6,138.3 7.6,61.7 61.7,7.6 138.3,7.6 192.4,61.7" fill="#fff8ea"/><polygon points="186.8,136.0 136.0,186.8 64.0,186.8 13.2,136.0 13.2,64.0 64.0,13.2 136.0,13.2 186.8,64.0" fill="#e3b341" stroke="#6b4a0e" stroke-width="6" stroke-linejoin="round"/>
+<polygon points="173.9,130.6 130.6,173.9 69.4,173.9 26.1,130.6 26.1,69.4 69.4,26.1 130.6,26.1 173.9,69.4" fill="#f6d36b" stroke="#b8891f" stroke-width="5" stroke-linejoin="round"/>
+<polygon points="140.0,98.0 128.3,126.3 100.0,138.0 71.7,126.3 60.0,98.0 71.7,69.7 100.0,58.0 128.3,69.7" fill="none" stroke="#6b4a0e" stroke-width="8" stroke-linejoin="round"/>
+<line x1="100" y1="70" x2="100" y2="126" stroke="#6b4a0e" stroke-width="8" stroke-linecap="round"/>
+<line x1="72" y1="98" x2="128" y2="98" stroke="#6b4a0e" stroke-width="8" stroke-linecap="round"/>
+<path d="M 52 60 A 62 62 0 0 1 92 40" fill="none" stroke="#fff1c2" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+</svg>

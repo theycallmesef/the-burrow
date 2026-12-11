@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 250" width="1800" height="250" role="img" aria-label="The Holonet">
+<title>The Holonet</title>
+<rect x="0" y="0" width="1800" height="250" fill="#171c20"/>
+<g stroke="#b9c0c8" stroke-width="3" fill="none"><line x1="40" y1="30" x2="1760" y2="30"/><line x1="40" y1="220" x2="1760" y2="220"/></g>
+<g stroke="#8f98a2" stroke-width="1.5" opacity=".6"><line x1="40" y1="38" x2="1760" y2="38"/><line x1="40" y1="212" x2="1760" y2="212"/></g>
+<polygon points="220.0,125.0 185.0,185.6 115.0,185.6 80.0,125.0 115.0,64.4 185.0,64.4" fill="#232a30" stroke="#b9c0c8" stroke-width="5"/>
+<polygon points="194.0,125.0 172.0,163.1 128.0,163.1 106.0,125.0 128.0,86.9 172.0,86.9" fill="none" stroke="#f2a45c" stroke-width="5"/>
+<circle cx="150" cy="125" r="12" fill="#f2a45c"/>
+<g fill="#ffffff"><circle cx="360" cy="70" r="2"/><circle cx="1420" cy="90" r="2.5"/><circle cx="1620" cy="170" r="2"/><circle cx="520" cy="190" r="1.5"/><circle cx="1280" cy="60" r="1.5"/></g>
+<text x="270" y="152" font-family="Orbitron, Eurostile, 'Arial Black', Verdana, sans-serif" font-size="104" font-weight="800" letter-spacing="14" fill="#e8ecf0">THE HOLONET</text>
+</svg>

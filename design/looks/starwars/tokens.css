@@ -1,0 +1,135 @@
+/* ============================================================
+   MANDALORIAN COVERT: a look pack (docs/ADD-A-LOOK.md).
+   Gunmetal ground, sand cards on the --ink* scale, beskar-silver keylines,
+   rust action colour, clone-blue accent for tasks, white/orange for the Comms.
+   Original inspired-by work; no Lucasfilm marks or likenesses.
+   Fonts are the pack's own (art/look/fonts, SIL OFL): no font CDN.
+   ============================================================ */
+
+:root[data-theme="starwars"] {
+  /* type: headings Orbitron, body Exo 2, codes Share Tech Mono */
+  --display: 'Orbitron', 'Exo 2', system-ui, sans-serif;
+  --body:    'Exo 2', system-ui, sans-serif;
+  --mono:    'Share Tech Mono', ui-monospace, monospace;
+  --track: .18em;
+  --wall-serif: 'Exo 2', system-ui, sans-serif;
+  --wall-foil:  #e8ecf0;   /* beskar's bright stop, where the base look has gold foil */
+
+  /* ground */
+  --bg:         #232a30;   /* gunmetal */
+  --bg-2:       #171c20;
+
+  /* card surfaces: sand and cream */
+  --surface:    #f1e8d2;
+  --surface-2:  #e8dcbf;
+  --surface-3:  #dccca5;
+
+  /* rules and keylines: beskar silver */
+  --line:       #b9c0c8;
+  --line-soft:  #b4b09e;
+
+  /* ink ON A CARD */
+  --ink:        #1b2126;
+  --ink-2:      #4a4639;
+  --ink-3:      #6c6755;   /* decoration only, never text */
+
+  /* ink ON THE GROUND */
+  --on-bg:      #f1e8d2;
+  --on-bg-2:    #cdd3d9;
+  --on-bg-3:    #a9b0b8;
+  --on-accent:  #f2a45c;   /* Mando orange, legible on the ground */
+  --on-ok:      #8fd0a8;
+
+  /* accents */
+  --accent:     #a3361c;   /* rust Mando red: actions, counts, CTA */
+  --accent-ink: #8a2c15;
+  --accent-2:   #1f5384;   /* clone blue: tasks, secondary */
+  --gold:       #8f98a2;   /* named for the base look; here beskar */
+  --gold-ink:   #444c55;
+  --disabled-bg: #dccca5;
+  --disabled-ink: #4a4639;
+  --disabled-line: #444c55;
+
+  /* The Calendar: family clone blue, work rust. */
+  --cal-family:    #1f5384;
+  --cal-work:      #8a2c15;
+  --cal-today:     #8a2c15;
+  --on-cal-family: #8cbdf0;
+  --on-cal-work:   #f2a45c;
+  --on-cal-today:  #f2a45c;
+
+  --glow:       rgba(185,192,200,.20);
+  --glow-2:     rgba(163,54,28,.20);
+  --backdrop:   rgba(35,42,48,.78);
+  --shadow:     5px 5px 0 rgba(8,10,12,.55);
+  --shadow-sm:  2px 2px 0 rgba(8,10,12,.55);
+
+  /* The Map's power */
+  --candle:      #f2a45c;
+  --candle-halo: rgba(242,164,92,.30);
+  --wash:        rgba(242,164,92,.16);
+  --parch-stain: rgba(108,103,85,.08);
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/look/fonts/orbitron.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Exo 2';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/look/fonts/exo2.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Share Tech Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/look/fonts/sharetechmono.woff2') format('woff2');
+}
+
+/* Codes (PINs, ids, the clock's seconds) set in the mono. */
+:root[data-theme="starwars"] code,
+:root[data-theme="starwars"] kbd,
+:root[data-theme="starwars"] samp { font-family: var(--mono); }
+
+/* Scripture stays plain: the Memory verses keep the readable serif, never the display faces. */
+:root[data-theme="starwars"] [data-surface="remembrall"] .main {
+  --display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --body:    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+/* The wall's ground: a starfield, a two-scale schematic grid (64 px minor, 256 px major) and faint
+   nebula hazes, all CSS. Layers paint top to bottom; nothing here moves a pixel of layout. */
+:root[data-theme="starwars"] .app.panel.wall {
+  background-color: var(--bg);
+  background-image:
+    /* stars: three scales of speck */
+    radial-gradient(circle at 12% 18%, rgba(255,255,255,.85) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,.65) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 40% 85%, rgba(220,232,255,.7) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 85% 12%, rgba(255,236,210,.55) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 25% 55%, rgba(255,255,255,.4) 0 .8px, transparent 1.4px),
+    /* schematic grid: major lines over minor */
+    linear-gradient(var(--glow) 0 1px, transparent 1px),
+    linear-gradient(90deg, var(--glow) 0 1px, transparent 1px),
+    linear-gradient(rgba(185,192,200,.07) 0 1px, transparent 1px),
+    linear-gradient(90deg, rgba(185,192,200,.07) 0 1px, transparent 1px),
+    /* nebula hazes */
+    radial-gradient(ellipse 60% 45% at 85% 20%, rgba(31,83,132,.28), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 10% 90%, rgba(163,54,28,.20), transparent 70%),
+    radial-gradient(ellipse at 50% 0%, #2d363d 0%, var(--bg) 45%, var(--bg-2) 100%);
+  background-size:
+    173px 191px, 241px 223px, 307px 281px, 359px 331px, 127px 139px,
+    256px 256px, 256px 256px, 64px 64px, 64px 64px,
+    auto, auto, auto;
+  background-position:
+    0 0, 40px 60px, 90px 20px, 20px 110px, 60px 30px,
+    0 0, 0 0, 0 0, 0 0,
+    0 0, 0 0, 0 0;
+}

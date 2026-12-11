@@ -465,9 +465,11 @@ export function App() {
   );
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
   const houseName = branding?.houseName ?? word('houseName');
+  // Scripture surfaces carry this, so a look can keep them in a plain serif (design/looks/starwars/tokens.css).
+  const scripture = path === '/review' || path === '/remembrall' || path.startsWith('/remembrall/') || path.startsWith('/decks/');
 
   return (
-    <div className="app">
+    <div className="app" data-surface={scripture ? 'remembrall' : undefined}>
       <div className="weave" />
       {impersonating ? (
         <ImpersonationBanner as={impersonating.as} onExit={exitImpersonation} />
