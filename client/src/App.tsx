@@ -76,9 +76,14 @@ type LegacyLocation = Pick<Location, 'pathname' | 'search' | 'hash'>;
 
 export { MOBILE_PINNED_HREFS };
 
+/** The paths the Remembrall owns (and the shell stamps `data-surface="remembrall"` for). */
+export function isRemembrallPath(path: string): boolean {
+  return path === '/review' || path === '/remembrall' || path.startsWith('/remembrall/') || path.startsWith('/decks/');
+}
+
 export function remembrallUsesAnki(path: string, me: Pick<Person, 'anki' | 'role' | 'remembrall'>): boolean {
   if (switchedRemembrall(me)) return false;
-  return me.role !== 'guest' && me.anki !== undefined && (path === '/review' || path === '/remembrall' || path.startsWith('/remembrall/') || path.startsWith('/decks/'));
+  return me.role !== 'guest' && me.anki !== undefined && isRemembrallPath(path);
 }
 
 export function perchChannelsToMark(_data: PerchState | null): PerchChannel[] {
@@ -260,7 +265,9 @@ export function App() {
   const [seasonHeard, setSeasonHeard] = useState(false);
   const [sessionReader] = useState(() => makeSessionReader(() => api.session(), s => {
     identify(s.user ? { person: s.impersonating?.real.id ?? s.user.id, viewedAs: s.impersonating?.as.id ?? null, role: s.user.role } : null);
-    setMe(s.user); setNav(s.nav ?? []); setImpersonating(s.impersonating); setBranding(s.branding); setSkin(s.skin);
+    setMe(s.user); setNav(s.nav ?? []); setImpersonating(s.impersonating); setBranding(s.branding);
+    // Signed out (the wall's own visit) the session carries no skin: leave the one the panel set.
+    if (s.user) setSkin(s.skin);
     if (s.user) { setSeason(s.season ?? BASE_SEASON); setSeasonHeard(true); }
   }));
   const [screenGen, setScreenGen] = useState(0);
@@ -308,7 +315,7 @@ export function App() {
     const refresh = () => { void loadSession(); };
     refresh();
     window.addEventListener('focus', refresh);
-    const inRemembrall = !switchedRemembrall(me) && (path === '/review' || path === '/remembrall' || path.startsWith('/remembrall/') || path.startsWith('/decks/'));
+    const inRemembrall = !switchedRemembrall(me) && isRemembrallPath(path);
     const timer = inRemembrall ? setInterval(refresh, 5000) : undefined;
     return () => { sessionReader.invalidate(); clearInterval(timer); window.removeEventListener('focus', refresh); };
   }, [path, me?.id]);
@@ -465,9 +472,11 @@ export function App() {
   );
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
   const houseName = branding?.houseName ?? word('houseName');
+  // Scripture surfaces carry this, so a look can keep them in a plain serif (design/looks/starwars/tokens.css).
+  const scripture = isRemembrallPath(path);
 
   return (
-    <div className="app">
+    <div className="app" data-surface={scripture ? 'remembrall' : undefined}>
       <div className="weave" />
       {impersonating ? (
         <ImpersonationBanner as={impersonating.as} onExit={exitImpersonation} />

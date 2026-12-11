@@ -9,6 +9,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { houseClock, houseLostLine, HOUSE_TZ, LOST_AFTER_MS, CLOCK_TICK_MS } from '../client/src/wall/home/header.ts';
 import { WallHeader } from '../client/src/wall/home/WallHeader.tsx';
 import { createPanelReader } from '../client/src/wall/home/reader.ts';
+import { setSkin } from '../client/src/skin.ts';
+import { WALL_DOCK } from '../client/src/wall/contract.ts';
+import { WALL_VIEW_TITLE } from '../client/src/wall/views/WallViewBar.tsx';
 
 describe('wall header · clock', () => {
   test('the clock and the date are the house\'s, America/Chicago, whatever zone the device is in', () => {
@@ -28,6 +31,22 @@ describe('wall header · clock', () => {
     expect(html).toContain('THE BURROW');
     expect(html).toContain('2:34');
     expect(html).toContain('Saturday 21 November');
+  });
+});
+
+describe('wall header · the skin', () => {
+  test('the house word and the dock lines come from the skin, so a look renames them', () => {
+    setSkin({ houseName: 'Clan Oak', tasks: 'Missions', theMapShort: 'Schematics', spells: 'protocols' });
+    try {
+      const html = renderToStaticMarkup(createElement(WallHeader, { now: new Date('2026-11-21T20:34:10Z'), lost: null }));
+      expect(html).toContain('CLAN OAK');
+      expect(html).not.toContain('THE BURROW');
+      expect(WALL_DOCK.find((d) => d.id === 'family')!.sub).toBe('missions · verses');
+      expect(WALL_VIEW_TITLE.family.sub).toBe('missions · verses');
+      expect(WALL_DOCK.find((d) => d.id === 'house')!.sub).toBe('Schematics · lights · protocols');
+    } finally {
+      setSkin(null);
+    }
   });
 });
 

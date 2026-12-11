@@ -141,10 +141,29 @@ export function brandingOverrides(configPath = resolveFamilyConfigPath()): Parti
   const out: Partial<HouseBranding> = {};
   for (const [field, env] of BRANDING_ENV) {
     const fromEnv = process.env[env]?.trim();
-    const fromConfig = configWord(raw[field]);
+    // A word left at the shipped default is not a choice: the demo file spells them out, and a look's own word must show.
+    const written = configWord(raw[field]);
+    const fromConfig = written === DEFAULT_SKIN[field] ? '' : written;
     if (fromEnv || fromConfig) out[field] = fromEnv || fromConfig;
   }
   return out;
+}
+
+/**
+ * The family's surname, for a look's `{surname}` ("Clan {surname}"): the config's own `surname`,
+ * else the last word of its house name ("The Burrow" gives "Burrow").
+ */
+function familySurname(configPath: string): string {
+  const raw = JSON.parse(readFileSync(configPath, 'utf8')) as { surname?: unknown; houseName?: unknown };
+  const own = configWord(raw.surname);
+  if (own) return own;
+  const house = configWord(process.env.BURROW_HOUSE_NAME) || configWord(raw.houseName) || DEFAULT_SKIN.houseName;
+  return house.split(/\s+/).pop() ?? house;
+}
+
+/** A look's words with `{surname}` filled in. */
+function fillSurname(words: Readonly<Partial<Record<string, string>>>, surname: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(words).map(([name, word]) => [name, (word ?? '').replaceAll('{surname}', surname)]));
 }
 
 /** The resolved skin the client is served: the chosen look's skin (BURROW_THEME) under the family's branding words. */
@@ -154,7 +173,10 @@ export function readSkin(configPath = resolveFamilyConfigPath()): Readonly<Skin>
   // `activeLook()` hands back the same pack object until the packs folder changes, so identity is the cache check.
   const look = activeLook();
   const key = [configPath, statSync(configPath).mtimeMs, ...BRANDING_ENV.map(([, env]) => process.env[env] ?? '')].join('\u0000');
-  if (skinCache?.key !== key || skinCache.look !== look) skinCache = { key, look, skin: Object.freeze(resolveSkin(look.skin, brandingOverrides(configPath))) };
+  if (skinCache?.key !== key || skinCache.look !== look) {
+    const surname = familySurname(configPath);
+    skinCache = { key, look, skin: Object.freeze(resolveSkin(fillSurname(look.skin, surname), brandingOverrides(configPath))) };
+  }
   return skinCache.skin;
 }
 
