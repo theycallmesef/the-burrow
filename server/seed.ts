@@ -220,7 +220,10 @@ export function parseCatechism(markdown: string): { heading: string; body: strin
   return out;
 }
 
-export function seedContent(db: DB): { verses: number; catechism: number } {
+/** How many verses and catechism questions a seed put into the shared decks. */
+export type SeedCounts = { verses: number; catechism: number };
+
+export function seedContent(db: DB): SeedCounts {
   const members = readFamilyConfig().members;
   const verseDeck = upsertDeck(
     db,
@@ -275,9 +278,28 @@ export function seedContent(db: DB): { verses: number; catechism: number } {
   return { verses: sections.length, catechism };
 }
 
-export function seed(db: DB): { verses: number; catechism: number } {
+export function seed(db: DB): SeedCounts {
   seedUsers(db);
+  // A house that removed the scriptorium module never ran its migrations, so
+  // there are no decks to fill: seed the family and skip the verses.
+  if (!hasScriptorium(db)) return { verses: 0, catechism: 0 };
   return seedContent(db);
+}
+
+/** Whether the scriptorium module's migrations ran: its first one creates decks, cards and review_state together. */
+export function hasScriptorium(db: DB): boolean {
+  return db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'decks'").get() !== null;
+}
+
+/** The lines `bun run seed` prints after seeding; the card line needs scriptorium's tables. */
+export function seedSummary(db: DB, counts: SeedCounts, peopleCount: number): string[] {
+  const lines = [`Seeded ${peopleCount} people, ${counts.verses} verses, ${counts.catechism} catechism questions.`];
+  if (hasScriptorium(db)) {
+    const cards = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM cards').get()?.n ?? 0;
+    const states = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM review_state').get()?.n ?? 0;
+    lines.push(`${cards} shared cards → ${states} personal review states.`);
+  }
+  return lines;
 }
 
 // ── first-run credentials ────────────────────────────────────────────────────
@@ -376,10 +398,7 @@ if (import.meta.main) {
   const counts = seed(db);
   const issued = await issueSecrets(db);
 
-  console.log(`Seeded ${members.length} people, ${counts.verses} verses, ${counts.catechism} catechism questions.`);
-  const cards = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM cards').get()?.n ?? 0;
-  const states = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM review_state').get()?.n ?? 0;
-  console.log(`${cards} shared cards → ${states} personal review states.`);
+  for (const line of seedSummary(db, counts, members.length)) console.log(line);
 
   if (issued.length) {
     const credentialsPath = initialCredentialsPath(dbPath);
