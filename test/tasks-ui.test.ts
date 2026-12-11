@@ -12,7 +12,7 @@ import { TaskEditor } from '../client/src/screens/TaskEditor.tsx';
 import { TaskRecord } from '../client/src/screens/TaskRecord.tsx';
 import { TaskPin } from '../client/src/screens/TaskPin.tsx';
 import type { TasksBoard, TasksToday, TasksKeeperPayload, TasksRecordPayload } from '../client/src/api.ts';
-import { CHRISTMAS_THEMES, themeBlock, tokenThemes } from './fixtures/christmas-looks.ts';
+import { CHRISTMAS_THEMES, themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
 
 // Christmas ISC-50: every contrast sweep in this file reads its theme list from design/tokens.css.
 test('the contrast sweeps here cover every theme in design/tokens.css, the three Christmas looks included', () => {
@@ -143,7 +143,7 @@ test('Tasks UI uses token colours and shared atoms, with no inline styling or ba
 });
 
 test('the actual Tasks text tokens clear 4.5:1 on their painted surfaces in both themes',()=>{
-  const tokens=readFileSync(new URL('../design/tokens.css',import.meta.url),'utf8');
+  const tokens=tokensCss();
   const luminance=(hex:string)=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722;};
   const pairs=[['ink','surface'],['ink','surface-2'],['ink-2','surface'],['ink-2','surface-2'],['ink-2','surface-3'],['accent-ink','surface-2'],['surface','accent'],['on-bg','bg'],['on-bg','bg-2'],['on-bg-2','bg'],['on-bg-2','bg-2'],['on-bg-3','bg'],['disabled-ink','disabled-bg']];
   expect(pairs.length).toBeGreaterThan(10);

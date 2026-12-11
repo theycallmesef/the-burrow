@@ -26,7 +26,7 @@ import { restore } from '../server/restore-drill.ts';
 import { FAMILY, seedUsers, userId } from '../server/seed.ts';
 import { familyOwlLine } from '../client/src/screens/Family.tsx';
 import { owlCornerCopy, owlRingState } from '../client/src/screens/Owlery.tsx';
-import { CHRISTMAS_THEMES, themeBlock, tokenThemes } from './fixtures/christmas-looks.ts';
+import { CHRISTMAS_THEMES, themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
 
 const M = '/api/m/owlery';
 let tmp: string;
@@ -372,7 +372,7 @@ describe("her owl's corner", () => {
       'utf8',
     );
     const cssSource = readFileSync(new URL('../client/src/app.css', import.meta.url), 'utf8');
-    const tokensSource = readFileSync(new URL('../design/tokens.css', import.meta.url), 'utf8');
+    const tokensSource = tokensCss();
     const labelRule = cssSource.match(/\.ow-trinket-label\s*\{([^}]*)\}/)?.[1];
     const metadataRule = cssSource.match(/\.ow-trinkets small\s*\{([^}]*)\}/)?.[1];
     const nextRule = cssSource.match(/\.ow-trinket-next\s*\{([^}]*)\}/)?.[1];

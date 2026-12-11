@@ -20,7 +20,7 @@ import {
 import { coreMigrations } from '../server/db.ts';
 import { now, rid, sha256 } from '../server/lib/ids.ts';
 import { seedUsers, userId } from '../server/seed.ts';
-import { CHRISTMAS_THEMES, themeBlock, tokenThemes } from './fixtures/christmas-looks.ts';
+import { CHRISTMAS_THEMES, themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
 
 type App = ReturnType<typeof createApp>;
 
@@ -887,7 +887,7 @@ describe('impersonation client', () => {
     expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
     expect(block).not.toMatch(/transition\s*:/);
 
-    const tokens = readFileSync(join(import.meta.dir, '..', 'design', 'tokens.css'), 'utf8');
+    const tokens = tokensCss();
     // Christmas ISC-50: every theme in design/tokens.css, each block bounded by its own closing brace.
     expect(tokenThemes(tokens)).toEqual(expect.arrayContaining(['base', 'halloween', ...CHRISTMAS_THEMES]));
     const themes = tokenThemes(tokens).map((theme) => themeBlock(theme, tokens));

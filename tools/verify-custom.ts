@@ -17,7 +17,9 @@
  *   5. The skin (shared/skin.ts): every skin defines every key, and no
  *      client file writes a module or role name (GUARDED_WORDS) as a literal
  *      in a string or JSX text instead of reading it from the skin.
- *   6. TypeScript type-check (`bunx tsc --noEmit`).
+ *   6. Every look pack (design/looks/<id>/): manifest, skin keys, token block
+ *      parity with the base theme, art that replaces a real file.
+ *   7. TypeScript type-check (`bunx tsc --noEmit`).
  *
  * Flags:
  *   --media-clean           Verify no forbidden private paths exist and no file
@@ -39,11 +41,12 @@ import { normalizeFamilyRole } from '../server/seed.ts';
 import ts from 'typescript';
 import { GUARDED_WORDS, missingSkinKeys, SKINS } from '../shared/skin.ts';
 import * as skinLookups from '../client/src/skin.ts';
+import { lookIssues, LOOKS_DIR } from '../server/looks.ts';
 
 const REPO_ROOT = resolve(import.meta.dir, '..');
 
 export interface VerifyIssue {
-  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'skin' | 'tsc';
+  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'skin' | 'looks' | 'tsc';
   message: string;
 }
 
@@ -495,6 +498,14 @@ export function verifySkins(skins: Record<string, Partial<Record<string, unknown
   return issues;
 }
 
+/**
+ * Every look pack (design/looks/<id>/): a readable manifest, skin keys that exist,
+ * a complete token block of its own id, and art that replaces a real file (or is its own).
+ */
+export function verifyLooks(dir: string = LOOKS_DIR): VerifyIssue[] {
+  return lookIssues(dir).map((message) => ({ check: 'looks' as const, message }));
+}
+
 type GuardPattern = readonly [name: string, pattern: RegExp];
 
 /**
@@ -749,6 +760,7 @@ if (import.meta.main) {
     issues.push(...verifyClientCss(opts.checkCssFiles, REPO_ROOT));
     issues.push(...verifyAgentsDoc(REPO_ROOT));
     issues.push(...verifySkins());
+    issues.push(...verifyLooks());
     issues.push(...verifySkinLiterals(REPO_ROOT));
     if (opts.mediaClean) {
       issues.push(...verifyMediaClean(REPO_ROOT));
@@ -766,5 +778,5 @@ if (import.meta.main) {
     process.exit(1);
   }
 
-  console.log('verify-custom PASSED: family.json, Map rooms/SVGs, client CSS tokens, AGENTS.md, skins, and checks clean.');
+  console.log('verify-custom PASSED: family.json, Map rooms/SVGs, client CSS tokens, AGENTS.md, skins, look packs, and checks clean.');
 }

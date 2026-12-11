@@ -33,6 +33,7 @@ import { markSeen, perchFor } from './perch.ts';
 import { mayHearVoice } from './modules/owlery/index.ts';
 import { maySeeCardMedia } from './modules/scriptorium/index.ts';
 import { readSkin } from './seed.ts';
+import { activeLook, isThemeWord, type LookPack } from './looks.ts';
 import { brandingOf, skinDelta, type HouseBranding, type Skin } from '../shared/skin.ts';
 import { hasUntrustedProxyHeader, inNets } from './lib/nets.ts';
 import { houseTimeZone } from './modules/calendar/time.ts';
@@ -67,34 +68,35 @@ import type { BurrowModule, Ctx, SeasonCtx } from './module.ts';
 /** What every surface paints: the season's name and the `data-theme` word. */
 export type HouseSeason = { name: string; theme: string };
 
-/** Everyday, when no registered module answers a season. */
-export const EVERYDAY: HouseSeason = { name: 'base', theme: 'base' };
-
-/** A `data-theme` word: it is stamped into served HTML, so nothing else gets through. */
-const THEME_WORD = /^[a-z][a-z0-9-]{0,39}$/;
+/** Everyday as the chosen look paints it (BURROW_THEME): still no season, so the name stays `base`. */
+export function everydayOf(look: LookPack = activeLook()): HouseSeason {
+  return { name: 'base', theme: look.theme };
+}
 
 /**
  * The house season for one viewer, asked of the registered modules in order
  * (the contract's `season` hook); the first answer wins and no answer is
- * Everyday. A malformed answer is a module bug: it is logged with the module's
- * name and the house falls back to Everyday rather than serve a broken page.
+ * Everyday: the look BURROW_THEME chose, or the default. A malformed answer is
+ * a module bug: it is logged with the module's name and the house falls back to
+ * Everyday rather than serve a broken page.
  */
 export function houseSeason(
   db: DB,
   viewer: Omit<SeasonCtx, 'db'>,
   mods: readonly BurrowModule[] = MODULES,
+  everyday: HouseSeason = everydayOf(),
 ): HouseSeason {
   for (const m of mods) {
     const answer = m.season?.({ db, ...viewer });
     if (!answer) continue;
     const theme = answer.look ?? answer.name;
-    if (typeof answer.name !== 'string' || !THEME_WORD.test(answer.name) || typeof theme !== 'string' || !THEME_WORD.test(theme)) {
+    if (!isThemeWord(answer.name) || !isThemeWord(theme)) {
       console.error(`[burrow] module ${m.id} answered a season that is not a theme word`, answer);
-      return EVERYDAY;
+      return everyday;
     }
     return { name: answer.name, theme };
   }
-  return EVERYDAY;
+  return everyday;
 }
 
 /**
@@ -669,7 +671,7 @@ const TYPES: Record<string, string> = {
  * `theme` is checked again here because it lands inside served markup.
  */
 export function stampTheme(html: string, theme: string): string {
-  const word = THEME_WORD.test(theme) ? theme : EVERYDAY.theme;
+  const word = isThemeWord(theme) ? theme : everydayOf().theme;
   return html.replace(/<html\b[^>]*>/i, (tag) =>
     /\sdata-theme="[^"]*"/i.test(tag)
       ? tag.replace(/\sdata-theme="[^"]*"/i, ` data-theme="${word}"`)
@@ -677,7 +679,17 @@ export function stampTheme(html: string, theme: string): string {
   );
 }
 
-export function staticFile(path: string, clientRoot = CLIENT_DIST, theme: () => string = () => EVERYDAY.theme): Response {
+/**
+ * One file of the built client, or the SPA's index.html. `art` is the chosen
+ * look's art set: a path it answers is served from the pack, every other path
+ * from the build (so a pack replaces or adds files one at a time).
+ */
+export function staticFile(
+  path: string,
+  clientRoot = CLIENT_DIST,
+  theme: () => string = () => everydayOf().theme,
+  art: (path: string) => string | undefined = (p) => activeLook().art.get(p),
+): Response {
   if (!existsSync(clientRoot)) {
     return new Response(
       'The Burrow client is not built yet.\n\n  cd ~/code/burrow && bun run build\n',
@@ -685,12 +697,13 @@ export function staticFile(path: string, clientRoot = CLIENT_DIST, theme: () => 
     );
   }
   // No traversal: resolve inside dist and refuse anything that escapes.
-  const wanted = join(clientRoot, path);
+  const packFile = art(path);
+  const wanted = packFile ?? join(clientRoot, path);
   // A DIRECTORY at the wanted path is not a file — /map collides with dist/map/ (the art
   // assets), and readFileSync on a directory is EISDIR. Directories fall through to the SPA.
   const isFile =
     !path.endsWith('/') &&
-    wanted.startsWith(clientRoot) &&
+    (packFile !== undefined || wanted.startsWith(clientRoot)) &&
     existsSync(wanted) &&
     statSync(wanted).isFile();
   const target = isFile ? wanted : join(clientRoot, 'index.html');
@@ -707,7 +720,7 @@ export function staticFile(path: string, clientRoot = CLIENT_DIST, theme: () => 
   return new Response(body, {
     headers: {
       'content-type': TYPES[ext] ?? 'application/octet-stream',
-      'cache-control': isFile && path.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+      'cache-control': isFile && !packFile && path.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
       // The served document is stamped for the viewer her cookie names, so no
       // cache may hand one person's first paint to another.
       ...(ext === '.html' ? { vary: 'Cookie' } : {}),

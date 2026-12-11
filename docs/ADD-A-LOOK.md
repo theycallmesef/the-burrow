@@ -1,0 +1,56 @@
+# Add a look
+
+A **look pack** is one folder that changes how your Burrow looks and reads: colours and fonts, the names it uses (Tasks, the Owlery, Burrow Koin…), and its artwork. You pick one with a single setting. Nothing else in the code changes.
+
+```bash
+BURROW_THEME=oakhouse      # in .env, or the container's environment; restart the server
+```
+
+Unset, empty, or a name that matches no pack: you get the default look (`base`), exactly as The Burrow ships. An unknown name also logs one warning. A season (such as Christmas) still takes over the colours while it lasts; your look is what the house wears the rest of the year.
+
+## The folder
+
+```text
+design/looks/oakhouse/
+  look.json      required   { "title": "Oak House", "description": "…" }
+  skin.json      optional   some or all skin keys → your words
+  tokens.css     optional   your colours and fonts
+  art/           optional   files that replace or add served files
+```
+
+The folder name is the pack's id and its `data-theme`: lower-case letters, digits and `-`, starting with a letter, 40 characters at most.  Season names (`christmas`, `halloween`, …) are taken. Anything you leave out falls back to the default look, one thing at a time.
+
+### `skin.json`: the words
+
+Every name the screens show is a key in `DEFAULT_SKIN` (`shared/skin.ts`). Give your own value for any of them:
+
+```json
+{ "tasks": "Chores", "theOwlery": "the Post Box", "coinName": "Oak Acorns" }
+```
+
+A value carries its own article ("the Owlery"), so a look can say "Comms" with none. Read the comments above each key in `shared/skin.ts`: they say where the word appears. Your family config (`data/family.local.json`) and the `BURROW_HOUSE_NAME`, `BURROW_DAILY_TITLE` and `BURROW_COIN_NAME` settings still win over the pack's words. Keep scripture neutral: leave the Remembrall's keys alone.
+
+### `tokens.css`: the colours
+
+Copy the `base` block in `design/tokens.css` into `design/looks/oakhouse/tokens.css`, change the selector to `:root[data-theme="oakhouse"]`, and change the values. Rules:
+
+- Declare **every** token the base block declares; `verify-custom` lists the ones you missed. (A pack without a `tokens.css` paints `base`, so you can ship words and art alone.)
+- The block's closing `}` starts its own line.
+- Text on a cream card uses the `--ink*` scale; text straight on the ground uses `--on-*` (see AGENTS.md §5). Every pair must pass the contrast sweeps the existing themes pass: `bun test` runs them over your block automatically.
+- Colours only as values in this file. Fonts you ship go in `art/look/` (below); no font CDN.
+
+### `art/`: the artwork
+
+A file's path under `art/` is the URL it answers: `art/map/parchment.webp` answers `/map/parchment.webp` and replaces the default parchment. Either replace a file that already exists in `client/public/`, or add one of your own under `art/look/`, then point at it from your `tokens.css` (`url('/look/fonts/display.woff2')`). Allowed types: `.svg .png .jpg .jpeg .webp .woff2 .ico`.
+
+## Check it
+
+```bash
+bun run verify-custom   # manifest, skin keys, token parity, art paths, for every pack
+bun test                # contrast sweeps over your colours
+bun run build && BURROW_THEME=oakhouse bun start
+```
+
+Open `/` and `/panel`. To go back, remove `BURROW_THEME`.
+
+The default pack is `design/looks/base/`: its manifest only, since its colours live in `design/tokens.css` and its words in `shared/skin.ts`. Keep your family's own names, photos and likenesses out of the repo: a family-only pack belongs in a private fork.

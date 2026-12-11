@@ -13,6 +13,7 @@ import {
   verifyCssFile,
   verifyFamilyJson,
   verifyMapRooms,
+  verifyLooks,
   verifyMediaClean,
 } from '../tools/verify-custom.ts';
 
@@ -155,6 +156,28 @@ describe('ISC-27, ISC-48, ISC-50 verify-custom customization & documentation val
     expect(security).toContain('BURROW_TRUST_PROXY=1');
     expect(security).toContain('127.0.0.1,::1');
     expect(security).toContain('0.0.0.0:7780');
+  });
+});
+
+describe('verify-custom checks the look packs', () => {
+  test('passes on the repository', () => {
+    expect(verifyLooks()).toEqual([]);
+  });
+
+  test('fails on a pack with an unknown skin key, as a looks issue', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'burrow-verify-looks-'));
+    try {
+      for (const id of ['base', 'odd']) mkdirSync(join(dir, id));
+      writeFileSync(join(dir, 'base', 'look.json'), '{"title":"The Burrow"}');
+      writeFileSync(join(dir, 'odd', 'look.json'), '{"title":"Odd"}');
+      writeFileSync(join(dir, 'odd', 'skin.json'), '{"theOwlry":"Comms"}');
+      const issues = verifyLooks(dir);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]!.check).toBe('looks');
+      expect(issues[0]!.message).toContain('unknown skin key "theOwlry"');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

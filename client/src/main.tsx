@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
@@ -9,6 +10,10 @@ import './map-batch.css';
 import './owlery-canvas.css';
 import './family-shell.css';
 import './burrow-dropdown.css';
+
+// Every look pack's colour/type block (design/looks/<id>/tokens.css) rides in the bundle, so a new
+// pack is a new folder and nothing else. The server picks which one paints (BURROW_THEME).
+import.meta.glob('../../design/looks/*/tokens.css', { eager: true });
 
 // The theme is the server's: `index.html` arrives with the house season stamped
 // on <html data-theme>, and the session or the wall payload repaints it
