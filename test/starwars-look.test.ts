@@ -31,7 +31,7 @@ describe('the starwars look pack', () => {
     expect(s.zoneMode).toBe('Deploy');
     expect(s.theShop).toContain('requisition');
     same(['pensieve', 'thePensieve', 'navPensieve'], 'holocron');
-    expect(s.onThisDay).toBe('from the archives');
+    expect(s.onThisDay).toBe('archives'); // the polaroid caption is 190 px wide: the shortest word that still names the archive
     same(['owlery', 'theOwlery', 'navOwlery', 'dockOwlery'], 'comms');
     same(['letter', 'letters'], 'holo-message');
     same(['theMap', 'navMap'], 'schematic');
@@ -103,5 +103,11 @@ describe('the starwars look pack', () => {
       expect(text).not.toMatch(/<script|<image|xlink:href/i);
     }
     expect(readFileSync(look().art.get('/wall/kit/koin.svg')!, 'utf8')).toContain('Credits');
+  });
+
+  test('the shell keeps the wall\'s skin: a signed-out session carries none and must not reset it', () => {
+    const app = readFileSync(join(import.meta.dir, '..', 'client', 'src', 'App.tsx'), 'utf8');
+    expect(app).toMatch(/if \(s\.user\) setSkin\(s\.skin\);/);
+    expect(app).not.toMatch(/setBranding\(s\.branding\); setSkin\(s\.skin\)/);
   });
 });

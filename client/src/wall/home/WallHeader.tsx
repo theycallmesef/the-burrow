@@ -1,3 +1,4 @@
+import { word } from '../../skin.ts';
 import type { MapWeather } from '../../api.ts';
 import { houseClock } from './header.ts';
 import { houseShortDate } from '../timers/model.ts';
@@ -59,7 +60,7 @@ function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
   return (
     <header className="wall-header" data-wall-card="header">
       <div className="wall-word">
-        THE BURROW
+        {word('houseName').toUpperCase()}
         {lost
           ? <small className="wall-lost" role="alert"><span className="wall-lost-mark" aria-hidden="true">!</span>{lost}</small>
           : <small>{dateUnder ? clock.date : 'FAMILY PORTAL'}</small>}

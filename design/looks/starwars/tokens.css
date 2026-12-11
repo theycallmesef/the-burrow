@@ -104,6 +104,9 @@
   --body:    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
 }
 
+/* The longest dock line ("Schematics · lights · protocols") must fit its door at 20 px or more. */
+:root[data-theme="starwars"] .wall-door-words > span { font-size: 20px; letter-spacing: 0; }
+
 /* The wall's scripture and newsprint keep their serif too: the verse card and the Daily front page. */
 :root[data-theme="starwars"] .wall-verse,
 :root[data-theme="starwars"] .wall-front-paper {
