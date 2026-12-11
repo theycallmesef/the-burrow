@@ -21,7 +21,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { api, type MapDevice, type MapMediaAction, type MapPanelBlock, type MapRemoteCommand, type MapRoom, type MapSpell, type MapSpellVerb } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
-import { word } from '../../skin.ts';
+import { word, Word } from '../../skin.ts';
 import type { MapSnapshotCard } from '../../screens/Map.tsx';
 import {
   houseTook,
@@ -509,7 +509,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
       <>
         {bar}
         <div className="wall-view-body wall-house">
-          {lost ? <p className="wall-pane-empty" role="status" data-wall-house-lost="">{lost}</p> : <p className="wall-pane-empty">The Map is not on the wall today.</p>}
+          {lost ? <p className="wall-pane-empty" role="status" data-wall-house-lost="">{lost}</p> : <p className="wall-pane-empty">{`${Word('theMapShort')} is not on the wall today.`}</p>}
         </div>
       </>
     );

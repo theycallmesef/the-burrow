@@ -28,7 +28,7 @@ import { afterSave, edited, editedField, readSince, saveLanded, shown, shownFiel
 import { kept } from '../kept.ts';
 import { Masthead, plural } from '../ui.tsx';
 import { Icon } from '../icons.tsx';
-import { word, Word, wordInSentence } from '../skin.ts';
+import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { GuidedSettings } from '../GuidedSettings.tsx';
 import { KeeperMapArea } from './KeeperMap.tsx';
 import { TasksKeeperArea } from './TasksKeeper.tsx';
@@ -59,7 +59,7 @@ export type GuestModuleOption = { id: string; label: string };
 const AREAS: { id: AdminView; label: string; note: string }[] = [
   { id: 'people', label: 'People & secrets', note: 'who lives here' },
   { id: 'memory', get label() { return Word('theRemembrall'); }, note: 'schedules & shelves' },
-  { id: 'map', label: 'The Map', note: 'rooms & live marks' },
+  { id: 'map', get label() { return Word('theMapShort'); }, note: 'rooms & live marks' },
   { id: 'music', get label() { return word('music'); }, note: 'home speakers' },
   { id: 'tasks', get label() { return word('tasks'); }, note: 'family lists and habits' },
   { id: 'stats', label: 'Family activity', note: 'counts & recent work' },
@@ -351,7 +351,7 @@ export function Admin({ remembrall }: { remembrall?: Person['remembrall'] } = {}
       <p style={{ margin: '0 0 var(--sp-3)' }}>
         <a className="cta quiet" href="/wall-settings">The kitchen wall</a>
       </p>
-      <nav ref={areasRef} className="ad-areas" aria-label={`${word('keeper')}'s Desk areas`}>
+      <nav ref={areasRef} className="ad-areas" aria-label={`${wordBare('theKeepersDesk')} areas`}>
         {AREAS.map((area) => (
           <button
             className="ad-area"

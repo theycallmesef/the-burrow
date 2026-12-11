@@ -1,4 +1,4 @@
-import { setSkin, word, wordInSentence } from './skin.ts';
+import { setSkin, word, Word, wordInSentence } from './skin.ts';
 import { Wordmark } from './ui.tsx';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
@@ -755,7 +755,7 @@ function PerchBell({
       <button
         className="perch-trigger"
         type="button"
-        aria-label={waiting ? 'Open The Perch; something waits' : 'Open The Perch; all is well'}
+        aria-label={`Open ${Word('thePerch')}; ${waiting ? 'something waits' : 'all is well'}`}
         aria-expanded={open}
         onClick={onToggle}
       >

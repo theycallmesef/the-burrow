@@ -38,6 +38,7 @@ import { MAP_PLAN } from '../server/modules/map/plan.ts';
 import { normalizeFamilyRole } from '../server/seed.ts';
 import ts from 'typescript';
 import { GUARDED_WORDS, missingSkinKeys, SKINS } from '../shared/skin.ts';
+import * as skinLookups from '../client/src/skin.ts';
 
 const REPO_ROOT = resolve(import.meta.dir, '..');
 
@@ -496,9 +497,14 @@ export function verifySkins(skins: Record<string, Partial<Record<string, unknown
 
 type GuardPattern = readonly [name: string, pattern: RegExp];
 
-/** Each word as a whole-word, case-sensitive pattern: `Keeper` matches "the Keeper", never `KeeperMap`. */
+/**
+ * Each word as a whole-word, case-sensitive pattern: `Keeper` matches "the
+ * Keeper", never `KeeperMap`. A word joined to an identifier, class name,
+ * route or header by `-`, `_`, `/` or a leading `.` (`map-spell-button`,
+ * `/api/perch`, `X-Burrow-Wall-Session`) is code, not a word a person reads.
+ */
 function guardPatterns(words: readonly string[]): GuardPattern[] {
-  return words.map((w) => [w, new RegExp(`(?<![A-Za-z])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)] as const);
+  return words.map((w) => [w, new RegExp(`(?<![A-Za-z_\\-/.])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z_\\-/])`)] as const);
 }
 
 const GUARDED_PATTERNS = guardPatterns(GUARDED_WORDS);
@@ -518,12 +524,18 @@ function guardHits(text: string, patterns: readonly GuardPattern[]): string[] {
   return patterns.filter(([, pattern]) => pattern.test(read)).map(([name]) => name);
 }
 
+/** A skin key handed to a lookup (`word('spells')`): a key, not a word a person reads. */
+function isSkinKey(node: ts.Node): boolean {
+  const call = node.parent;
+  return ts.isCallExpression(call) && ts.isIdentifier(call.expression) && SKIN_READERS.includes(call.expression.text);
+}
+
 /** The text a person reads in one node: a string (never an import path), a template piece or JSX text. */
 function userTextOf(node: ts.Node): string | null {
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
     const parent = node.parent;
     const specifier = ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent) || ts.isExternalModuleReference(parent);
-    return specifier ? null : node.text;
+    return specifier || isSkinKey(node) ? null : node.text;
   }
   if (ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node)) return node.text;
   return null;
@@ -584,13 +596,22 @@ function scriptKindOf(filePath: string): ts.ScriptKind {
 }
 
 /** The skin lookups (client/src/skin.ts): calling one reads the skin in use now. */
-const SKIN_READERS = ['word', 'Word', 'wordInSentence', 'currentSkin'];
+/**
+ * The skin lookups: every function client/src/skin.ts exports but setSkin.
+ * Read from the module itself, so a new lookup is guarded the day it lands.
+ */
+const SKIN_READERS: readonly string[] = Object.entries(skinLookups)
+  .filter(([name, value]) => typeof value === 'function' && name !== 'setSkin')
+  .map(([name]) => name);
 
-/** The calls in a node that run when it runs: a nested function's calls wait for that function. */
-function callsNow(node: ts.Node, names: ReadonlySet<string>): string[] {
+/**
+ * The calls in a node that run when it runs: a nested function's calls wait
+ * for that function, unless `intoFunctions` asks for every call it can make.
+ */
+function callsNow(node: ts.Node, names: ReadonlySet<string>, { intoFunctions = false } = {}): string[] {
   const found: string[] = [];
   const visit = (n: ts.Node): void => {
-    if (n !== node && ts.isFunctionLike(n)) return;
+    if (n !== node && !intoFunctions && ts.isFunctionLike(n)) return;
     if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && names.has(n.expression.text)) found.push(n.expression.text);
     ts.forEachChild(n, visit);
   };
@@ -614,6 +635,21 @@ function topLevelFunctions(sf: ts.SourceFile): Map<string, ts.Node> {
   return out;
 }
 
+/** The skin lookups, plus every same-file top-level function that calls one, however deep. */
+function skinReadingFunctions(sf: ts.SourceFile): Set<string> {
+  const readers = new Set(SKIN_READERS);
+  const fns = topLevelFunctions(sf);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const [name, body] of fns) {
+      if (readers.has(name) || !callsNow(body, readers, { intoFunctions: true }).length) continue;
+      readers.add(name);
+      grew = true;
+    }
+  }
+  return readers;
+}
+
 /**
  * Module-level constants that read the skin when the file loads (AGENTS.md §5
  * rule 7): the skin arrives with /api/session and /api/panel, after modules
@@ -622,21 +658,7 @@ function topLevelFunctions(sf: ts.SourceFile): Map<string, ts.Node> {
  */
 export function findLoadTimeSkinReads(filePath: string, source = readFileSync(filePath, 'utf8')): string[] {
   const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, scriptKindOf(filePath));
-  const readers = new Set(SKIN_READERS);
-  const fns = topLevelFunctions(sf);
-  for (let grew = true; grew; ) {
-    grew = false;
-    for (const [name, body] of fns) {
-      if (readers.has(name)) continue;
-      const deep: string[] = [];
-      const visit = (n: ts.Node): void => {
-        if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && readers.has(n.expression.text)) deep.push(n.expression.text);
-        ts.forEachChild(n, visit);
-      };
-      visit(body);
-      if (deep.length) { readers.add(name); grew = true; }
-    }
-  }
+  const readers = skinReadingFunctions(sf);
   const hits: string[] = [];
   for (const st of sf.statements) {
     if (!ts.isVariableStatement(st)) continue;

@@ -1352,11 +1352,11 @@ export function KeeperSpellsManager({
           <p className="label">{Word('spells')}</p>
           <h2 id="ad-map-spells-heading">Curate the house {word('spells')}</h2>
         </div>
-        <span className="ad-state">{spells.length} in the book</span>
+        <span className="ad-state">{spells.length}{` in the ${word('book')}`}</span>
       </div>
       <p className="ad-map-spells-help">
         Choose from the house&apos;s scenes, scripts, and automations. The family
-        will only see the {word('spells')} kept in this book.
+        will only see the {word('spells')}{` kept in this ${word('book')}.`}
       </p>
       {notice ? <p className="ad-notice" role="status">{notice}</p> : null}
 
@@ -1390,7 +1390,7 @@ export function KeeperSpellsManager({
                 <small>{spell.entity_id}</small>
               </label>
               <label className="ad-field ad-map-spell-audience">
-                <span>Who may cast</span>
+                <span>{`Who may ${word('cast')}`}</span>
                 <select name="cast_by" defaultValue={spell.cast_by} disabled={busy}>
                   <option value="adults">Adults only</option>
                   <option value="all">Everyone</option>

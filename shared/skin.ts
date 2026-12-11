@@ -48,11 +48,25 @@ export const DEFAULT_SKIN = {
   onThisDay: 'on this day',
   owlery: 'Owlery',
   theOwlery: 'the Owlery',
+  /** The Owlery's message, inline: "Send a letter". */
+  letter: 'letter',
+  letters: 'letters',
+  /** The bird that carries a letter, inline: "your owl". */
+  owl: 'owl',
+  owls: 'owls',
+  /** One owl with its own article, inline: "an owl flew" (a look's bird may take "a"). */
+  anOwl: 'an owl',
+  /** The family's notice nook in the portal header, inline. */
+  thePerch: 'the Perch',
   theMap: "the Marauder's Map",
   /** The map's short name, inline: "the Map · lights · spells". */
   theMapShort: 'the Map',
-  /** The verb for using a spell, as on a spell's button: "Cast Lumos". */
-  cast: 'Cast',
+  /** The verb for using a spell, inline: "tap to cast" (Word('cast') for "Cast Lumos"). */
+  cast: 'cast',
+  /** The act of a spell under way, inline: "casting…". */
+  casting: 'casting',
+  /** Where the spells are kept, inline: "6 in the book". */
+  book: 'book',
   spell: 'spell',
   spells: 'spells',
   spellbook: 'spellbook',
@@ -78,6 +92,11 @@ export const DEFAULT_SKIN = {
   navFamily: 'Family',
   navWall: 'The kitchen wall',
   navKeeper: 'Keeper',
+
+  // ── the phone dock's short labels ──
+  dockHome: 'Today',
+  dockRemembrall: 'Anki',
+  dockOwlery: 'Letters',
 } as const;
 
 export type SkinKey = keyof typeof DEFAULT_SKIN;
@@ -101,25 +120,30 @@ export const SKIN_KEYS = Object.keys(DEFAULT_SKIN) as SkinKey[];
  * whole word, JSX text joined across elements), so a screen can never bypass
  * the skin for them again. Left out on purpose: "Music" (also the plain noun,
  * "Music is playing") and "Zone mode" (the client quotes Pat's spoken line,
- * which is a zone setting the family edits, not a skin word).
+ * which is a zone setting the family edits, not a skin word). Plain nouns that
+ * double as ids or ordinary things stay out too: "letter"/"Letters" (the
+ * keyboard's letters), "candle" (a candle on the table), "book", "shop".
  */
 export const GUARDED_WORDS = [
-  'The Burrow',
-  'the Burrow',
-  'Daily Burrow',
-  'Burrow Koin',
+  'Burrow',
   'Koin',
   'Keeper',
   'Keepers',
   'Pensieve',
   'Owlery',
   "Marauder's Map",
+  'The Map',
   'the Map',
+  'Perch',
   'Remembrall',
   'Illuminator',
   'Calendar',
   'Groceries',
   'Tasks',
+  'spells',
+  'candles',
+  'cast',
+  'casting',
 ] as const;
 
 /** The navigation label key for each module id (and the shell's own doors). */
@@ -222,6 +246,9 @@ export function brandingOf(skin: Skin): HouseBranding {
 
 /**
  * The words of a skin that differ from the default: what the server sends.
+ * Always measured against DEFAULT_SKIN, never against a look's own skin: the
+ * client completes the rest from DEFAULT_SKIN, so a delta against anything
+ * else would drop the look's words.
  * A house on today's words sends nothing, so its payloads are unchanged; the
  * client completes the rest from DEFAULT_SKIN (completeSkin).
  */

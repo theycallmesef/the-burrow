@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server/app.ts';
 import { navigation } from '../server/modules/index.ts';
-import { seedUsers, userId } from '../server/seed.ts';
+import { readSkin, seedUsers, userId } from '../server/seed.ts';
+import { BAR_LABELS } from '../client/src/nav.ts';
 import { bareName, DEFAULT_SKIN, inSentence, missingSkinKeys, resolveSkin, SKIN_KEYS, skinDelta, type Skin } from '../shared/skin.ts';
 import { Masthead } from '../client/src/wall/front/Masthead.tsx';
 import { KoinBadgeView } from '../client/src/wall/koin/KoinBadge.tsx';
@@ -199,6 +200,19 @@ describe('the client lookup', () => {
   });
 });
 
+describe('the server reads the skin', () => {
+  test('again after the family config changes, without a restart', async () => {
+    await withFamilyConfig({ houseName: 'The Oak House', members: MEMBERS }, (dir) => {
+      const file = join(dir, 'family.json');
+      expect(readSkin(file).houseName).toBe('The Oak House');
+      writeFileSync(file, JSON.stringify({ houseName: 'The Elm House', members: MEMBERS }));
+      const later = new Date(Date.now() + 5_000);
+      utimesSync(file, later, later);
+      expect(readSkin(file).houseName).toBe('The Elm House');
+    });
+  });
+});
+
 describe('server text a screen shows', () => {
   test('token scope labels name the family\'s house and coin', async () => {
     await withFamilyConfig({ houseName: 'The Oak House', coinName: 'Acorns', members: MEMBERS }, async (dir) => {
@@ -231,6 +245,12 @@ describe('screens render the skin', () => {
     expect(portal).not.toContain('Burrow');
     expect(renderToStaticMarkup(createElement(Wordmark, { name: word('houseName'), emphasis: 'bold' }))).toBe('The Oak <b>House</b>');
     expect(renderToStaticMarkup(createElement(Wordmark, { name: 'Hollow', emphasis: 'bold' }))).toBe('<b>Hollow</b>');
+  });
+
+  test('the phone dock\'s short labels come from the skin', () => {
+    expect([BAR_LABELS['/'], BAR_LABELS['/remembrall'], BAR_LABELS['/owlery']]).toEqual(['Today', 'Anki', 'Letters']);
+    setSkin(TEST_SKIN);
+    expect([BAR_LABELS['/'], BAR_LABELS['/remembrall'], BAR_LABELS['/owlery']]).toEqual(['Test dockHome', 'Test dockRemembrall', 'Test dockOwlery']);
   });
 
   test('the front page masthead, the coin badge and the dock read their words from the skin', () => {

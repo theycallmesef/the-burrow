@@ -201,7 +201,7 @@ describe('verify-custom guards the skin', () => {
       'export const house = `the Map · lights`;',
     ].join('\n');
     const names = findSkinLiterals('Fixture.tsx', source).map((hit) => hit.match(/"([^"]+)"/)![1]);
-    expect(names).toEqual(['The Burrow', 'the Burrow', 'Tasks', 'Groceries', 'Calendar', 'the Map']);
+    expect(names).toEqual(['Burrow', 'Burrow', 'Tasks', 'Groceries', 'Calendar', 'the Map']);
   });
 
   test('class names, routes, identifiers, imports and comments are not names a person reads', () => {
@@ -212,6 +212,8 @@ describe('verify-custom guards the skin', () => {
       "export const path = '/api/m/pensieve/faces';",
       'export function generateIlluminatorSet() { return KeeperMap; }',
       "export const help = <p className=\"pensieve-ring\">{'not a name'}</p>;",
+      "export const header = { 'X-Burrow-Wall-Session': '1' };",
+      "export const title = word('spells') + Word('cast');",
     ].join('\n');
     expect(findSkinLiterals('Fixture.tsx', source)).toEqual([]);
   });
@@ -225,10 +227,12 @@ describe('verify-custom guards the skin', () => {
       "export const LABELS = { get owl() { return word('theOwlery'); } };",
       "export const line = () => word('houseName');",
       "export function Screen() { const t = word('theOwlery'); return t; }",
+      "export const HOUSE = wordBare('houseName');",
     ].join('\n');
     expect(findLoadTimeSkinReads('Fixture.ts', source)).toEqual([
       '2: TITLE calls word() when the file loads',
       '4: RULE_LINE calls ruleLine() when the file loads',
+      '8: HOUSE calls wordBare() when the file loads',
     ]);
   });
 });

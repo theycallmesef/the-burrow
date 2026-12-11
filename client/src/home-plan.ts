@@ -143,11 +143,11 @@ function lettersLine(widget: OwleryWidget | undefined): Line {
     pending: {
       key: 'letters',
       icon: 'letter',
-      title: one ? 'A letter is waiting for you' : `${widget.sealed} letters are waiting for you`,
+      title: one ? `A ${word('letter')} is waiting for you` : `${widget.sealed} ${word('letters')} are waiting for you`,
       meta: `in ${word('theOwlery')}`,
       href: '/owlery',
       slot: 'any',
-      cta: one ? 'Open your letter' : 'Open your letters',
+      cta: one ? `Open your ${word('letter')}` : `Open your ${word('letters')}`,
       letter: true,
     },
   };

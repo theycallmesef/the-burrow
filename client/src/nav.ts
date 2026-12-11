@@ -74,8 +74,8 @@ export const MOBILE_PINNED_HREFS = ['/', '/remembrall', '/tasks', '/owlery'] as 
 
 /** One short word each, so no label is cut short on a 320px phone. */
 export const BAR_LABELS: Record<(typeof MOBILE_PINNED_HREFS)[number], string> = {
-  '/': 'Today',
-  '/remembrall': 'Anki',
+  get '/'() { return word('dockHome'); },
+  get '/remembrall'() { return word('dockRemembrall'); },
   get '/tasks'() { return word('tasks'); },
-  '/owlery': 'Letters',
+  get '/owlery'() { return word('dockOwlery'); },
 };

@@ -63,7 +63,7 @@ export function WallPost({ post }: { post: OwleryPanelBlock | null | undefined }
           {post.flights.map((flight, index) => (
             <div className="ow-panel-flight" key={`${flight.to}-${index}`}>
               <FlyingOwl />
-              <span>An owl is winging its way to {flight.to}…</span>
+              <span>{`${Word('anOwl')} is winging its way to `}{flight.to}…</span>
             </div>
           ))}
         </div>
@@ -77,13 +77,13 @@ export function WallPost({ post }: { post: OwleryPanelBlock | null | undefined }
                   is what the wall truly holds. A letter must have words, a drawing or a voice (owlery_letters'
                   CHECK), so one with neither words nor a drawing is a voice letter, and the wall says so. */}
               <LayeredLetter letter={{ ...broadcast, voice: null }} from={broadcast.sender} className="ow-bcast-letter" />
-              {broadcast.body_text === null && broadcast.ink === null ? <p className="ow-panel-voice">A voice letter: listen to it in {word('theOwlery')}.</p> : null}
+              {broadcast.body_text === null && broadcast.ink === null ? <p className="ow-panel-voice">{`A voice ${word('letter')}: listen to it in `}{word('theOwlery')}.</p> : null}
               <div className="ow-postmark">By {broadcast.carried_by} · {postDay(broadcast.day)}</div>
             </article>
           ))}
         </div>
       ) : null}
-      <p className="ow-panel-quiet">Sealed letters stay sealed. The wall only ever knows that an owl flew.</p>
+      <p className="ow-panel-quiet">{`Sealed ${word('letters')} stay sealed. The wall only ever knows that ${word('anOwl')} flew.`}</p>
     </section>
   );
 }

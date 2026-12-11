@@ -13,7 +13,7 @@ import {
 } from '../api.ts';
 import { kept } from '../kept.ts';
 import { Masthead } from '../ui.tsx';
-import { Word } from '../skin.ts';
+import { word, Word } from '../skin.ts';
 import { owlCornerCopy } from './Owlery.tsx';
 
 const ORDINAL = ['the first', 'the second', 'the third', 'the fourth', 'the fifth', 'the littlest'];
@@ -43,10 +43,10 @@ export function familySendState(
   if (state.mailbox.owl && state.mailbox.owl_away) {
     return {
       kind: 'disabled',
-      label: `${state.mailbox.owl.name} is out carrying a letter — back soon`,
+      label: `${state.mailbox.owl.name} is out carrying a ${word('letter')} — back soon`,
     };
   }
-  return { kind: 'send', label: '✉ Send a letter' };
+  return { kind: 'send', label: `✉ Send a ${word('letter')}` };
 }
 
 export function prayerCountWords(count: number): string {
@@ -72,7 +72,7 @@ export function familyOwlLine(owl: Owl & { care: NonNullable<Owl['care']> }): {
   const status = owlCornerCopy(owl.care, owl.name).status;
   return {
     dt: owl.name,
-    dd: `${status.slice(owl.name.length + 1)} · ${owl.care.flights} letters flown`,
+    dd: `${status.slice(owl.name.length + 1)} · ${owl.care.flights} ${word('letters')} flown`,
   };
 }
 

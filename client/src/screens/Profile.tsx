@@ -11,7 +11,7 @@ import {
   type Progress,
 } from '../api.ts';
 import { Masthead } from '../ui.tsx';
-import { word, wordBare } from '../skin.ts';
+import { word, Word, wordBare } from '../skin.ts';
 import { back } from '../navigation.ts';
 import { familyLine, formatBirthday } from './Family.tsx';
 import { LayeredLetter, letterLayers, positionedTextReadingOrder, postDay, voiceLength } from './Owlery.tsx';
@@ -170,7 +170,7 @@ export function Profile({
             <div><dt>Birthday</dt><dd>{formatBirthday(person.birthday)}</dd></div>
             <div><dt>Joined</dt><dd>{formatJoined(person.created_at)}</dd></div>
           </dl>
-          {owl ? <p className="fc-owl-line">Their owl is {owl.name}</p> : null}
+          {owl ? <p className="fc-owl-line">{`Their ${word('owl')} is `}{owl.name}</p> : null}
         </section>
 
         <section className="card fc-profile-card" aria-labelledby="fc-memory">
@@ -189,7 +189,7 @@ export function Profile({
 
         {person.id !== me.id ? (
           <section className="card fc-profile-card" aria-labelledby="fc-letters">
-            <h2 id="fc-letters">Letters between you</h2>
+            <h2 id="fc-letters">{`${Word('letters')} between you`}</h2>
             {letters.length > 0 ? (
               <div className="fc-letters">
                 {letters.map(({ direction, letter }) => (
@@ -260,7 +260,7 @@ export function ProfileActivity({ activity }: { activity: ActivityPerson }) {
   const lines = week
     ? [
         week.reviews ? `${week.reviews} memory ${week.reviews === 1 ? 'card' : 'cards'} this week` : null,
-        week.letters ? `${week.letters} ${week.letters === 1 ? 'letter' : 'letters'} sent this week` : null,
+        week.letters ? `${week.letters} ${week.letters === 1 ? word('letter') : word('letters')} sent this week` : null,
         week.map ? `${week.map} Map ${week.map === 1 ? 'change' : 'changes'} this week` : null,
         week.other ? `${week.other} other ${wordBare('houseName')} ${week.other === 1 ? 'change' : 'changes'} this week` : null,
       ].filter((line): line is string => line !== null)

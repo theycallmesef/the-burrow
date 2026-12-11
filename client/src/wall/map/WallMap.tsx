@@ -251,7 +251,7 @@ function Spells({ spells, busy, leaving, onCast }: { spells: readonly MapSpell[]
   const list = castable.slice(shown * per, shown * per + per);
   return (
     <section className="wall-map-sec wall-map-spells" aria-label={Word('spells')}>
-      <h3 className="wall-map-late" style={at(1.45)}><span>{word('spells').toUpperCase()}</span><em>tap to cast</em></h3>
+      <h3 className="wall-map-late" style={at(1.45)}><span>{word('spells').toUpperCase()}</span><em>{`tap to ${word('cast')}`}</em></h3>
       {castable.length === 0 ? <p className="wall-map-none wall-map-late" style={at(1.6)}>No {word('spells')} are on the wall today.</p> : null}
       {list.map(({ spell, verb }, i) => {
         const casting = busy === spell.entity_id;
@@ -261,7 +261,7 @@ function Spells({ spells, busy, leaving, onCast }: { spells: readonly MapSpell[]
             type="button"
             className={`wall-map-spell wall-map-late${casting ? ' is-casting' : ''}`}
             style={at(1.55 + i * .1)}
-            aria-label={`Cast ${spell.display_name}`}
+            aria-label={`${Word('cast')} ${spell.display_name}`}
             aria-busy={casting}
             // once the ink wipes nothing casts (review, 2026-11-23); the shell refuses a late tap too
             disabled={busy !== null || leaving}
@@ -270,7 +270,7 @@ function Spells({ spells, busy, leaving, onCast }: { spells: readonly MapSpell[]
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg>
             <span>{spell.display_name}</span>
-            <i>{casting ? 'casting…' : 'cast'}</i>
+            <i>{casting ? `${word('casting')}…` : word('cast')}</i>
           </button>
         );
       })}

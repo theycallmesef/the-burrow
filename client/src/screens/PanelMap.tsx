@@ -14,7 +14,7 @@ import {
   type MapSpellZone,
 } from '../api.ts';
 import type { AnswerOrder } from '../answer-order.ts';
-import { word, Word } from '../skin.ts';
+import { word, Word, wordBare } from '../skin.ts';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
 import { MAP_HOUSE_BOX, houseCanvasStyle } from './map-house.ts';
 import {
@@ -281,7 +281,7 @@ function MiniFloor({
     <button
       type="button"
       className="map-panel-open"
-      aria-label={`Open the full ${word('navMap')}: ${floorName}, ${activeCount} active ${activeCount === 1 ? 'mark' : 'marks'}`}
+      aria-label={`Open the full ${wordBare('theMap')}: ${floorName}, ${activeCount} active ${activeCount === 1 ? 'mark' : 'marks'}`}
       onClick={(event) => onExpand(event.currentTarget)}
     >
       <span className="map-panel-mini-title">{floorName}</span>

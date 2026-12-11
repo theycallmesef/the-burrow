@@ -418,18 +418,19 @@ function scopeOptions(skin: Skin = readSkin()) {
     labels.set(`${module.id}:write`, `${title(module.id)} — write`);
   }
   const acts = `acts for a ${skin.keeper}`;
+  const desk = `${skin.keeper.toLowerCase()}'s desk`;
   // The keeper-by-proxy scopes are enumerated by hand in `auth.ts`, so their
   // labels are written by hand here — one line each, beside the scope that
   // earned it. A scope with no label would render as an unnamed checkbox on a
   // page that hands out access; there is no derivation to fall back on.
-  labels.set('scriptorium:keeper', `${title('scriptorium')} · keeper's desk (${acts})`);
-  labels.set('owlery:keeper', `${title('owlery')} · keeper's desk (${acts})`);
-  labels.set('grocery:keeper', `${title('grocery')} · keeper's desk (${acts})`);
-  labels.set('calendar:keeper', `${title('calendar')} · keeper's desk (${acts})`);
+  labels.set('scriptorium:keeper', `${title('scriptorium')} · ${desk} (${acts})`);
+  labels.set('owlery:keeper', `${title('owlery')} · ${desk} (${acts})`);
+  labels.set('grocery:keeper', `${title('grocery')} · ${desk} (${acts})`);
+  labels.set('calendar:keeper', `${title('calendar')} · ${desk} (${acts})`);
   labels.set('music:keeper', `${title('music')} · home speakers (${acts})`);
   labels.set('pensieve:keeper', `${title('pensieve')} · who is who in the photos (${acts})`);
-  labels.set('tasks:keeper', `${title('tasks')} · keeper's desk (${acts}); never ${skin.coinName}'s gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone`);
-  labels.set('map:keeper', `${title('map')} · keeper's desk (${acts})`);
+  labels.set('tasks:keeper', `${title('tasks')} · ${desk} (${acts}); never ${skin.coinName}'s gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone`);
+  labels.set('map:keeper', `${title('map')} · ${desk} (${acts})`);
   return mintableScopes().map((scope) => ({
     scope, label: labels.get(scope)!, family_only: FAMILY_ONLY_MODULES.has(scope.split(':')[0]),
   }));
