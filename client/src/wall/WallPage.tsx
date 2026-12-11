@@ -1,3 +1,4 @@
+import { setSkin } from '../skin.ts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, call, type MapCommandResult, type MapDevice, type PensievePanelBlock, type PensieveSlide } from '../api.ts';
 import { pensieveSrc } from '../pensieve.ts';
@@ -192,6 +193,7 @@ function WallStage() {
     // closes its request instead of holding a connection open (the same path and answer as api.panel).
     load: (signal) => call<WallPanel>('/api/panel', { signal }),
     apply: (next, asked) => {
+      setSkin(next.skin);
       setBoard({ panel: next, asked });
       setSeason(next.season ?? BASE_SEASON);
     },

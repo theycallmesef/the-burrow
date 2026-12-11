@@ -32,7 +32,7 @@ import { getMedia, storeMedia } from './media.ts';
 import { markSeen, perchFor } from './perch.ts';
 import { mayHearVoice } from './modules/owlery/index.ts';
 import { maySeeCardMedia } from './modules/scriptorium/index.ts';
-import { readBranding } from './seed.ts';
+import { readBranding, readSkin } from './seed.ts';
 import { hasUntrustedProxyHeader, inNets } from './lib/nets.ts';
 import { houseTimeZone } from './modules/calendar/time.ts';
 import { isDemoMode, isMapDemo, withRequestDemoMode } from './demo/index.ts';
@@ -338,6 +338,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
   if (path === '/api/session' && req.method === 'GET') {
     if (actor.kind !== 'user') return json({ user: null });
     const { id, name, glyph, role, slug } = actor.user;
+    const skin = readSkin();
     return json({
       user: {
         id, name, glyph, role, slug,
@@ -349,9 +350,10 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
         admin: isAdmin(actor),
         family: role !== 'guest',
         scopes: actor.scopes,
-      }),
+      }, skin),
       season: houseSeason(db, { userId: id, family: role !== 'guest', today: new Date() }),
       branding: readBranding(),
+      skin,
       ...(impersonating ? { impersonating } : {}),
     });
   }
@@ -376,7 +378,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     }
     // The wall belongs to the house, not a guest surface: it wears the house season.
     const season = houseSeason(db, { userId: null, family: true, today });
-    return json({ today: today.toISOString(), tz: houseTimeZone(), season, branding: readBranding(), blocks });
+    return json({ today: today.toISOString(), tz: houseTimeZone(), season, branding: readBranding(), skin: readSkin(), blocks });
   }
 
   if (path.startsWith('/api/panel/m/')) {
@@ -489,6 +491,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
               scopes: actor.scopes,
             }
           : undefined,
+        readSkin(),
       ),
       widgets,
       ...(impersonating ? { impersonating } : {}),

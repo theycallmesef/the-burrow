@@ -14,7 +14,10 @@
  *   4. AGENTS.md references existing file paths (including
  *      client/src/screens/Home.tsx and client/src/screens/Panel.tsx) and valid
  *      SQLite table names from the repository schema.
- *   5. TypeScript type-check (`bunx tsc --noEmit`).
+ *   5. The skin (shared/skin.ts): every skin defines every key, and no
+ *      client file writes a module or role name (GUARDED_WORDS) as a literal
+ *      in a string or JSX text instead of reading it from the skin.
+ *   6. TypeScript type-check (`bunx tsc --noEmit`).
  *
  * Flags:
  *   --media-clean           Verify no forbidden private paths exist and no file
@@ -33,11 +36,13 @@ import { extname, join, relative, resolve } from 'node:path';
 import { ROOMS } from '../server/modules/map/rooms.ts';
 import { MAP_PLAN } from '../server/modules/map/plan.ts';
 import { normalizeFamilyRole } from '../server/seed.ts';
+import ts from 'typescript';
+import { GUARDED_WORDS, missingSkinKeys, SKINS } from '../shared/skin.ts';
 
 const REPO_ROOT = resolve(import.meta.dir, '..');
 
 export interface VerifyIssue {
-  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'tsc';
+  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'skin' | 'tsc';
   message: string;
 }
 
@@ -478,6 +483,75 @@ export function verifyAgentsDoc(
   return issues;
 }
 
+/** Every skin names every key: a missing one is caught here, before a screen shows the default by accident. */
+export function verifySkins(skins: Record<string, Partial<Record<string, unknown>>> = SKINS): VerifyIssue[] {
+  const issues: VerifyIssue[] = [];
+  for (const [name, skin] of Object.entries(skins)) {
+    for (const key of missingSkinKeys(skin)) {
+      issues.push({ check: 'skin', message: `Skin "${name}" is missing key "${key}" (shared/skin.ts)` });
+    }
+  }
+  return issues;
+}
+
+const GUARDED_PATTERNS = GUARDED_WORDS.map(
+  (w) => [w, new RegExp(`(?<![A-Za-z])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)] as const,
+);
+
+/** JSX text keeps its entities; read it the way a person does. */
+function asRead(text: string): string {
+  return text.replace(/&apos;|&#39;|&rsquo;|’/g, "'").replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ');
+}
+
+/**
+ * The module and role names a client file writes as literals: every string,
+ * template piece and JSX text that holds a GUARDED_WORDS name, whole word and
+ * case-sensitive. Class names (`map-spells`), routes and identifiers
+ * (`KeeperMap`) never match. Comments are not text a person reads.
+ */
+export function findSkinLiterals(filePath: string, source = readFileSync(filePath, 'utf8')): string[] {
+  const kind = filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, kind);
+  const hits: string[] = [];
+  const visit = (node: ts.Node): void => {
+    let text: string | null = null;
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      const parent = node.parent;
+      const specifier = ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent) || ts.isExternalModuleReference(parent);
+      text = specifier ? null : node.text;
+    } else if (ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node)) {
+      text = node.text;
+    }
+    if (text) {
+      const read = asRead(text);
+      for (const [name, pattern] of GUARDED_PATTERNS) {
+        if (pattern.test(read)) {
+          const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+          hits.push(`${line + 1}: "${name}" in ${JSON.stringify(read.trim().slice(0, 80))}`);
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return hits;
+}
+
+/** No client file writes a module or role name as a literal: it reads the skin (client/src/skin.ts). */
+export function verifySkinLiterals(rootDir = REPO_ROOT, files?: string[]): VerifyIssue[] {
+  const targets = files ?? walkFiles(join(rootDir, 'client', 'src')).filter((f) => /\.tsx?$/.test(f) && !/\.d\.ts$/.test(f));
+  const issues: VerifyIssue[] = [];
+  for (const file of targets) {
+    for (const hit of findSkinLiterals(file)) {
+      issues.push({
+        check: 'skin',
+        message: `${relative(rootDir, file)}:${hit} is a literal module or role name; read it from the skin (word() in client/src/skin.ts)`,
+      });
+    }
+  }
+  return issues;
+}
+
 export function verifyTypecheck(rootDir = REPO_ROOT): VerifyIssue[] {
   const res = Bun.spawnSync(['bunx', '--bun', 'tsc', '--noEmit'], {
     cwd: rootDir,
@@ -533,6 +607,8 @@ if (import.meta.main) {
     issues.push(...verifyMapRooms(opts.checkRoomIds, REPO_ROOT));
     issues.push(...verifyClientCss(opts.checkCssFiles, REPO_ROOT));
     issues.push(...verifyAgentsDoc(REPO_ROOT));
+    issues.push(...verifySkins());
+    issues.push(...verifySkinLiterals(REPO_ROOT));
     if (opts.mediaClean) {
       issues.push(...verifyMediaClean(REPO_ROOT));
     }
@@ -549,5 +625,5 @@ if (import.meta.main) {
     process.exit(1);
   }
 
-  console.log('verify-custom PASSED: family.json, Map rooms/SVGs, client CSS tokens, AGENTS.md, and checks clean.');
+  console.log('verify-custom PASSED: family.json, Map rooms/SVGs, client CSS tokens, AGENTS.md, skins, and checks clean.');
 }

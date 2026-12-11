@@ -10,6 +10,7 @@ import {
   upsertNote,
 } from './modules/scriptorium/index.ts';
 import { did, now, slugify } from './lib/ids.ts';
+import { DEFAULT_SKIN, resolveSkin, type Skin } from '../shared/skin.ts';
 import { setSecret } from './auth.ts';
 import { seedTasks } from './modules/tasks/seed.ts';
 
@@ -91,9 +92,9 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
     members?: (Partial<SeedUser> & { role?: RawFamilyRole; pronoun?: string | null })[];
   };
   return {
-    houseName: typeof raw.houseName === 'string' && raw.houseName.trim() ? raw.houseName.trim() : 'The Burrow',
-    dailyTitle: typeof raw.dailyTitle === 'string' && raw.dailyTitle.trim() ? raw.dailyTitle.trim() : 'The Daily Burrow',
-    coinName: typeof raw.coinName === 'string' && raw.coinName.trim() ? raw.coinName.trim() : 'Burrow Koin',
+    houseName: typeof raw.houseName === 'string' && raw.houseName.trim() ? raw.houseName.trim() : DEFAULT_SKIN.houseName,
+    dailyTitle: typeof raw.dailyTitle === 'string' && raw.dailyTitle.trim() ? raw.dailyTitle.trim() : DEFAULT_SKIN.dailyTitle,
+    coinName: typeof raw.coinName === 'string' && raw.coinName.trim() ? raw.coinName.trim() : DEFAULT_SKIN.coinName,
     members: (raw.members ?? []).map((m, idx) => {
       const pronoun = normalizePronoun(m.pronoun);
       return {
@@ -125,6 +126,30 @@ export function readBranding(configPath?: string): HouseBranding {
     dailyTitle: process.env.BURROW_DAILY_TITLE?.trim() || cfg.dailyTitle,
     coinName: process.env.BURROW_COIN_NAME?.trim() || cfg.coinName,
   };
+}
+
+/**
+ * The branding words the family config or the env actually set. A word left
+ * unset is absent, so the skin's own word shows instead.
+ */
+export function brandingOverrides(configPath = resolveFamilyConfigPath()): Partial<HouseBranding> {
+  const raw = JSON.parse(readFileSync(configPath, 'utf8')) as Partial<Record<keyof HouseBranding, unknown>>;
+  const out: Partial<HouseBranding> = {};
+  for (const [field, env] of [
+    ['houseName', 'BURROW_HOUSE_NAME'],
+    ['dailyTitle', 'BURROW_DAILY_TITLE'],
+    ['coinName', 'BURROW_COIN_NAME'],
+  ] as const) {
+    const fromEnv = process.env[env]?.trim();
+    const fromConfig = typeof raw[field] === 'string' ? (raw[field] as string).trim() : '';
+    if (fromEnv || fromConfig) out[field] = fromEnv || fromConfig;
+  }
+  return out;
+}
+
+/** The resolved skin the client is served: the default skin under the family's branding words. */
+export function readSkin(configPath?: string, skin?: Partial<Skin> | null): Skin {
+  return resolveSkin(skin, brandingOverrides(configPath));
 }
 
 export function initialCredentialsPath(dbPath = defaultDbPath()): string {
