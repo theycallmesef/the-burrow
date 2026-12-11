@@ -4,7 +4,7 @@ import { opensGuided } from '../guided-review.ts';
 import { GuidedReview, GuidedLoadError } from './GuidedReview.tsx';
 import { CardFace, isUsableScramble } from '../CardFace.tsx';
 import { Masthead } from '../ui.tsx';
-import { Word } from '../skin.ts';
+import { Word, wordInSentence } from '../skin.ts';
 import { Icon } from '../icons.tsx';
 
 type Rating = 1 | 2 | 3 | 4;
@@ -208,7 +208,7 @@ export function ReviewMasthead({
       <button
         type="button"
         className="review-leave"
-        aria-label="Back to the Burrow"
+        aria-label={`Back to ${wordInSentence('houseName')}`}
         onClick={onLeave}
       >
         <Icon name="arrowLeft" />
@@ -413,7 +413,7 @@ export function Review({ onLeave }: { onLeave: () => void }) {
                 <div style={{ height: 10 }} />
               </>
             ) : null}
-            <button className="cta" onClick={onLeave}>Back to the Burrow</button>
+            <button className="cta" onClick={onLeave}>{`Back to ${wordInSentence('houseName')}`}</button>
           </div>
         </div>
       </div>

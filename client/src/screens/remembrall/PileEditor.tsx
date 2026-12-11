@@ -11,7 +11,7 @@ import {
   type StudySavedVerse,
 } from '../../api.ts';
 import { kept } from '../../kept.ts';
-import { word } from '../../skin.ts';
+import { word, wordInSentence } from '../../skin.ts';
 import { AddCard } from './AddCard.tsx';
 import { mediaPath } from './CardFace.tsx';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
@@ -432,7 +432,7 @@ export function PileEditorView(p: PileEditorViewProps) {
           ) : (
             <p>
               Meaning: no questions were drafted for {saved.verse.reference}.
-              <span className="meta">{p.parent ? 'Draft again asks the Burrow once more.' : 'Daddy or Mommy can ask for them again.'}</span>
+              <span className="meta">{p.parent ? `Draft again asks ${wordInSentence('houseName')} once more.` : 'Daddy or Mommy can ask for them again.'}</span>
             </p>
           )}
           {meaning.drafts.length > 0 ? (

@@ -1,5 +1,5 @@
 import { word } from '../skin.ts';
-import { DEFAULT_SKIN } from '../../../shared/skin.ts';
+import { Wordmark } from '../ui.tsx';
 import { useEffect, useState } from 'react';
 import {
   api,
@@ -70,7 +70,7 @@ export function Home({ me, go }: Props) {
   return (
     <div className={`home${young ? ' home-young' : ''}`} data-home-young={young ? 'true' : 'false'}>
       <div className="home-top touch-only">
-        <p className="home-wordmark">{word('houseName') === DEFAULT_SKIN.houseName ? <>The <b>Burrow</b></> : word('houseName')}</p>
+        <p className="home-wordmark"><Wordmark name={word('houseName')} emphasis="bold" /></p>
       </div>
 
       <header className="home-greet">

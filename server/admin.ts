@@ -27,6 +27,8 @@ import {
   type UserPatch,
 } from './auth.ts';
 import { aiImageUsage } from './ai.ts';
+import { readSkin } from './seed.ts';
+import { capitalize, moduleTitle, type Skin } from '../shared/skin.ts';
 import { badRequest, forbidden, matchPath, notFound } from './lib/http.ts';
 import { now } from './lib/ids.ts';
 import { MODULES } from './modules/index.ts';
@@ -225,16 +227,16 @@ function entityWords(target: string | null): string {
   return `${name || 'house'} ${kind === 'light' ? 'light' : 'device'}`;
 }
 
-function auditWords(action: string, target: string | null): string {
+function auditWords(action: string, target: string | null, skin: Skin): string {
   if (action === 'map.toggle') return `toggled the ${entityWords(target)}`;
   if (action === 'map.media') return `used the ${entityWords(target)}`;
   if (action === 'session.login') return 'signed in';
   if (action === 'session.logout') return 'signed out';
-  if (action.startsWith('scriptorium.')) return 'tended The Remembrall';
-  if (action.startsWith('owlery.')) return 'tended The Owlery';
+  if (action.startsWith('scriptorium.')) return `tended ${capitalize(skin.theRemembrall)}`;
+  if (action.startsWith('owlery.')) return `tended ${capitalize(skin.theOwlery)}`;
   if (action.startsWith('ai.') || action.includes('illuminator')) return 'made an illustration';
-  if (action.startsWith('admin.')) return "changed something at the Keeper's Desk";
-  return 'changed something in The Burrow';
+  if (action.startsWith('admin.')) return `changed something at ${skin.theKeepersDesk}`;
+  return `changed something in ${skin.houseName}`;
 }
 
 /** A merged feed with no raw audit metadata. */
@@ -249,6 +251,7 @@ export function activityLog(
     throw badRequest('limit must be between 1 and 100');
   }
 
+  const skin = readSkin();
   const items: ActivityLogItem[] = [];
   const reviews = db
     // guests: Keeper-only route: administrative records and identity management
@@ -321,7 +324,7 @@ export function activityLog(
         name: row.name,
         glyph: row.glyph,
         feature: row.action.startsWith('map.') ? 'map' as const : 'other' as const,
-        what: auditWords(row.action, row.target),
+        what: auditWords(row.action, row.target, skin),
       })),
   );
 
@@ -404,27 +407,29 @@ function filteredAudit(db: DB, url: URL): AuditRow[] {
     .all(...params);
 }
 
-function scopeOptions() {
+function scopeOptions(skin: Skin = readSkin()) {
   const labels = new Map<string, string>([
-    ['core:read', 'The Burrow (core) — read'],
-    ['core:write', 'The Burrow (core) — write'],
+    ['core:read', `${skin.houseName} (core) — read`],
+    ['core:write', `${skin.houseName} (core) — write`],
   ]);
+  const title = (id: string) => moduleTitle(id, MODULES.find((m) => m.id === id)?.title ?? id, skin);
   for (const module of MODULES) {
-    labels.set(`${module.id}:read`, `${module.title} — read`);
-    labels.set(`${module.id}:write`, `${module.title} — write`);
+    labels.set(`${module.id}:read`, `${title(module.id)} — read`);
+    labels.set(`${module.id}:write`, `${title(module.id)} — write`);
   }
+  const acts = `acts for a ${skin.keeper}`;
   // The keeper-by-proxy scopes are enumerated by hand in `auth.ts`, so their
   // labels are written by hand here — one line each, beside the scope that
   // earned it. A scope with no label would render as an unnamed checkbox on a
   // page that hands out access; there is no derivation to fall back on.
-  labels.set('scriptorium:keeper', "The Remembrall · keeper's desk (acts for a Keeper)");
-  labels.set('owlery:keeper', "The Owlery · keeper's desk (acts for a Keeper)");
-  labels.set('grocery:keeper', "Groceries · keeper's desk (acts for a Keeper)");
-  labels.set('calendar:keeper', "The Calendar · keeper's desk (acts for a Keeper)");
-  labels.set('music:keeper', "Music · home speakers (acts for a Keeper)");
-  labels.set('pensieve:keeper', "Pensieve · who is who in the photos (acts for a Keeper)");
-  labels.set('tasks:keeper', "Tasks · keeper's desk (acts for a Keeper); never Burrow Koin's gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone");
-  labels.set('map:keeper', "The Marauder's Map · keeper's desk (acts for a Keeper)");
+  labels.set('scriptorium:keeper', `${title('scriptorium')} · keeper's desk (${acts})`);
+  labels.set('owlery:keeper', `${title('owlery')} · keeper's desk (${acts})`);
+  labels.set('grocery:keeper', `${title('grocery')} · keeper's desk (${acts})`);
+  labels.set('calendar:keeper', `${title('calendar')} · keeper's desk (${acts})`);
+  labels.set('music:keeper', `${title('music')} · home speakers (${acts})`);
+  labels.set('pensieve:keeper', `${title('pensieve')} · who is who in the photos (${acts})`);
+  labels.set('tasks:keeper', `${title('tasks')} · keeper's desk (${acts}); never ${skin.coinName}'s gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone`);
+  labels.set('map:keeper', `${title('map')} · keeper's desk (${acts})`);
   return mintableScopes().map((scope) => ({
     scope, label: labels.get(scope)!, family_only: FAMILY_ONLY_MODULES.has(scope.split(':')[0]),
   }));

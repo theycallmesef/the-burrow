@@ -8,7 +8,7 @@
  * payload arrives, and in every test that does not set one, it is the default
  * skin, so the words are today's words.
  */
-import { capitalize, completeSkin, DEFAULT_SKIN, type Skin, type SkinKey } from '../../shared/skin.ts';
+import { capitalize, completeSkin, DEFAULT_SKIN, inSentence, type Skin, type SkinKey } from '../../shared/skin.ts';
 
 export type { Skin, SkinKey } from '../../shared/skin.ts';
 
@@ -32,4 +32,9 @@ export function word(key: SkinKey): string {
 /** The same word with a capital first letter, for the start of a sentence or a title. */
 export function Word(key: SkinKey): string {
   return capitalize(current[key]);
+}
+
+/** The word as it reads mid-sentence: a leading "The" drops to "the" ("Opening the Burrow again"). */
+export function wordInSentence(key: SkinKey): string {
+  return inSentence(current[key]);
 }

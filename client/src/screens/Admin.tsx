@@ -28,7 +28,7 @@ import { afterSave, edited, editedField, readSince, saveLanded, shown, shownFiel
 import { kept } from '../kept.ts';
 import { Masthead, plural } from '../ui.tsx';
 import { Icon } from '../icons.tsx';
-import { word, Word } from '../skin.ts';
+import { word, Word, wordInSentence } from '../skin.ts';
 import { GuidedSettings } from '../GuidedSettings.tsx';
 import { KeeperMapArea } from './KeeperMap.tsx';
 import { TasksKeeperArea } from './TasksKeeper.tsx';
@@ -968,7 +968,7 @@ function PeopleArea() {
                 disabled={pending}
                 onClick={() => void seeBurrowAs(editingPerson)}
               >
-                See the Burrow as {editingPerson.name}
+                {`See ${wordInSentence('houseName')} as `}{editingPerson.name}
               </button>
             ) : null}
             {editingPerson.locked ? (

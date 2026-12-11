@@ -13,7 +13,7 @@ import {
 } from '../api.ts';
 import { CardFace } from '../CardFace.tsx';
 import { Masthead } from '../ui.tsx';
-import { word } from '../skin.ts';
+import { word, wordInSentence } from '../skin.ts';
 
 const KINDS: { id: NoteKind; label: string; blurb: string }[] = [
   { id: 'basic', label: 'Basic', blurb: 'a question on the front, an answer on the back' },
@@ -531,7 +531,7 @@ function ImageGenerator({
           checked={houseStyle}
           onChange={(event) => setHouseStyle(event.target.checked)}
         />
-        <span>Use the Burrow house style</span>
+        <span>{`Use ${wordInSentence('houseName')} house style`}</span>
       </label>
 
       {phase === 'preview' && mediaId ? (

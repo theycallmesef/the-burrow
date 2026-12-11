@@ -9,7 +9,7 @@ import {
 } from '../api.ts';
 import { kept } from '../kept.ts';
 import { Masthead } from '../ui.tsx';
-import { word, Word } from '../skin.ts';
+import { word, Word, wordInSentence } from '../skin.ts';
 import { agoLabel, clockLabel } from './Calendar.tsx';
 
 /**
@@ -149,15 +149,14 @@ export function CalendarKeeperView({
   const empty = nothingConfigured(state);
   return (
     <main className="cal-keeper">
-      <Masthead title={Word('theCalendar')} sub={`${word('theKeepers')} desk — two feeds, read only`} />
+      <Masthead title={Word('theCalendar')} sub={`${word('theKeepersPossessive')} desk — two feeds, read only`} />
       <div className="cal-keeper-stack">
         {notice ? <p className="cal-keeper-notice" role="status">{notice}</p> : null}
         {empty ? (
           <p className="cal-keeper-empty" data-cal-state="unconfigured">
             Neither feed is connected yet. The Google credentials live in the env
-            drop-in <code>{CALENDAR_DROP_IN}</code> on the Burrow&apos;s own box;
-            until they are in place there is nothing here to sync, and nothing is
-            wrong.
+            drop-in <code>{CALENDAR_DROP_IN}</code>
+            {` on ${wordInSentence('houseName')}'s own box; until they are in place there is nothing here to sync, and nothing is wrong.`}
           </p>
         ) : null}
         <ul className="cal-keeper-feeds">
@@ -192,14 +191,14 @@ export function CalendarKeeperUnavailable({
 }) {
   return (
     <main className="cal-keeper">
-      <Masthead title={Word('theCalendar')} sub={`${word('theKeepers')} desk — two feeds, read only`} />
+      <Masthead title={Word('theCalendar')} sub={`${word('theKeepersPossessive')} desk — two feeds, read only`} />
       <div className="cal-keeper-stack">
         {loaded ? (
           <>
             <p className="cal-keeper-empty" data-cal-state="unconfigured">
               {Word('theCalendar')} isn&apos;t connected yet. Its Google credentials live in the
-              env drop-in <code>{CALENDAR_DROP_IN}</code> on the Burrow&apos;s own box;
-              until they are in place there is nothing here to sync.
+              env drop-in <code>{CALENDAR_DROP_IN}</code>
+              {` on ${wordInSentence('houseName')}'s own box; until they are in place there is nothing here to sync.`}
             </p>
             {notice ? <p className="cal-keeper-notice" role="status">{notice}</p> : null}
             <button className="cal-keeper-action" type="button" onClick={onRetry}>

@@ -27,7 +27,6 @@ export const DEFAULT_SKIN = {
   /** The coin's short name, as in "12 Koin to spend". */
   coin: 'Koin',
   /** The place the coin is spent. */
-  shop: 'shop',
   theShop: 'the shop',
 
   // ── roles ──
@@ -35,12 +34,11 @@ export const DEFAULT_SKIN = {
   keepers: 'Keepers',
   theKeeper: 'the Keeper',
   /** Possessive, inline: "the Keeper's desk". */
-  theKeepers: "the Keeper's",
+  theKeepersPossessive: "the Keeper's",
   theKeepersDesk: "the Keeper's Desk",
 
   // ── modules ──
   tasks: 'Tasks',
-  task: 'Task',
   zoneMode: 'Zone mode',
   /** Inline, mid-sentence: "Start zone mode". */
   zoneModeInline: 'zone mode',
@@ -51,6 +49,10 @@ export const DEFAULT_SKIN = {
   owlery: 'Owlery',
   theOwlery: 'the Owlery',
   theMap: "the Marauder's Map",
+  /** The map's short name, inline: "the Map · lights · spells". */
+  theMapShort: 'the Map',
+  /** The verb for using a spell, as on a spell's button: "Cast Lumos". */
+  cast: 'Cast',
   spell: 'spell',
   spells: 'spells',
   spellbook: 'spellbook',
@@ -79,6 +81,9 @@ export const DEFAULT_SKIN = {
 } as const;
 
 export type SkinKey = keyof typeof DEFAULT_SKIN;
+
+/** The three branding words: the family config and env set them over any skin. */
+export type HouseBranding = Record<'houseName' | 'dailyTitle' | 'coinName', string>;
 export type Skin = Record<SkinKey, string>;
 
 /**
@@ -93,10 +98,14 @@ export const SKIN_KEYS = Object.keys(DEFAULT_SKIN) as SkinKey[];
 /**
  * The default-skin words that name a module or a role. `verify-custom` fails
  * when one of these is written as a literal in client code (case-sensitive,
- * whole word), so a screen can never bypass the skin for them again.
+ * whole word, JSX text joined across elements), so a screen can never bypass
+ * the skin for them again. Left out on purpose: "Music" (also the plain noun,
+ * "Music is playing") and "Zone mode" (the client quotes Pat's spoken line,
+ * which is a zone setting the family edits, not a skin word).
  */
 export const GUARDED_WORDS = [
   'The Burrow',
+  'the Burrow',
   'Daily Burrow',
   'Burrow Koin',
   'Koin',
@@ -105,8 +114,12 @@ export const GUARDED_WORDS = [
   'Pensieve',
   'Owlery',
   "Marauder's Map",
+  'the Map',
   'Remembrall',
   'Illuminator',
+  'Calendar',
+  'Groceries',
+  'Tasks',
 ] as const;
 
 /** The navigation label key for each module id (and the shell's own doors). */
@@ -124,6 +137,32 @@ export const NAV_KEYS: Record<string, SkinKey> = {
   '/wall-settings': 'navWall',
   '/admin': 'navKeeper',
 };
+
+/** The title key for each module id: the module's own name, as a heading shows it. */
+export const TITLE_KEYS: Record<string, SkinKey> = {
+  calendar: 'theCalendar',
+  scriptorium: 'theRemembrall',
+  owlery: 'theOwlery',
+  music: 'music',
+  tasks: 'tasks',
+  grocery: 'groceries',
+  pensieve: 'pensieve',
+  map: 'theMap',
+};
+
+/** A module's title in a skin ("The Owlery"); a module the skin has no key for keeps its own. */
+export function moduleTitle(id: string, fallback: string, skin: Skin): string {
+  const key = TITLE_KEYS[id];
+  return key ? capitalize(skin[key]) : fallback;
+}
+
+/**
+ * A name as it reads mid-sentence: a leading "The" drops to "the"
+ * ("Opening the Burrow again"). A name without one is left as it is.
+ */
+export function inSentence(text: string): string {
+  return text.replace(/^The /, 'the ');
+}
 
 /** A word's first letter in capitals, for the start of a sentence or a title. */
 export function capitalize(text: string): string {
@@ -156,9 +195,20 @@ export function missingSkinKeys(skin: Partial<Record<string, unknown>>): SkinKey
  */
 export function resolveSkin(
   skin: Partial<Record<string, unknown>> | null | undefined,
-  branding?: Partial<Record<'houseName' | 'dailyTitle' | 'coinName', string>>,
+  branding?: Partial<HouseBranding>,
 ): Skin {
-  return completeSkin(branding ?? null, completeSkin(skin));
+  const resolved = completeSkin(branding ?? null, completeSkin(skin));
+  // A family that renamed its coin sees that name in the short form too ("12 Credits"),
+  // unless the look names the short form itself.
+  const renamed = resolved.coinName !== DEFAULT_SKIN.coinName && branding?.coinName === resolved.coinName;
+  if (renamed && resolved.coin === DEFAULT_SKIN.coin) resolved.coin = resolved.coinName;
+  return resolved;
+}
+
+/** The three branding words of a resolved skin, as the branding payload carries them. */
+export function brandingOf(skin: Skin): HouseBranding {
+  const { houseName, dailyTitle, coinName } = skin;
+  return { houseName, dailyTitle, coinName };
 }
 
 /**

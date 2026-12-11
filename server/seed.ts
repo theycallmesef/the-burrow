@@ -10,7 +10,7 @@ import {
   upsertNote,
 } from './modules/scriptorium/index.ts';
 import { did, now, slugify } from './lib/ids.ts';
-import { DEFAULT_SKIN, resolveSkin, type Skin } from '../shared/skin.ts';
+import { brandingOf, DEFAULT_SKIN, resolveSkin, type HouseBranding, type Skin } from '../shared/skin.ts';
 import { setSecret } from './auth.ts';
 import { seedTasks } from './modules/tasks/seed.ts';
 
@@ -81,20 +81,21 @@ export type FamilyConfig = {
   shop: [string, number][];
 };
 
-export type HouseBranding = {
-  houseName: string;
-  dailyTitle: string;
-  coinName: string;
-};
+export type { HouseBranding } from '../shared/skin.ts';
+
+/** A branding word as the family config gives it: trimmed, or '' when it is unset or not text. */
+function configWord(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
 
 export function readFamilyConfig(configPath = resolveFamilyConfigPath()): FamilyConfig {
   const raw = JSON.parse(readFileSync(configPath, 'utf8')) as Partial<FamilyConfig> & {
     members?: (Partial<SeedUser> & { role?: RawFamilyRole; pronoun?: string | null })[];
   };
   return {
-    houseName: typeof raw.houseName === 'string' && raw.houseName.trim() ? raw.houseName.trim() : DEFAULT_SKIN.houseName,
-    dailyTitle: typeof raw.dailyTitle === 'string' && raw.dailyTitle.trim() ? raw.dailyTitle.trim() : DEFAULT_SKIN.dailyTitle,
-    coinName: typeof raw.coinName === 'string' && raw.coinName.trim() ? raw.coinName.trim() : DEFAULT_SKIN.coinName,
+    houseName: configWord(raw.houseName) || DEFAULT_SKIN.houseName,
+    dailyTitle: configWord(raw.dailyTitle) || DEFAULT_SKIN.dailyTitle,
+    coinName: configWord(raw.coinName) || DEFAULT_SKIN.coinName,
     members: (raw.members ?? []).map((m, idx) => {
       const pronoun = normalizePronoun(m.pronoun);
       return {
@@ -120,9 +121,7 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
 }
 
 export function readBranding(configPath?: string): HouseBranding {
-  // One reading of the config and env (brandingOverrides); a word nobody set is the default skin's.
-  const { houseName, dailyTitle, coinName } = DEFAULT_SKIN;
-  return { houseName, dailyTitle, coinName, ...brandingOverrides(configPath) };
+  return brandingOf(readSkin(configPath));
 }
 
 /**
@@ -138,15 +137,15 @@ export function brandingOverrides(configPath = resolveFamilyConfigPath()): Parti
     ['coinName', 'BURROW_COIN_NAME'],
   ] as const) {
     const fromEnv = process.env[env]?.trim();
-    const fromConfig = typeof raw[field] === 'string' ? (raw[field] as string).trim() : '';
+    const fromConfig = configWord(raw[field]);
     if (fromEnv || fromConfig) out[field] = fromEnv || fromConfig;
   }
   return out;
 }
 
 /** The resolved skin the client is served: the default skin under the family's branding words. */
-export function readSkin(configPath?: string, skin?: Partial<Skin> | null): Skin {
-  return resolveSkin(skin, brandingOverrides(configPath));
+export function readSkin(configPath?: string): Skin {
+  return resolveSkin(null, brandingOverrides(configPath));
 }
 
 export function initialCredentialsPath(dbPath = defaultDbPath()): string {

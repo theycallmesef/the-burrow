@@ -1,5 +1,5 @@
-import { setSkin, word } from './skin.ts';
-import { DEFAULT_SKIN } from '../../shared/skin.ts';
+import { setSkin, word, wordInSentence } from './skin.ts';
+import { Wordmark } from './ui.tsx';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -220,7 +220,7 @@ export function ImpersonationBanner({
 }) {
   return (
     <div className="impersonation-banner" role="status">
-      You're seeing the Burrow as <b>{as.name}</b> ·{' '}
+      {`You're seeing ${wordInSentence('houseName')} as `}<b>{as.name}</b> ·{' '}
       <button
         className="cta quiet"
         type="button"
@@ -475,7 +475,7 @@ export function App() {
       <div className="shell">
         <aside className="side desk-only">
           <p className="wordmark">
-            {houseName === DEFAULT_SKIN.houseName ? <>The <span className="drop">Burrow</span></> : houseName}
+            <Wordmark name={houseName} emphasis="drop" />
           </p>
           <nav aria-label={houseName} ref={sideDoors}>
             {navGroups.map((group) => (

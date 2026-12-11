@@ -486,7 +486,7 @@ export function MapSpellsStrip({
                   key={spell.id}
                   type="button"
                   className="map-spell-button"
-                  aria-label={`Cast ${spell.display_name}`}
+                  aria-label={`${word('cast')} ${spell.display_name}`}
                   aria-busy={busyEntityId === spell.entity_id}
                   disabled={busyEntityId !== null}
                   onClick={() => onCast(spell, verb)}

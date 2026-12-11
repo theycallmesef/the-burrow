@@ -353,7 +353,7 @@ function keeperLines(
     out.push({
       key: 'keeper-wall',
       icon: 'door',
-      title: 'The kitchen wall',
+      title: word('navWall'),
       meta: `${asksWaiting} ${asksWaiting === 1 ? 'ask' : 'asks'} waiting in ${word('theShop')}`,
       href: '/wall-settings/asks',
       slot: 'any',

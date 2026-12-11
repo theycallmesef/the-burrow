@@ -673,7 +673,7 @@ export function CalendarView({
 
         {keeper ? (
           <button className="cal-keeper-link" type="button" onClick={onKeeper}>
-            Open {word('theKeepers')} calendar desk
+            Open {word('theKeepersPossessive')} calendar desk
           </button>
         ) : null}
       </div>
