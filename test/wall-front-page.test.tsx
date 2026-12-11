@@ -10,6 +10,7 @@ import { describe, expect, setSystemTime, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
+import { setSkin } from '../client/src/skin.ts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { CalendarDayView, CalendarEvent, CalendarFeed, PensieveSlide, TasksBoard, WallPerson } from '../client/src/api.ts';
 import type { WallPanel } from '../client/src/wall/contract.ts';
@@ -1161,5 +1162,20 @@ describe('the wall\'s rules on the page', () => {
     expect(drawing).toEqual([`${FRONT_DIR}/LeadPhoto.tsx`, `${FRONT_DIR}/Masthead.tsx`]);
     expect(source(`${FRONT_DIR}/Masthead.tsx`)).not.toMatch(/pensieve\/asset|memories\/model|PensieveSlide/);
     expect(source('test/wall-memories.test.tsx')).toContain("'wall/front/LeadPhoto.tsx'");
+  });
+});
+
+describe('the front page under a look that renames its dateline (the Holonet)', () => {
+  test('every story is still printed: only the title and the dateline words change', () => {
+    const plain = text(draw());
+    setSkin({ dailyTitle: 'The Holonet', frontIssue: 'Bulletin no. {number}', frontEdition: '{edition} cycle' });
+    try {
+      const skinned = text(draw());
+      expect(skinned).toContain('Bulletin no. 326');
+      expect(skinned).toContain('Afternoon cycle');
+      // The day ahead, supper, countdown, note and chore report are all there, word for word.
+      for (const story of ['Potato soup', 'Lake trip', 'The chore report', 'Cora\'s piano lesson', 'Eight Years Ago Today']) expect(skinned).toContain(story);
+      expect(skinned.replace('Bulletin no. 326', 'Vol. I · No. 326').replace('Afternoon cycle', 'Afternoon edition').replaceAll('The Holonet', 'The Daily Burrow')).toBe(plain);
+    } finally { setSkin(null); }
   });
 });

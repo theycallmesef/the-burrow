@@ -23,6 +23,10 @@ export const DEFAULT_SKIN = {
   dailyTitle: 'The Daily Burrow',
   coinName: 'Burrow Koin',
 
+  // ── the front page's dateline: {volume} (a roman numeral), {number} (the day of the year), {edition} (Morning, Afternoon, Evening) ──
+  frontIssue: 'Vol. {volume} · No. {number}',
+  frontEdition: '{edition} edition',
+
   // ── the currency ──
   /** The coin's short name, as in "12 Koin to spend". */
   coin: 'Koin',

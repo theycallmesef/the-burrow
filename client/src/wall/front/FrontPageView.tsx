@@ -44,7 +44,7 @@ import { LeadPhoto, type LeadEntry } from './LeadPhoto.tsx';
 import { Masthead } from './Masthead.tsx';
 import { word, Word, wordInSentence } from '../../skin.ts';
 import {
-  aheadHeadline, calendarHeard, captionPeople, countWords, dayAhead, frontClock, frontDate, frontEdition, frontIssue,
+  aheadHeadline, calendarHeard, captionPeople, countWords, dayAhead, frontClock, frontDate, fillEdition, fillIssue, frontEdition,
   heardAt, leadCaption, leadHeadline,
 } from './front.ts';
 import './wall-front.css';
@@ -277,10 +277,10 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
         </div>
 
         <div className="wall-front-dline">
-          <span className="wall-front-dl">{frontIssue(now)}</span>
+          <span className="wall-front-dl">{fillIssue(word('frontIssue'), now)}</span>
           <b className="wall-front-dc">{frontDate(now)}</b>
           <span className="wall-front-dr" data-front-held={held ? '' : undefined}>
-            {held ? `${countWords(held)[0]!.toUpperCase()}${countWords(held).slice(1)} ${held === 1 ? 'story' : 'stories'} held · see within` : `${edition} edition`}
+            {held ? `${countWords(held)[0]!.toUpperCase()}${countWords(held).slice(1)} ${held === 1 ? 'story' : 'stories'} held · see within` : fillEdition(word('frontEdition'), edition)}
           </span>
         </div>
 
