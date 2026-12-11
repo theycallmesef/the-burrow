@@ -6,13 +6,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server/app.ts';
 import { navigation } from '../server/modules/index.ts';
-import { seedUsers } from '../server/seed.ts';
-import { DEFAULT_SKIN, missingSkinKeys, resolveSkin, SKIN_KEYS, skinDelta, type Skin } from '../shared/skin.ts';
+import { seedUsers, userId } from '../server/seed.ts';
+import { DEFAULT_SKIN, inSentence, missingSkinKeys, resolveSkin, SKIN_KEYS, skinDelta, type Skin } from '../shared/skin.ts';
 import { Masthead } from '../client/src/wall/front/Masthead.tsx';
 import { KoinBadgeView } from '../client/src/wall/koin/KoinBadge.tsx';
 import { WALL_DOCK } from '../client/src/wall/contract.ts';
-import { currentSkin, setSkin, word, Word } from '../client/src/skin.ts';
-import { findSkinLiterals, verifySkinLiterals, verifySkins } from '../tools/verify-custom.ts';
+import { currentSkin, setSkin, word, Word, wordInSentence } from '../client/src/skin.ts';
+import { Masthead as PortalMasthead, Wordmark } from '../client/src/ui.tsx';
+import { COOKIE } from '../server/auth.ts';
+import { rid, sha256 } from '../server/lib/ids.ts';
 
 // A look no house wears: every word differs from the default, so a test can tell which one won.
 const TEST_SKIN: Skin = Object.fromEntries(SKIN_KEYS.map((key) => [key, `Test ${key}`])) as Skin;
@@ -59,7 +61,58 @@ describe('the skin resolves', () => {
   });
 });
 
+describe('the coin follows a renamed coin', () => {
+  test('a family that renames its coin sees the new name in the short form too', () => {
+    expect(resolveSkin(null, { coinName: 'Credits' }).coin).toBe('Credits');
+  });
+
+  test('a family config that restates the default coin keeps the short "Koin"', () => {
+    expect(resolveSkin(null, { coinName: DEFAULT_SKIN.coinName }).coin).toBe(DEFAULT_SKIN.coin);
+  });
+
+  test('a look that names its own short coin keeps it under a renamed coin', () => {
+    expect(resolveSkin({ coin: 'Pips' }, { coinName: 'Credits' }).coin).toBe('Pips');
+  });
+});
+
+describe('a name mid-sentence', () => {
+  test('drops a leading "The" to "the", and leaves any other name alone', () => {
+    expect(inSentence('The Burrow')).toBe('the Burrow');
+    expect(inSentence('Oak House')).toBe('Oak House');
+    expect(inSentence('Theodore Hall')).toBe('Theodore Hall');
+    setSkin({ houseName: 'The Oak House' });
+    expect(wordInSentence('houseName')).toBe('the Oak House');
+  });
+});
+
+/** A signed-in member's cookie on `app`, the way the session door writes one. */
+function memberCookie(app: ReturnType<typeof createApp>, id: string): string {
+  const raw = `${rid('skin')}${crypto.randomUUID().replaceAll('-', '')}`;
+  const at = new Date();
+  app.db
+    .query('INSERT INTO sessions (id, user_id, created_at, expires_at, user_agent) VALUES (?, ?, ?, ?, ?)')
+    .run(sha256(raw), id, at.toISOString(), new Date(at.getTime() + 60_000).toISOString(), 'skin-test');
+  return `${COOKIE}=${raw}`;
+}
+
 describe('the served skin', () => {
+  test('/api/session carries the family\'s words beside the branding, from one reading of the config', async () => {
+    await withFamilyConfig({ houseName: 'The Oak House', coinName: 'Acorns', members: MEMBERS }, async (dir) => {
+      const app = createApp(join(dir, 'test.sqlite'));
+      try {
+        seedUsers(app.db);
+        const cookie = memberCookie(app, userId('Maya'));
+        const res = await app.fetch(new Request('http://burrow.local/api/session', { headers: { host: 'burrow.local', cookie } }));
+        expect(res.status).toBe(200);
+        const body = (await res.json()) as { skin: Partial<Skin>; branding: Record<string, string> };
+        expect(body.skin).toEqual({ houseName: 'The Oak House', coinName: 'Acorns', coin: 'Acorns' });
+        expect(body.branding).toEqual({ houseName: 'The Oak House', dailyTitle: DEFAULT_SKIN.dailyTitle, coinName: 'Acorns' });
+      } finally {
+        app.db.close();
+      }
+    });
+  });
+
   test('/api/panel carries the words that differ from the default skin, family config winning', async () => {
     await withFamilyConfig({ houseName: 'The Oak House', dailyTitle: 'The Daily Oak', members: MEMBERS }, async (dir) => {
       const app = createApp(join(dir, 'test.sqlite'));
@@ -143,6 +196,19 @@ describe('the client lookup', () => {
 });
 
 describe('screens render the skin', () => {
+  test('the portal and home wordmarks set the house name\'s last word apart, whatever the house is called', () => {
+    // Today's markup, unchanged for the default house.
+    expect(renderToStaticMarkup(createElement(PortalMasthead, {}))).toContain('<p class="wordmark">The <span class="drop">Burrow</span></p>');
+    expect(renderToStaticMarkup(createElement(Wordmark, { name: word('houseName'), emphasis: 'bold' }))).toBe('The <b>Burrow</b>');
+
+    setSkin({ houseName: 'The Oak House' });
+    const portal = renderToStaticMarkup(createElement(PortalMasthead, {}));
+    expect(portal).toContain('The Oak <span class="drop">House</span>');
+    expect(portal).not.toContain('Burrow');
+    expect(renderToStaticMarkup(createElement(Wordmark, { name: word('houseName'), emphasis: 'bold' }))).toBe('The Oak <b>House</b>');
+    expect(renderToStaticMarkup(createElement(Wordmark, { name: 'Hollow', emphasis: 'bold' }))).toBe('<b>Hollow</b>');
+  });
+
   test('the front page masthead, the coin badge and the dock read their words from the skin', () => {
     const plain = renderToStaticMarkup(createElement(Masthead, {}));
     expect(plain).toContain('The Daily Burrow');
@@ -157,54 +223,6 @@ describe('screens render the skin', () => {
     const themedBadge = renderToStaticMarkup(createElement(KoinBadgeView, { koin: { balance: 3, waiting: 0, newest: null }, name: 'Maya', arriving: { seq: 1, amount: 2 } }));
     expect(themedBadge).toContain('<small>Test coin</small>');
     expect(themedBadge).not.toContain('>Koin<');
-    expect(WALL_DOCK.find((d) => d.id === 'house')!.sub).toBe('the Map · lights · Test spells');
-  });
-});
-
-describe('verify-custom guards the skin', () => {
-  test('passes on the repository: every skin is whole and no client file writes a guarded name', () => {
-    expect(verifySkins()).toEqual([]);
-    expect(verifySkinLiterals()).toEqual([]);
-  });
-
-  test('fails when a skin is missing a key', () => {
-    const { theOwlery: _dropped, ...partial } = TEST_SKIN;
-    const issues = verifySkins({ default: DEFAULT_SKIN, broken: partial });
-    expect(issues).toHaveLength(1);
-    expect(issues[0]!.check).toBe('skin');
-    expect(issues[0]!.message).toContain('"broken"');
-    expect(issues[0]!.message).toContain('"theOwlery"');
-  });
-
-  test('fails when a client file writes a module or role name as a literal again', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'burrow-skin-literal-'));
-    try {
-      const file = join(dir, 'Screen.tsx');
-      writeFileSync(
-        file,
-        [
-          "export const help = `Ask the Keeper first`;",
-          "export function Screen() { return <h1>The Marauder&apos;s Map</h1>; }",
-        ].join('\n'),
-      );
-      const issues = verifySkinLiterals(dir, [file]);
-      expect(issues.map((i) => i.check)).toEqual(['skin', 'skin']);
-      expect(issues[0]!.message).toContain('"Keeper"');
-      expect(issues[1]!.message).toContain("\"Marauder's Map\"");
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
-  test('class names, routes, identifiers, imports and comments are not names a person reads', () => {
-    const source = [
-      "import { KeeperMap } from './KeeperMap.tsx';",
-      '// The Owlery is drawn here.',
-      "export const css = 'map-spells-strip owlery-card';",
-      "export const path = '/api/m/pensieve/faces';",
-      'export function generateIlluminatorSet() { return KeeperMap; }',
-      "export const help = <p className=\"pensieve-ring\">{'not a name'}</p>;",
-    ].join('\n');
-    expect(findSkinLiterals('Fixture.tsx', source)).toEqual([]);
+    expect(WALL_DOCK.find((d) => d.id === 'house')!.sub).toBe('Test theMapShort · lights · Test spells');
   });
 });

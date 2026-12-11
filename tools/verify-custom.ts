@@ -494,46 +494,160 @@ export function verifySkins(skins: Record<string, Partial<Record<string, unknown
   return issues;
 }
 
-const GUARDED_PATTERNS = GUARDED_WORDS.map(
-  (w) => [w, new RegExp(`(?<![A-Za-z])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)] as const,
-);
+type GuardPattern = readonly [name: string, pattern: RegExp];
 
-/** JSX text keeps its entities; read it the way a person does. */
+/** Each word as a whole-word, case-sensitive pattern: `Keeper` matches "the Keeper", never `KeeperMap`. */
+function guardPatterns(words: readonly string[]): GuardPattern[] {
+  return words.map((w) => [w, new RegExp(`(?<![A-Za-z])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)] as const);
+}
+
+const GUARDED_PATTERNS = guardPatterns(GUARDED_WORDS);
+
+/** JSX text keeps its entities and line breaks; read it the way a person does. */
 function asRead(text: string): string {
-  return text.replace(/&apos;|&#39;|&rsquo;|’/g, "'").replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ');
+  return text
+    .replace(/&apos;|&#39;|&rsquo;|’/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ');
+}
+
+/** The guarded names a piece of text holds. */
+function guardHits(text: string, patterns: readonly GuardPattern[]): string[] {
+  const read = asRead(text);
+  return patterns.filter(([, pattern]) => pattern.test(read)).map(([name]) => name);
+}
+
+/** The text a person reads in one node: a string (never an import path), a template piece or JSX text. */
+function userTextOf(node: ts.Node): string | null {
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+    const parent = node.parent;
+    const specifier = ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent) || ts.isExternalModuleReference(parent);
+    return specifier ? null : node.text;
+  }
+  if (ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node)) return node.text;
+  return null;
+}
+
+/**
+ * JSX text as a person reads it across elements: "The <b>Burrow</b>" reads
+ * "The Burrow". Nested elements join in; an expression breaks the run.
+ */
+function jsxRunText(node: ts.JsxElement | ts.JsxFragment): string {
+  return node.children
+    .map((c) => (ts.isJsxText(c) ? c.text : ts.isJsxElement(c) || ts.isJsxFragment(c) ? jsxRunText(c) : '\u0000'))
+    .join('');
+}
+
+/** The names an element's joined text holds that none of its own pieces holds alone (those are reported where they sit). */
+function jsxRunHits(node: ts.JsxElement | ts.JsxFragment, patterns: readonly GuardPattern[]): string[] {
+  const pieces = node.children.flatMap((c) =>
+    ts.isJsxText(c) ? [c.text] : ts.isJsxElement(c) || ts.isJsxFragment(c) ? [jsxRunText(c)] : [],
+  );
+  const alone = new Set(pieces.flatMap((piece) => guardHits(piece, patterns)));
+  return guardHits(jsxRunText(node), patterns).filter((name) => !alone.has(name));
 }
 
 /**
  * The module and role names a client file writes as literals: every string,
- * template piece and JSX text that holds a GUARDED_WORDS name, whole word and
- * case-sensitive. Class names (`map-spells`), routes and identifiers
- * (`KeeperMap`) never match. Comments are not text a person reads.
+ * template piece and JSX text (joined across elements) that holds a
+ * GUARDED_WORDS name, whole word and case-sensitive. Class names
+ * (`map-spells`), routes and identifiers (`KeeperMap`) never match. Comments
+ * are not text a person reads.
  */
-export function findSkinLiterals(filePath: string, source = readFileSync(filePath, 'utf8')): string[] {
-  const kind = filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, kind);
+export function findSkinLiterals(
+  filePath: string,
+  source = readFileSync(filePath, 'utf8'),
+  words: readonly string[] = GUARDED_WORDS,
+): string[] {
+  const patterns = words === GUARDED_WORDS ? GUARDED_PATTERNS : guardPatterns(words);
+  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, scriptKindOf(filePath));
   const hits: string[] = [];
+  const report = (node: ts.Node, name: string, text: string) => {
+    const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+    hits.push(`${line + 1}: "${name}" in ${JSON.stringify(asRead(text).trim().slice(0, 80))}`);
+  };
   const visit = (node: ts.Node): void => {
-    let text: string | null = null;
-    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
-      const parent = node.parent;
-      const specifier = ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent) || ts.isExternalModuleReference(parent);
-      text = specifier ? null : node.text;
-    } else if (ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node)) {
-      text = node.text;
-    }
-    if (text) {
-      const read = asRead(text);
-      for (const [name, pattern] of GUARDED_PATTERNS) {
-        if (pattern.test(read)) {
-          const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
-          hits.push(`${line + 1}: "${name}" in ${JSON.stringify(read.trim().slice(0, 80))}`);
-        }
-      }
+    const text = userTextOf(node);
+    if (text) for (const name of guardHits(text, patterns)) report(node, name, text);
+    if (ts.isJsxElement(node) || ts.isJsxFragment(node)) {
+      for (const name of jsxRunHits(node, patterns)) report(node, name, jsxRunText(node));
     }
     ts.forEachChild(node, visit);
   };
   visit(sf);
+  return hits;
+}
+
+function scriptKindOf(filePath: string): ts.ScriptKind {
+  return filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+}
+
+/** The skin lookups (client/src/skin.ts): calling one reads the skin in use now. */
+const SKIN_READERS = ['word', 'Word', 'wordInSentence', 'currentSkin'];
+
+/** The calls in a node that run when it runs: a nested function's calls wait for that function. */
+function callsNow(node: ts.Node, names: ReadonlySet<string>): string[] {
+  const found: string[] = [];
+  const visit = (n: ts.Node): void => {
+    if (n !== node && ts.isFunctionLike(n)) return;
+    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && names.has(n.expression.text)) found.push(n.expression.text);
+    ts.forEachChild(n, visit);
+  };
+  visit(node);
+  return found;
+}
+
+/** A top-level function's body, by name: `function f() {}` or `const f = () => …`. */
+function topLevelFunctions(sf: ts.SourceFile): Map<string, ts.Node> {
+  const out = new Map<string, ts.Node>();
+  for (const st of sf.statements) {
+    if (ts.isFunctionDeclaration(st) && st.name && st.body) out.set(st.name.text, st.body);
+    if (ts.isVariableStatement(st)) {
+      for (const d of st.declarationList.declarations) {
+        if (ts.isIdentifier(d.name) && d.initializer && (ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer))) {
+          out.set(d.name.text, d.initializer.body);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Module-level constants that read the skin when the file loads (AGENTS.md §5
+ * rule 7): the skin arrives with /api/session and /api/panel, after modules
+ * load, so such a constant keeps the default word for good. A call to a
+ * same-file function that reads the skin counts too (`const LINE = line()`).
+ */
+export function findLoadTimeSkinReads(filePath: string, source = readFileSync(filePath, 'utf8')): string[] {
+  const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, scriptKindOf(filePath));
+  const readers = new Set(SKIN_READERS);
+  const fns = topLevelFunctions(sf);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const [name, body] of fns) {
+      if (readers.has(name)) continue;
+      const deep: string[] = [];
+      const visit = (n: ts.Node): void => {
+        if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && readers.has(n.expression.text)) deep.push(n.expression.text);
+        ts.forEachChild(n, visit);
+      };
+      visit(body);
+      if (deep.length) { readers.add(name); grew = true; }
+    }
+  }
+  const hits: string[] = [];
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st)) continue;
+    for (const d of st.declarationList.declarations) {
+      if (!d.initializer || ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer)) continue;
+      for (const name of new Set(callsNow(d.initializer, readers))) {
+        const { line } = sf.getLineAndCharacterOfPosition(d.getStart(sf));
+        hits.push(`${line + 1}: ${d.name.getText(sf)} calls ${name}() when the file loads`);
+      }
+    }
+  }
   return hits;
 }
 
@@ -546,6 +660,12 @@ export function verifySkinLiterals(rootDir = REPO_ROOT, files?: string[]): Verif
       issues.push({
         check: 'skin',
         message: `${relative(rootDir, file)}:${hit} is a literal module or role name; read it from the skin (word() in client/src/skin.ts)`,
+      });
+    }
+    for (const hit of findLoadTimeSkinReads(file)) {
+      issues.push({
+        check: 'skin',
+        message: `${relative(rootDir, file)}:${hit}; read the word at render time, in a function or getter (AGENTS.md §5 rule 7)`,
       });
     }
   }
