@@ -506,7 +506,7 @@ function ActivityStatsArea() {
           <ol className="ad-activity-feed">
             {log.items.map((item) => (
               <li key={item.id}>
-                <span aria-hidden="true">{item.glyph}</span>
+                <PersonGlyph glyph={item.glyph} />
                 <p><strong>{item.name}</strong> {item.what}</p>
                 <time dateTime={item.when}>{formatCopyworkMoment(item.when)}</time>
               </li>
