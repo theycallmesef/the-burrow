@@ -2,26 +2,49 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openDb } from '../server/db.ts';
+import { type DB, openDb } from '../server/db.ts';
 import { MODULES, allMigrations } from '../server/modules/index.ts';
-import { FAMILY, seed } from '../server/seed.ts';
+import { FAMILY, hasScriptorium, seed, seedSummary } from '../server/seed.ts';
+
+function withDb(mods: typeof MODULES, run: (db: DB) => void): void {
+  const tmp = mkdtempSync(join(tmpdir(), 'burrow-seed-no-verses-'));
+  const db = openDb(join(tmp, 'seed.sqlite'), allMigrations(mods));
+  try {
+    run(db);
+  } finally {
+    db.close();
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+const WITHOUT_SCRIPTORIUM = MODULES.filter((m) => m.id !== 'scriptorium');
 
 describe('seed() with the scriptorium module removed', () => {
-  test('seeds the family and skips the verse decks when the decks table is absent', () => {
-    const tmp = mkdtempSync(join(tmpdir(), 'burrow-seed-no-verses-'));
-    const db = openDb(join(tmp, 'no-verses.sqlite'), allMigrations(MODULES.filter((m) => m.id !== 'scriptorium')));
-    try {
-      const decks = db
-        .query<{ n: number }, []>("SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'decks'")
-        .get()!.n;
-      expect(decks).toBe(0);
-
+  test('seeds the family and skips the verse decks when scriptorium is absent', () => {
+    withDb(WITHOUT_SCRIPTORIUM, (db) => {
+      expect(hasScriptorium(db)).toBe(false);
       expect(seed(db)).toEqual({ verses: 0, catechism: 0 });
       const users = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM users').get()!.n;
       expect(users).toBe(FAMILY.length);
-    } finally {
-      db.close();
-      rmSync(tmp, { recursive: true, force: true });
-    }
+    });
+  });
+
+  test('the seed CLI summary leaves out the card line when scriptorium is absent', () => {
+    withDb(WITHOUT_SCRIPTORIUM, (db) => {
+      const counts = seed(db);
+      expect(seedSummary(db, counts, FAMILY.length)).toEqual([
+        `Seeded ${FAMILY.length} people, 0 verses, 0 catechism questions.`,
+      ]);
+    });
+  });
+
+  test('the seed CLI summary still reports cards and review states when scriptorium is registered', () => {
+    withDb(MODULES, (db) => {
+      expect(hasScriptorium(db)).toBe(true);
+      const counts = seed(db);
+      const lines = seedSummary(db, counts, FAMILY.length);
+      expect(lines).toHaveLength(2);
+      expect(lines[1]).toMatch(/^\d+ shared cards → \d+ personal review states\.$/);
+    });
   });
 });

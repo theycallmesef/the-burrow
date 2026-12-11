@@ -279,12 +279,24 @@ export function seed(db: DB): { verses: number; catechism: number } {
   seedUsers(db);
   // A house that removed the scriptorium module never ran its migrations, so
   // there are no decks to fill: seed the family and skip the verses.
-  if (!hasTable(db, 'decks')) return { verses: 0, catechism: 0 };
+  if (!hasScriptorium(db)) return { verses: 0, catechism: 0 };
   return seedContent(db);
 }
 
-function hasTable(db: DB, name: string): boolean {
-  return db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name) !== null;
+/** Whether the scriptorium module's migrations ran: its first one creates decks, cards and review_state together. */
+export function hasScriptorium(db: DB): boolean {
+  return db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'decks'").get() !== null;
+}
+
+/** The lines `bun run seed` prints after seeding; the card line needs scriptorium's tables. */
+export function seedSummary(db: DB, counts: { verses: number; catechism: number }, people: number): string[] {
+  const lines = [`Seeded ${people} people, ${counts.verses} verses, ${counts.catechism} catechism questions.`];
+  if (hasScriptorium(db)) {
+    const cards = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM cards').get()?.n ?? 0;
+    const states = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM review_state').get()?.n ?? 0;
+    lines.push(`${cards} shared cards → ${states} personal review states.`);
+  }
+  return lines;
 }
 
 // ── first-run credentials ────────────────────────────────────────────────────
@@ -383,12 +395,7 @@ if (import.meta.main) {
   const counts = seed(db);
   const issued = await issueSecrets(db);
 
-  console.log(`Seeded ${members.length} people, ${counts.verses} verses, ${counts.catechism} catechism questions.`);
-  if (hasTable(db, 'cards')) {
-    const cards = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM cards').get()?.n ?? 0;
-    const states = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM review_state').get()?.n ?? 0;
-    console.log(`${cards} shared cards → ${states} personal review states.`);
-  }
+  for (const line of seedSummary(db, counts, members.length)) console.log(line);
 
   if (issued.length) {
     const credentialsPath = initialCredentialsPath(dbPath);
