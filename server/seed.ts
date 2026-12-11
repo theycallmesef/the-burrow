@@ -277,7 +277,14 @@ export function seedContent(db: DB): { verses: number; catechism: number } {
 
 export function seed(db: DB): { verses: number; catechism: number } {
   seedUsers(db);
+  // A house that removed the scriptorium module never ran its migrations, so
+  // there are no decks to fill: seed the family and skip the verses.
+  if (!hasTable(db, 'decks')) return { verses: 0, catechism: 0 };
   return seedContent(db);
+}
+
+function hasTable(db: DB, name: string): boolean {
+  return db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name) !== null;
 }
 
 // ── first-run credentials ────────────────────────────────────────────────────
@@ -377,9 +384,11 @@ if (import.meta.main) {
   const issued = await issueSecrets(db);
 
   console.log(`Seeded ${members.length} people, ${counts.verses} verses, ${counts.catechism} catechism questions.`);
-  const cards = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM cards').get()?.n ?? 0;
-  const states = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM review_state').get()?.n ?? 0;
-  console.log(`${cards} shared cards → ${states} personal review states.`);
+  if (hasTable(db, 'cards')) {
+    const cards = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM cards').get()?.n ?? 0;
+    const states = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM review_state').get()?.n ?? 0;
+    console.log(`${cards} shared cards → ${states} personal review states.`);
+  }
 
   if (issued.length) {
     const credentialsPath = initialCredentialsPath(dbPath);
