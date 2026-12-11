@@ -241,3 +241,4 @@
   .twl-flight { display: none; }
   .twl-earnword, .twl-crown, .twl-hooray, .twl-hooray-stars > i { animation: none; }
 }
+.twl-her .wall-person-title { margin-top: 8px; }

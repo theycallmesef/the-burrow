@@ -56,6 +56,8 @@ export type Person = {
   remembrall?: 'decks';
   birthday?: string | null;
   blurb?: string | null;
+  /** A cosmetic title under the name (Commander); display-only; absent or null for most. */
+  title?: string | null;
 };
 
 export type DevotionNarration = {
@@ -117,6 +119,8 @@ export type SessionPayload = {
   branding?: HouseBranding;
   /** The resolved skin: every user-facing name (shared/skin.ts). */
   skin?: Partial<Skin>;
+  /** The look's avatar badges, id to accessible label (shared/glyph.ts); none when the look has none. */
+  badges?: Record<string, string>;
   impersonating?: {
     as: { id: string; name: string; glyph: string };
     real: { id: string; name: string };
@@ -1529,7 +1533,7 @@ export type TasksToday = { day: string; current_part: TaskPart; user_id: string;
  */
 export type TasksKoinBoard = { balance: number; waiting: number; newest: { seq: number; kind: 'earn'; amount: number } | null };
 /** `koin` is lane G's: absent until it ships, null for someone who does not earn. */
-export type TasksBoard = { day: string; current_part: TaskPart; lists: { id: string; name: string; glyph: string; items: (Omit<TaskItem, 'streak'> & { flame: boolean })[]; koin?: TasksKoinBoard | null }[] };
+export type TasksBoard = { day: string; current_part: TaskPart; lists: { id: string; name: string; glyph: string; title?: string; items: (Omit<TaskItem, 'streak'> & { flame: boolean })[]; koin?: TasksKoinBoard | null }[] };
 export type TaskInput = { name: string; picture?: string; parts?: number; rule?: TaskRule | string; who?: string[]; mode?: 'each' | 'turns'; steps?: (string | { id: string; name: string })[]; habit?: boolean; worth?: number | null; start_person?: string };
 export type TaskMark = { task_id: string; user_id?: string; part?: TaskPart; day?: string; done: boolean };
 export type TaskPardon = { task_id: string; user_id: string; day: string };
@@ -3716,6 +3720,8 @@ export const api = {
       branding?: HouseBranding;
       /** The resolved skin: every user-facing name (shared/skin.ts). */
       skin?: Partial<Skin>;
+      /** The look's avatar badges, id to accessible label. */
+      badges?: Record<string, string>;
       blocks: {
         christmas?: ChristmasPanelBlock;
         scriptorium?: { people: PanelProgress[]; verse: { reference: string; text: string } | null };

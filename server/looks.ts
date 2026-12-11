@@ -4,6 +4,8 @@
  *   look.json   the manifest: { "title": "…", "description": "…" }
  *   tokens.css  optional: the colour/type block, `:root[data-theme="<id>"] { … }`
  *   skin.json   optional: values for some or all skin keys (shared/skin.ts)
+ *   badges.json optional: { "<id>": "accessible label" } for each avatar badge; the picture is
+ *               art/look/badges/<id>.svg. A person's glyph `badge:<id>` draws it (shared/glyph.ts).
  *   art/        optional: files that replace or add served files; a file's path
  *               under art/ is the URL it answers (art/map/parchment.webp → /map/parchment.webp)
  *
@@ -18,6 +20,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { SEASON_NAMES, THEME_NAMES } from '../shared/christmas.ts';
+import { isBadgeId } from '../shared/glyph.ts';
 import { SKIN_KEYS } from '../shared/skin.ts';
 
 /** A `data-theme` word: it is stamped into served HTML, so nothing else gets through. */
@@ -48,6 +51,8 @@ export type LookPack = {
   description: string;
   /** Some or all skin keys; the rest fall back to the default skin. */
   skin: Readonly<Partial<Record<string, string>>>;
+  /** Avatar badge id → accessible label; the picture is /look/badges/<id>.svg. */
+  badges: Readonly<Record<string, string>>;
   /** Served path (`/map/parchment.webp`) → file on disk. */
   art: ReadonlyMap<string, string>;
 };
@@ -59,6 +64,7 @@ const DEFAULT_PACK: LookPack = {
   title: 'The Burrow',
   description: 'The default look.',
   skin: {},
+  badges: {},
   art: new Map(),
 };
 
@@ -156,7 +162,7 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
       continue;
     }
     const root = join(dir, id);
-    issues.push(...manifestIssues(root, id), ...skinIssues(root, id));
+    issues.push(...manifestIssues(root, id), ...skinIssues(root, id), ...badgeIssues(root, id));
     const art = artFiles(join(root, 'art'));
     const tokensFile = join(root, 'tokens.css');
     const css = existsSync(tokensFile) ? readFileSync(tokensFile, 'utf8') : null;
@@ -191,6 +197,56 @@ function skinIssues(root: string, id: string): string[] {
   for (const [key, value] of Object.entries(skin.value)) {
     if (!known.has(key)) issues.push(`${at}: unknown skin key "${key}" (the keys are in shared/skin.ts)`);
     else if (!isWord(value)) issues.push(`${at}: "${key}" must be a non-empty string`);
+  }
+  return issues;
+}
+
+const BADGE_DIR = '/look/badges/';
+/** Things a badge picture must never carry: it is served to every screen and drawn in an <img>. */
+const BADGE_UNSAFE = [/<script/i, /<foreignObject/i, /\son[a-z]+\s*=/i, /(?:xlink:)?href\s*=\s*["'](?!#)/i, /<image/i, /url\(\s*["']?(?!#)/i];
+
+function badgeLabels(root: string): Record<string, unknown> | null {
+  const file = readPackJson(root, 'badges.json');
+  return file?.ok && isObject(file.value) ? file.value : null;
+}
+
+/** badges.json and the art/look/badges/*.svg files must agree, and each picture must be a safe, sized SVG. */
+function badgeIssues(root: string, id: string): string[] {
+  const at = `looks/${id}/badges.json`;
+  const issues: string[] = [];
+  const file = readPackJson(root, 'badges.json');
+  const pictures = artFiles(join(root, 'art')).filter((path) => path.startsWith(BADGE_DIR));
+  if (!file) {
+    for (const path of pictures) issues.push(`looks/${id}/art${path}: a badge needs an entry in ${at}`);
+    return issues;
+  }
+  if (!file.ok) return [`${at}: not valid JSON (${file.error})`];
+  if (!isObject(file.value)) return [`${at}: must be an object of badge id to label`];
+  const labels = file.value;
+  const pictured = new Set<string>();
+  for (const path of pictures) {
+    const name = path.slice(BADGE_DIR.length);
+    const badge = name.replace(/\.svg$/, '');
+    if (!name.endsWith('.svg') || name.includes('/')) {
+      issues.push(`looks/${id}/art${path}: a badge is a single .svg file directly under art${BADGE_DIR}`);
+      continue;
+    }
+    pictured.add(badge);
+    const svg = readFileSync(join(root, 'art', path), 'utf8');
+    if (!/^\s*(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(svg) || !/<svg[^>]*\sviewBox\s*=/i.test(svg)) {
+      issues.push(`looks/${id}/art${path}: must be an <svg> with a viewBox`);
+    }
+    for (const unsafe of BADGE_UNSAFE) {
+      if (unsafe.test(svg)) issues.push(`looks/${id}/art${path}: carries something a badge may not (${unsafe.source}): no scripts, handlers, images or external references`);
+    }
+  }
+  for (const [badge, label] of Object.entries(labels)) {
+    if (!isBadgeId(badge)) issues.push(`${at}: "${badge}" is not a badge id (lower-case letters, digits and "-")`);
+    else if (!isWord(label)) issues.push(`${at}: "${badge}" needs a non-empty label (the badge's accessible name)`);
+    else if (!pictured.has(badge)) issues.push(`${at}: "${badge}" has no art${BADGE_DIR}${badge}.svg`);
+  }
+  for (const badge of pictured) {
+    if (!(badge in labels)) issues.push(`looks/${id}/art${BADGE_DIR}${badge}.svg: needs a label in ${at}`);
   }
   return issues;
 }
@@ -240,6 +296,10 @@ function readLook(root: string, id: string): LookPack | null {
       if (isWord(value)) skin[key] = value;
     }
   }
+  const badges: Record<string, string> = {};
+  for (const [badge, label] of Object.entries(badgeLabels(root) ?? {})) {
+    if (isBadgeId(badge) && isWord(label) && existsSync(join(root, 'art', 'look', 'badges', `${badge}.svg`))) badges[badge] = label.trim();
+  }
   // Only art types are served from a pack, whatever verify-custom says: a stray index.html or script
   // would otherwise shadow the app's own.
   const art = new Map(
@@ -253,6 +313,7 @@ function readLook(root: string, id: string): LookPack | null {
     title: manifest.value.title,
     description: typeof manifest.value.description === 'string' ? manifest.value.description : '',
     skin,
+    badges,
     art,
   };
 }

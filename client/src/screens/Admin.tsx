@@ -26,7 +26,7 @@ import {
 } from '../api.ts';
 import { afterSave, edited, editedField, readSince, saveLanded, shown, shownFields, type Edit, type FieldEdits } from '../draft.ts';
 import { kept } from '../kept.ts';
-import { Masthead, plural } from '../ui.tsx';
+import { Masthead, PersonGlyph, plural } from '../ui.tsx';
 import { Icon } from '../icons.tsx';
 import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { GuidedSettings } from '../GuidedSettings.tsx';
@@ -454,7 +454,7 @@ function ActivityStatsArea() {
         {overview?.people.map((person) => (
           <article className="card ad-card ad-activity-person" key={person.user_id}>
             <header>
-              <span aria-hidden="true">{person.glyph}</span>
+              <PersonGlyph glyph={person.glyph} />
               <h2>{person.name}</h2>
             </header>
             <div
@@ -567,7 +567,7 @@ function PeopleRoster({
         aria-pressed={editingId === person.id}
         onClick={() => onOpen(person)}
       >
-        <span className="ad-person-glyph" aria-hidden="true">{person.glyph}</span>
+        <PersonGlyph className="ad-person-glyph" glyph={person.glyph} />
         <span className="ad-person-copy">
           <strong>{person.name}</strong>
           <small>
@@ -1398,7 +1398,7 @@ function RemembrallArea() {
               <p className="label">{person.name}'s dials{saving ? ' · saving' : ''}</p>
               <h2>How much comes back, and when</h2>
             </div>
-            <span className="ad-person-glyph" aria-hidden="true">{person.glyph}</span>
+            <PersonGlyph className="ad-person-glyph" glyph={person.glyph} />
           </div>
           <GuidedSettings key={selected} keeper user={selected} />
           <AdminDial label="How often to remember" value={`${Math.round(prefs.desired_retention * 100)}%`}>
@@ -1637,7 +1637,7 @@ function OverviewTable({ rows }: { rows: AdminOverview[] | null }) {
           <tbody>
             {rows?.map((row) => (
               <tr key={row.id}>
-                <th><span aria-hidden="true">{row.glyph}</span> {row.name}</th>
+                <th><PersonGlyph glyph={row.glyph} /> {row.name}</th>
                 <td>{row.due}</td>
                 <td>{row.mastered}</td>
                 <td>{formatStudiedToday(row.studied_today)}</td>
@@ -1863,7 +1863,7 @@ function IlluminatorAdminBlock() {
           <tbody>
             {settings?.usage.map((row) => (
               <tr key={row.user_id}>
-                <th><span aria-hidden="true">{row.glyph}</span> {row.name}</th>
+                <th><PersonGlyph glyph={row.glyph} /> {row.name}</th>
                 <td>{row.generated}</td>
               </tr>
             ))}

@@ -4,6 +4,7 @@ import { api, isRefusal, type TasksFamilyPayload } from '../api.ts';
 import { TASK_PART_LABEL, taskDayLabel, type TaskTransport } from '../tasks-client.ts';
 import { TaskFamilyDialog } from './TaskFamilyDialog.tsx';
 import { DeskMasthead } from '../desk-head.tsx';
+import { PersonGlyph } from '../ui.tsx';
 import { back } from '../navigation.ts';
 import '../tasks.css';
 
@@ -23,7 +24,7 @@ function FamilyCard({ girl, go, onEdit }: { girl: FamilyGirl; go: (href: string)
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); go(href);
   }}>
-      <span className="tasks-family-glyph" aria-hidden="true">{girl.glyph}</span><h2>{girl.name}</h2><span className="tasks-family-count">{girl.done} of {girl.total} done <span aria-hidden="true">›</span></span>
+      <PersonGlyph className="tasks-family-glyph" glyph={girl.glyph} /><h2>{girl.name}</h2>{girl.title ? <span className="person-title">{girl.title}</span> : null}<span className="tasks-family-count">{girl.done} of {girl.total} done <span aria-hidden="true">›</span></span>
     </a>
     {!girl.total ? <p className="tasks-family-finished">Nothing due today</p> : finished ? <p className="tasks-family-finished">✓ All done today</p> : null}
     {girl.habits.length ? <section className="tasks-family-section" aria-label={`${girl.name}’s habits`}><h3 className="label">Habits</h3><ul>{girl.habits.map(habit => <li key={habit.id}>

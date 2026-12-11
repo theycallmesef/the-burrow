@@ -52,6 +52,7 @@ export function TasksCard({ board, onRing, countdowns, now, places = [] }: {
             >
               <span className="wall-ring" style={{ '--p': ring.finished ? 100 : ring.pct } as CSSProperties}><PersonMark shape="ring" id={ring.id} initial={ring.initial} />{ring.mascot ? <Mascot /> : null}</span>
               <b>{ring.name}</b>
+              {ring.title ? <span className="wall-person-title">{ring.title}</span> : null}
               <span className="wall-girl-count">{ring.words}</span>
               {koin ? <span className="wall-place" data-place="koin"><KoinBadge koin={board.lists.find((list) => list.id === ring.id)?.koin} name={ring.name} /></span> : null}
             </button>

@@ -1,4 +1,5 @@
 import type { DB } from '../db.ts';
+import { titleProblem } from '../../shared/glyph.ts';
 import { badRequest } from './http.ts';
 
 /**
@@ -98,6 +99,13 @@ export function calledValue(value: unknown): string | null {
   if (/[\r\n\u2028\u2029]/.test(word)) throw badRequest('called must be one line');
   if ([...word].length > CALLED_MAX) throw badRequest(`called must be at most ${CALLED_MAX} characters`);
   return word;
+}
+
+/** Normalise a title: trimmed, one line, at most TITLE_MAX; blank is null. Display-only (#7). */
+export function titleValue(value: unknown): string | null {
+  const problem = titleProblem(value);
+  if (problem) throw badRequest(problem);
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
 export function pronounValue(value: unknown): Pronoun {

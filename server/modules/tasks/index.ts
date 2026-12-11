@@ -62,21 +62,23 @@ function publicTask(task: ReturnType<typeof taskById>) {
 function shopCount(db: DB, user: string): { shop_can_get?: number } {
   return earnsKoin(db, user) ? { shop_can_get: wallShop(db, user).items.filter((item) => item.can).length } : {};
 }
+/** A person's cosmetic title, only when they have one, so a person without renders as before (#7). */
+function titleOf(title: string | null | undefined): { title?: string } { return title ? { title } : {}; }
 function todayPayload(db: DB, user: string, at = Date.now()) { const day = dayOf(at); return { day, current_part: currentPart(at), user_id: user, read_aloud: readAloud(db, user), items: listFor(db, user, day, at) }; }
 function keeperPayload(ctx: Ctx) {
   const keeper = parent(ctx);
   const people = namePeople(ctx.db, family(ctx.db), keeper), user = person(ctx.db, ctx.url.searchParams.get('user') || people.find(p => p.role === 'member')?.id);
   const today = todayKey();
-  return { people: people.map(({ id, name, glyph }) => ({ id, name, glyph })), user_id: user, today: todayPayload(ctx.db, user), week: Array.from({ length: 7 }, (_, i) => { const day = shiftDay(today, i); return { day, items: listFor(ctx.db, user, day) }; }), tasks: tasksIn(ctx.db).map(publicTask), read_aloud: readAloud(ctx.db, user), pin_set: !!ctx.db.query('SELECT 1 FROM tasks_pins WHERE user_id=?').get(user) };
+  return { people: people.map(({ id, name, glyph, title }) => ({ id, name, glyph, ...titleOf(title) })), user_id: user, today: todayPayload(ctx.db, user), week: Array.from({ length: 7 }, (_, i) => { const day = shiftDay(today, i); return { day, items: listFor(ctx.db, user, day) }; }), tasks: tasksIn(ctx.db).map(publicTask), read_aloud: readAloud(ctx.db, user), pin_set: !!ctx.db.query('SELECT 1 FROM tasks_pins WHERE user_id=?').get(user) };
 }
 function familyPayload(ctx: Ctx) {
   const keeper = parent(ctx);
   const at = Date.now(), day = dayOf(at);
-  const all = namePeople(ctx.db, family(ctx.db), keeper).map(({ id, name, glyph, role }) => ({
-    id, name, glyph, role, items: listFor(ctx.db, id, day, at),
+  const all = namePeople(ctx.db, family(ctx.db), keeper).map(({ id, name, glyph, role, title }) => ({
+    id, name, glyph, title, role, items: listFor(ctx.db, id, day, at),
   }));
   const listed = [...all.filter(p => p.role === 'member'), ...all.filter(p => p.role !== 'member' && p.items.length > 0)];
-  return { day, current_part: currentPart(at), lists: listed.map(({ id, name, glyph, items }) => {
+  return { day, current_part: currentPart(at), lists: listed.map(({ id, name, glyph, title, items }) => {
     type Item = typeof items[number];
     const isZone = (item: Item) => / zone$/i.test(item.name);
     const group = (selected: Item[]) => {
@@ -92,7 +94,7 @@ function familyPayload(ctx: Ctx) {
       return [...groups.values()];
     };
     return {
-      id, name, glyph, done: items.filter(item => item.done).length, total: items.length,
+      id, name, glyph, ...titleOf(title), done: items.filter(item => item.done).length, total: items.length,
       habits: group(items.filter(item => item.habit)).map(task => {
         const item = items.find(item => item.id === task.id)!;
         // A habit another module keeps carries where it lives; a parent opens it there, never in the task editor.
@@ -335,7 +337,7 @@ const routes: BurrowModule['routes'] = [
     } },
 ];
 // Each list carries her Burrow Koin for the home board (koin-wall.ts): her balance and her newest row only when it is an earn.
-function board(db: DB, at = Date.now()) { const day = dayOf(at); return { day, current_part: currentPart(at), lists: namePeople(db, family(db), null).filter(p => p.role === 'member').map(({ id, name, glyph }) => ({ id, name, glyph, items: listFor(db, id, day, at, true), koin: koinBoardOf(db, id) })) }; }
+function board(db: DB, at = Date.now()) { const day = dayOf(at); return { day, current_part: currentPart(at), lists: namePeople(db, family(db), null).filter(p => p.role === 'member').map(({ id, name, glyph, title }) => ({ id, name, glyph, ...titleOf(title), items: listFor(db, id, day, at, true), koin: koinBoardOf(db, id) })) }; }
 async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (ctx.method === 'GET' && ctx.subPath === '/today')
     return json(board(ctx.db));

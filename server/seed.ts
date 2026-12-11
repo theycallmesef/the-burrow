@@ -68,6 +68,7 @@ export type SeedUser = {
   deck: boolean;
   pronoun?: 'him' | 'her' | null;
   called?: string;
+  title?: string;
   pin?: string;
   earnsKoin?: boolean;
 };
@@ -111,6 +112,7 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
         deck: m.deck ?? true,
         ...(pronoun ? { pronoun } : {}),
         ...(m.called ? { called: m.called } : {}),
+        ...(typeof m.title === 'string' && m.title.trim() ? { title: m.title.trim() } : {}),
         ...(m.pin ? { pin: m.pin } : {}),
         ...(m.earnsKoin !== undefined ? { earnsKoin: m.earnsKoin } : {}),
       };
@@ -203,6 +205,10 @@ export function seedUsers(db: DB): void {
     .query<{ name: string }, []>('PRAGMA table_info(users)')
     .all()
     .some((column) => column.name === 'called');
+  const hasTitle = db
+    .query<{ name: string }, []>('PRAGMA table_info(users)')
+    .all()
+    .some((column) => column.name === 'title');
   for (const u of members) {
     const created = db.query(
       `INSERT INTO users (id, slug, username, name, role, auth_kind, secret_hash, glyph, birthday, blurb, sort, created_at)
@@ -223,6 +229,9 @@ export function seedUsers(db: DB): void {
     ).changes;
     // Only on the bootstrap insert, so a Keeper's later edit is never undone.
     const pronoun = normalizePronoun(u.pronoun);
+    if (created && hasTitle && u.title) {
+      db.query('UPDATE users SET title = ? WHERE id = ?').run(u.title, userId(u.name));
+    }
     if (created && words && (pronoun || u.called)) {
       db.query('UPDATE users SET pronoun = ?, called = ? WHERE id = ?')
         .run(pronoun ?? 'her', u.called ?? null, userId(u.name));

@@ -11,6 +11,8 @@ import { TASK_PART_LABEL } from '../../tasks-client.ts';
 export type TaskRing = {
   id: string;
   name: string;
+  /** Her cosmetic title, when she has one (display-only). */
+  title?: string;
   /** Her initial: the Pi had no emoji face, so the glyph is never drawn. */
   initial: string;
   done: number;
@@ -32,6 +34,7 @@ export function taskRings(board: TasksBoard): TaskRing[] {
     return {
       id: list.id,
       name: list.name,
+      ...(list.title ? { title: list.title } : {}),
       initial: (Array.from(list.name.trim())[0] ?? '?').toUpperCase(),
       done,
       total,

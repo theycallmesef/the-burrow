@@ -171,6 +171,7 @@ function HerCard({ person, today, koin, canGet, onShop, shown, purse, celebrate 
         <TaskPersonMark id={person.id} name={person.name} size={236} />
         {celebrate ? <Crown /> : null}
       </div>
+      {person.title ? <p className="wall-person-title">{person.title}</p> : null}
       <p className="twl-count" role="status">{all ? word('tasksDone') : <>{done} of {total} <small>done</small></>}</p>
       {koin ? <>
         <div className="twl-rule" />

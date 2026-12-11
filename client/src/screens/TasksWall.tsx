@@ -51,7 +51,7 @@ export { TasksBoardView } from './TasksBoard.tsx';
 /** The girl a ring tap on the wall's home board names, if she has a list on this board. */
 export function focusTarget(board:TasksBoard|null,id:string|null|undefined):TaskPerson|null {
   const person=id&&board?board.lists.find(list=>list.id===id):undefined;
-  return person?{id:person.id,name:person.name,glyph:person.glyph}:null;
+  return person?{id:person.id,name:person.name,glyph:person.glyph,...(person.title?{title:person.title}:{})}:null;
 }
 /**
  * Zone Mode taking the wall (ISC-193): nothing stays open above its scoreboard. A parent's open session (the editor)

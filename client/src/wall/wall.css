@@ -428,3 +428,6 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .page-title > .look-mascot { width: 90px; height: 120px; margin: 0 auto 8px; }
 .wall-ring > .look-mascot { position: absolute; right: -16px; bottom: -10px; width: 54px; height: 72px; z-index: 1; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-ring > .look-mascot { right: -10px; width: 40px; height: 54px; }
+
+/* A person's cosmetic title (#7): one plain line under the name, 22px, never wraps; absent = no row. */
+.wall-person-title { display: block; max-width: 100%; margin: 0; font-size: 22px; line-height: 1.15; font-style: italic; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

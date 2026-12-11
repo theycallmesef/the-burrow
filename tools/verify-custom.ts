@@ -42,6 +42,7 @@ import ts from 'typescript';
 import { GUARDED_WORDS, missingSkinKeys, SKINS } from '../shared/skin.ts';
 import * as skinLookups from '../client/src/skin.ts';
 import { lookIssues, LOOKS_DIR } from '../server/looks.ts';
+import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 
 const REPO_ROOT = resolve(import.meta.dir, '..');
 
@@ -124,6 +125,20 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
           check: 'family',
           message: `${label}: role "${member.role}" could not be normalized`,
         });
+      }
+    }
+    if (member?.glyph !== undefined) {
+      if (typeof member.glyph !== 'string' || member.glyph.trim().length === 0) {
+        issues.push({ check: 'family', message: `${label}: "glyph" must be a non-empty string (an emoji or badge:<id>)` });
+      } else {
+        const glyphIssue = glyphProblem(member.glyph.trim());
+        if (glyphIssue) issues.push({ check: 'family', message: `${label}: ${glyphIssue}` });
+      }
+    }
+    if (member?.title !== undefined) {
+      const titleIssue = titleProblem(member.title);
+      if (titleIssue || member.title === null) {
+        issues.push({ check: 'family', message: `${label}: ${titleIssue ?? 'title must be text'}` });
       }
     }
     if (member?.pin !== undefined && member?.pin !== null) {

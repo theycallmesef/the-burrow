@@ -10,7 +10,7 @@ import {
   type Person,
   type Progress,
 } from '../api.ts';
-import { Masthead } from '../ui.tsx';
+import { Masthead, PersonGlyph } from '../ui.tsx';
 import { word, Word, wordBare } from '../skin.ts';
 import { back } from '../navigation.ts';
 import { familyLine, formatBirthday } from './Family.tsx';
@@ -164,7 +164,8 @@ export function Profile({
 
       <div className="fc-profile-stack">
         <section className="card fc-profile-card" aria-labelledby="fc-facts">
-          <div className="fc-profile-glyph" aria-hidden="true">{person.glyph}</div>
+          <div className="fc-profile-glyph"><PersonGlyph glyph={person.glyph} /></div>
+          {person.title ? <p className="person-title">{person.title}</p> : null}
           <h2 id="fc-facts">Their facts</h2>
           <dl className="fc-facts">
             <div><dt>Birthday</dt><dd>{formatBirthday(person.birthday)}</dd></div>
