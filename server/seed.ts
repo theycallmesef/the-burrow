@@ -151,6 +151,7 @@ export function brandingOverrides(configPath = resolveFamilyConfigPath()): Parti
 export function readSkin(configPath = resolveFamilyConfigPath()): Readonly<Skin> {
   // Read on every session, panel, home and habit request: parse the file again only when it
   // or a branding env var changed, so an edit still shows without a restart.
+  // `activeLook()` hands back the same pack object until the packs folder changes, so identity is the cache check.
   const look = activeLook();
   const key = [configPath, statSync(configPath).mtimeMs, ...BRANDING_ENV.map(([, env]) => process.env[env] ?? '')].join('\u0000');
   if (skinCache?.key !== key || skinCache.look !== look) skinCache = { key, look, skin: Object.freeze(resolveSkin(look.skin, brandingOverrides(configPath))) };

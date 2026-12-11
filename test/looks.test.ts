@@ -246,6 +246,21 @@ describe('verify-custom checks every pack', () => {
     expect(all).toContain('"coin" must be a non-empty string');
   });
 
+  test('a pack named for a season is named, and the server will not load it', () => {
+    pack('christmas', good);
+    pack('halloween', { 'look.json': MANIFEST });
+    const all = issues().join('\n');
+    expect(all).toContain('looks/christmas: "christmas" belongs to a season');
+    expect(all).toContain('looks/halloween: "halloween" belongs to a season');
+    const quiet = console.error;
+    console.error = () => {};
+    try {
+      expect([...loadLooks(dir).keys()]).toEqual(['base']);
+    } finally {
+      console.error = quiet;
+    }
+  });
+
   test('a folder name that is not a theme word is named', () => {
     pack('Bad Name', { 'look.json': MANIFEST });
     expect(issues().join('\n')).toContain('looks/Bad Name: the folder name must be');

@@ -17,10 +17,14 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { SEASON_NAMES, THEME_NAMES } from '../shared/christmas.ts';
 import { SKIN_KEYS } from '../shared/skin.ts';
 
 /** A `data-theme` word: it is stamped into served HTML, so nothing else gets through. */
 const THEME_WORD = /^[a-z][a-z0-9-]{0,39}$/;
+
+/** Words a season owns: a pack named one would be mistaken for that season (and double its token block). */
+const RESERVED_IDS: ReadonlySet<string> = new Set([...SEASON_NAMES, ...THEME_NAMES].filter((word) => word !== 'base'));
 
 export function isThemeWord(value: unknown): value is string {
   return typeof value === 'string' && THEME_WORD.test(value);
@@ -66,6 +70,15 @@ function readJson(file: string): { ok: true; value: unknown } | { ok: false; err
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
+}
+
+/** A JSON file in a pack, or null when the pack has none. */
+function readPackJson(root: string, name: string): ReturnType<typeof readJson> | null {
+  return existsSync(join(root, name)) ? readJson(join(root, name)) : null;
+}
+
+function extensionOf(path: string): string {
+  return path.slice(path.lastIndexOf('.')).toLowerCase();
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -130,6 +143,10 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
       issues.push(`looks/${id}: the folder name must be a lower-case theme word (a-z, 0-9, "-", at most 40)`);
       continue;
     }
+    if (RESERVED_IDS.has(id)) {
+      issues.push(`looks/${id}: "${id}" belongs to a season; name the pack something else`);
+      continue;
+    }
     const root = join(dir, id);
     issues.push(...manifestIssues(root, id), ...skinIssues(root, id));
     const art = artFiles(join(root, 'art'));
@@ -142,7 +159,7 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
 
 function manifestIssues(root: string, id: string): string[] {
   const at = `looks/${id}/look.json`;
-  const manifest = existsSync(join(root, 'look.json')) ? readJson(join(root, 'look.json')) : null;
+  const manifest = readPackJson(root, 'look.json');
   if (!manifest) return [`${at}: the manifest is missing`];
   if (!manifest.ok) return [`${at}: not valid JSON (${manifest.error})`];
   if (!isObject(manifest.value)) return [`${at}: must be an object`];
@@ -155,9 +172,9 @@ function manifestIssues(root: string, id: string): string[] {
 }
 
 function skinIssues(root: string, id: string): string[] {
-  if (!existsSync(join(root, 'skin.json'))) return [];
+  const skin = readPackJson(root, 'skin.json');
+  if (!skin) return [];
   const at = `looks/${id}/skin.json`;
-  const skin = readJson(join(root, 'skin.json'));
   if (!skin.ok) return [`${at}: not valid JSON (${skin.error})`];
   if (!isObject(skin.value)) return [`${at}: must be an object of skin keys`];
   const known = new Set<string>(SKIN_KEYS);
@@ -189,7 +206,7 @@ function artIssues(art: readonly string[], css: string, id: string, publicDir: s
   const issues: string[] = [];
   const served = new Set(art);
   for (const path of art) {
-    const ext = path.slice(path.lastIndexOf('.')).toLowerCase();
+    const ext = extensionOf(path);
     if (!ART_EXTENSIONS.has(ext)) issues.push(`looks/${id}/art${path}: ${ext || 'no extension'} is not an art file type`);
     else if (!path.startsWith('/look/') && !existsSync(join(publicDir, path))) {
       issues.push(`looks/${id}/art${path}: nothing in client/public to replace (a file of your own goes under art/look/)`);
@@ -203,10 +220,10 @@ function artIssues(art: readonly string[], css: string, id: string, publicDir: s
 
 /** One pack folder as a LookPack, or null when it cannot be read (bad id, manifest missing or not an object with a title). */
 function readLook(root: string, id: string): LookPack | null {
-  if (!isThemeWord(id)) return null;
-  const manifest = existsSync(join(root, 'look.json')) ? readJson(join(root, 'look.json')) : null;
+  if (!isThemeWord(id) || RESERVED_IDS.has(id)) return null;
+  const manifest = readPackJson(root, 'look.json');
   if (!manifest?.ok || !isObject(manifest.value) || typeof manifest.value.title !== 'string' || !manifest.value.title.trim()) return null;
-  const skinFile = existsSync(join(root, 'skin.json')) ? readJson(join(root, 'skin.json')) : null;
+  const skinFile = readPackJson(root, 'skin.json');
   const skin: Record<string, string> = {};
   if (skinFile?.ok && isObject(skinFile.value)) {
     for (const key of SKIN_KEYS) {
@@ -218,7 +235,7 @@ function readLook(root: string, id: string): LookPack | null {
   // would otherwise shadow the app's own.
   const art = new Map(
     artFiles(join(root, 'art'))
-      .filter((path) => ART_EXTENSIONS.has(path.slice(path.lastIndexOf('.')).toLowerCase()))
+      .filter((path) => ART_EXTENSIONS.has(extensionOf(path)))
       .map((path) => [path, join(root, 'art', path)] as const),
   );
   return {
@@ -237,7 +254,7 @@ export function loadLooks(dir: string = LOOKS_DIR): Map<string, LookPack> {
   for (const id of packDirs(dir)) {
     const look = readLook(join(dir, id), id);
     if (look) looks.set(id, look);
-    else console.error(`[burrow] look pack "${id}" skipped: it needs a valid look.json and a theme-word folder name (bun run verify-custom says what is wrong)`);
+    else console.error(`[burrow] look pack "${id}" skipped: it needs a valid look.json and a theme-word folder name that no season owns (bun run verify-custom says what is wrong)`);
   }
   if (!looks.has(DEFAULT_LOOK_ID)) looks.set(DEFAULT_LOOK_ID, DEFAULT_PACK);
   return looks;

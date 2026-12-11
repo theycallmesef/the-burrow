@@ -18,7 +18,7 @@ design/looks/oakhouse/
   art/           optional   files that replace or add served files
 ```
 
-The folder name is the pack's id and its `data-theme`: lower-case letters, digits and `-`, starting with a letter, 40 characters at most. Anything you leave out falls back to the default look, one thing at a time.
+The folder name is the pack's id and its `data-theme`: lower-case letters, digits and `-`, starting with a letter, 40 characters at most.  Season names (`christmas`, `halloween`, …) are taken. Anything you leave out falls back to the default look, one thing at a time.
 
 ### `skin.json`: the words
 
