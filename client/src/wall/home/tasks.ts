@@ -1,4 +1,5 @@
 import type { TasksBoard } from '../../api.ts';
+import { word } from '../../skin.ts';
 import { TASK_PART_LABEL } from '../../tasks-client.ts';
 
 /**
@@ -17,6 +18,8 @@ export type TaskRing = {
   /** 0 to 100, rounded. */
   pct: number;
   finished: boolean;
+  /** The day is finished or empty: the places a look draws its mascot. */
+  mascot: boolean;
   /** "2 of 4", "All done!", or "Nothing today". */
   words: string;
 };
@@ -34,7 +37,8 @@ export function taskRings(board: TasksBoard): TaskRing[] {
       total,
       pct: total === 0 ? 0 : Math.round((done / total) * 100),
       finished,
-      words: total === 0 ? 'Nothing today' : finished ? 'All done!' : `${done} of ${total}`,
+      mascot: finished || total === 0,
+      words: total === 0 ? word('tasksNone') : finished ? word('tasksDone') : `${done} of ${total}`,
     };
   });
 }

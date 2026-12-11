@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import type { CalendarCountdown, TasksBoard } from '../../api.ts';
 import { taskRings, tasksPartLine } from './tasks.ts';
 import { TASKS_WITH_KOIN, type WallPlaceId } from './places.ts';
+import { Mascot } from '../mascot/Mascot.tsx';
 import { PersonMark } from '../people/PersonMark.tsx';
 import { KoinBadge } from '../koin/KoinBadge.tsx';
 import { CountdownLine } from '../countdowns/CountdownLine.tsx';
@@ -46,10 +47,10 @@ export function TasksCard({ board, onRing, countdowns, now, places = [] }: {
               className="wall-girl"
               data-wall-ring={ring.id}
               data-done={ring.finished ? 'true' : 'false'}
-              aria-label={`${ring.name}: ${ring.total === 0 ? 'nothing today' : ring.finished ? 'all done' : `${ring.words} tasks done`}. Open her list with her PIN`}
+              aria-label={`${ring.name}: ${ring.mascot ? ring.words : `${ring.words} tasks done`}. Open her list with her PIN`}
               onClick={() => onRing(ring.id)}
             >
-              <span className="wall-ring" style={{ '--p': ring.finished ? 100 : ring.pct } as CSSProperties}><PersonMark shape="ring" id={ring.id} initial={ring.initial} /></span>
+              <span className="wall-ring" style={{ '--p': ring.finished ? 100 : ring.pct } as CSSProperties}><PersonMark shape="ring" id={ring.id} initial={ring.initial} />{ring.mascot ? <Mascot /> : null}</span>
               <b>{ring.name}</b>
               <span className="wall-girl-count">{ring.words}</span>
               {koin ? <span className="wall-place" data-place="koin"><KoinBadge koin={board.lists.find((list) => list.id === ring.id)?.koin} name={ring.name} /></span> : null}
