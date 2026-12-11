@@ -220,7 +220,10 @@ export function parseCatechism(markdown: string): { heading: string; body: strin
   return out;
 }
 
-export function seedContent(db: DB): { verses: number; catechism: number } {
+/** How many verses and catechism questions a seed put into the shared decks. */
+export type SeedCounts = { verses: number; catechism: number };
+
+export function seedContent(db: DB): SeedCounts {
   const members = readFamilyConfig().members;
   const verseDeck = upsertDeck(
     db,
@@ -275,7 +278,7 @@ export function seedContent(db: DB): { verses: number; catechism: number } {
   return { verses: sections.length, catechism };
 }
 
-export function seed(db: DB): { verses: number; catechism: number } {
+export function seed(db: DB): SeedCounts {
   seedUsers(db);
   // A house that removed the scriptorium module never ran its migrations, so
   // there are no decks to fill: seed the family and skip the verses.
@@ -289,8 +292,8 @@ export function hasScriptorium(db: DB): boolean {
 }
 
 /** The lines `bun run seed` prints after seeding; the card line needs scriptorium's tables. */
-export function seedSummary(db: DB, counts: { verses: number; catechism: number }, people: number): string[] {
-  const lines = [`Seeded ${people} people, ${counts.verses} verses, ${counts.catechism} catechism questions.`];
+export function seedSummary(db: DB, counts: SeedCounts, peopleCount: number): string[] {
+  const lines = [`Seeded ${peopleCount} people, ${counts.verses} verses, ${counts.catechism} catechism questions.`];
   if (hasScriptorium(db)) {
     const cards = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM cards').get()?.n ?? 0;
     const states = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM review_state').get()?.n ?? 0;
