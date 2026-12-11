@@ -156,12 +156,22 @@ export function moduleTitle(id: string, fallback: string, skin: Skin): string {
   return key ? capitalize(skin[key]) : fallback;
 }
 
+/** A name's last word: the short form of a coin name. */
+function lastWord(text: string): string {
+  return text.trim().split(/\s+/).pop()!;
+}
+
 /**
  * A name as it reads mid-sentence: a leading "The" drops to "the"
  * ("Opening the Burrow again"). A name without one is left as it is.
  */
 export function inSentence(text: string): string {
   return text.replace(/^The /, 'the ');
+}
+
+/** A name with no leading "The", as an adjective: "everyone's Burrow history". */
+export function bareName(text: string): string {
+  return text.replace(/^the /i, '');
 }
 
 /** A word's first letter in capitals, for the start of a sentence or a title. */
@@ -198,10 +208,9 @@ export function resolveSkin(
   branding?: Partial<HouseBranding>,
 ): Skin {
   const resolved = completeSkin(branding ?? null, completeSkin(skin));
-  // A family that renamed its coin sees that name in the short form too ("12 Credits"),
-  // unless the look names the short form itself.
-  const renamed = resolved.coinName !== DEFAULT_SKIN.coinName && branding?.coinName === resolved.coinName;
-  if (renamed && resolved.coin === DEFAULT_SKIN.coin) resolved.coin = resolved.coinName;
+  // A family that renamed its coin sees the new name's last word as the short form
+  // ("Oak Hollow Acorns" → "12 Acorns"; "Burrow Koin" → "Koin"), unless the look names it.
+  if (branding?.coinName && resolved.coin === DEFAULT_SKIN.coin) resolved.coin = lastWord(branding.coinName);
   return resolved;
 }
 

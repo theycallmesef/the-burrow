@@ -8,7 +8,7 @@
  * payload arrives, and in every test that does not set one, it is the default
  * skin, so the words are today's words.
  */
-import { capitalize, completeSkin, DEFAULT_SKIN, inSentence, type Skin, type SkinKey } from '../../shared/skin.ts';
+import { bareName, capitalize, completeSkin, DEFAULT_SKIN, inSentence, type Skin, type SkinKey } from '../../shared/skin.ts';
 
 export type { Skin, SkinKey } from '../../shared/skin.ts';
 
@@ -37,4 +37,9 @@ export function Word(key: SkinKey): string {
 /** The word as it reads mid-sentence: a leading "The" drops to "the" ("Opening the Burrow again"). */
 export function wordInSentence(key: SkinKey): string {
   return inSentence(current[key]);
+}
+
+/** The word with no leading "The", as an adjective: "everyone's Burrow history". */
+export function wordBare(key: SkinKey): string {
+  return bareName(current[key]);
 }

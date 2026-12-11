@@ -7,11 +7,11 @@ import { join } from 'node:path';
 import { createApp } from '../server/app.ts';
 import { navigation } from '../server/modules/index.ts';
 import { seedUsers, userId } from '../server/seed.ts';
-import { DEFAULT_SKIN, inSentence, missingSkinKeys, resolveSkin, SKIN_KEYS, skinDelta, type Skin } from '../shared/skin.ts';
+import { bareName, DEFAULT_SKIN, inSentence, missingSkinKeys, resolveSkin, SKIN_KEYS, skinDelta, type Skin } from '../shared/skin.ts';
 import { Masthead } from '../client/src/wall/front/Masthead.tsx';
 import { KoinBadgeView } from '../client/src/wall/koin/KoinBadge.tsx';
 import { WALL_DOCK } from '../client/src/wall/contract.ts';
-import { currentSkin, setSkin, word, Word, wordInSentence } from '../client/src/skin.ts';
+import { currentSkin, setSkin, word, Word, wordBare, wordInSentence } from '../client/src/skin.ts';
 import { Masthead as PortalMasthead, Wordmark } from '../client/src/ui.tsx';
 import { COOKIE } from '../server/auth.ts';
 import { rid, sha256 } from '../server/lib/ids.ts';
@@ -62,8 +62,9 @@ describe('the skin resolves', () => {
 });
 
 describe('the coin follows a renamed coin', () => {
-  test('a family that renames its coin sees the new name in the short form too', () => {
+  test('a family that renames its coin sees the new name\'s last word as the short form', () => {
     expect(resolveSkin(null, { coinName: 'Credits' }).coin).toBe('Credits');
+    expect(resolveSkin(null, { coinName: 'Oak Hollow Acorns' }).coin).toBe('Acorns');
   });
 
   test('a family config that restates the default coin keeps the short "Koin"', () => {
@@ -76,12 +77,15 @@ describe('the coin follows a renamed coin', () => {
 });
 
 describe('a name mid-sentence', () => {
-  test('drops a leading "The" to "the", and leaves any other name alone', () => {
+  test('drops a leading "The" to "the" (or drops it as an adjective), and leaves any other name alone', () => {
     expect(inSentence('The Burrow')).toBe('the Burrow');
     expect(inSentence('Oak House')).toBe('Oak House');
     expect(inSentence('Theodore Hall')).toBe('Theodore Hall');
+    expect(bareName('The Burrow')).toBe('Burrow');
+    expect(bareName('Oak House')).toBe('Oak House');
     setSkin({ houseName: 'The Oak House' });
     expect(wordInSentence('houseName')).toBe('the Oak House');
+    expect(wordBare('houseName')).toBe('Oak House');
   });
 });
 
@@ -192,6 +196,26 @@ describe('the client lookup', () => {
     expect(Word('theOwlery')).toBe('The Letterbox');
     expect(word('thePensieve')).toBe(DEFAULT_SKIN.thePensieve);
     expect('bogus' in currentSkin()).toBe(false);
+  });
+});
+
+describe('server text a screen shows', () => {
+  test('token scope labels name the family\'s house and coin', async () => {
+    await withFamilyConfig({ houseName: 'The Oak House', coinName: 'Acorns', members: MEMBERS }, async (dir) => {
+      const app = createApp(join(dir, 'test.sqlite'));
+      try {
+        seedUsers(app.db);
+        const cookie = memberCookie(app, userId('Alex'));
+        const res = await app.fetch(new Request('http://burrow.local/api/admin/scopes', { headers: { host: 'burrow.local', cookie } }));
+        expect(res.status).toBe(200);
+        const labels = new Map(((await res.json()) as { scope: string; label: string }[]).map((o) => [o.scope, o.label]));
+        expect(labels.get('core:read')).toBe('The Oak House (core) — read');
+        expect(labels.get('tasks:keeper')).toContain("never Acorns's gifts");
+        expect(labels.get('owlery:keeper')).toBe("The Owlery · keeper's desk (acts for a Keeper)");
+      } finally {
+        app.db.close();
+      }
+    });
   });
 });
 
