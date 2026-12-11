@@ -28,6 +28,7 @@ import { pensieveSrc } from '../../pensieve.ts';
 import { HOUSE_TZ, houseDay } from '../home/header.ts';
 import { todayCard, type TodayRow } from '../home/today.ts';
 import { clipMayTry, clipWanted, refusedClips } from './clip.ts';
+import { DEFAULT_SKIN } from '../../../../shared/skin.ts';
 import { word } from '../../skin.ts';
 
 /** Five quiet minutes bring the front page up (ISC-40). */
@@ -155,7 +156,7 @@ export const FIRST_VOLUME_YEAR = 2026;
 
 /** The paper's volume and number, both read from the house day: a volume a year from 2026, and the day of the year. */
 export function frontIssue(now: Date): string {
-  return fillIssue('Vol. {volume} · No. {number}', now);
+  return fillIssue(DEFAULT_SKIN.frontIssue, now);
 }
 
 /** A look's issue line ("Bulletin no. {number}") with the volume (roman) and the day-of-year number filled in. */
@@ -167,7 +168,7 @@ export function fillIssue(template: string, now: Date): string {
 }
 
 /** A look's edition line template, with the edition (Morning, Afternoon, Evening) filled in. */
-export const fillEdition = (template: string, edition: string): string => template.replaceAll('{edition}', edition);
+export const fillEdition = (template: string, edition: ReturnType<typeof frontEdition>): string => template.replaceAll('{edition}', edition);
 
 // ---------------------------------------------------------------- the lead photograph
 

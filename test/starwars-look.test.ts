@@ -151,6 +151,8 @@ describe('the starwars look pack', () => {
       const paper = css.match(/\.wall-front-paper \{([^}]*)\}/)![1]!;
       expect(paper).toContain('--news-paper:   var(--holo-glass)');
       expect(paper).toContain('--news-ink:     var(--holo-ink)');
+      expect(css).toMatch(/\.wall-front-dline \{[^}]*white-space: nowrap/); // one line, never wrapped
+      expect(paper).not.toMatch(/--bg:|--gold-ink:/); // no global token re-pointed
       expect(css).toMatch(/\.wall-front-screen \{[^}]*repeating-linear-gradient\(0deg/);
     });
 
