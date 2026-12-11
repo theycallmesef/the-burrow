@@ -1,4 +1,5 @@
 import { word, Word } from '../skin.ts';
+import { Mascot } from '../wall/mascot/Mascot.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, type TaskItem, type TasksBoard, type TasksKoinBoard, type TasksToday, type ZoneControlResponse } from '../api.ts';
 import { createWallIdleLock, wallSessionTransport, TASK_PART_LABEL, taskDayLabel, taskKey, taskPartGroups, type TaskPerson, type TaskTransport } from '../tasks-client.ts';
@@ -119,7 +120,7 @@ export function OpenWallList({session,person,request,left,onClose,onEdit,onMarke
   </section>;
   return <section className="tasks-open"><header className="tasks-open-head"><TaskPersonMark id={person.id} name={person.name} size={84}/><div><h1 className="page-title">{person.name}</h1><p className="tasks-sub">Tap a box when it’s done.</p></div><span className="tasks-lock">Locks by itself in <b>{left}s</b></span><KoinTabs tab={tab} onTab={selectTab}/>{parentButtons}</header>
     {problem?<p role="alert" className="tasks-message">{problem}</p>:null}<p role="status" className="tasks-message">{voice}</p>
-    {koinBody??<><div className="card tasks-open-sheet" ref={sheet} data-wall-list={paged?'':undefined}>{today?taskPartGroups(today.items,today.current_part).map(group=><section key={group.part}><h2 className="label tasks-part">{TASK_PART_LABEL[group.part]}{group.part===today.current_part?' · now':''}</h2>{group.items.map(item=><TaskRow key={taskKey(item)} item={item} readAloud={today.read_aloud} actions={{saving,onMark:mark,onHear:hear}} links={false}/>)}</section>):<p role="status">Opening your list…</p>}{today&&!today.items.length?<h2 className="page-title">Nothing on your list today.</h2>:null}</div>
+    {koinBody??<><div className="card tasks-open-sheet" ref={sheet} data-wall-list={paged?'':undefined}>{today?taskPartGroups(today.items,today.current_part).map(group=><section key={group.part}><h2 className="label tasks-part">{TASK_PART_LABEL[group.part]}{group.part===today.current_part?' · now':''}</h2>{group.items.map(item=><TaskRow key={taskKey(item)} item={item} readAloud={today.read_aloud} actions={{saving,onMark:mark,onHear:hear}} links={false}/>)}</section>):<p role="status">Opening your list…</p>}{today&&!today.items.length?<h2 className="page-title"><Mascot />{word('tasksEmpty')}</h2>:null}</div>
     {paged&&fit.pages>1?<button type="button" className="btn btn-quiet tasks-list-more" data-wall-list-more="" onClick={()=>setPage((shownPage+1)%fit.pages)}>{fitPageWords(shownPage,fit.pages)}</button>:null}</>}
     <button className="btn tasks-main" onClick={onClose}>I’m done for now</button>
   </section>;

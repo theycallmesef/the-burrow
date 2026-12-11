@@ -425,5 +425,6 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 
 /* The look's mascot (mascot/Mascot.tsx): a look turns it on in its tokens.css, so the default look draws nothing. Each place gives it its size. */
 .look-mascot { display: none; flex: none; pointer-events: none; }
+.page-title > .look-mascot { width: 90px; height: 120px; margin: 0 auto 8px; }
 .wall-ring > .look-mascot { position: absolute; right: -16px; bottom: -10px; width: 54px; height: 72px; z-index: 1; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-ring > .look-mascot { right: -10px; width: 40px; height: 54px; }

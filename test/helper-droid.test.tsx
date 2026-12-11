@@ -52,6 +52,14 @@ describe('the mascot on the home board', () => {
     expect(rings.map((r) => r.includes('look-mascot'))).toEqual([true, false, true]);
   });
 
+  test('undoing the last mark takes the cheer and the droid away', () => {
+    const one = (done: boolean) => renderToStaticMarkup(createElement(TasksCard, { board: board({ kid: [true, done] }), onRing: () => {} }));
+    expect(one(true)).toContain('look-mascot');
+    expect(one(true)).toContain('data-done="true"');
+    expect(one(false)).not.toContain('look-mascot');
+    expect(one(false)).toContain('data-done="false"');
+  });
+
   test('it is decoration: hidden from readers, and the ring is named in words', () => {
     expect(html()).toContain('class="look-mascot" aria-hidden="true"');
     expect(html()).toContain('aria-label="done: All done!. Open her list');
