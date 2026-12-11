@@ -326,7 +326,7 @@ describe('The Illuminator review screen', () => {
     );
     expect(deckBrowserSource).toContain("me.role === 'admin'");
     expect(deckBrowserSource).toContain('href="/illuminator"');
-    expect(deckBrowserSource).toContain('✦ The Illuminator');
+    expect(deckBrowserSource).toContain("✦ ${Word('theIlluminator')}");
 
     const memberDeck = renderToStaticMarkup(
       createElement(DeckBrowser, {
