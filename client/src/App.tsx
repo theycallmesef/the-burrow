@@ -76,9 +76,14 @@ type LegacyLocation = Pick<Location, 'pathname' | 'search' | 'hash'>;
 
 export { MOBILE_PINNED_HREFS };
 
+/** The paths the Remembrall owns (and the shell stamps `data-surface="remembrall"` for). */
+export function isRemembrallPath(path: string): boolean {
+  return path === '/review' || path === '/remembrall' || path.startsWith('/remembrall/') || path.startsWith('/decks/');
+}
+
 export function remembrallUsesAnki(path: string, me: Pick<Person, 'anki' | 'role' | 'remembrall'>): boolean {
   if (switchedRemembrall(me)) return false;
-  return me.role !== 'guest' && me.anki !== undefined && (path === '/review' || path === '/remembrall' || path.startsWith('/remembrall/') || path.startsWith('/decks/'));
+  return me.role !== 'guest' && me.anki !== undefined && isRemembrallPath(path);
 }
 
 export function perchChannelsToMark(_data: PerchState | null): PerchChannel[] {
@@ -308,7 +313,7 @@ export function App() {
     const refresh = () => { void loadSession(); };
     refresh();
     window.addEventListener('focus', refresh);
-    const inRemembrall = !switchedRemembrall(me) && (path === '/review' || path === '/remembrall' || path.startsWith('/remembrall/') || path.startsWith('/decks/'));
+    const inRemembrall = !switchedRemembrall(me) && isRemembrallPath(path);
     const timer = inRemembrall ? setInterval(refresh, 5000) : undefined;
     return () => { sessionReader.invalidate(); clearInterval(timer); window.removeEventListener('focus', refresh); };
   }, [path, me?.id]);
@@ -466,7 +471,7 @@ export function App() {
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
   const houseName = branding?.houseName ?? word('houseName');
   // Scripture surfaces carry this, so a look can keep them in a plain serif (design/looks/starwars/tokens.css).
-  const scripture = path === '/review' || path === '/remembrall' || path.startsWith('/remembrall/') || path.startsWith('/decks/');
+  const scripture = isRemembrallPath(path);
 
   return (
     <div className="app" data-surface={scripture ? 'remembrall' : undefined}>

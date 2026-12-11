@@ -161,6 +161,11 @@ function familySurname(configPath: string): string {
   return house.split(/\s+/).pop() ?? house;
 }
 
+/** A look's words with `{surname}` filled in. */
+function fillSurname(words: Readonly<Partial<Record<string, string>>>, surname: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(words).map(([name, word]) => [name, (word ?? '').replaceAll('{surname}', surname)]));
+}
+
 /** The resolved skin the client is served: the chosen look's skin (BURROW_THEME) under the family's branding words. */
 export function readSkin(configPath = resolveFamilyConfigPath()): Readonly<Skin> {
   // Read on every session, panel, home and habit request: parse the file again only when it
@@ -170,8 +175,7 @@ export function readSkin(configPath = resolveFamilyConfigPath()): Readonly<Skin>
   const key = [configPath, statSync(configPath).mtimeMs, ...BRANDING_ENV.map(([, env]) => process.env[env] ?? '')].join('\u0000');
   if (skinCache?.key !== key || skinCache.look !== look) {
     const surname = familySurname(configPath);
-    const words = Object.fromEntries(Object.entries(look.skin).map(([name, word]) => [name, (word ?? '').replaceAll('{surname}', surname)]));
-    skinCache = { key, look, skin: Object.freeze(resolveSkin(words, brandingOverrides(configPath))) };
+    skinCache = { key, look, skin: Object.freeze(resolveSkin(fillSurname(look.skin, surname), brandingOverrides(configPath))) };
   }
   return skinCache.skin;
 }

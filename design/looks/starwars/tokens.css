@@ -104,6 +104,13 @@
   --body:    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
 }
 
+/* The wall's scripture and newsprint keep their serif too: the verse card and the Daily front page. */
+:root[data-theme="starwars"] .wall-verse,
+:root[data-theme="starwars"] .wall-front-paper {
+  --wall-serif: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  font-family: var(--wall-serif);
+}
+
 /* The wall's ground: a starfield, a two-scale schematic grid (64 px minor, 256 px major) and faint
    nebula hazes, all CSS. Layers paint top to bottom; nothing here moves a pixel of layout. */
 :root[data-theme="starwars"] .app.panel.wall {

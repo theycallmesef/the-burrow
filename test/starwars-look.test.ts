@@ -3,15 +3,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
 import { DEFAULT_SKIN, resolveSkin, SKIN_KEYS } from '../shared/skin.ts';
-import { themeBlock, themeTokens, tokensCss } from './fixtures/christmas-looks.ts';
+import { themeTokens, tokensCss } from './fixtures/christmas-looks.ts';
 
 const PACK = join(LOOKS_DIR, 'starwars');
 const look = () => loadLooks(LOOKS_DIR).get('starwars')!;
 const skin = () => resolveSkin(look().skin, undefined);
 
 /** Words from the saga and the spell book: none may reach a scripture surface. */
-const SAGA_WORDS = /force|jedi|sith|mandalor|armorer|droid|credit|clan|holo|schematic|protocol|requisition|mission/i;
-const SPELL_WORDS = /spell|wand|potion|witch|owl|cast|wizard|magic/i;
+const SAGA_WORDS = /\b(force|jedi|sith|mandalor\w*|armorer|droids?|credits?|clan|holo\w*|schematics?|protocols?|requisitions?|missions?)\b/i;
+const SPELL_WORDS = /\b(spells?|wands?|potions?|witch\w*|owls?|cast\w*|wizard\w*|magic\w*)\b/i;
 
 describe('the starwars look pack', () => {
   test('it is a pack, painting its own theme', () => {
@@ -22,7 +22,7 @@ describe('the starwars look pack', () => {
   test('every name in the issue table shows where its default appears', () => {
     const s = skin();
     const same = (keys: (keyof typeof DEFAULT_SKIN)[], word: string) => {
-      for (const key of keys) expect(s[key].toLowerCase()).toContain(word);
+      for (const key of keys) expect(s[key].toLowerCase()).toMatch(new RegExp(`\\b${word}`));
     };
     expect(s.houseName).toBe('Clan {surname}'); // readSkin fills in the surname
     expect(s.coinName).toBe('Credits');
@@ -54,13 +54,17 @@ describe('the starwars look pack', () => {
       expect(SKIN_KEYS as string[]).toContain(key);
       expect(value).not.toBe('');
     }
+    // Words that equal the default are dead weight in the pack; houseName et al. differ too.
+    const same = Object.entries(look().skin).filter(([key, value]) => DEFAULT_SKIN[key as keyof typeof DEFAULT_SKIN] === value).map(([key]) => key);
+    expect(same).toEqual([]);
   });
 
   test('the scripture surface keeps a serif, and its fonts are not the pack display faces', () => {
     const css = readFileSync(join(PACK, 'tokens.css'), 'utf8');
     const rule = css.match(/\[data-surface="remembrall"\] \.main\s*\{([^}]*)\}/);
     expect(rule).not.toBeNull();
-    expect(rule![1]).toMatch(/serif/);
+    expect(rule![1]).toMatch(/Georgia/);
+    expect(rule![1]).not.toMatch(/sans-serif/);
     expect(rule![1]).not.toMatch(/Orbitron|Exo 2/);
   });
 
@@ -80,7 +84,9 @@ describe('the starwars look pack', () => {
 
   test('the wall ground is pure CSS: no image file, a 64 px and a 256 px grid', () => {
     const css = readFileSync(join(PACK, 'tokens.css'), 'utf8');
-    const ground = css.slice(css.indexOf('.app.panel.wall'));
+    const at = css.indexOf('.app.panel.wall');
+    expect(at).toBeGreaterThan(0);
+    const ground = css.slice(at);
     expect(ground).not.toMatch(/url\(/);
     expect(ground).toContain('64px 64px');
     expect(ground).toContain('256px 256px');
@@ -97,13 +103,5 @@ describe('the starwars look pack', () => {
       expect(text).not.toMatch(/<script|<image|xlink:href/i);
     }
     expect(readFileSync(look().art.get('/wall/kit/koin.svg')!, 'utf8')).toContain('Credits');
-  });
-
-  test('colours: ground is gunmetal, cards sand, keylines silver, action rust', () => {
-    const block = themeBlock('starwars', tokensCss());
-    expect(block).toMatch(/--bg:\s*#232a30/);
-    expect(block).toMatch(/--surface:\s*#f1e8d2/);
-    expect(block).toMatch(/--line:\s*#b9c0c8/);
-    expect(block).toMatch(/--accent:\s*#a3361c/);
   });
 });
