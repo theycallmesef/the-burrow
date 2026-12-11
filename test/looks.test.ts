@@ -7,7 +7,8 @@ import { activeLook, chooseLook, LOOKS_DIR, loadLooks, lookIssues, setLooksDir }
 import { readSkin } from '../server/seed.ts';
 import type { BurrowModule } from '../server/module.ts';
 import { DEFAULT_SKIN, skinDelta } from '../shared/skin.ts';
-import { tokenThemes } from './fixtures/christmas-looks.ts';
+import { pathToFileURL } from 'node:url';
+import { themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
 
 /** The base block's token names, so a test pack can carry a complete block. */
 const BASE_TOKENS = `
@@ -288,6 +289,13 @@ describe('the packs in the repo', () => {
     expect(lookIssues(LOOKS_DIR)).toEqual([]);
     expect(loadLooks(LOOKS_DIR).get('base')?.theme).toBe('base');
     expect(activeLook({}).id).toBe('base');
+  });
+
+  test('a pack dropped in as a folder joins the swept themes, its block readable by the sweeps', () => {
+    pack('minimal', { 'look.json': MANIFEST, 'tokens.css': block('minimal') });
+    const css = tokensCss(pathToFileURL(`${dir}/`));
+    expect(tokenThemes(css)).toContain('minimal');
+    expect(themeBlock('minimal', css)).toContain('--bg: #000000');
   });
 
   test('every pack that paints its own colours is among the swept themes', () => {

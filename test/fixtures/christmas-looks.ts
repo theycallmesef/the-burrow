@@ -8,10 +8,10 @@ const LOOKS_PATH = new URL('../../design/looks/', import.meta.url);
  * tokens.css (design/looks/<id>/tokens.css), so a sweep over the themes covers
  * a new pack the moment its folder exists.
  */
-export function tokensCss(): string {
-  const packs = readdirSync(LOOKS_PATH)
+export function tokensCss(looksDir: URL = LOOKS_PATH): string {
+  const packs = readdirSync(looksDir)
     .sort()
-    .map((id) => new URL(`${id}/tokens.css`, `${LOOKS_PATH.href}`))
+    .map((id) => new URL(`${id}/tokens.css`, looksDir))
     .filter((url) => existsSync(url))
     .map((url) => readFileSync(url, 'utf8'));
   return [readFileSync(TOKENS_PATH, 'utf8'), ...packs].join('\n');
