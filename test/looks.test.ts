@@ -4,16 +4,21 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp, everydayOf, houseSeason, stampTheme, staticFile } from '../server/app.ts';
 import { activeLook, chooseLook, LOOKS_DIR, loadLooks, lookIssues, setLooksDir } from '../server/looks.ts';
+import { groundIssues } from '../server/look-ground.ts';
 import { readSkin } from '../server/seed.ts';
 import type { BurrowModule } from '../server/module.ts';
-import { guideSettingIssues } from '../tools/verify-custom.ts';
+import { guideSettingIssues, KNOWN_GROUND_ISSUES, verifyLooks } from '../tools/verify-custom.ts';
 import { LOOK_SETTINGS, LOOK_SETTING_NAMES, lookSettingsGuide } from '../shared/look-settings.ts';
 import { DEFAULT_SKIN, skinDelta } from '../shared/skin.ts';
 import { pathToFileURL } from 'node:url';
 import { themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
 
 /** The base block's token names, so a test pack can carry a complete block. */
-const BASE_TOKENS = '\n  ' + LOOK_SETTING_NAMES.map((name) => `${name}: #000000;`).join(' ');
+const SOUND: Record<string, string> = { '--bg': '#101010', '--ground-peak': '#303030' };
+const tokenValue = (name: string) => SOUND[name] ?? (LOOK_SETTINGS.find((s) => s.name === name)?.onGround ? '#ffffff' : '#000000');
+const tokenBlock = (override: Record<string, string> = {}, drop: string[] = []) =>
+  '\n  ' + LOOK_SETTING_NAMES.filter((name) => !drop.includes(name)).map((name) => `${name}: ${override[name] ?? tokenValue(name)};`).join(' ');
+const BASE_TOKENS = tokenBlock();
 
 let dir: string;
 let publicDir: string;
@@ -231,7 +236,7 @@ describe('the chosen look is served', () => {
 });
 
 describe('verify-custom checks every pack', () => {
-  const issues = () => lookIssues(dir, { publicDir, tokensPath });
+  const issues = () => lookIssues(dir, { publicDir, tokensPath, clientCssDir: join(dir, '..', 'no-client-css') });
   const good = { 'look.json': MANIFEST, 'tokens.css': block('good'), 'skin.json': JSON.stringify({ coinName: 'Chips' }) };
 
   beforeEach(() => pack('base', { 'look.json': MANIFEST }));
@@ -327,7 +332,7 @@ describe('verify-custom checks every pack', () => {
   });
 
   test('a url() in the pack tokens must resolve', () => {
-    pack('good', { ...good, 'tokens.css': block('good').replace('--bg: #000000;', "--bg: #000000; --font: url('/look/missing.woff2');") });
+    pack('good', { ...good, 'tokens.css': block('good').replace('--bg: #101010;', "--bg: #101010; --font: url('/look/missing.woff2');") });
     expect(issues().join('\n')).toContain('url(/look/missing.woff2)');
   });
 });
@@ -349,9 +354,10 @@ describe('the typed list of look settings', () => {
 });
 
 describe('the packs in the repo', () => {
-  test('every one passes the checker, and the default pack is among them', () => {
+  test('every one passes the checker but the ground failures listed for #21/#22, and the default pack is among them', () => {
     setLooksDir();
-    expect(lookIssues(LOOKS_DIR)).toEqual([]);
+    expect(lookIssues(LOOKS_DIR)).toEqual([...KNOWN_GROUND_ISSUES]);
+    expect(verifyLooks()).toEqual([]);
     expect(loadLooks(LOOKS_DIR).get('base')?.theme).toBe('base');
     expect(activeLook({}).id).toBe('base');
   });
@@ -360,11 +366,77 @@ describe('the packs in the repo', () => {
     pack('minimal', { 'look.json': MANIFEST, 'tokens.css': block('minimal') });
     const css = tokensCss(pathToFileURL(`${dir}/`));
     expect(tokenThemes(css)).toContain('minimal');
-    expect(themeBlock('minimal', css)).toContain('--bg: #000000');
+    expect(themeBlock('minimal', css)).toContain('--bg: #101010');
   });
 
   test('every pack that paints its own colours is among the swept themes', () => {
     const themes = tokenThemes();
     for (const look of loadLooks(LOOKS_DIR).values()) expect(themes).toContain(look.theme);
+  });
+});
+
+describe('the ground checks', () => {
+  const issues = () => lookIssues(dir, { publicDir, tokensPath, clientCssDir: join(dir, '..', 'no-client-css') });
+  const withBlock = (override: Record<string, string>, drop: string[] = [], extra = '') =>
+    pack('g', { 'look.json': MANIFEST, 'tokens.css': `:root[data-theme="g"] {${tokenBlock(override, drop)}\n}\n${extra}` });
+  const stars = (colour: string) => `:root[data-theme="g"] .app { background-color: var(--bg); background-image: radial-gradient(circle at 10% 10%, ${colour} 0 1px, transparent 2px); }\n`;
+
+  beforeEach(() => {
+    pack('base', { 'look.json': MANIFEST });
+    writeFileSync(tokensPath, `:root[data-theme="base"] {${tokenBlock()}\n}\n`);
+  });
+
+  test('a look that declares a sound peak has no issues', () => {
+    withBlock({}, [], stars('rgba(255,255,255,.1)'));
+    expect(issues()).toEqual([]);
+  });
+
+  test('a missing ground peak is named', () => {
+    withBlock({}, ['--ground-peak']);
+    expect(issues()).toEqual(['looks/g/tokens.css: the look "g" declares no ground peak (--ground-peak): the brightest colour its ground pattern paints.']);
+  });
+
+  test('a peak darker than a colour stop of the ground CSS is named, with the stop it undercuts', () => {
+    withBlock({}, [], stars('#808080'));
+    expect(issues().join('\n')).toContain('declares a ground peak of #303030, darker than a stop its ground CSS paints (#808080)');
+  });
+
+  test('a stop is read as laid over the flat ground, through var() and relative colours', () => {
+    withBlock({ '--glow': 'rgba(255,255,255,.5)' }, [], `:root[data-theme="g"] .app { background-color: var(--bg); background: radial-gradient(var(--glow), transparent); }\n`);
+    expect(issues().join('\n')).toContain('darker than a stop its ground CSS paints (#888888)');
+    withBlock({}, [], `:root[data-theme="g"] .app { background-color: var(--bg); background-image: linear-gradient(oklch(from var(--bg) calc(l + .5) c h), var(--bg)); }\n`);
+    expect(issues().join('\n')).toContain('darker than a stop');
+  });
+
+  test('a stop on another look\'s ground rule, or on something that is not the ground, is not counted', () => {
+    withBlock({}, [], `:root[data-theme="g"] .card { background-color: #fff; background-image: linear-gradient(#fff, #eee); }\n`);
+    expect(issues()).toEqual([]);
+  });
+
+  test('on-ground text under 4.5:1 on the flat ground is named', () => {
+    withBlock({ '--on-bg': '#404040' });
+    expect(issues().join('\n')).toContain('--on-bg at 1.');
+    expect(issues().join('\n')).toContain('on the flat ground #101010, under 4.5:1');
+  });
+
+  test('text that passes the flat ground but fails the peak is caught', () => {
+    withBlock({ '--on-bg-2': '#808080', '--ground-peak': '#707070' }, [], stars('#707070'));
+    const all = issues();
+    expect(all.some((m) => m.includes('--on-bg-2') && m.includes('on the ground peak #707070'))).toBe(true);
+    expect(all.some((m) => m.includes('--on-bg-2') && m.includes('flat ground'))).toBe(false);
+  });
+
+  test('a setting marked large-text-only needs 3:1 only', () => {
+    const values = new Map([['--bg', '#101010'], ['--ground-peak', '#303030'], ['--on-bg', '#808080']]);
+    const css = { client: '', own: '' };
+    const small = { name: '--on-bg', kind: 'ground', onGround: true } as const;
+    expect(groundIssues('g', 'f', values, css, [small]).join()).toContain('under 4.5:1');
+    expect(groundIssues('g', 'f', values, css, [{ ...small, largeTextOnly: true }])).toEqual([]);
+    expect(groundIssues('g', 'f', new Map([...values, ['--on-bg', '#5a5a5a']]), css, [{ ...small, largeTextOnly: true }]).join()).toContain('under 3:1');
+  });
+
+  test('a stop the checker cannot read is named, never skipped', () => {
+    withBlock({}, [], `:root[data-theme="g"] .app { background-color: var(--bg); background-image: linear-gradient(var(--nowhere), transparent); }\n`);
+    expect(issues().join('\n')).toContain('background-image uses a var() with no value');
   });
 });

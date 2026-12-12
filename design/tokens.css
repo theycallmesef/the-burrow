@@ -146,6 +146,7 @@
   /* ground */
   --bg:         #0d3b39;   /* deep teal — the page */
   --bg-2:       #0a302e;
+  --ground-peak: #365235;   /* the brightest colour the ground pattern paints (a stop in its CSS) */
 
   /* card surfaces */
   --surface:    #f8f0de;   /* cream — the printed card */

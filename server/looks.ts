@@ -23,6 +23,7 @@ import { SEASON_NAMES, THEME_NAMES } from '../shared/christmas.ts';
 import { isBadgeId } from '../shared/glyph.ts';
 import { LOOK_SETTING_NAMES } from '../shared/look-settings.ts';
 import { SKIN_KEYS } from '../shared/skin.ts';
+import { cssFiles, groundIssues, readCss } from './look-ground.ts';
 
 /** A `data-theme` word: it is stamped into served HTML, so nothing else gets through. */
 const THEME_WORD = /^[a-z][a-z0-9-]{0,39}$/;
@@ -40,6 +41,7 @@ export function isThemeWord(value: unknown): value is string {
 export const LOOKS_DIR = join(import.meta.dir, '..', 'design', 'looks');
 const PUBLIC_DIR = join(import.meta.dir, '..', 'client', 'public');
 const BASE_TOKENS = join(import.meta.dir, '..', 'design', 'tokens.css');
+const CLIENT_CSS = join(import.meta.dir, '..', 'client', 'src');
 
 /** The id of the default pack: today's look. */
 export const DEFAULT_LOOK_ID = 'base';
@@ -128,18 +130,24 @@ function selectorThemes(css: string): string[] {
   return [...new Set([...css.matchAll(/:root\[data-theme="([^"]*)"\]/g)].map((m) => m[1]!))];
 }
 
-/** The custom properties one theme's block declares: its selector to the first `}` at a line start. */
-function blockTokens(css: string, theme: string): Set<string> | null {
-  const at = css.indexOf(`:root[data-theme="${theme}"]`);
+/** The custom properties one theme's block declares, with their text: its selector to the first `}` at a line start. */
+function blockValues(css: string, selector: string): Map<string, string> | null {
+  const at = css.indexOf(selector);
   if (at < 0) return null;
   const open = css.indexOf('{', at);
   const close = css.indexOf('\n}', open);
   if (open < 0 || close < 0) return null;
   const body = css.slice(open + 1, close).replace(/\/\*[\s\S]*?\*\//g, '');
-  return new Set([...body.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]!));
+  return new Map([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()] as const));
 }
 
-type LoadOptions = { publicDir?: string; tokensPath?: string };
+/** The custom properties one theme's block declares: its selector to the first `}` at a line start. */
+function blockTokens(css: string, theme: string): Set<string> | null {
+  const values = blockValues(css, `:root[data-theme="${theme}"]`);
+  return values && new Set(values.keys());
+}
+
+type LoadOptions = { publicDir?: string; tokensPath?: string; /** Where the client's stylesheets live: the ground rules every look inherits. */ clientCssDir?: string };
 
 /**
  * Everything wrong with the packs under `dir`, one line each. Empty means
@@ -153,6 +161,9 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
   const issues: string[] = [];
   if (!ids.includes(DEFAULT_LOOK_ID)) issues.push(`looks: the default pack "${DEFAULT_LOOK_ID}" is missing`);
   issues.push(...missingSettings(blockTokens(baseCss, DEFAULT_LOOK_ID), DEFAULT_LOOK_ID, 'design/tokens.css'));
+  const baseValues = new Map([...(blockValues(baseCss, ':root {') ?? []), ...(blockValues(baseCss, `:root[data-theme="${DEFAULT_LOOK_ID}"]`) ?? [])]);
+  const clientCss = opts.clientCssDir === undefined ? readCss(cssFiles(CLIENT_CSS)) : existsSync(opts.clientCssDir) ? readCss(cssFiles(opts.clientCssDir)) : '';
+  issues.push(...groundIssues(DEFAULT_LOOK_ID, 'design/tokens.css', baseValues, { client: clientCss, own: '' }));
   for (const id of ids) {
     if (!isThemeWord(id)) {
       issues.push(`looks/${id}: the folder name must be a lower-case theme word (a-z, 0-9, "-", at most 40)`);
@@ -167,7 +178,11 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
     const art = artFiles(join(root, 'art'));
     const tokensFile = join(root, 'tokens.css');
     const css = existsSync(tokensFile) ? readFileSync(tokensFile, 'utf8') : null;
-    if (css !== null) issues.push(...tokenIssues(css, id));
+    if (css !== null) {
+      issues.push(...tokenIssues(css, id));
+      const own = blockValues(css, `:root[data-theme="${id}"]`);
+      if (own) issues.push(...groundIssues(id, `looks/${id}/tokens.css`, new Map([...baseValues].filter(([name]) => name !== '--ground-peak').concat([...own])), { client: clientCss, own: css }));
+    }
     issues.push(...artIssues(art, css ?? '', id, publicDir));
   }
   return issues;
@@ -255,7 +270,8 @@ function badgeIssues(root: string, id: string): string[] {
 /** One plain sentence per listed setting (shared/look-settings.ts) a look's block leaves out. */
 function missingSettings(declared: ReadonlySet<string> | null, id: string, file: string): string[] {
   if (!declared) return [`${file}: the look "${id}" has no \`:root[data-theme="${id}"] { … }\` block (its closing brace must start a line)`];
-  return LOOK_SETTING_NAMES.filter((name) => !declared.has(name)).map((name) => `${file}: the look "${id}" is missing the setting ${name}.`);
+  // the ground peak has its own sentence (look-ground.ts)
+  return LOOK_SETTING_NAMES.filter((name) => name !== '--ground-peak' && !declared.has(name)).map((name) => `${file}: the look "${id}" is missing the setting ${name}.`);
 }
 
 function tokenIssues(css: string, id: string): string[] {
