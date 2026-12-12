@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULT_SKIN } from '../shared/skin.ts';
+import { findSkinLiterals } from '../tools/skin-literals.ts';
 import {
   findLoadTimeSkinReads,
-  findSkinLiterals,
   verifySkinLiterals,
   verifySkins,
   verifyAgentsDoc,

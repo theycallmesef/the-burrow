@@ -98,6 +98,9 @@ describe('look-phrases census', () => {
     expect(countLookPhrases('const a = <p>You can <b>visit</b> her whenever</p>;')).toBe(1);
     expect(countLookPhrases('const a = <p>And her <i>name</i>?</p>;')).toBe(1);
   });
+  test('case and a curly apostrophe do not hide a phrase', () => {
+    expect(countLookPhrases("const a = 'HER NAME'; const b = 'She’s Mine';")).toBe(2);
+  });
   test('a skin lookup and a comment do not', () => {
     expect(countLookPhrases("const a = word('her name'); // she's mine\n/* visit her */")).toBe(0);
   });

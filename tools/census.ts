@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { LOOK_PHRASES } from '../shared/skin.ts';
-import { findSkinLiterals } from './verify-custom.ts';
+import { findSkinLiterals } from './skin-literals.ts';
 import { transform, type Declaration, type Selector, type TokenOrValue, type Visitor } from 'lightningcss';
 
 export const BASELINE_PATH = resolve(import.meta.dir, 'census-baseline.json');
@@ -181,7 +181,7 @@ export function countSmallPortalInputs(css: string, filename = 'x.css'): number 
 
 /** One count per look phrase written in a string, template piece or JSX text (joined across elements); skin keys and comments do not count. */
 export function countLookPhrases(source: string, filename = 'x.tsx'): number {
-  return findSkinLiterals(filename, source, LOOK_PHRASES).length;
+  return findSkinLiterals(filename, source, LOOK_PHRASES, { ignoreCase: true }).length;
 }
 
 const perCssFile = (count: (css: string, file: string) => number) => (clientDir: string) =>
