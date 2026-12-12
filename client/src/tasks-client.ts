@@ -9,7 +9,7 @@ const speaking = new Set<() => void>();
 onRetired(() => { for (const stop of [...speaking]) stop(); });
 
 export type TaskTransport = <T>(path: string, method?: string, body?: unknown) => Promise<T>;
-export type TaskPerson = {id: string; name: string; glyph: string};
+export type TaskPerson = {id: string; name: string; glyph: string; title?: string};
 export type TaskOccurrence=Omit<TaskItem,'streak'>&{streak?:number|null};
 export type TaskWallSession = {token:string;parent:boolean;user:string};
 /** Both success and refusal belong to the session that made the request. */

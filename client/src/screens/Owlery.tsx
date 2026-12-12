@@ -27,7 +27,7 @@ import {
 import { kept } from '../kept.ts';
 import { forgetOpened, initialOpened, replaceAddress, useOpened } from '../navigation.ts';
 import { saysGone } from '../read-failure.ts';
-import { Masthead, SHORT_DATE } from '../ui.tsx';
+import { Masthead, PersonGlyph, SHORT_DATE } from '../ui.tsx';
 import { word, Word } from '../skin.ts';
 import { Icon } from '../icons.tsx';
 // The ink pad's pure rules live in one file, shared with the family's note on the kitchen wall (wall/note/).
@@ -1664,7 +1664,7 @@ function ComposeView({
                     setNotice(null);
                   }}
                 >
-                  <span className="ow-recipient-glyph" aria-hidden="true">{person.glyph}</span>
+                  <PersonGlyph className="ow-recipient-glyph" glyph={person.glyph} />
                   <span>{person.name}</span>
                 </button>
               ))}

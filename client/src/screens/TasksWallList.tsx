@@ -32,6 +32,7 @@ import { tapPoint, type TapPoint } from '../tick.ts';
 import { fitPageWords, useFitRows, type FitSelectors } from '../wall/views/fit-rows.ts';
 import { KitPicture } from '../wall/kit/KitPicture.tsx';
 import { Mascot } from '../wall/mascot/Mascot.tsx';
+import { PersonTitle } from '../ui.tsx';
 import { TaskPersonMark, TaskPictureMark } from './TaskMarks.tsx';
 import './tasks-wall-list.css';
 
@@ -171,6 +172,7 @@ function HerCard({ person, today, koin, canGet, onShop, shown, purse, celebrate 
         <TaskPersonMark id={person.id} name={person.name} size={236} />
         {celebrate ? <Crown /> : null}
       </div>
+      <PersonTitle title={person.title} wall />
       <p className="twl-count" role="status">{all ? word('tasksDone') : <>{done} of {total} <small>done</small></>}</p>
       {koin ? <>
         <div className="twl-rule" />

@@ -7187,3 +7187,10 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
     transition-property: none;
   }
 }
+
+/* A person's badge (PersonGlyph): a small round picture that sits where an emoji glyph sat. */
+.person-badge { width: 1.3em; height: 1.3em; vertical-align: -0.28em; object-fit: contain; flex: none; }
+.avatar .person-badge { width: 100%; height: 100%; vertical-align: baseline; border-radius: 50%; }
+
+/* A person's cosmetic title (#7): one quiet line under the name; nothing when they have none. */
+.person-title { margin: 0; font-size: .9em; color: var(--ink-muted); font-style: italic; }

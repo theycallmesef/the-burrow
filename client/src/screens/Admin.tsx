@@ -26,7 +26,8 @@ import {
 } from '../api.ts';
 import { afterSave, edited, editedField, readSince, saveLanded, shown, shownFields, type Edit, type FieldEdits } from '../draft.ts';
 import { kept } from '../kept.ts';
-import { Masthead, plural } from '../ui.tsx';
+import { Masthead, PersonGlyph, plural } from '../ui.tsx';
+import { TITLE_MAX } from '../../../shared/glyph.ts';
 import { Icon } from '../icons.tsx';
 import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { GuidedSettings } from '../GuidedSettings.tsx';
@@ -45,6 +46,7 @@ type PersonForm = {
   sort: string;
   pronoun: 'her' | 'him';
   called: string;
+  title: string;
   secret: string;
 };
 type SecretFlow = {
@@ -454,7 +456,7 @@ function ActivityStatsArea() {
         {overview?.people.map((person) => (
           <article className="card ad-card ad-activity-person" key={person.user_id}>
             <header>
-              <span aria-hidden="true">{person.glyph}</span>
+              <PersonGlyph glyph={person.glyph} />
               <h2>{person.name}</h2>
             </header>
             <div
@@ -506,7 +508,7 @@ function ActivityStatsArea() {
           <ol className="ad-activity-feed">
             {log.items.map((item) => (
               <li key={item.id}>
-                <span aria-hidden="true">{item.glyph}</span>
+                <PersonGlyph glyph={item.glyph} />
                 <p><strong>{item.name}</strong> {item.what}</p>
                 <time dateTime={item.when}>{formatCopyworkMoment(item.when)}</time>
               </li>
@@ -567,7 +569,7 @@ function PeopleRoster({
         aria-pressed={editingId === person.id}
         onClick={() => onOpen(person)}
       >
-        <span className="ad-person-glyph" aria-hidden="true">{person.glyph}</span>
+        <PersonGlyph className="ad-person-glyph" glyph={person.glyph} />
         <span className="ad-person-copy">
           <strong>{person.name}</strong>
           <small>
@@ -1124,6 +1126,14 @@ export function PersonFields({
               onChange={(event) => onChange('called', event.currentTarget.value)}
             />
           </Field>
+          <Field label="Title under their name">
+            <input
+              value={value.title}
+              maxLength={TITLE_MAX}
+              placeholder="Commander"
+              onChange={(event) => onChange('title', event.currentTarget.value)}
+            />
+          </Field>
           <Field label="A few words" wide>
             <textarea value={value.blurb} rows={3} onChange={(event) => onChange('blurb', event.currentTarget.value)} />
           </Field>
@@ -1398,7 +1408,7 @@ function RemembrallArea() {
               <p className="label">{person.name}'s dials{saving ? ' · saving' : ''}</p>
               <h2>How much comes back, and when</h2>
             </div>
-            <span className="ad-person-glyph" aria-hidden="true">{person.glyph}</span>
+            <PersonGlyph className="ad-person-glyph" glyph={person.glyph} />
           </div>
           <GuidedSettings key={selected} keeper user={selected} />
           <AdminDial label="How often to remember" value={`${Math.round(prefs.desired_retention * 100)}%`}>
@@ -1637,7 +1647,7 @@ function OverviewTable({ rows }: { rows: AdminOverview[] | null }) {
           <tbody>
             {rows?.map((row) => (
               <tr key={row.id}>
-                <th><span aria-hidden="true">{row.glyph}</span> {row.name}</th>
+                <th><PersonGlyph glyph={row.glyph} /> {row.name}</th>
                 <td>{row.due}</td>
                 <td>{row.mastered}</td>
                 <td>{formatStudiedToday(row.studied_today)}</td>
@@ -1863,7 +1873,7 @@ function IlluminatorAdminBlock() {
           <tbody>
             {settings?.usage.map((row) => (
               <tr key={row.user_id}>
-                <th><span aria-hidden="true">{row.glyph}</span> {row.name}</th>
+                <th><PersonGlyph glyph={row.glyph} /> {row.name}</th>
                 <td>{row.generated}</td>
               </tr>
             ))}
@@ -2154,6 +2164,7 @@ export function formFrom(person: AdminPerson): PersonForm {
     sort: String(person.sort),
     pronoun: person.pronoun ?? 'her',
     called: person.called ?? '',
+    title: person.title ?? '',
     secret: '',
   };
 }
@@ -2169,6 +2180,7 @@ function blankPerson(sort: number): PersonForm {
     sort: String(sort),
     pronoun: 'her',
     called: '',
+    title: '',
     secret: '',
   };
 }
@@ -2184,6 +2196,7 @@ function blankGuest(sort: number): PersonForm {
     sort: String(sort),
     pronoun: 'her',
     called: '',
+    title: '',
     secret: '',
   };
 }
@@ -2199,6 +2212,7 @@ export function personDraft(form: PersonForm): AdminPersonDraft {
     sort: Number(form.sort),
     pronoun: form.pronoun,
     called: form.called.trim() || null,
+    title: form.title.trim() || null,
   };
 }
 

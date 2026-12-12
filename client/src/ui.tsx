@@ -1,4 +1,6 @@
 import { word } from './skin.ts';
+import { badgeLabel } from './badges.ts';
+import { parseGlyph } from '../../shared/glyph.ts';
 import type { ReactNode } from 'react';
 
 /** The four printed corner ornaments. Chrome only — never on a work surface. */
@@ -83,10 +85,38 @@ export function Ring({ value, fraction }: { value: number; fraction: number }) {
   );
 }
 
+/**
+ * A person's glyph: an emoji (decorative, hidden from readers) or `badge:<id>`, a badge of the active look.
+ * A badge is a labelled picture; one the look lacks is a neutral default mark, still labelled. The component
+ * owns its own aria: do not wrap it in an `aria-hidden` element.
+ */
+export function PersonGlyph({ glyph, className }: { glyph: string; className?: string }) {
+  const parsed = parseGlyph(glyph);
+  if (parsed.kind === 'emoji') return <span className={className} aria-hidden="true">{parsed.text}</span>;
+  const label = badgeLabel(parsed.id);
+  if (label === null) {
+    return (
+      <svg className={`${className ?? ''} person-badge person-badge-default`.trim()} viewBox="0 0 24 24" role="img" aria-label={word('avatarBadge')} data-badge-default="">
+        <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="12" cy="9.5" r="3.4" fill="currentColor" />
+        <path d="M5.5 19c1.2-3.6 3.8-5.2 6.5-5.2s5.3 1.6 6.5 5.2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return <img className={`${className ?? ''} person-badge`.trim()} src={`/look/badges/${parsed.id}.svg`} alt={label} draggable={false} data-badge={parsed.id} />;
+}
+
+/** A person's cosmetic title under their name; nothing when they have none. `wall` is the wall's 22px one-line style. */
+export function PersonTitle({ title, wall = false, as: Tag = 'p' }: { title?: string | null; wall?: boolean; as?: 'p' | 'span' }) {
+  return title ? <Tag className={wall ? 'wall-person-title' : 'person-title'}>{title}</Tag> : null;
+}
+
 export function Avatar({ glyph }: { glyph: string }) {
+  // An emoji keeps the avatar's own aria-hidden (as it always had); a badge carries its own label.
+  if (parseGlyph(glyph).kind === 'emoji') return <div className="avatar" aria-hidden="true">{glyph}</div>;
   return (
-    <div className="avatar" aria-hidden="true">
-      {glyph}
+    <div className="avatar">
+      <PersonGlyph glyph={glyph} />
     </div>
   );
 }

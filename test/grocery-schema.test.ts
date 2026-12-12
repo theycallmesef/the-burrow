@@ -32,6 +32,7 @@ function actor(id: string, role: 'admin' | 'member' = 'member'): Actor {
       disabled_at: null,
       pronoun: 'her',
       called: null,
+      title: null,
     },
   };
 }

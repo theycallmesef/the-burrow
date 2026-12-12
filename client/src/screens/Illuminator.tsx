@@ -9,7 +9,7 @@ import {
   type IlluminatorDraftPatch,
   type IlluminatorPassage,
 } from '../api.ts';
-import { Masthead, plural } from '../ui.tsx';
+import { Masthead, PersonGlyph, plural } from '../ui.tsx';
 import { Word } from '../skin.ts';
 
 type IlluminatorClient = Pick<
@@ -518,7 +518,7 @@ export function IlluminatorView({
                     disabled={!learner.member || busy || phase === 'approved'}
                     onClick={() => onToggleLearner(learner.id, !learner.checked)}
                   >
-                    <span aria-hidden="true">{learner.glyph}</span>{' '}
+                    <PersonGlyph glyph={learner.glyph} />{' '}
                     {learner.name}{learner.checked ? ' ✓' : ''}
                   </button>
                   {!learner.member ? (

@@ -154,6 +154,9 @@ function parsePeople(md: string, normalization: TextNormalization) {
     const encodedCalled = identityField('called');
     const called: unknown = encodedCalled === null ? null : JSON.parse(encodedCalled);
     if (called !== null && (typeof called !== 'string' || !called.trim())) throw new Error(`people.md: invalid called word for ${s.heading}`);
+    const encodedTitle = identityField('title');
+    const title: unknown = encodedTitle === null ? null : JSON.parse(encodedTitle);
+    if (title !== null && (typeof title !== 'string' || !title.trim())) throw new Error(`people.md: invalid title for ${s.heading}`);
     return {
       name: s.heading,
       originalName: originals.get(s.heading)?.shift() ?? s.heading,
@@ -164,6 +167,7 @@ function parsePeople(md: string, normalization: TextNormalization) {
       auth_kind: authKind,
       pronoun: pronoun as 'her' | 'him',
       called: called as string | null,
+      title: title as string | null,
       birthday: birthday === '—' ? null : birthday,
       disabled_at: field('disabled'),
       grants:
@@ -413,7 +417,7 @@ const CARRIED_COLUMNS: Record<string, readonly string[]> = {
   tasks_koin_people: ['user_id','earns','set_by','set_at'],
   tasks_koin_items: ['id','name','picture','price','archived_at','created_at','updated_at'],
   ...GUIDED_COLUMNS,
-  users: ['name', 'role', 'auth_kind', 'glyph', 'birthday', 'blurb', 'username', 'disabled_at', 'pronoun', 'called'],
+  users: ['name', 'role', 'auth_kind', 'glyph', 'birthday', 'blurb', 'username', 'disabled_at', 'pronoun', 'called', 'title'],
   decks: ['slug', 'name', 'description', 'learn_in_order'],
   notes: ['kind', 'reference', 'text', 'prompt', 'masks', 'tags', 'media', 'extras'],
   reviews: ['rating', 'state_before', 'due_before', 'due_after', 'reviewed_at', 'duration_ms', 'undone_at', 'level_before', 'guided_recall'],
@@ -944,8 +948,8 @@ export function restore(exportDir: string, targetDbPath: string, mediaDir?: stri
   const people = parsePeople(peopleMd, normalization);
   people.forEach((p, i) => {
     db.query(
-      `INSERT INTO users (id, slug, username, name, role, auth_kind, secret_hash, glyph, birthday, blurb, sort, created_at, disabled_at, pronoun, called)
-       VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
+      `INSERT INTO users (id, slug, username, name, role, auth_kind, secret_hash, glyph, birthday, blurb, sort, created_at, disabled_at, pronoun, called, title)
+       VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
     ).run(
       did('user', slugify(p.name)),
       slugify(p.name),
@@ -961,6 +965,7 @@ export function restore(exportDir: string, targetDbPath: string, mediaDir?: stri
       p.disabled_at,
       p.pronoun,
       p.called,
+      p.title,
     );
   });
   // An export from before Phase 48 has no person-words marker, so its people

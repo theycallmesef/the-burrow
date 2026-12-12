@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import type { SavedTask, TaskInput, TaskSendBack, TasksKeeperPayload } from '../api.ts';
 import { saveTaskWithPreference, type TaskOccurrence, type TaskPerson, type TaskTransport } from '../tasks-client.ts';
 import { TaskEditor } from './TaskEditor.tsx';
+import { PersonGlyph } from '../ui.tsx';
 import { TaskOverlay } from './TaskPin.tsx';
 
 export function TaskFamilyDialog({person,taskId,request,onChange,onClose}:{person:TaskPerson;taskId:string;request:TaskTransport;onChange:()=>Promise<void>;onClose:()=>void}) {
@@ -49,7 +50,7 @@ export function TaskFamilyDialog({person,taskId,request,onChange,onClose}:{perso
   const saved=payload?.tasks.find(task=>task.id===taskId);
   const content=<div className="tasks-page tasks-family-modal"><TaskOverlay label={`Change task for ${person.name}`} onClose={onClose}>
     <section className="card tasks-family-dialog" ref={panel}>
-      <header className="tasks-family-dialog-head"><h2>{person.glyph} {person.name}’s task</h2><button type="button" className="btn btn-quiet" onClick={onClose}>Close</button></header>
+      <header className="tasks-family-dialog-head"><h2><PersonGlyph glyph={person.glyph} /> {person.name}’s task</h2><button type="button" className="btn btn-quiet" onClick={onClose}>Close</button></header>
       <div className="tasks-family-dialog-body">
         {problem?<p className="tasks-message" role="alert">{problem}</p>:null}
         {!payload?problem?<button type="button" className="btn btn-quiet" onClick={()=>{setProblem('');void load().catch(error=>{if(mounted.current)setProblem(error instanceof Error?error.message:'The task could not be opened.');});}}>Try again</button>:<p role="status">Opening the task…</p>:!saved||saved.archived_at?<p className="tasks-meta">This task is no longer available.</p>:<TaskEditor

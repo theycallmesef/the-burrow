@@ -13,6 +13,7 @@ import { did, now, slugify } from './lib/ids.ts';
 import { activeLook, type LookPack } from './looks.ts';
 import { brandingOf, DEFAULT_SKIN, resolveSkin, type HouseBranding, type Skin } from '../shared/skin.ts';
 import { setSecret } from './auth.ts';
+import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 import { seedTasks } from './modules/tasks/seed.ts';
 
 function repoRoot(): string {
@@ -68,6 +69,7 @@ export type SeedUser = {
   deck: boolean;
   pronoun?: 'him' | 'her' | null;
   called?: string;
+  title?: string;
   pin?: string;
   earnsKoin?: boolean;
 };
@@ -98,6 +100,9 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
     dailyTitle: configWord(raw.dailyTitle) || DEFAULT_SKIN.dailyTitle,
     coinName: configWord(raw.coinName) || DEFAULT_SKIN.coinName,
     members: (raw.members ?? []).map((m, idx) => {
+      // A roster with a malformed badge glyph or a bad title is refused, not half-seeded (verify-custom says the same).
+      const bad = (typeof m.glyph === 'string' ? glyphProblem(m.glyph.trim()) : null) ?? (m.title === undefined ? null : titleProblem(m.title));
+      if (bad) throw new Error(`family config: ${String(m.name ?? `member ${idx + 1}`)}: ${bad}`);
       const pronoun = normalizePronoun(m.pronoun);
       return {
         name: String(m.name ?? ''),
@@ -111,6 +116,7 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
         deck: m.deck ?? true,
         ...(pronoun ? { pronoun } : {}),
         ...(m.called ? { called: m.called } : {}),
+        ...(typeof m.title === 'string' && m.title.trim() ? { title: m.title.trim() } : {}),
         ...(m.pin ? { pin: m.pin } : {}),
         ...(m.earnsKoin !== undefined ? { earnsKoin: m.earnsKoin } : {}),
       };
@@ -198,11 +204,10 @@ export function userId(name: string): string {
  */
 export function seedUsers(db: DB): void {
   const members = readFamilyConfig().members;
-  // Older schemas (rehearsed by the migration tests) predate core 012's words.
-  const words = db
-    .query<{ name: string }, []>('PRAGMA table_info(users)')
-    .all()
-    .some((column) => column.name === 'called');
+  // Older schemas (rehearsed by the migration tests) predate core 012's words and 013's title.
+  const columns = new Set(db.query<{ name: string }, []>('PRAGMA table_info(users)').all().map((column) => column.name));
+  const words = columns.has('called');
+  const hasTitle = columns.has('title');
   for (const u of members) {
     const created = db.query(
       `INSERT INTO users (id, slug, username, name, role, auth_kind, secret_hash, glyph, birthday, blurb, sort, created_at)
@@ -223,9 +228,14 @@ export function seedUsers(db: DB): void {
     ).changes;
     // Only on the bootstrap insert, so a Keeper's later edit is never undone.
     const pronoun = normalizePronoun(u.pronoun);
-    if (created && words && (pronoun || u.called)) {
-      db.query('UPDATE users SET pronoun = ?, called = ? WHERE id = ?')
-        .run(pronoun ?? 'her', u.called ?? null, userId(u.name));
+    if (created && words && (pronoun || u.called || u.title)) {
+      if (hasTitle) {
+        db.query('UPDATE users SET pronoun = ?, called = ?, title = ? WHERE id = ?')
+          .run(pronoun ?? 'her', u.called ?? null, u.title ?? null, userId(u.name));
+      } else {
+        db.query('UPDATE users SET pronoun = ?, called = ? WHERE id = ?')
+          .run(pronoun ?? 'her', u.called ?? null, userId(u.name));
+      }
     }
   }
   seedTasks(db);

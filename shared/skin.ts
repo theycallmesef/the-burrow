@@ -121,6 +121,10 @@ export const DEFAULT_SKIN = {
   dockHome: 'Today',
   dockRemembrall: 'Anki',
   dockOwlery: 'Letters',
+
+  // ── people ──
+  /** The accessible name of the neutral mark a person wears when their badge is not in the look. */
+  avatarBadge: 'Badge',
 } as const;
 
 export type SkinKey = keyof typeof DEFAULT_SKIN;

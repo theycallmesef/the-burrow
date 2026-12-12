@@ -1,6 +1,7 @@
 import type { DB } from './db.ts';
 import { singleLine } from './lib/text.ts';
-import { calledValue, pronounValue, type Pronoun } from './lib/person-words.ts';
+import { glyphProblem } from '../shared/glyph.ts';
+import { calledValue, pronounValue, titleValue, type Pronoun } from './lib/person-words.ts';
 import { getUser } from './actor.ts';
 import { did, rid, now, sha256, slugify } from './lib/ids.ts';
 import { badRequest, forbidden, notFound, tooMany, unauthorized } from './lib/http.ts';
@@ -111,6 +112,8 @@ export type User = {
   pronoun: Pronoun;
   /** The word the children call this person by (Dad, Mom); render-only, through the name seam. */
   called: string | null;
+  /** A cosmetic title shown under the name (Commander); display-only, never earned. */
+  title: string | null;
 };
 
 export type Actor =
@@ -252,11 +255,20 @@ export type CreateUserInput = {
   sort?: number;
   pronoun?: Pronoun;
   called?: string | null;
+  title?: string | null;
 };
 
 export type UserPatch = Partial<
-  Pick<User, 'name' | 'username' | 'glyph' | 'birthday' | 'blurb' | 'sort' | 'role' | 'pronoun' | 'called'>
+  Pick<User, 'name' | 'username' | 'glyph' | 'birthday' | 'blurb' | 'sort' | 'role' | 'pronoun' | 'called' | 'title'>
 >;
+
+/** A glyph is an emoji or a well-formed `badge:<id>`. */
+function glyphValue(value: unknown): string {
+  const glyph = requiredText(value, 'glyph');
+  const problem = glyphProblem(glyph);
+  if (problem) throw badRequest(problem);
+  return glyph;
+}
 
 function requiredText(value: unknown, field: string): string {
   if (typeof value !== 'string' || !value.trim()) throw badRequest(`${field} is required`);
@@ -327,12 +339,13 @@ export function createUser(
   const username = usernameValue(input.username);
   const role = roleValue(input.role);
   const authKind = authKindValue(input.auth_kind);
-  const glyph = requiredText(input.glyph, 'glyph');
+  const glyph = glyphValue(input.glyph);
   const birthday = input.birthday === undefined ? null : optionalDate(input.birthday);
   const blurb = input.blurb === undefined ? null : optionalBlurb(input.blurb);
   const sort = input.sort === undefined ? 0 : sortValue(input.sort);
   const pronoun = input.pronoun === undefined ? 'her' : pronounValue(input.pronoun);
   const called = calledValue(input.called);
+  const title = titleValue(input.title);
 
   return db.transaction(() => {
     if (
@@ -355,9 +368,9 @@ export function createUser(
     }
     db.query(
       `INSERT INTO users
-         (id, slug, username, name, role, auth_kind, secret_hash, glyph, birthday, blurb, sort, created_at, pronoun, called)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(id, slug, username, name, role, authKind, secretHash, glyph, birthday, blurb, sort, now(), pronoun, called);
+         (id, slug, username, name, role, auth_kind, secret_hash, glyph, birthday, blurb, sort, created_at, pronoun, called, title)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(id, slug, username, name, role, authKind, secretHash, glyph, birthday, blurb, sort, now(), pronoun, called, title);
     return getUser(db, id)!;
   })();
 }
@@ -377,7 +390,7 @@ export function updateUser(
     throw badRequest('say what should change');
   }
 
-  const allowed = ['name', 'username', 'glyph', 'birthday', 'blurb', 'sort', 'role', 'pronoun', 'called'] as const;
+  const allowed = ['name', 'username', 'glyph', 'birthday', 'blurb', 'sort', 'role', 'pronoun', 'called', 'title'] as const;
   const supplied = Object.keys(patch);
   if (!supplied.length) throw badRequest('say what should change');
   const unknown = supplied.find((key) => !allowed.includes(key as (typeof allowed)[number]));
@@ -389,12 +402,13 @@ export function updateUser(
     const value = patch[key];
     if (key === 'name') next.name = singleLine(requiredText(value, 'name'), 'name');
     else if (key === 'username') next.username = usernameValue(value);
-    else if (key === 'glyph') next.glyph = requiredText(value, 'glyph');
+    else if (key === 'glyph') next.glyph = glyphValue(value);
     else if (key === 'birthday') next.birthday = optionalDate(value);
     else if (key === 'blurb') next.blurb = optionalBlurb(value);
     else if (key === 'sort') next.sort = sortValue(value);
     else if (key === 'pronoun') next.pronoun = pronounValue(value);
     else if (key === 'called') next.called = calledValue(value);
+    else if (key === 'title') next.title = titleValue(value);
     else next.role = roleValue(value);
   }
 

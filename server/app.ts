@@ -127,8 +127,10 @@ function servedSkin(skin: Skin): { skin?: Partial<Skin> } {
 }
 
 /** The branding words and the served skin, from one reading of the family config. */
-function brandedSkin(skin: Skin): { branding: HouseBranding; skin?: Partial<Skin> } {
-  return { branding: brandingOf(skin), ...servedSkin(skin) };
+function brandedSkin(skin: Skin): { branding: HouseBranding; skin?: Partial<Skin>; badges?: Record<string, string> } {
+  // The active look's avatar badges (id → accessible label): a glyph `badge:<id>` draws /look/badges/<id>.svg.
+  const badges = activeLook().badges;
+  return { branding: brandingOf(skin), ...servedSkin(skin), ...(Object.keys(badges).length ? { badges: { ...badges } } : {}) };
 }
 
 export function createApp(dbPath = defaultDbPath()): {

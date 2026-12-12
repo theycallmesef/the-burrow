@@ -4,6 +4,7 @@ import type { CalendarCountdown, TasksBoard } from '../../api.ts';
 import { taskRings, tasksPartLine } from './tasks.ts';
 import { TASKS_WITH_KOIN, type WallPlaceId } from './places.ts';
 import { Mascot } from '../mascot/Mascot.tsx';
+import { PersonTitle } from '../../ui.tsx';
 import { PersonMark } from '../people/PersonMark.tsx';
 import { KoinBadge } from '../koin/KoinBadge.tsx';
 import { CountdownLine } from '../countdowns/CountdownLine.tsx';
@@ -52,6 +53,7 @@ export function TasksCard({ board, onRing, countdowns, now, places = [] }: {
             >
               <span className="wall-ring" style={{ '--p': ring.finished ? 100 : ring.pct } as CSSProperties}><PersonMark shape="ring" id={ring.id} initial={ring.initial} />{ring.mascot ? <Mascot /> : null}</span>
               <b>{ring.name}</b>
+              <PersonTitle title={ring.title} wall as="span" />
               <span className="wall-girl-count">{ring.words}</span>
               {koin ? <span className="wall-place" data-place="koin"><KoinBadge koin={board.lists.find((list) => list.id === ring.id)?.koin} name={ring.name} /></span> : null}
             </button>
