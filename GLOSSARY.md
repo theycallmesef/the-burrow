@@ -87,6 +87,18 @@ _Avoid_: card (a card is a Remembrall study card), tile, panel
 **Wall session**:
 The brief period after a person enters their PIN when the kitchen wall can act as them.
 
+**Block**:
+One of the kitchen wall's fixed large boxes: Header, Today, Music, Tasks, Photo, Verse, Dock.
+_Avoid_: card (a card is a Remembrall study card), panel, tile
+
+**Place**:
+A smaller fixed box on the kitchen wall, inside or beside a block, that one feature fills, such as Dinner, a balance or the Note.
+_Avoid_: slot, widget
+
+**Wall settings**:
+The page where parents and keepers set what the kitchen wall shows and when, one setting per module that has one. Its front page shows a drawing of the wall with each setting's live state.
+_Avoid_: wall admin, wall config
+
 ### Looks
 
 **Look**:
