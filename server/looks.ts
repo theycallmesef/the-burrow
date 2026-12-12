@@ -21,6 +21,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { SEASON_NAMES, THEME_NAMES } from '../shared/christmas.ts';
 import { isBadgeId } from '../shared/glyph.ts';
+import { LOOK_SETTING_NAMES } from '../shared/look-settings.ts';
 import { SKIN_KEYS } from '../shared/skin.ts';
 
 /** A `data-theme` word: it is stamped into served HTML, so nothing else gets through. */
@@ -148,10 +149,10 @@ type LoadOptions = { publicDir?: string; tokensPath?: string };
 export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): string[] {
   const publicDir = opts.publicDir ?? PUBLIC_DIR;
   const baseCss = readFileSync(opts.tokensPath ?? BASE_TOKENS, 'utf8');
-  const baseTokens = blockTokens(baseCss, DEFAULT_LOOK_ID) ?? new Set<string>();
   const ids = packDirs(dir);
   const issues: string[] = [];
   if (!ids.includes(DEFAULT_LOOK_ID)) issues.push(`looks: the default pack "${DEFAULT_LOOK_ID}" is missing`);
+  issues.push(...missingSettings(blockTokens(baseCss, DEFAULT_LOOK_ID), DEFAULT_LOOK_ID, 'design/tokens.css'));
   for (const id of ids) {
     if (!isThemeWord(id)) {
       issues.push(`looks/${id}: the folder name must be a lower-case theme word (a-z, 0-9, "-", at most 40)`);
@@ -166,7 +167,7 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
     const art = artFiles(join(root, 'art'));
     const tokensFile = join(root, 'tokens.css');
     const css = existsSync(tokensFile) ? readFileSync(tokensFile, 'utf8') : null;
-    if (css !== null) issues.push(...tokenIssues(css, id, baseTokens));
+    if (css !== null) issues.push(...tokenIssues(css, id));
     issues.push(...artIssues(art, css ?? '', id, publicDir));
   }
   return issues;
@@ -251,15 +252,16 @@ function badgeIssues(root: string, id: string): string[] {
   return issues;
 }
 
-function tokenIssues(css: string, id: string, baseTokens: ReadonlySet<string>): string[] {
+/** One plain sentence per listed setting (shared/look-settings.ts) a look's block leaves out. */
+function missingSettings(declared: ReadonlySet<string> | null, id: string, file: string): string[] {
+  if (!declared) return [`${file}: the look "${id}" has no \`:root[data-theme="${id}"] { … }\` block (its closing brace must start a line)`];
+  return LOOK_SETTING_NAMES.filter((name) => !declared.has(name)).map((name) => `${file}: the look "${id}" is missing the setting ${name}.`);
+}
+
+function tokenIssues(css: string, id: string): string[] {
   const at = `looks/${id}/tokens.css`;
   const issues: string[] = [];
-  const own = blockTokens(css, id);
-  if (!own) issues.push(`${at}: no \`:root[data-theme="${id}"] { … }\` block (its closing brace must start a line)`);
-  else {
-    const missing = [...baseTokens].filter((name) => !own.has(name));
-    if (missing.length) issues.push(`${at}: the block lacks ${missing.length} token(s) the base block defines (${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ', …' : ''})`);
-  }
+  issues.push(...missingSettings(blockTokens(css, id), id, at));
   for (const theme of selectorThemes(css)) {
     if (theme !== id) issues.push(`${at}: selector for "${theme}" — a pack styles only its own id "${id}"`);
   }

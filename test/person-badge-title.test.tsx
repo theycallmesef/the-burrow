@@ -10,6 +10,7 @@ import { collectExport, writeExport } from '../server/export.ts';
 import { loadLooks, lookIssues, LOOKS_DIR } from '../server/looks.ts';
 import { allMigrations } from '../server/modules/index.ts';
 import { restore } from '../server/restore-drill.ts';
+import { LOOK_SETTING_NAMES } from '../shared/look-settings.ts';
 import { setBadges } from '../client/src/badges.ts';
 import { Avatar, PersonGlyph } from '../client/src/ui.tsx';
 import { verifyFamilyJson } from '../tools/verify-custom.ts';
@@ -67,7 +68,7 @@ describe('verify-custom checks a pack\'s badges', () => {
     const dir = scratch('burrow-badge-looks-');
     const pub = scratch('burrow-badge-public-');
     const tokens = join(pub, 'tokens.css');
-    writeFileSync(tokens, ':root[data-theme="base"] {\n  --bg: #000;\n}\n');
+    writeFileSync(tokens, `:root[data-theme="base"] {\n${LOOK_SETTING_NAMES.map((name) => `  ${name}: #000;`).join('\n')}\n}\n`);
     for (const [path, text] of Object.entries({ 'base/look.json': '{"title":"B"}', 'p/look.json': '{"title":"P"}', ...files })) {
       const file = join(dir, path);
       mkdirSync(join(file, '..'), { recursive: true });

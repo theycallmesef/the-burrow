@@ -42,6 +42,7 @@ import ts from 'typescript';
 import { GUARDED_WORDS, missingSkinKeys, SKINS } from '../shared/skin.ts';
 import * as skinLookups from '../client/src/skin.ts';
 import { lookIssues, LOOKS_DIR } from '../server/looks.ts';
+import { guideBlockOf, lookSettingsGuide } from '../shared/look-settings.ts';
 import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 
 const REPO_ROOT = resolve(import.meta.dir, '..');
@@ -573,8 +574,17 @@ export function verifySkins(skins: Record<string, Partial<Record<string, unknown
  * Every look pack (design/looks/<id>/): a readable manifest, skin keys that exist,
  * a complete token block of its own id, and art that replaces a real file (or is its own).
  */
+/** The add-a-look guide must carry exactly the list generated from shared/look-settings.ts. */
+export function guideSettingIssues(guide: string): string[] {
+  const block = guideBlockOf(guide);
+  if (block === null) return ['docs/ADD-A-LOOK.md: the list of look settings (between look-settings markers) is missing'];
+  if (block !== lookSettingsGuide()) return ['docs/ADD-A-LOOK.md: the list of look settings differs from shared/look-settings.ts; paste lookSettingsGuide() between the look-settings markers'];
+  return [];
+}
+
 export function verifyLooks(dir: string = LOOKS_DIR): VerifyIssue[] {
-  return lookIssues(dir).map((message) => ({ check: 'looks' as const, message }));
+  const guide = guideSettingIssues(readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8'));
+  return [...lookIssues(dir), ...guide].map((message) => ({ check: 'looks' as const, message }));
 }
 
 type GuardPattern = readonly [name: string, pattern: RegExp];

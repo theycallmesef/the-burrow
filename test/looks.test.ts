@@ -1,18 +1,19 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp, everydayOf, houseSeason, stampTheme, staticFile } from '../server/app.ts';
 import { activeLook, chooseLook, LOOKS_DIR, loadLooks, lookIssues, setLooksDir } from '../server/looks.ts';
 import { readSkin } from '../server/seed.ts';
 import type { BurrowModule } from '../server/module.ts';
+import { guideSettingIssues } from '../tools/verify-custom.ts';
+import { LOOK_SETTINGS, LOOK_SETTING_NAMES, lookSettingsGuide } from '../shared/look-settings.ts';
 import { DEFAULT_SKIN, skinDelta } from '../shared/skin.ts';
 import { pathToFileURL } from 'node:url';
 import { themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
 
 /** The base block's token names, so a test pack can carry a complete block. */
-const BASE_TOKENS = `
-  --bg: #000000; --surface: #ffffff; --ink: #111111;`;
+const BASE_TOKENS = '\n  ' + LOOK_SETTING_NAMES.map((name) => `${name}: #000000;`).join(' ');
 
 let dir: string;
 let publicDir: string;
@@ -287,7 +288,18 @@ describe('verify-custom checks every pack', () => {
     pack('good', { ...good, 'tokens.css': `${block('good')}${block('other')}` });
     expect(issues().join('\n')).toContain('selector for "other"');
     pack('good', { ...good, 'tokens.css': ':root[data-theme="good"] {\n  --bg: #000000;\n}\n' });
-    expect(issues().join('\n')).toContain('lacks 2 token(s)');
+    expect(issues()).toContain('looks/good/tokens.css: the look "good" is missing the setting --ink.');
+  });
+
+  test('a look missing a listed setting is named, one sentence per setting', () => {
+    const short = block('good').replace('--ink-2: #000000;', '');
+    pack('good', { ...good, 'tokens.css': short });
+    expect(issues()).toEqual(['looks/good/tokens.css: the look "good" is missing the setting --ink-2.']);
+  });
+
+  test('the base block in design/tokens.css is checked too', () => {
+    writeFileSync(tokensPath, ':root[data-theme="base"] {\n  --bg: #000;\n}\n');
+    expect(issues()).toContain('design/tokens.css: the look "base" is missing the setting --surface.');
   });
 
   test('an art file with no extension is named as such', () => {
@@ -317,6 +329,22 @@ describe('verify-custom checks every pack', () => {
   test('a url() in the pack tokens must resolve', () => {
     pack('good', { ...good, 'tokens.css': block('good').replace('--bg: #000000;', "--bg: #000000; --font: url('/look/missing.woff2');") });
     expect(issues().join('\n')).toContain('url(/look/missing.woff2)');
+  });
+});
+
+describe('the typed list of look settings', () => {
+  test('names are unique and on-ground text settings are the --on-* scale', () => {
+    expect(new Set(LOOK_SETTING_NAMES).size).toBe(LOOK_SETTING_NAMES.length);
+    for (const s of LOOK_SETTINGS) expect(s.onGround).toBe(/^--on-/.test(s.name));
+  });
+
+  test('the add-a-look guide lists exactly the typed list', () => {
+    const guide = readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8');
+    expect(guideSettingIssues(guide)).toEqual([]);
+    expect(guideSettingIssues(guide.replace('`--ink-2`, ', ''))[0]).toContain('differs');
+    expect(guideSettingIssues(guide.replace('`--ink-2`', '`--ink-2`, `--nope`'))[0]).toContain('differs');
+    expect(guideSettingIssues('no markers')[0]).toContain('missing');
+    expect(lookSettingsGuide()).toContain('**calendar (text on the ground)**: `--on-cal-family`');
   });
 });
 
