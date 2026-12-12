@@ -56,3 +56,7 @@ CSS censuses are measured with a real parser (lightningcss), so comments and tok
 | Census | Counts | Owner |
 |---|---|---|
 | `font-faces` | `font-family` / `font` values in `client/src` CSS that name a face instead of a look setting (`var(--…)`) or `inherit` (rule 1, rule 9) | [#20](https://github.com/theycallmesef/the-burrow/issues/20) |
+| `raw-radius` | `border-radius` values that are not a look setting (`var(--…)`), `0` or `inherit` (rule 4, rule 9); fixed when a file is touched | none |
+| `raw-shadow` | `box-shadow` values that are not a look setting or `none` (rule 9); fixed when a file is touched | none |
+| `art-outside-looks` | `url(` references to a file, not a data URI or fragment: art a look cannot replace | [#28](https://github.com/theycallmesef/the-burrow/issues/28) |
+| `small-portal-inputs` | `font-size` under 16 px on a portal `input`, `select` or `textarea` selector, read from parsed selectors; wall selectors (`.panel`, `.wall`, `client/src/wall/`) are exempt (rule 6) | [#22](https://github.com/theycallmesef/the-burrow/issues/22) |
