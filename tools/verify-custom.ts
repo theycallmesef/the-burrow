@@ -137,8 +137,8 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
     }
     if (member?.title !== undefined) {
       const titleIssue = titleProblem(member.title);
-      if (titleIssue || member.title === null) {
-        issues.push({ check: 'family', message: `${label}: ${titleIssue ?? 'title must be text'}` });
+      if (titleIssue) {
+        issues.push({ check: 'family', message: `${label}: ${titleIssue}` });
       }
     }
     if (member?.pin !== undefined && member?.pin !== null) {

@@ -58,13 +58,13 @@ export const DEFAULT_SKIN = {
   onThisDay: 'on this day',
   owlery: 'Owlery',
   theOwlery: 'the Owlery',
+  /** The accessible name of the neutral mark a person wears when their badge is not in the look. */
+  avatarBadge: 'Badge',
   /** The Owlery's message, inline: "Send a letter". */
   letter: 'letter',
   letters: 'letters',
   /** The bird that carries a letter, inline: "your owl". */
   owl: 'owl',
-  /** The accessible name of the neutral mark a person wears when their badge is not in the look. */
-  avatarBadge: 'Badge',
   owls: 'owls',
   /** One owl with its own article, inline: "an owl flew" (a look's bird may take "a"). */
   anOwl: 'an owl',

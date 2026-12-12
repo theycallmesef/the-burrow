@@ -147,7 +147,7 @@ describe('the family roster file', () => {
     expect(roster({ title: 7 }).join()).toMatch(/title/);
     expect(roster({ title: 'a\nb' }).join()).toMatch(/one line/);
     expect(roster({ title: 'x'.repeat(40) }).join()).toMatch(/at most/);
-    expect(roster({ title: null }).join()).toMatch(/title/);
+    expect(roster({ title: null })).toEqual([]);
   });
 });
 
@@ -190,5 +190,19 @@ describe('a title on the wall', () => {
     const rule = css.match(/\.wall-person-title \{([^}]*)\}/)![1]!;
     expect(Number(rule.match(/font-size: (\d+)px/)![1])).toBeGreaterThanOrEqual(20);
     expect(rule).toContain('white-space: nowrap');
+  });
+});
+
+describe('the badge art is served', () => {
+  test('/look/badges/<id>.svg answers from the pack as an svg; a badge the pack lacks is not served', async () => {
+    const { staticFile } = await import('../server/app.ts');
+    const art = loadLooks(LOOKS_DIR).get('starwars')!.art;
+    const dist = scratch('burrow-badge-dist-');
+    writeFileSync(join(dist, 'index.html'), '<!doctype html>');
+    const ok = staticFile('/look/badges/clone.svg', dist, () => 'starwars', (p) => art.get(p));
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get('content-type')).toContain('svg');
+    expect(await ok.text()).toContain('<svg');
+    expect(staticFile('/look/badges/nope.svg', dist, () => 'starwars', (p) => art.get(p)).headers.get('content-type')).not.toContain('svg');
   });
 });

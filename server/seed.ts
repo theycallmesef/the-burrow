@@ -204,15 +204,10 @@ export function userId(name: string): string {
  */
 export function seedUsers(db: DB): void {
   const members = readFamilyConfig().members;
-  // Older schemas (rehearsed by the migration tests) predate core 012's words.
-  const words = db
-    .query<{ name: string }, []>('PRAGMA table_info(users)')
-    .all()
-    .some((column) => column.name === 'called');
-  const hasTitle = db
-    .query<{ name: string }, []>('PRAGMA table_info(users)')
-    .all()
-    .some((column) => column.name === 'title');
+  // Older schemas (rehearsed by the migration tests) predate core 012's words and 013's title.
+  const columns = new Set(db.query<{ name: string }, []>('PRAGMA table_info(users)').all().map((column) => column.name));
+  const words = columns.has('called');
+  const hasTitle = columns.has('title');
   for (const u of members) {
     const created = db.query(
       `INSERT INTO users (id, slug, username, name, role, auth_kind, secret_hash, glyph, birthday, blurb, sort, created_at)
