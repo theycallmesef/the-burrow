@@ -7,7 +7,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { transform, type TokenOrValue } from 'lightningcss';
+import { transform, type Declaration, type Selector, type TokenOrValue, type Visitor } from 'lightningcss';
 
 export const BASELINE_PATH = resolve(import.meta.dir, 'census-baseline.json');
 
@@ -28,6 +28,11 @@ function cssFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/** Parse `css` with lightningcss (errors recovered) and walk it with `visitor`. */
+function parse(css: string, filename: string, visitor: Visitor<{}>): void {
+  transform({ filename, code: Buffer.from(css), errorRecovery: true, visitor });
+}
+
 const KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
 
 /** A family list that is only a CSS-wide keyword (`inherit`): it names no face. */
@@ -43,23 +48,125 @@ function namesAFace(tokens: TokenOrValue[]): boolean {
 /** One count per font-family value (a `font-family` or `font` declaration), not per face: those that name a face instead of a look setting or `inherit`. */
 export function countFontFaces(css: string, filename = 'x.css'): number {
   let count = 0;
-  transform({
-    filename,
-    code: Buffer.from(css),
-    errorRecovery: true,
-    visitor: {
-      Declaration(d) {
-        if (d.property === 'font-family') {
-          if (!isKeywordList(d.value)) count++;
-        } else if (d.property === 'font') {
-          if (!isKeywordList(d.value.family)) count++;
-        } else if (d.property === 'unparsed') {
-          const id = d.value.propertyId.property;
-          if (id !== 'font-family' && id !== 'font') return;
-          const tokens = d.value.value;
-          // In a `font` shorthand holding a var(), idents like `italic` are not faces: trust the look setting.
-          if (id === 'font' && tokens.some((t) => t.type === 'var')) return;
-          if (namesAFace(tokens)) count++;
+  parse(css, filename, {
+    Declaration(d) {
+      if (d.property === 'font-family') {
+        if (!isKeywordList(d.value)) count++;
+      } else if (d.property === 'font') {
+        if (!isKeywordList(d.value.family)) count++;
+      } else if (d.property === 'unparsed') {
+        const id = d.value.propertyId.property;
+        if (id !== 'font-family' && id !== 'font') return;
+        const tokens = d.value.value;
+        // In a `font` shorthand holding a var(), idents like `italic` are not faces: trust the look setting.
+        if (id === 'font' && tokens.some((t) => t.type === 'var')) return;
+        if (namesAFace(tokens)) count++;
+      }
+    },
+  });
+  return count;
+}
+
+/** True when any raw token is a `var()`: the value reads a look setting. */
+function readsASetting(tokens: TokenOrValue[]): boolean {
+  return tokens.some((t) => t.type === 'var' || (t.type === 'function' && readsASetting(t.value.arguments)));
+}
+
+/** A value that sets nothing of its own: a CSS-wide keyword or `none`. */
+function isNoValue(tokens: TokenOrValue[]): boolean {
+  return tokens.length === 1 && tokens[0]!.type === 'token' && tokens[0]!.value.type === 'ident' && (KEYWORDS.has(tokens[0]!.value.value) || tokens[0]!.value.value === 'none');
+}
+
+/** Run `visit` on each declaration of `css`; a parsed value is handed over as is, an unparsed one as its raw tokens. */
+function eachDeclaration(css: string, filename: string, visit: (d: Declaration) => void): void {
+  parse(css, filename, { Declaration: (d) => void visit(d) });
+}
+
+const RADIUS_PROPS = /^border(-(top|bottom|start|end)-(left|right|start|end))?-radius$/;
+
+/** One count per border-radius declaration whose value is not a look setting (`var()`), `0` or a CSS-wide keyword. */
+export function countRawRadius(css: string, filename = 'x.css'): number {
+  let count = 0;
+  eachDeclaration(css, filename, (d) => {
+    if (d.property === 'unparsed') {
+      if (RADIUS_PROPS.test(d.value.propertyId.property) && !readsASetting(d.value.value) && !isNoValue(d.value.value)) count++;
+    } else if (RADIUS_PROPS.test(d.property) && !isZeroRadius(d.value)) count++;
+  });
+  return count;
+}
+
+/** A parsed radius value in which every dimension is zero (a longhand is `[h, v]`, the shorthand four such pairs). */
+function isZeroRadius(value: unknown): boolean {
+  if (Array.isArray(value)) return value.every(isZeroRadius);
+  if (value === null || typeof value !== 'object') return false;
+  const v = value as { type?: string; value?: unknown };
+  if (v.type === 'dimension') return (v.value as { value: number }).value === 0;
+  return Object.values(v).every(isZeroRadius);
+}
+
+/** One count per box-shadow declaration whose value is not a look setting, `none` or a CSS-wide keyword. */
+export function countRawShadow(css: string, filename = 'x.css'): number {
+  let count = 0;
+  eachDeclaration(css, filename, (d) => {
+    if (d.property === 'box-shadow') count += d.value.length > 0 ? 1 : 0;
+    else if (d.property === 'unparsed' && d.value.propertyId.property === 'box-shadow') {
+      if (!readsASetting(d.value.value) && !isNoValue(d.value.value)) count++;
+    }
+  });
+  return count;
+}
+
+/** One count per `url(` that names a file: not a data URI, not a `#fragment` reference. */
+export function countArtOutsideLooks(css: string, filename = 'x.css'): number {
+  let count = 0;
+  parse(css, filename, {
+    Url(u) {
+      if (!u.url.startsWith('data:') && !u.url.startsWith('#')) count++;
+    },
+  });
+  return count;
+}
+
+const FORM_FIELDS = new Set(['input', 'select', 'textarea']);
+const WALL_ROOTS = new Set(['panel', 'wall']);
+
+/** True when the selector's last compound is an input, select or textarea and no part of it is under the wall root. */
+function isPortalField(selector: Selector): boolean {
+  if (selector.some((c) => c.type === 'class' && WALL_ROOTS.has(c.name))) return false;
+  let last = selector.length;
+  while (last > 0 && selector[last - 1]!.type !== 'combinator') last--;
+  return selector.slice(last).some((c) => c.type === 'type' && FORM_FIELDS.has(c.name));
+}
+
+const PX_PER: Record<string, number> = { px: 1, rem: 16 };
+
+/** The px size of a parsed length, or null when it is not a fixed length (em, %, keyword, var). */
+function pxOf(len: unknown): number | null {
+  const l = len as { type?: string; value?: { unit?: string; value?: number } } | undefined;
+  if (l?.type !== 'dimension' || !l.value?.unit || PX_PER[l.value.unit] === undefined) return null;
+  return l.value.value! * PX_PER[l.value.unit]!;
+}
+
+/** The px size a declaration gives to text, or null when it sets none or is not a fixed length. */
+function fontSizePx(d: Declaration): number | null {
+  if (d.property === 'font-size') return d.value.type === 'length' ? pxOf(d.value.value) : null;
+  if (d.property === 'font') return d.value.size.type === 'length' ? pxOf(d.value.size.value) : null;
+  return null;
+}
+
+/** One count per font-size (or `font` size) under 16 px declared on a portal input, select or textarea selector. */
+export function countSmallPortalInputs(css: string, filename = 'x.css'): number {
+  if (/client[\\/]src[\\/]wall[\\/]/.test(filename)) return 0;
+  let count = 0;
+  parse(css, filename, {
+    Rule: {
+      style(rule) {
+        const fields = rule.value.selectors.filter(isPortalField).length;
+        if (!fields) return;
+        const { declarations = [], importantDeclarations = [] } = rule.value.declarations ?? {};
+        for (const d of [...declarations, ...importantDeclarations]) {
+          const px = fontSizePx(d);
+          if (px !== null && px < 16) count += fields;
         }
       },
     },
@@ -67,12 +174,19 @@ export function countFontFaces(css: string, filename = 'x.css'): number {
   return count;
 }
 
+const perCssFile = (count: (css: string, file: string) => number) => (clientDir: string) =>
+  cssFiles(clientDir).reduce((n, f) => n + count(readFileSync(f, 'utf8'), f), 0);
+
 export const CENSUSES: readonly Census[] = [
   {
     name: 'font-faces',
     owner: '#20',
-    measure: (clientDir) => cssFiles(clientDir).reduce((n, f) => n + countFontFaces(readFileSync(f, 'utf8'), f), 0),
+    measure: perCssFile(countFontFaces),
   },
+  { name: 'raw-radius', owner: 'none (fixed when a file is touched)', measure: perCssFile(countRawRadius) },
+  { name: 'raw-shadow', owner: 'none (fixed when a file is touched)', measure: perCssFile(countRawShadow) },
+  { name: 'art-outside-looks', owner: '#28', measure: perCssFile(countArtOutsideLooks) },
+  { name: 'small-portal-inputs', owner: '#22', measure: perCssFile(countSmallPortalInputs) },
 ];
 
 export type Baseline = Record<string, number>;

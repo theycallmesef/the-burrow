@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CENSUSES, countFontFaces, judgeCensus, runCensus } from '../tools/census.ts';
+import { CENSUSES, countArtOutsideLooks, countFontFaces, countRawRadius, countRawShadow, countSmallPortalInputs, judgeCensus, runCensus } from '../tools/census.ts';
 
+const ZEROS = Object.fromEntries(CENSUSES.map((c) => [c.name, 0]));
 const ROOT = join(import.meta.dir, '..');
 const dirs: string[] = [];
 afterEach(() => {
@@ -39,8 +40,53 @@ describe('font-face census', () => {
     expect(countFontFaces('a{font: italic 600 50px/1.05 var(--display)}')).toBe(0);
   });
   test('measures a folder', () => {
-    const { root, baselinePath } = fixture('a{font-family: Arial} b{font-family: Georgia}', { 'font-faces': 2 });
+    const { root, baselinePath } = fixture('a{font-family: Arial} b{font-family: Georgia}', { ...ZEROS, 'font-faces': 2 });
     expect(runCensus(root, baselinePath).failures).toEqual([]);
+  });
+});
+
+describe('raw radius census', () => {
+  test('planted raw values count, shorthand and longhand', () => {
+    expect(countRawRadius('a{border-radius: 8px} b{border-top-left-radius: 4px} c{border-radius: 4px 0}')).toBe(3);
+  });
+  test('a look setting, zero, inherit and a comment do not', () => {
+    expect(countRawRadius('a{border-radius: var(--radius)} b{border-radius: calc(var(--radius) - 2px)} c{border-radius: 0} d{border-radius: inherit} e{border-radius: 0 0 0 0}')).toBe(0);
+    expect(countRawRadius('/* a{border-radius: 8px} */ a{color: red}')).toBe(0);
+  });
+});
+
+describe('raw shadow census', () => {
+  test('a planted raw shadow counts', () => {
+    expect(countRawShadow('a{box-shadow: 0 1px 2px red} b{box-shadow: inset 0 0 0 2px #000, 0 2px 4px #000}')).toBe(2);
+  });
+  test('a look setting, none, inherit and a comment do not', () => {
+    expect(countRawShadow('a{box-shadow: var(--shadow)} b{box-shadow: none} c{box-shadow: inherit} d{box-shadow: 0 0 0 1px var(--line)}')).toBe(0);
+    expect(countRawShadow('/* a{box-shadow: 0 1px red} */ a{color: red}')).toBe(0);
+  });
+});
+
+describe('art outside looks census', () => {
+  test('a planted url() counts', () => {
+    expect(countArtOutsideLooks("a{background-image: url('/map/parchment.webp')} b{background: url(x.png) center}")).toBe(2);
+  });
+  test('a data URI, a fragment and a comment do not', () => {
+    expect(countArtOutsideLooks("a{background: url('data:image/svg+xml;utf8,<svg/>')} b{filter: url(#f)} /* c{background: url(x.png)} */")).toBe(0);
+  });
+});
+
+describe('small portal inputs census', () => {
+  test('a planted small input, select and textarea count', () => {
+    expect(countSmallPortalInputs('input{font-size: 14px} .a select{font-size: 12px} .b textarea{font: 13px/1.2 sans-serif}')).toBe(3);
+    expect(countSmallPortalInputs('.a input, .a select{font-size: 0.75rem}')).toBe(2);
+  });
+  test('16 px or more, a non-input selector, a non-fixed size and a comment do not', () => {
+    expect(countSmallPortalInputs('input{font-size: 16px} select{font-size: 1rem} textarea{font-size: var(--x)} input{font-size: inherit}')).toBe(0);
+    expect(countSmallPortalInputs('.input{font-size: 12px} .a input .b{font-size: 12px} button{font-size: 12px}')).toBe(0);
+    expect(countSmallPortalInputs('/* input{font-size: 12px} */ a{color: red}')).toBe(0);
+  });
+  test('a wall-only selector or file does not', () => {
+    expect(countSmallPortalInputs('.panel input{font-size: 12px} .wall .x select{font-size: 12px}')).toBe(0);
+    expect(countSmallPortalInputs('input{font-size: 12px}', '/repo/client/src/wall/note/n.css')).toBe(0);
   });
 });
 
@@ -78,6 +124,11 @@ describe('census baseline', () => {
     const r = judgeCensus(m(0), { x: 0 });
     expect(r.lines[0]).toContain('owner #9');
   });
+});
+
+test('every census is listed in the rules page table', () => {
+  const doc = readFileSync(join(ROOT, 'docs', 'UX-RULES.md'), 'utf8');
+  for (const c of CENSUSES) expect(doc).toContain(`| \`${c.name}\` |`);
 });
 
 test('the real repo is at or below baseline', () => {
