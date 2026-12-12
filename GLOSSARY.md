@@ -99,6 +99,10 @@ _Avoid_: slot, widget
 The page where parents and keepers set what the kitchen wall shows and when, one setting per module that has one. Its front page shows a drawing of the wall with each setting's live state.
 _Avoid_: wall admin, wall config
 
+**Night hours**:
+The hours when the kitchen wall never opens the front page.
+_Avoid_: dark hours, sleep mode
+
 ### Looks
 
 **Look**:
