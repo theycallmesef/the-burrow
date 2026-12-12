@@ -139,18 +139,6 @@ function blockTokens(css: string, theme: string): Set<string> | null {
   return new Set([...body.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]!));
 }
 
-/** The setting names a guide lists (backticked `--name` in a block between the look-settings markers). */
-export function guideSettingIssues(guide: string): string[] {
-  const m = guide.match(/<!-- look-settings:start -->([\s\S]*?)<!-- look-settings:end -->/);
-  if (!m) return ['docs/ADD-A-LOOK.md: the list of look settings (between look-settings markers) is missing'];
-  const listed = new Set([...m[1]!.matchAll(/`(--[\w-]+)`/g)].map((x) => x[1]!));
-  const real = new Set(LOOK_SETTING_NAMES);
-  return [
-    ...LOOK_SETTING_NAMES.filter((n) => !listed.has(n)).map((n) => `docs/ADD-A-LOOK.md: the list of settings lacks ${n} (shared/look-settings.ts requires it)`),
-    ...[...listed].filter((n) => !real.has(n)).map((n) => `docs/ADD-A-LOOK.md: the list names ${n}, which shared/look-settings.ts does not require`),
-  ];
-}
-
 type LoadOptions = { publicDir?: string; tokensPath?: string };
 
 /**

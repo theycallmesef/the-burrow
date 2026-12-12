@@ -3,10 +3,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp, everydayOf, houseSeason, stampTheme, staticFile } from '../server/app.ts';
-import { activeLook, chooseLook, guideSettingIssues, LOOKS_DIR, loadLooks, lookIssues, setLooksDir } from '../server/looks.ts';
+import { activeLook, chooseLook, LOOKS_DIR, loadLooks, lookIssues, setLooksDir } from '../server/looks.ts';
 import { readSkin } from '../server/seed.ts';
 import type { BurrowModule } from '../server/module.ts';
-import { LOOK_SETTINGS, LOOK_SETTING_NAMES } from '../shared/look-settings.ts';
+import { guideSettingIssues } from '../tools/verify-custom.ts';
+import { LOOK_SETTINGS, LOOK_SETTING_NAMES, lookSettingsGuide } from '../shared/look-settings.ts';
 import { DEFAULT_SKIN, skinDelta } from '../shared/skin.ts';
 import { pathToFileURL } from 'node:url';
 import { themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
@@ -340,9 +341,10 @@ describe('the typed list of look settings', () => {
   test('the add-a-look guide lists exactly the typed list', () => {
     const guide = readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8');
     expect(guideSettingIssues(guide)).toEqual([]);
-    expect(guideSettingIssues(guide.replace('`--ink-2`', ''))[0]).toContain('lacks --ink-2');
-    expect(guideSettingIssues(guide.replace('`--ink-2`', '`--ink-2`, `--nope`'))[0]).toContain('names --nope');
+    expect(guideSettingIssues(guide.replace('`--ink-2`, ', ''))[0]).toContain('differs');
+    expect(guideSettingIssues(guide.replace('`--ink-2`', '`--ink-2`, `--nope`'))[0]).toContain('differs');
     expect(guideSettingIssues('no markers')[0]).toContain('missing');
+    expect(lookSettingsGuide()).toContain('**calendar (text on the ground)**: `--on-cal-family`');
   });
 });
 

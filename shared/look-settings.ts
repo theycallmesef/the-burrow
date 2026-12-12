@@ -34,5 +34,32 @@ export const LOOK_SETTINGS: readonly LookSetting[] = [
   ...s('map', false, '--candle', '--candle-halo', '--wash', '--parch-stain'),
 ];
 
+const GUIDE_START = '<!-- look-settings:start -->';
+const GUIDE_END = '<!-- look-settings:end -->';
+
+/** The guide's settings list, markers included, generated from the typed list: docs/ADD-A-LOOK.md carries it verbatim. */
+export function lookSettingsGuide(): string {
+  const groups = new Map<string, string[]>();
+  for (const { name, kind, onGround } of LOOK_SETTINGS) {
+    const label = onGround ? `${kind} (text on the ground)` : kind;
+    groups.set(label, [...(groups.get(label) ?? []), `\`${name}\``]);
+  }
+  const lines = [...groups].map(([label, names]) => `- **${label}**: ${names.join(', ')}`);
+  return [
+    GUIDE_START,
+    'The required settings, by kind (`shared/look-settings.ts` is the source; `verify-custom` fails if this list drifts from it):',
+    '',
+    ...lines,
+    GUIDE_END,
+  ].join('\n');
+}
+
+/** The marked block in a guide, or null when it has none. */
+export function guideBlockOf(guide: string): string | null {
+  const start = guide.indexOf(GUIDE_START);
+  const end = guide.indexOf(GUIDE_END);
+  return start < 0 || end < start ? null : guide.slice(start, end + GUIDE_END.length);
+}
+
 /** The names alone, in list order. */
 export const LOOK_SETTING_NAMES: readonly string[] = LOOK_SETTINGS.map((setting) => setting.name);
