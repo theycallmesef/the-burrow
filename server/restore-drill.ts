@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { openDb, defaultDbPath, type DB, type Migration } from './db.ts';
+import { openDb, defaultDbPath, hasTable, type DB, type Migration } from './db.ts';
 import type { ExportFile } from './module.ts';
 import { collectExport } from './export.ts';
 import { allMigrations, MODULES } from './modules/index.ts';
@@ -350,9 +350,6 @@ const STUDY_CARRIED: Record<string, readonly string[]> = {
   scriptorium_meaning_drafts: ['id', 'verse_id', 'question', 'answer', 'status', 'origin', 'drafted_at', 'edited_by', 'approved_by', 'approved_at', 'note_id'],
   scriptorium_pile_saves: ['id', 'verse_id', 'built', 'saved', 'by_user', 'at'],
 };
-
-const hasTable = (db: DB, table: string) =>
-  db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table) != null;
 
 /** The wall's own events (wall beats F7), compared like the study tables: by primary key, people by name. */
 const CALENDAR_WALL_CARRIED: Record<string, readonly string[]> = {

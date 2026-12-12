@@ -5,6 +5,11 @@ import { now } from './lib/ids.ts';
 
 export type DB = Database;
 
+/** Whether a table exists. The one place that reads sqlite_master for it (verify-custom enforces this). */
+export function hasTable(db: DB, name: string): boolean {
+  return db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name) != null;
+}
+
 const CORE_MIGRATIONS = join(import.meta.dir, 'migrations');
 
 export function defaultDbPath(): string {

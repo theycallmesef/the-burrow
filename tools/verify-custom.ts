@@ -47,7 +47,7 @@ import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 const REPO_ROOT = resolve(import.meta.dir, '..');
 
 export interface VerifyIssue {
-  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'skin' | 'looks' | 'tsc';
+  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'skin' | 'looks' | 'tsc' | 'sqlite';
   message: string;
 }
 
@@ -367,6 +367,24 @@ export function verifyMediaClean(rootDir = REPO_ROOT): VerifyIssue[] {
     }
   }
 
+  return issues;
+}
+
+/** `hasTable` in server/db.ts is the one "does this table exist" query; a private copy elsewhere is a finding. */
+const TABLE_EXISTS_QUERY = /sqlite_master[^;`]*(?:type\s*=\s*['"]table['"]\s+AND\s+name\s*=|name\s*=[^;`]*\s+AND\s+type\s*=\s*['"]table['"])/i;
+
+export function verifyTableExistsQueries(rootDir = REPO_ROOT): VerifyIssue[] {
+  const issues: VerifyIssue[] = [];
+  const dbFile = join(rootDir, 'server', 'db.ts');
+  for (const dir of ['server', 'tools']) {
+    for (const file of walkFiles(join(rootDir, dir))) {
+      if (!file.endsWith('.ts') || file === dbFile) continue;
+      const code = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      if (TABLE_EXISTS_QUERY.test(code)) {
+        issues.push({ check: 'sqlite', message: `${relative(rootDir, file)}: table-exists query on sqlite_master; use hasTable from server/db.ts` });
+      }
+    }
+  }
   return issues;
 }
 
@@ -777,6 +795,7 @@ if (import.meta.main) {
     issues.push(...verifySkins());
     issues.push(...verifyLooks());
     issues.push(...verifySkinLiterals(REPO_ROOT));
+    issues.push(...verifyTableExistsQueries(REPO_ROOT));
     if (opts.mediaClean) {
       issues.push(...verifyMediaClean(REPO_ROOT));
     }

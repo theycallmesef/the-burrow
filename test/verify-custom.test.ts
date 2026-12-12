@@ -15,6 +15,7 @@ import {
   verifyMapRooms,
   verifyLooks,
   verifyMediaClean,
+  verifyTableExistsQueries,
 } from '../tools/verify-custom.ts';
 
 const ROOT = join(import.meta.dir, '..');
@@ -257,5 +258,37 @@ describe('verify-custom guards the skin', () => {
       '4: RULE_LINE calls ruleLine() when the file loads',
       '8: HOUSE calls wordBare() when the file loads',
     ]);
+  });
+});
+
+describe('verifyTableExistsQueries: one hasTable in server/db.ts', () => {
+  const plant = (files: Record<string, string>) => {
+    const tmp = mkdtempSync(join(tmpdir(), 'verify-has-table-'));
+    for (const [rel, body] of Object.entries(files)) {
+      mkdirSync(join(tmp, rel, '..'), { recursive: true });
+      writeFileSync(join(tmp, rel), body);
+    }
+    return tmp;
+  };
+
+  test('the repository is clean', () => {
+    expect(verifyTableExistsQueries()).toEqual([]);
+  });
+
+  test('flags a private table-exists query in server/ and tools/, in either clause order, but not server/db.ts', () => {
+    const tmp = plant({
+      'server/db.ts': `db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")`,
+      'server/a.ts': `db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='x'").get()`,
+      'server/b.ts': `db.query("SELECT 1 FROM sqlite_master WHERE name = ? AND type = 'table'").get(n)`,
+      'tools/c.ts': `db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")`,
+      'server/comment.ts': `// sqlite_master is read here\nconst q = "SELECT 1 FROM t WHERE type = 'table' AND name = ?";`,
+      'server/ok.ts': `db.query("SELECT name FROM sqlite_master WHERE type = 'table'").all()`,
+    });
+    try {
+      const files = verifyTableExistsQueries(tmp).map((i) => i.message.split(':')[0]).sort();
+      expect(files).toEqual(['server/a.ts', 'server/b.ts', 'tools/c.ts']);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

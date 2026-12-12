@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { openDb, defaultDbPath, type DB } from './db.ts';
+import { openDb, defaultDbPath, hasTable, type DB } from './db.ts';
 import { allMigrations } from './modules/index.ts';
 import {
   addMember,
@@ -353,7 +353,7 @@ export function seed(db: DB): SeedCounts {
 
 /** Whether the scriptorium module's migrations ran: its first one creates decks, cards and review_state together. */
 export function hasScriptorium(db: DB): boolean {
-  return db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'decks'").get() !== null;
+  return hasTable(db, 'decks');
 }
 
 /** The lines `bun run seed` prints after seeding; the card line needs scriptorium's tables. */

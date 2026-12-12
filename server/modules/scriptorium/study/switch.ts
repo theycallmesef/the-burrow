@@ -1,6 +1,6 @@
 import { lstatSync, readdirSync, readFileSync, readlinkSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import type { DB } from '../../../db.ts';
+import { hasTable, type DB } from '../../../db.ts';
 import { did } from '../../../lib/ids.ts';
 import { dayOf, tz } from '../../calendar/time.ts';
 import {
@@ -300,8 +300,7 @@ export function retiredTwins(notes: readonly OldNote[]): Set<string> {
 
 /** Tombstones of notes deleted from every Anki, if the table exists. */
 export function tombstones(db: DB): string[] {
-  const has = db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'anki_deleted_notes'").get();
-  if (!has) return [];
+  if (!hasTable(db, 'anki_deleted_notes')) return [];
   return db.query<{ note_id: string }, []>('SELECT note_id FROM anki_deleted_notes ORDER BY note_id').all().map((r) => r.note_id);
 }
 
