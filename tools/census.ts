@@ -35,7 +35,7 @@ function isKeywordList(family: string[]): boolean {
   return family.length === 1 && KEYWORDS.has(family[0]!);
 }
 
-/** One count per font-family value (a `font-family` or `font` declaration), not per face. Font-family values in one stylesheet that name a face instead of a look setting or `inherit`. */
+/** One count per font-family value (a `font-family` or `font` declaration), not per face: those that name a face instead of a look setting or `inherit`. */
 export function countFontFaces(css: string, filename = 'x.css'): number {
   let count = 0;
   transform({
@@ -52,7 +52,8 @@ export function countFontFaces(css: string, filename = 'x.css'): number {
           const id = d.property === 'unparsed' ? d.value.propertyId.property : d.value.name;
           if (id !== 'font-family' && id !== 'font') return;
           const tokens = d.value.value;
-          if (tokens.some((t) => t.type === 'var')) return; // a look setting
+          // In a `font` shorthand holding a var(), idents like `italic` are not faces: trust the look setting.
+          if (id === 'font' && tokens.some((t) => t.type === 'var')) return;
           if (tokens.some((t) => t.type === 'token' && (t.value.type === 'string' || (t.value.type === 'ident' && !KEYWORDS.has(t.value.value))))) count++;
         }
       },
@@ -95,11 +96,11 @@ export function judgeCensus(counts: Record<string, number>, owners: Record<strin
 }
 
 /** Run every census over `<root>/client/src` against the baseline at `baselinePath`. */
-export function runCensus(root: string, baselinePath = BASELINE_PATH, censuses: readonly Census[] = CENSUSES): CensusReport {
+export function runCensus(root: string, baselinePath = BASELINE_PATH): CensusReport {
   const clientDir = join(root, 'client', 'src');
   const counts: Record<string, number> = {};
   const owners: Record<string, string> = {};
-  for (const c of censuses) {
+  for (const c of CENSUSES) {
     counts[c.name] = c.measure(clientDir);
     owners[c.name] = c.owner;
   }

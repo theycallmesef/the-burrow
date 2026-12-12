@@ -28,9 +28,15 @@ describe('font-face census', () => {
     expect(countFontFaces('a{font: 12px Arial}')).toBe(1);
   });
   test('a look setting, inherit and a comment do not', () => {
-    expect(countFontFaces('a{font-family: var(--body)} b{font-family: var(--x), Arial} c{font: 12px var(--display)}')).toBe(0);
+    expect(countFontFaces('a{font-family: var(--body)} b{font-family: var(--x, Arial)} c{font: 12px var(--display)}')).toBe(0);
     expect(countFontFaces('a{font-family: inherit} b{font: inherit}')).toBe(0);
     expect(countFontFaces('/* a{font-family: Arial} */ a{color: red}')).toBe(0);
+  });
+  test('a face named beside a look setting still counts', () => {
+    expect(countFontFaces('b{font-family: var(--x), Arial}')).toBe(1);
+  });
+  test('a shorthand with a look setting is not miscounted for style words', () => {
+    expect(countFontFaces('a{font: italic 600 50px/1.05 var(--display)}')).toBe(0);
   });
   test('measures a folder', () => {
     const { root, baselinePath } = fixture('a{font-family: Arial} b{font-family: Georgia}', { 'font-faces': 2 });
