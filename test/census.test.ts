@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CENSUSES, countArtOutsideLooks, countFontFaces, countRawRadius, countRawShadow, countSmallPortalInputs, judgeCensus, runCensus } from '../tools/census.ts';
+import { CENSUSES, countArtOutsideLooks, countFontFaces, countLookPhrases, countRawRadius, countRawShadow, countSmallPortalInputs, judgeCensus, runCensus } from '../tools/census.ts';
 
 const ZEROS = Object.fromEntries(CENSUSES.map((c) => [c.name, 0]));
 const ROOT = join(import.meta.dir, '..');
@@ -87,6 +87,19 @@ describe('small portal inputs census', () => {
   test('a wall-only selector or file does not', () => {
     expect(countSmallPortalInputs('.panel input{font-size: 12px} .wall .x select{font-size: 12px}')).toBe(0);
     expect(countSmallPortalInputs('input{font-size: 12px}', '/repo/client/src/wall/note/n.css')).toBe(0);
+  });
+});
+
+describe('look-phrases census', () => {
+  test('a planted phrase in a string and a template counts', () => {
+    expect(countLookPhrases("const a = \"She's mine\"; const b = `She will carry ${x}`;")).toBe(2);
+  });
+  test('a phrase split across JSX elements counts', () => {
+    expect(countLookPhrases('const a = <p>You can <b>visit</b> her whenever</p>;')).toBe(1);
+    expect(countLookPhrases('const a = <p>And her <i>name</i>?</p>;')).toBe(1);
+  });
+  test('a skin lookup and a comment do not', () => {
+    expect(countLookPhrases("const a = word('her name'); // she's mine\n/* visit her */")).toBe(0);
   });
 });
 

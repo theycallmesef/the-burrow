@@ -7,6 +7,8 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { LOOK_PHRASES } from '../shared/skin.ts';
+import { findSkinLiterals } from './verify-custom.ts';
 import { transform, type Declaration, type Selector, type TokenOrValue, type Visitor } from 'lightningcss';
 
 export const BASELINE_PATH = resolve(import.meta.dir, 'census-baseline.json');
@@ -174,6 +176,21 @@ export function countSmallPortalInputs(css: string, filename = 'x.css'): number 
   return count;
 }
 
+function sourceFiles(dir: string, out: string[] = []): string[] {
+  if (!existsSync(dir)) return out;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) sourceFiles(full, out);
+    else if (entry.isFile() && /\.tsx?$/.test(entry.name) && !entry.name.endsWith('.d.ts')) out.push(full);
+  }
+  return out;
+}
+
+/** One count per look phrase written in a string, template piece or JSX text (joined across elements); skin keys and comments do not count. */
+export function countLookPhrases(source: string, filename = 'x.tsx'): number {
+  return findSkinLiterals(filename, source, LOOK_PHRASES).length;
+}
+
 const perCssFile = (count: (css: string, file: string) => number) => (clientDir: string) =>
   cssFiles(clientDir).reduce((n, f) => n + count(readFileSync(f, 'utf8'), f), 0);
 
@@ -187,6 +204,11 @@ export const CENSUSES: readonly Census[] = [
   { name: 'raw-shadow', owner: 'none (fixed when a file is touched)', measure: perCssFile(countRawShadow) },
   { name: 'art-outside-looks', owner: '#28', measure: perCssFile(countArtOutsideLooks) },
   { name: 'small-portal-inputs', owner: '#22', measure: perCssFile(countSmallPortalInputs) },
+  {
+    name: 'look-phrases',
+    owner: '#24',
+    measure: (clientDir) => sourceFiles(clientDir).reduce((n, f) => n + countLookPhrases(readFileSync(f, 'utf8'), f), 0),
+  },
 ];
 
 export type Baseline = Record<string, number>;
