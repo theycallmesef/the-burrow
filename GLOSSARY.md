@@ -83,6 +83,28 @@ Every assigned person does the task independently and keeps their own marks and 
 **Wall session**:
 The brief period after a person enters their PIN when the kitchen wall can act as them.
 
+### Looks
+
+**Look**:
+One folder that changes how The Burrow appears and reads: colours, fonts, names, art. Picked with `BURROW_THEME`.
+_Avoid_: theme, template
+
+**Skin**:
+A look's words: the names it gives the modules, roles and Burrow Koin.
+_Avoid_: labels, copy deck
+
+**Ground**:
+The page behind everything, with its pattern. Small text is never painted straight onto it.
+_Avoid_: background, backdrop
+
+**Surface**:
+A panel painted on the ground with its own fill; one full frame (border, radius, shadow). Surfaces do not nest.
+_Avoid_: card (that is a study card), box
+
+**Scrim**:
+A translucent wash behind text, part of the ground, so text reads over the pattern. Not a surface.
+_Avoid_: overlay, backing
+
 ### The durable record
 
 **Export**:
