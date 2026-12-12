@@ -9,6 +9,7 @@ import {
   verifySkinLiterals,
   verifySkins,
   verifyAgentsDoc,
+  verifyRulesDocLinks,
   verifyClientCss,
   verifyCssFile,
   verifyFamilyJson,
@@ -102,6 +103,29 @@ describe('ISC-27, ISC-48, ISC-50 verify-custom customization & documentation val
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
+  });
+
+  test('UX rules page: broken links are reported; manual, add-a-look guide and rules page link each other', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'verify-rules-doc-'));
+    try {
+      const doc = join(tmp, 'UX-RULES.md');
+      writeFileSync(doc, 'See [gone](nowhere.md) and [web](https://example.com) and [here](#a).\n');
+      const issues = verifyRulesDocLinks(doc, tmp);
+      expect(issues.length).toBe(1);
+      expect(issues[0]?.message).toContain('nowhere.md');
+      expect(verifyRulesDocLinks(join(tmp, 'absent.md'), tmp).length).toBe(1);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+    const rules = readFileSync(join(ROOT, 'docs/UX-RULES.md'), 'utf8');
+    for (const heading of ['Ground peak', 'Census']) expect(rules).toContain('## ' + heading);
+    for (let n = 1; n <= 9; n++) expect(rules).toContain('\n' + n + '. **');
+    expect(rules).toContain('AGENTS.md#3-');
+    expect(rules).toContain('AGENTS.md#5-');
+    expect(rules).toContain('ADD-A-LOOK.md');
+    expect(readFileSync(join(ROOT, 'AGENTS.md'), 'utf8')).toContain('docs/UX-RULES.md');
+    expect(readFileSync(join(ROOT, 'docs/ADD-A-LOOK.md'), 'utf8')).toContain('UX-RULES.md');
+    expect(readFileSync(join(ROOT, '.github/pull_request_template.md'), 'utf8').match(/UX-RULES\.md/g)?.length).toBe(3);
   });
 
   test('verifyAgentsDoc detects non-existent table names, wrong screen paths, and wrong BurrowModule property names', () => {

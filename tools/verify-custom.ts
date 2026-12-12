@@ -34,7 +34,7 @@
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, relative, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { ROOMS } from '../server/modules/map/rooms.ts';
 import { MAP_PLAN } from '../server/modules/map/plan.ts';
 import { normalizeFamilyRole } from '../server/seed.ts';
@@ -412,10 +412,31 @@ function extractKnownTables(rootDir = REPO_ROOT): Set<string> {
   return known;
 }
 
+/** Every relative link in the UX rules page must point at a file that exists. */
+export function verifyRulesDocLinks(rulesDocPath: string, rootDir = REPO_ROOT): VerifyIssue[] {
+  if (!existsSync(rulesDocPath)) {
+    return [{ check: 'agents', message: `Missing UX rules page at ${relative(rootDir, rulesDocPath)}` }];
+  }
+  const issues: VerifyIssue[] = [];
+  const text = readFileSync(rulesDocPath, 'utf8');
+  for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    const target = m[1]!.split('#')[0]!;
+    if (!target || /^[a-z]+:/i.test(target)) continue;
+    if (!existsSync(join(dirname(rulesDocPath), target))) {
+      issues.push({
+        check: 'agents',
+        message: `UX rules page links to "${target}" which does not exist in the repository`,
+      });
+    }
+  }
+  return issues;
+}
+
 export function verifyAgentsDoc(
   rootDir = REPO_ROOT,
   agentsDocPath = join(rootDir, 'AGENTS.md'),
   promptsDocPath = join(rootDir, 'PROMPTS.md'),
+  rulesDocPath = join(rootDir, 'docs/UX-RULES.md'),
 ): VerifyIssue[] {
   const issues: VerifyIssue[] = [];
 
@@ -483,6 +504,8 @@ export function verifyAgentsDoc(
       });
     }
   }
+
+  issues.push(...verifyRulesDocLinks(rulesDocPath, rootDir));
 
   const knownTables = extractKnownTables();
   const codeSpans = Array.from(content.matchAll(/`([^`\n]+)`/g), (m) => m[1]!.trim());

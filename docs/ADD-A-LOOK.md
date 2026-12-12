@@ -57,6 +57,8 @@ The id is lower-case letters, digits and `-`. The label is the badge's accessibl
 
 ## Check it
 
+Read the [UX rules](UX-RULES.md) first: every look must respect them.
+
 ```bash
 bun run verify-custom   # manifest, skin keys, token parity, art paths, for every pack
 bun test                # contrast sweeps over your colours

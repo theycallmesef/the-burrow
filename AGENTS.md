@@ -68,6 +68,8 @@ When adding or removing a module, update this exact checklist:
 
 ## 3. The 1920×1080 No-Scroll Wall Geometry Contract
 
+Portal and wall share the [UX rules](docs/UX-RULES.md); this section is the wall's geometry part.
+
 The kitchen wall (`/panel`) is a fixed **1920×1080** stage (`WALL_W = 1920`, `WALL_H = 1080` in `client/src/wall/contract.ts`). Whether displayed on a 27-inch wall monitor, a TV, or an iPad/tablet scaled to fit, its internal coordinate system is locked:
 
 - **Zero Scrollbars Ever**: at `1920×1080`, `document.documentElement.scrollWidth` must equal `1920` and `scrollHeight` must equal `1080`. Content inside cards must budget its row counts (like `TODAY_BUDGET` in `client/src/wall/home/places.ts`) rather than overflowing the stage.
@@ -93,7 +95,9 @@ Whenever a human asks for a new screen, a new wall card, or a visual layout rede
 
 ## 5. CSS & React Traps That Have Actually Bitten
 
-Read these carefully before writing a single line of CSS or React in `client/src/`:
+Read these carefully before writing a single line of CSS or React in `client/src/`. The screen-level rules are in `docs/UX-RULES.md`.
+
+Traps:
 
 1. **Two Ink Scales (`--ink*` vs `--on-*`)**:
    - `--ink`, `--ink-2`, and `--ink-muted` are dark ink tokens for text painted **on a cream/parchment card** (`background: var(--paper)` or `var(--card)`).
