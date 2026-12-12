@@ -45,4 +45,14 @@ Basis: Figure-Ground (2), Contrast / WCAG 1.4.3.
 
 ## Census
 
-*Coming (ticket 4).* A counted list of today's violations that can only go down; no change may add one.
+A counted list of today's violations that can only go down. `bun run verify-custom` prints every count with its owner issue on each run and holds each to `tools/census-baseline.json`:
+
+- a count **above** its baseline fails: no change may add a violation;
+- a count **below** its baseline warns "lower the baseline to N" (the PR that fixes violations lowers it, so the ratchet can't drift back up);
+- a census with no baseline, or a baseline naming an unknown census, fails.
+
+CSS censuses are measured with a real parser (lightningcss), so comments and tokens never count. Censuses live in `tools/census.ts`; add one by adding an entry and its baseline.
+
+| Census | Counts | Owner |
+|---|---|---|
+| `font-faces` | `font-family` / `font` values in `client/src` CSS that name a face instead of a look setting (`var(--…)`) or `inherit` (rule 1, rule 9) | [#20](https://github.com/theycallmesef/the-burrow/issues/20) |

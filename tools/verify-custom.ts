@@ -19,7 +19,8 @@
  *      in a string or JSX text instead of reading it from the skin.
  *   6. Every look pack (design/looks/<id>/): manifest, skin keys, token block
  *      parity with the base theme, art that replaces a real file.
- *   7. TypeScript type-check (`bunx tsc --noEmit`).
+ *   7. Census (tools/census.ts): counts of rule violations held to a baseline.
+ *   8. TypeScript type-check (`bunx tsc --noEmit`).
  *
  * Flags:
  *   --media-clean           Verify no forbidden private paths exist and no file
@@ -44,11 +45,12 @@ import * as skinLookups from '../client/src/skin.ts';
 import { lookIssues, LOOKS_DIR } from '../server/looks.ts';
 import { guideBlockOf, lookSettingsGuide } from '../shared/look-settings.ts';
 import { glyphProblem, titleProblem } from '../shared/glyph.ts';
+import { runCensus } from './census.ts';
 
 const REPO_ROOT = resolve(import.meta.dir, '..');
 
 export interface VerifyIssue {
-  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'skin' | 'looks' | 'tsc' | 'sqlite';
+  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'skin' | 'looks' | 'tsc' | 'sqlite' | 'census';
   message: string;
 }
 
@@ -866,6 +868,10 @@ if (import.meta.main) {
     issues.push(...verifyLooks());
     issues.push(...verifySkinLiterals(REPO_ROOT));
     issues.push(...verifyTableExistsQueries(REPO_ROOT));
+    const census = runCensus(REPO_ROOT);
+    for (const line of census.lines) console.log(line);
+    for (const w of census.warnings) console.warn(`warning: ${w}`);
+    issues.push(...census.failures.map((message) => ({ check: 'census' as const, message })));
     if (opts.mediaClean) {
       issues.push(...verifyMediaClean(REPO_ROOT));
     }
