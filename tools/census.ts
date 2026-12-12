@@ -7,7 +7,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { transform } from 'lightningcss';
+import { transform, type TokenOrValue } from 'lightningcss';
 
 export const BASELINE_PATH = resolve(import.meta.dir, 'census-baseline.json');
 
@@ -35,6 +35,11 @@ function isKeywordList(family: string[]): boolean {
   return family.length === 1 && KEYWORDS.has(family[0]!);
 }
 
+/** True when raw tokens name a face: a quoted string or an ident that is not a CSS-wide keyword. */
+function namesAFace(tokens: TokenOrValue[]): boolean {
+  return tokens.some((t) => t.type === 'token' && (t.value.type === 'string' || (t.value.type === 'ident' && !KEYWORDS.has(t.value.value))));
+}
+
 /** One count per font-family value (a `font-family` or `font` declaration), not per face: those that name a face instead of a look setting or `inherit`. */
 export function countFontFaces(css: string, filename = 'x.css'): number {
   let count = 0;
@@ -54,7 +59,7 @@ export function countFontFaces(css: string, filename = 'x.css'): number {
           const tokens = d.value.value;
           // In a `font` shorthand holding a var(), idents like `italic` are not faces: trust the look setting.
           if (id === 'font' && tokens.some((t) => t.type === 'var')) return;
-          if (tokens.some((t) => t.type === 'token' && (t.value.type === 'string' || (t.value.type === 'ident' && !KEYWORDS.has(t.value.value))))) count++;
+          if (namesAFace(tokens)) count++;
         }
       },
     },
@@ -78,39 +83,44 @@ export interface CensusReport {
   failures: string[];
 }
 
+export interface Measured {
+  readonly name: string;
+  readonly owner: string;
+  readonly count: number;
+}
+
 /** Compare measured counts with a baseline. A census with no baseline, and a baseline entry with no census, both fail. */
-export function judgeCensus(counts: Record<string, number>, owners: Record<string, string>, baseline: Baseline): CensusReport {
+export function judgeCensus(measured: readonly Measured[], baseline: Baseline): CensusReport {
   const report: CensusReport = { lines: [], warnings: [], failures: [] };
-  for (const name of Object.keys(counts)) {
-    const count = counts[name]!;
+  for (const { name, owner, count } of measured) {
     const base = baseline[name];
-    report.lines.push(`census ${name}: ${count} (baseline ${base ?? 'missing'}, owner ${owners[name] ?? '?'})`);
+    report.lines.push(`census ${name}: ${count} (baseline ${base ?? 'missing'}, owner ${owner})`);
     if (base === undefined) report.failures.push(`census "${name}" has no baseline in tools/census-baseline.json`);
-    else if (count > base) report.failures.push(`census "${name}" is ${count}, above its baseline ${base}: remove the new violations (owner ${owners[name]})`);
+    else if (count > base) report.failures.push(`census "${name}" is ${count}, above its baseline ${base}: remove the new violations (owner ${owner})`);
     else if (count < base) report.warnings.push(`census "${name}" is ${count}, below its baseline ${base}: lower the baseline to ${count}`);
   }
+  const known = new Set(measured.map((m) => m.name));
   for (const name of Object.keys(baseline)) {
-    if (!(name in counts)) report.failures.push(`baseline names unknown census "${name}"`);
+    if (!known.has(name)) report.failures.push(`baseline names unknown census "${name}"`);
   }
   return report;
+}
+
+/** The committed baseline: empty when the file is absent, null when it is not valid JSON. */
+function readBaseline(path: string): Baseline | null {
+  if (!existsSync(path)) return {};
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as Baseline;
+  } catch {
+    return null;
+  }
 }
 
 /** Run every census over `<root>/client/src` against the baseline at `baselinePath`. */
 export function runCensus(root: string, baselinePath = BASELINE_PATH): CensusReport {
   const clientDir = join(root, 'client', 'src');
-  const counts: Record<string, number> = {};
-  const owners: Record<string, string> = {};
-  for (const c of CENSUSES) {
-    counts[c.name] = c.measure(clientDir);
-    owners[c.name] = c.owner;
-  }
-  let baseline: Baseline = {};
-  if (existsSync(baselinePath)) {
-    try {
-      baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as Baseline;
-    } catch {
-      return { lines: [], warnings: [], failures: [`${relative(root, baselinePath) || baselinePath} is not valid JSON`] };
-    }
-  }
-  return judgeCensus(counts, owners, baseline);
+  const measured = CENSUSES.map((c) => ({ name: c.name, owner: c.owner, count: c.measure(clientDir) }));
+  const baseline = readBaseline(baselinePath);
+  if (baseline === null) return { lines: [], warnings: [], failures: [`${relative(root, baselinePath) || baselinePath} is not valid JSON`] };
+  return judgeCensus(measured, baseline);
 }

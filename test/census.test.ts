@@ -45,24 +45,24 @@ describe('font-face census', () => {
 });
 
 describe('census baseline', () => {
-  const owners = { x: '#9' };
+  const m = (count: number) => [{ name: 'x', owner: '#9', count }];
   test('above baseline fails', () => {
-    const r = judgeCensus({ x: 3 }, owners, { x: 2 });
+    const r = judgeCensus(m(3), { x: 2 });
     expect(r.failures.length).toBe(1);
     expect(r.failures[0]).toContain('above its baseline 2');
   });
   test('below baseline warns without failing', () => {
-    const r = judgeCensus({ x: 1 }, owners, { x: 2 });
+    const r = judgeCensus(m(1), { x: 2 });
     expect(r.failures).toEqual([]);
     expect(r.warnings[0]).toContain('lower the baseline to 1');
   });
   test('at baseline is quiet', () => {
-    const r = judgeCensus({ x: 2 }, owners, { x: 2 });
+    const r = judgeCensus(m(2), { x: 2 });
     expect(r.failures).toEqual([]);
     expect(r.warnings).toEqual([]);
   });
   test('missing baseline fails', () => {
-    expect(judgeCensus({ x: 0 }, owners, {}).failures[0]).toContain('no baseline');
+    expect(judgeCensus(m(0), {}).failures[0]).toContain('no baseline');
     const { root, baselinePath } = fixture('a{color:red}');
     expect(runCensus(root, baselinePath).failures[0]).toContain('font-faces');
   });
@@ -72,10 +72,10 @@ describe('census baseline', () => {
     expect(runCensus(root, baselinePath).failures[0]).toContain('not valid JSON');
   });
   test('unknown census name fails', () => {
-    expect(judgeCensus({ x: 0 }, owners, { x: 0, ghost: 0 }).failures[0]).toContain('unknown census "ghost"');
+    expect(judgeCensus(m(0), { x: 0, ghost: 0 }).failures[0]).toContain('unknown census "ghost"');
   });
   test('every line prints count and owner', () => {
-    const r = judgeCensus({ x: 0 }, owners, { x: 0 });
+    const r = judgeCensus(m(0), { x: 0 });
     expect(r.lines[0]).toContain('owner #9');
   });
 });
