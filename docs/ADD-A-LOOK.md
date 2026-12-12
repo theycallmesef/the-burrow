@@ -45,6 +45,16 @@ Copy the `base` block in `design/tokens.css` into `design/looks/oakhouse/tokens.
 
 A file's path under `art/` is the URL it answers: `art/map/parchment.webp` answers `/map/parchment.webp` and replaces the default parchment. Either replace a file that already exists in `client/public/`, or add one of your own under `art/look/`, then point at it from your `tokens.css` (`url('/look/fonts/display.woff2')`). Allowed types: `.svg .png .jpg .jpeg .webp .woff2 .ico`.
 
+### `badges.json` and `art/look/badges/`: avatar badges
+
+A person's glyph in the family roster may be `badge:<id>` instead of an emoji; the screen draws that badge from the active look. Add `art/look/badges/<id>.svg` (an `<svg>` with a `viewBox`; no scripts, handlers, images or external references) and a label for it in `badges.json`:
+
+```json
+{ "t-visor": "T-visor helmet" }
+```
+
+The id is lower-case letters, digits and `-`. The label is the badge's accessible name. A badge the active look lacks draws a neutral default mark. `bun run verify-custom` checks that every picture has a label and every label has a picture. A person may also carry a display-only `"title"` in the roster ("Commander"), shown under their name.
+
 ## Check it
 
 ```bash

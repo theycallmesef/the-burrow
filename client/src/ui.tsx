@@ -106,6 +106,11 @@ export function PersonGlyph({ glyph, className }: { glyph: string; className?: s
   return <img className={`${className ?? ''} person-badge`.trim()} src={`/look/badges/${parsed.id}.svg`} alt={label} draggable={false} data-badge={parsed.id} />;
 }
 
+/** A person's cosmetic title under their name; nothing when they have none. `wall` is the wall's 22px one-line style. */
+export function PersonTitle({ title, wall = false, as: Tag = 'p' }: { title?: string | null; wall?: boolean; as?: 'p' | 'span' }) {
+  return title ? <Tag className={wall ? 'wall-person-title' : 'person-title'}>{title}</Tag> : null;
+}
+
 export function Avatar({ glyph }: { glyph: string }) {
   // An emoji keeps the avatar's own aria-hidden (as it always had); a badge carries its own label.
   if (parseGlyph(glyph).kind === 'emoji') return <div className="avatar" aria-hidden="true">{glyph}</div>;

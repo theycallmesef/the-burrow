@@ -12,7 +12,7 @@ import {
   type WellnessDay,
 } from '../api.ts';
 import { kept } from '../kept.ts';
-import { Masthead, PersonGlyph } from '../ui.tsx';
+import { Masthead, PersonGlyph, PersonTitle } from '../ui.tsx';
 import { word, Word } from '../skin.ts';
 import { owlCornerCopy } from './Owlery.tsx';
 
@@ -273,7 +273,7 @@ export function Family({
                 <div className="glyph"><PersonGlyph glyph={p.glyph} /></div>
               </div>
               <h3>{p.name}</h3>
-              {p.title ? <p className="person-title">{p.title}</p> : null}
+              <PersonTitle title={p.title} />
               <p className="yr">{familyLine(p, people)}</p>
               <dl>
                 <div><dt>Birthday</dt><dd>{formatBirthday(p.birthday)}</dd></div>

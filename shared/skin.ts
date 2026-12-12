@@ -58,8 +58,6 @@ export const DEFAULT_SKIN = {
   onThisDay: 'on this day',
   owlery: 'Owlery',
   theOwlery: 'the Owlery',
-  /** The accessible name of the neutral mark a person wears when their badge is not in the look. */
-  avatarBadge: 'Badge',
   /** The Owlery's message, inline: "Send a letter". */
   letter: 'letter',
   letters: 'letters',
@@ -123,6 +121,10 @@ export const DEFAULT_SKIN = {
   dockHome: 'Today',
   dockRemembrall: 'Anki',
   dockOwlery: 'Letters',
+
+  // ── people ──
+  /** The accessible name of the neutral mark a person wears when their badge is not in the look. */
+  avatarBadge: 'Badge',
 } as const;
 
 export type SkinKey = keyof typeof DEFAULT_SKIN;
