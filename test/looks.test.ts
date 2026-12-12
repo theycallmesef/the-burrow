@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp, everydayOf, houseSeason, stampTheme, staticFile } from '../server/app.ts';
@@ -7,7 +7,6 @@ import { activeLook, chooseLook, guideSettingIssues, LOOKS_DIR, loadLooks, lookI
 import { readSkin } from '../server/seed.ts';
 import type { BurrowModule } from '../server/module.ts';
 import { LOOK_SETTINGS, LOOK_SETTING_NAMES } from '../shared/look-settings.ts';
-import { readFileSync } from 'node:fs';
 import { DEFAULT_SKIN, skinDelta } from '../shared/skin.ts';
 import { pathToFileURL } from 'node:url';
 import { themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
