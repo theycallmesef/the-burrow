@@ -435,6 +435,26 @@ describe('the ground checks', () => {
     expect(groundIssues('g', 'f', new Map([...values, ['--on-bg', '#5a5a5a']]), css, [{ ...small, largeTextOnly: true }]).join()).toContain('under 3:1');
   });
 
+  test('the client\'s own ground rules count, except those another theme scopes', () => {
+    const clientDir = join(dir, '..', 'client-css-fixture');
+    mkdirSync(clientDir, { recursive: true });
+    try {
+      const rule = (selector: string) => `${selector} { background-color: var(--bg); background-image: radial-gradient(#ffffff, transparent); }\n`;
+      withBlock({});
+      writeFileSync(join(clientDir, 'ground.css'), rule(':root[data-theme="christmas"] .app'));
+      expect(lookIssues(dir, { publicDir, tokensPath, clientCssDir: clientDir })).toEqual([]);
+      writeFileSync(join(clientDir, 'ground.css'), rule('.app'));
+      expect(lookIssues(dir, { publicDir, tokensPath, clientCssDir: clientDir }).join('\n')).toContain('declares a ground peak of #303030, darker than a stop its ground CSS paints (#ffffff)');
+    } finally {
+      rmSync(clientDir, { recursive: true, force: true });
+    }
+  });
+
+  test('a known failure that no longer happens is reported for removal', () => {
+    const stale = 'looks/gone/tokens.css: a failure that was fixed.';
+    expect(verifyLooks(LOOKS_DIR, [...KNOWN_GROUND_ISSUES, stale]).map((i) => i.message)).toEqual([`no longer happens, remove it from KNOWN_GROUND_ISSUES: ${stale}`]);
+  });
+
   test('a stop the checker cannot read is named, never skipped', () => {
     withBlock({}, [], `:root[data-theme="g"] .app { background-color: var(--bg); background-image: linear-gradient(var(--nowhere), transparent); }\n`);
     expect(issues().join('\n')).toContain('background-image uses a var() with no value');

@@ -147,7 +147,12 @@ function blockTokens(css: string, theme: string): Set<string> | null {
   return values && new Set(values.keys());
 }
 
-type LoadOptions = { publicDir?: string; tokensPath?: string; /** Where the client's stylesheets live: the ground rules every look inherits. */ clientCssDir?: string };
+type LoadOptions = {
+  publicDir?: string;
+  tokensPath?: string;
+  /** Where the client's stylesheets live: the ground rules every look inherits. */
+  clientCssDir?: string;
+};
 
 /**
  * Everything wrong with the packs under `dir`, one line each. Empty means

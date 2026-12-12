@@ -113,7 +113,12 @@ export function groundStops(css: string, values: Values, ground: Rgb, own: boole
       }
     }
   };
-  const isWeave = (selectors: unknown) => JSON.stringify(selectors).includes('"name":"weave"');
+  const selectorsMention = (selectors: unknown, text: string) => JSON.stringify(selectors).includes(text);
+  const paintsFlatGround = (decls: { property: string; value: unknown }[]) => {
+    const bg = decls.find((d) => d.property === 'background-color')?.value as Color | undefined;
+    const flat = bg && toRgba(bg);
+    return Boolean(flat && flat.rgb.join() === ground.join());
+  };
   try {
     transform({
       filename: 'ground.css',
@@ -124,11 +129,8 @@ export function groundStops(css: string, values: Values, ground: Rgb, own: boole
         Rule: {
           style: (rule: { value: { selectors: unknown; declarations: { declarations: { property: string; value: unknown }[] } } }) => {
             const decls = rule.value.declarations.declarations;
-            const bg = decls.find((d) => d.property === 'background-color')?.value as Color | undefined;
-            const flat = bg && toRgba(bg);
-            const onGround = flat && flat.rgb.join() === ground.join();
-            if (!onGround && !isWeave(rule.value.selectors)) return;
-            if (!own && JSON.stringify(rule.value.selectors).includes('"data-theme"')) return;
+            if (!paintsFlatGround(decls) && !selectorsMention(rule.value.selectors, '"name":"weave"')) return;
+            if (!own && selectorsMention(rule.value.selectors, '"data-theme"')) return;
             for (const d of decls) {
               if (d.property === 'unparsed') {
                 const id = (d.value as { propertyId?: { property?: string } }).propertyId?.property;
@@ -167,6 +169,20 @@ export function readCss(files: readonly string[]): string {
 
 const hex = ([r, g, b]: Rgb) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 
+/** One on-ground text setting tested against the flat ground and the peak. */
+function textIssues(id: string, at: string, setting: LookSetting, values: Values, flat: Rgb, peak: Rgb): string[] {
+  const text = values.get(setting.name);
+  const color = text === undefined ? null : parseColor(resolveVars(text, values) ?? '');
+  if (!color) return [`${at}: the look "${id}" has an ${setting.name} the checker cannot read as a colour.`];
+  const need = setting.largeTextOnly ? 3 : 4.5;
+  const issues: string[] = [];
+  for (const [label, ground] of [['flat ground', flat], ['ground peak', peak]] as const) {
+    const ratio = contrast(over(color, ground), ground);
+    if (ratio < need) issues.push(`${at}: the look "${id}" has ${setting.name} at ${ratio.toFixed(2)}:1 on the ${label} ${hex(ground)}, under ${need}:1.`);
+  }
+  return issues;
+}
+
 /**
  * One plain sentence for each way a look's ground fails. `values` is the look's resolved custom properties,
  * `groundCss` its ground CSS (a stylesheet's text); `at` is the file the sentences name.
@@ -189,18 +205,6 @@ export function groundIssues(id: string, at: string, values: Values, groundCss: 
   if (brightest && luminance(brightest.color) > luminance(peak.rgb) + 1e-4) {
     issues.push(`${at}: the look "${id}" declares a ground peak of ${hex(peak.rgb)}, darker than a stop its ground CSS paints (${hex(brightest.color)}).`);
   }
-  for (const setting of settings.filter((s) => s.onGround)) {
-    const text = values.get(setting.name);
-    const color = text === undefined ? null : parseColor(resolveVars(text, values) ?? '');
-    if (!color) {
-      issues.push(`${at}: the look "${id}" has an ${setting.name} the checker cannot read as a colour.`);
-      continue;
-    }
-    const need = setting.largeTextOnly ? 3 : 4.5;
-    for (const [label, ground] of [['flat ground', bg.rgb], ['ground peak', peak.rgb]] as const) {
-      const ratio = contrast(over(color, ground), ground);
-      if (ratio < need) issues.push(`${at}: the look "${id}" has ${setting.name} at ${ratio.toFixed(2)}:1 on the ${label} ${hex(ground)}, under ${need}:1.`);
-    }
-  }
+  for (const setting of settings.filter((s) => s.onGround)) issues.push(...textIssues(id, at, setting, values, bg.rgb, peak.rgb));
   return issues;
 }
