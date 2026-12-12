@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CENSUSES, countArtOutsideLooks, countFontFaces, countRawRadius, countRawShadow, countSmallPortalInputs, judgeCensus, runCensus } from '../tools/census.ts';
@@ -124,6 +124,11 @@ describe('census baseline', () => {
     const r = judgeCensus(m(0), { x: 0 });
     expect(r.lines[0]).toContain('owner #9');
   });
+});
+
+test('every census is listed in the rules page table', () => {
+  const doc = readFileSync(join(ROOT, 'docs', 'UX-RULES.md'), 'utf8');
+  for (const c of CENSUSES) expect(doc).toContain(`| \`${c.name}\` |`);
 });
 
 test('the real repo is at or below baseline', () => {
