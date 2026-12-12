@@ -180,10 +180,10 @@ export function groundIssues(id: string, at: string, values: Values, groundCss: 
   if (!bg || bg.alpha !== 1) return [`${at}: the look "${id}" has a --bg the checker cannot read as an opaque colour.`];
   if (!peak || peak.alpha !== 1) return [`${at}: the look "${id}" has a --ground-peak the checker cannot read as an opaque colour.`];
   const issues: string[] = [];
-  const a = groundStops(groundCss.client, values, bg.rgb, false);
-  const b = groundStops(groundCss.own, values, bg.rgb, true);
-  const stops = [...a.stops, ...b.stops];
-  const unread = [...new Set([...a.unread, ...b.unread])];
+  const fromClient = groundStops(groundCss.client, values, bg.rgb, false);
+  const fromOwn = groundStops(groundCss.own, values, bg.rgb, true);
+  const stops = [...fromClient.stops, ...fromOwn.stops];
+  const unread = [...new Set([...fromClient.unread, ...fromOwn.unread])];
   for (const what of unread) issues.push(`${at}: the look "${id}" has a ground stop the checker cannot read (${what}).`);
   const brightest = stops.reduce<Stop | null>((best, s) => (best === null || luminance(s.color) > luminance(best.color) ? s : best), null);
   if (brightest && luminance(brightest.color) > luminance(peak.rgb) + 1e-4) {
