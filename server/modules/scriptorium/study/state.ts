@@ -1,4 +1,4 @@
-import type { DB } from '../../../db.ts';
+import { hasTable, type DB } from '../../../db.ts';
 
 /**
  * The switch marker of the Remembrall rebuilt to behave like Anki .
@@ -38,7 +38,5 @@ export function switchRecord(db: DB): SwitchRecord | null {
 }
 
 function hasSwitchTable(db: DB): boolean {
-  return (
-    db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'scriptorium_switch'").get() != null
-  );
+  return hasTable(db, 'scriptorium_switch');
 }

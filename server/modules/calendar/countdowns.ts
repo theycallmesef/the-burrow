@@ -27,7 +27,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { audit } from '../../audit.ts';
 import { getUser, keeperPerson } from '../../actor.ts';
-import type { DB, Migration } from '../../db.ts';
+import { hasTable, type DB, type Migration } from '../../db.ts';
 import { nameFor } from '../../lib/guests.ts';
 import { badRequest, HttpError, notFound } from '../../lib/http.ts';
 import { rid } from '../../lib/ids.ts';
@@ -136,10 +136,6 @@ export function cleanName(raw: unknown): string {
 // ── the family, and the names a title may call them ─────────────────────────
 
 type Member = NamedPerson & { name: string; birthday: string | null };
-
-function hasTable(db: DB, name: string): boolean {
-  return !!db.query<{ n: number }, [string]>("SELECT 1 AS n FROM sqlite_master WHERE type = 'table' AND name = ?").get(name);
-}
 
 /**
  * Everyone in the family, never a guest (ISC-107): the names a title may call

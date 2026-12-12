@@ -1,4 +1,4 @@
-import type { DB } from '../../db.ts';
+import { hasTable, type DB } from '../../db.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HttpError } from '../../lib/http.ts';
@@ -41,12 +41,12 @@ export type AnkiMark = 'off' | 'switching' | 'on';
 export const ANKI_REFUSAL = 'Your verses are in Anki now: open the Remembrall';
 /** Live lookup, also usable during old-schema restore rehearsals. Never cached. */
 export function ankiMark(db: DB, user: string): AnkiMark {
-  if (!db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='anki_switch'").get()) return 'off';
+  if (!hasTable(db, 'anki_switch')) return 'off';
   return db.query<{ state: AnkiMark }, [string]>('SELECT state FROM anki_switch WHERE user_id=?').get(user)?.state ?? 'off';
 }
 /** Trusted code supplies the SQL column; no request input enters this fragment. */
 export function oldSchedulerSql(db: DB, userColumn: string): string {
-  return db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='anki_switch'").get()
+  return hasTable(db, 'anki_switch')
     ? `NOT EXISTS (SELECT 1 FROM anki_switch sw WHERE sw.user_id = ${userColumn} AND sw.state <> 'off')` : '1';
 }
 export function usesOldScheduler(db: DB, user: string): boolean { return ankiMark(db, user) === 'off'; }

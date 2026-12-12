@@ -1,5 +1,6 @@
 import { Database } from 'bun:sqlite';
 import { inflateRawSync } from 'node:zlib';
+import { hasTable } from '../../../db.ts';
 
 /**
  * Reads an Anki deck file (`.apkg`) without a package and without running
@@ -422,10 +423,6 @@ function schemaPages(db: Uint8Array): number[] {
   };
   walk(1, 0);
   return out;
-}
-
-function hasTable(db: Database, name: string): boolean {
-  return db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name) != null;
 }
 
 function noteTypesNewer(db: Database): Map<string, ApkgNoteType> {

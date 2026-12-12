@@ -1,4 +1,4 @@
-import type { DB } from '../../db.ts';
+import { hasTable, type DB } from '../../db.ts';
 import { family, saveTask, todayKey, type Task } from './model.ts';
 import { pictureFor } from '../../../shared/tasks-pictures.ts';
 import { instantOf, shiftDay } from '../calendar/time.ts';
@@ -33,7 +33,7 @@ function habitIdFor(name: string, index: number): string {
 
 /** A new empty schema waits for the family bootstrap; an existing family seeds on migration. */
 export function seedTasks(db: DB): void {
-  if (db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tasks_meta'").get() === null)
+  if (!hasTable(db, 'tasks_meta'))
     return;
   if (db.query("SELECT 1 FROM tasks_meta WHERE key='seeded'").get())
     return;
@@ -45,7 +45,7 @@ export function seedTasks(db: DB): void {
     return;
 
   const demo = isDemoMode();
-  const hasPins = demo && db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tasks_pins'").get() !== null;
+  const hasPins = demo && hasTable(db, 'tasks_pins');
   const pinHashes = new Map<string, string>();
   if (hasPins) {
     for (const member of config.members) {
@@ -101,7 +101,7 @@ export function seedTasks(db: DB): void {
       db.query('INSERT OR IGNORE INTO tasks_pins(user_id,pin_hash) VALUES (?,?)').run(uid, hash);
     }
 
-    const hasKoin = demo && db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tasks_koin'").get() !== null;
+    const hasKoin = demo && hasTable(db, 'tasks_koin');
     const parentId = people.find((p) => p.role === 'admin')?.id ?? people[0]?.id;
     if (hasKoin && parentId && !anyKoin(db)) {
       const earningKids = kids.filter((k) => k.earnsKoin !== false);

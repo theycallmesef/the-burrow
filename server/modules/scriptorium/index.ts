@@ -14,7 +14,7 @@ import {
   normalizeImageModel,
   type Question,
 } from '../../ai.ts';
-import type { DB } from '../../db.ts';
+import { hasTable, type DB } from '../../db.ts';
 import type { BurrowModule, Ctx, ExportFile, RestorePeople, ViewCtx } from '../../module.ts';
 import { audit } from '../../audit.ts';
 import { badRequest, forbidden, HttpError, json, notFound } from '../../lib/http.ts';
@@ -2635,7 +2635,7 @@ export const scriptorium: BurrowModule = {
     // After the switch the wall reads the new card store only (P10b): no old count, no Anki call.
     if (studySwitched(ctx.db)) return { people: studyPanel(ctx.db, ctx.today), verse: verseOfTheWeek(ctx.db, ctx.today) };
     const verse = verseOfTheWeek(ctx.db, ctx.today);
-    const installed = ctx.db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='anki_switch'").get();
+    const installed = hasTable(ctx.db, 'anki_switch');
     if (!installed || !ctx.db.query("SELECT 1 FROM anki_switch WHERE state <> 'off' LIMIT 1").get()) return { people: familyProgress(ctx.db, ctx.today, null), verse };
     return panelProgress(ctx.db, ctx.today).then(people => ({ people, verse }));
   },

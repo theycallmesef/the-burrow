@@ -20,7 +20,7 @@
  */
 
 import { audit } from '../../../audit.ts';
-import type { DB } from '../../../db.ts';
+import { hasTable, type DB } from '../../../db.ts';
 import { HttpError, badRequest, json, matchPath, notFound } from '../../../lib/http.ts';
 import type { Ctx, PanelApiCtx, Route, ViewCtx } from '../../../module.ts';
 import { wallActor } from '../../tasks/pin.ts';
@@ -121,7 +121,7 @@ export const ROUTES: Route[] = [
   },
 ];
 
-const hasTasks = (db: DB) => db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tasks_wall_sessions'").get() !== null;
+const hasTasks = (db: DB) => hasTable(db, 'tasks_wall_sessions');
 
 /** The wall's two reads for the Add page, fenced like its writes: who may add, and what the wall added. */
 export const WALL_READ_ROUTES: readonly { method: string; path: string }[] = [

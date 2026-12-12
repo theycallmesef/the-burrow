@@ -1,4 +1,4 @@
-import type { DB } from '../../../db.ts';
+import { hasTable, type DB } from '../../../db.ts';
 import { usesOldScheduler } from '../anki-state.ts';
 import { buildPassagePlan } from '../../../../shared/guided-passage.ts';
 import { createPractice, definePassage, passageStage, type PassageProgress, type PracticeState, type Task } from './rules.ts';
@@ -6,7 +6,7 @@ import { loadGuided } from './store.ts';
 
 // saveNote also runs during rehearsals of schemas older than guided learning.
 function installed(db: DB): boolean {
-  return !!db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'guided_passages'").get();
+  return hasTable(db, 'guided_passages');
 }
 
 /** Capture before saveNote changes the legacy ladder that supplies sparse stages. */

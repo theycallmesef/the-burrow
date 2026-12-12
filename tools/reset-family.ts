@@ -1,7 +1,7 @@
 import { Database } from 'bun:sqlite';
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { defaultDbPath, openDb } from '../server/db.ts';
+import { defaultDbPath, hasTable, openDb } from '../server/db.ts';
 import { allMigrations } from '../server/modules/index.ts';
 import {
   initialCredentialsPath,
@@ -43,10 +43,6 @@ function queryScalar(db: Database, sql: string, ...params: any[]): number {
   } finally {
     stmt.finalize();
   }
-}
-
-function hasTable(db: Database, name: string): boolean {
-  return queryScalar(db, "SELECT 1 AS v FROM sqlite_master WHERE type='table' AND name = ?", name) === 1;
 }
 
 export function countActivityRows(db: Database): number {
