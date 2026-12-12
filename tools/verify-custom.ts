@@ -412,6 +412,15 @@ function extractKnownTables(rootDir = REPO_ROOT): Set<string> {
   return known;
 }
 
+/** GitHub-style heading anchors of a Markdown file. */
+function headingSlugs(md: string): Set<string> {
+  return new Set(
+    Array.from(md.matchAll(/^#{1,6}\s+(.+?)\s*$/gm), (m) =>
+      m[1]!.toLowerCase().replace(/[`*_]/g, '').replace(/[^\p{L}\p{N} -]/gu, '').replace(/ /g, '-'),
+    ),
+  );
+}
+
 /** Every relative link in the UX rules page must point at a file that exists. */
 export function verifyRulesDocLinks(rulesDocPath: string, rootDir = REPO_ROOT): VerifyIssue[] {
   if (!existsSync(rulesDocPath)) {
@@ -420,12 +429,18 @@ export function verifyRulesDocLinks(rulesDocPath: string, rootDir = REPO_ROOT): 
   const issues: VerifyIssue[] = [];
   const text = readFileSync(rulesDocPath, 'utf8');
   for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
-    const target = m[1]!.split('#')[0]!;
-    if (!target || /^[a-z]+:/i.test(target)) continue;
-    if (!existsSync(join(dirname(rulesDocPath), target))) {
+    const [target = '', anchor] = m[1]!.split('#');
+    if (/^[a-z]+:/i.test(target)) continue;
+    const file = target ? join(dirname(rulesDocPath), target) : rulesDocPath;
+    if (!existsSync(file)) {
       issues.push({
         check: 'agents',
         message: `UX rules page links to "${target}" which does not exist in the repository`,
+      });
+    } else if (anchor && file.endsWith('.md') && !headingSlugs(readFileSync(file, 'utf8')).has(anchor)) {
+      issues.push({
+        check: 'agents',
+        message: `UX rules page links to "${target}#${anchor}" but that file has no such heading`,
       });
     }
   }

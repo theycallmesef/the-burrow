@@ -109,10 +109,13 @@ describe('ISC-27, ISC-48, ISC-50 verify-custom customization & documentation val
     const tmp = mkdtempSync(join(tmpdir(), 'verify-rules-doc-'));
     try {
       const doc = join(tmp, 'UX-RULES.md');
-      writeFileSync(doc, 'See [gone](nowhere.md) and [web](https://example.com) and [here](#a).\n');
+      writeFileSync(doc, '# Top\nSee [gone](nowhere.md) and [web](https://example.com) and [here](#top).\n');
       const issues = verifyRulesDocLinks(doc, tmp);
       expect(issues.length).toBe(1);
       expect(issues[0]?.message).toContain('nowhere.md');
+      writeFileSync(join(tmp, 'T.md'), '# Top\n\n## Looks & Feel\n');
+      writeFileSync(doc, '[bad](T.md#no-such) [ok](T.md#looks--feel)\n');
+      expect(verifyRulesDocLinks(doc, tmp).length).toBe(1);
       expect(verifyRulesDocLinks(join(tmp, 'absent.md'), tmp).length).toBe(1);
     } finally {
       rmSync(tmp, { recursive: true, force: true });

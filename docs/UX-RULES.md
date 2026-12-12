@@ -26,7 +26,7 @@ Other rules live in one place and are linked, not copied:
 4. **Corners nest.** Inner radius = outer radius − border − padding, never less than half the outer radius.
 5. **Every control answers back.** Hover, focus ring, pressed, loading (same width, a second press ignored), then success, or a reason with a retry. A disabled control says why. A selected choice never relies on colour alone.
 6. **Phone inputs are at least 16 px**, so iOS does not zoom the page.
-7. **Stress-test every new screen**: long names, empty lists, 5-digit counts, 99+ badges. The fixture is the stress family (#30).
+7. **Stress-test every new screen**: long names, empty lists, 5-digit counts, 99+ badges. The fixture is the stress family ([#30](https://github.com/theycallmesef/the-burrow/issues/30)).
 8. **Portal touch targets are at least 44 px.** The wall keeps 64 px ([AGENTS.md §3](../AGENTS.md#3-the-19201080-no-scroll-wall-geometry-contract)).
 9. **Colour, type, shadow and radius come only from the look's settings.** Shadow style is the look's choice; Mandalorian Covert keeps its hard offset shadow.
 

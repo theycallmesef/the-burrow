@@ -95,9 +95,8 @@ Whenever a human asks for a new screen, a new wall card, or a visual layout rede
 
 ## 5. CSS & React Traps That Have Actually Bitten
 
-Read these carefully before writing a single line of CSS or React in `client/src/`. The screen-level rules are in `docs/UX-RULES.md`.
+Read these carefully before writing a single line of CSS or React in `client/src/`. Screen-level rules: `docs/UX-RULES.md`.
 
-Traps:
 
 1. **Two Ink Scales (`--ink*` vs `--on-*`)**:
    - `--ink`, `--ink-2`, and `--ink-muted` are dark ink tokens for text painted **on a cream/parchment card** (`background: var(--paper)` or `var(--card)`).
