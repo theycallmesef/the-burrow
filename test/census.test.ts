@@ -66,6 +66,11 @@ describe('census baseline', () => {
     const { root, baselinePath } = fixture('a{color:red}');
     expect(runCensus(root, baselinePath).failures[0]).toContain('font-faces');
   });
+  test('a baseline that is not JSON fails', () => {
+    const { root, baselinePath } = fixture('a{color:red}');
+    writeFileSync(baselinePath, '{ nope');
+    expect(runCensus(root, baselinePath).failures[0]).toContain('not valid JSON');
+  });
   test('unknown census name fails', () => {
     expect(judgeCensus({ x: 0 }, owners, { x: 0, ghost: 0 }).failures[0]).toContain('unknown census "ghost"');
   });

@@ -48,8 +48,8 @@ export function countFontFaces(css: string, filename = 'x.css'): number {
           if (!isKeywordList(d.value)) count++;
         } else if (d.property === 'font') {
           if (!isKeywordList(d.value.family)) count++;
-        } else if (d.property === 'unparsed' || d.property === 'custom') {
-          const id = d.property === 'unparsed' ? d.value.propertyId.property : d.value.name;
+        } else if (d.property === 'unparsed') {
+          const id = d.value.propertyId.property;
           if (id !== 'font-family' && id !== 'font') return;
           const tokens = d.value.value;
           // In a `font` shorthand holding a var(), idents like `italic` are not faces: trust the look setting.
