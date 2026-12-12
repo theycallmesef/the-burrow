@@ -86,24 +86,24 @@ The brief period after a person enters their PIN when the kitchen wall can act a
 ### Looks
 
 **Look**:
-One folder that changes how The Burrow appears and reads: colours, fonts, names, art. Picked with `BURROW_THEME`.
-_Avoid_: theme, template
+One complete appearance for the house: its colours, type, art and words. A household runs one look at a time; the default look is The Burrow's own.
+_Avoid_: theme, skin (for the whole), pack (for the idea; a pack is its folder)
 
 **Skin**:
-A look's words: the names it gives the modules, roles and Burrow Koin.
-_Avoid_: labels, copy deck
+A look's words: every user-facing name for a module, role, action or currency. A look without its own word for something uses the default look's word.
+_Avoid_: vocabulary, strings, labels
 
 **Ground**:
-The page behind everything, with its pattern. Small text is never painted straight onto it.
-_Avoid_: background, backdrop
+The page behind everything else, painted by the look, which may carry a pattern. Text on the ground uses the look's light-on-ground colours.
+_Avoid_: background, backdrop, wallpaper
 
 **Surface**:
-A panel painted on the ground with its own fill; one full frame (border, radius, shadow). Surfaces do not nest.
-_Avoid_: card (that is a study card), box
+Anything that paints its own background over the ground, such as a panel, sheet or dialog. Text on a surface uses the look's ink colours. A surface never sits inside another surface; a tinted band or a divided row inside one is part of it, not a second surface.
+_Avoid_: card (a card is a Remembrall study card), box, tile
 
 **Scrim**:
-A translucent wash behind text, part of the ground, so text reads over the pattern. Not a surface.
-_Avoid_: overlay, backing
+A borderless band of near-solid ground colour laid behind text so the ground's pattern does not show through it. A scrim is part of the ground, not a surface.
+_Avoid_: overlay, backdrop
 
 ### The durable record
 
