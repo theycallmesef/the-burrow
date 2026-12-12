@@ -2293,6 +2293,8 @@ export type AdminPersonDraft = {
   sort?: number;
   pronoun?: 'her' | 'him';
   called?: string | null;
+  /** A cosmetic title under the name (display-only). */
+  title?: string | null;
 };
 
 export type AdminSession = {

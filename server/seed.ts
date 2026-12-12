@@ -13,6 +13,7 @@ import { did, now, slugify } from './lib/ids.ts';
 import { activeLook, type LookPack } from './looks.ts';
 import { brandingOf, DEFAULT_SKIN, resolveSkin, type HouseBranding, type Skin } from '../shared/skin.ts';
 import { setSecret } from './auth.ts';
+import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 import { seedTasks } from './modules/tasks/seed.ts';
 
 function repoRoot(): string {
@@ -99,6 +100,9 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
     dailyTitle: configWord(raw.dailyTitle) || DEFAULT_SKIN.dailyTitle,
     coinName: configWord(raw.coinName) || DEFAULT_SKIN.coinName,
     members: (raw.members ?? []).map((m, idx) => {
+      // A roster with a malformed badge glyph or a bad title is refused, not half-seeded (verify-custom says the same).
+      const bad = (typeof m.glyph === 'string' ? glyphProblem(m.glyph.trim()) : null) ?? (m.title === undefined ? null : titleProblem(m.title));
+      if (bad) throw new Error(`family config: ${String(m.name ?? `member ${idx + 1}`)}: ${bad}`);
       const pronoun = normalizePronoun(m.pronoun);
       return {
         name: String(m.name ?? ''),
@@ -229,12 +233,14 @@ export function seedUsers(db: DB): void {
     ).changes;
     // Only on the bootstrap insert, so a Keeper's later edit is never undone.
     const pronoun = normalizePronoun(u.pronoun);
-    if (created && hasTitle && u.title) {
-      db.query('UPDATE users SET title = ? WHERE id = ?').run(u.title, userId(u.name));
-    }
-    if (created && words && (pronoun || u.called)) {
-      db.query('UPDATE users SET pronoun = ?, called = ? WHERE id = ?')
-        .run(pronoun ?? 'her', u.called ?? null, userId(u.name));
+    if (created && words && (pronoun || u.called || u.title)) {
+      if (hasTitle) {
+        db.query('UPDATE users SET pronoun = ?, called = ?, title = ? WHERE id = ?')
+          .run(pronoun ?? 'her', u.called ?? null, u.title ?? null, userId(u.name));
+      } else {
+        db.query('UPDATE users SET pronoun = ?, called = ? WHERE id = ?')
+          .run(pronoun ?? 'her', u.called ?? null, userId(u.name));
+      }
     }
   }
   seedTasks(db);

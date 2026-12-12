@@ -96,7 +96,7 @@ export function PersonGlyph({ glyph, className }: { glyph: string; className?: s
   const label = badgeLabel(parsed.id);
   if (label === null) {
     return (
-      <svg className={`${className ?? ''} person-badge person-badge-default`.trim()} viewBox="0 0 24 24" role="img" aria-label="Badge" data-badge-default="">
+      <svg className={`${className ?? ''} person-badge person-badge-default`.trim()} viewBox="0 0 24 24" role="img" aria-label={word('avatarBadge')} data-badge-default="">
         <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <circle cx="12" cy="9.5" r="3.4" fill="currentColor" />
         <path d="M5.5 19c1.2-3.6 3.8-5.2 6.5-5.2s5.3 1.6 6.5 5.2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />

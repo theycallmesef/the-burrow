@@ -298,7 +298,7 @@ function readLook(root: string, id: string): LookPack | null {
   }
   const badges: Record<string, string> = {};
   for (const [badge, label] of Object.entries(badgeLabels(root) ?? {})) {
-    if (isBadgeId(badge) && isWord(label) && existsSync(join(root, 'art', 'look', 'badges', `${badge}.svg`))) badges[badge] = label.trim();
+    if (isBadgeId(badge) && isWord(label) && existsSync(join(root, 'art', BADGE_DIR, `${badge}.svg`))) badges[badge] = label.trim();
   }
   // Only art types are served from a pack, whatever verify-custom says: a stray index.html or script
   // would otherwise shadow the app's own.

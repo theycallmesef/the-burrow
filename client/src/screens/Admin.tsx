@@ -27,6 +27,7 @@ import {
 import { afterSave, edited, editedField, readSince, saveLanded, shown, shownFields, type Edit, type FieldEdits } from '../draft.ts';
 import { kept } from '../kept.ts';
 import { Masthead, PersonGlyph, plural } from '../ui.tsx';
+import { TITLE_MAX } from '../../../shared/glyph.ts';
 import { Icon } from '../icons.tsx';
 import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { GuidedSettings } from '../GuidedSettings.tsx';
@@ -45,6 +46,7 @@ type PersonForm = {
   sort: string;
   pronoun: 'her' | 'him';
   called: string;
+  title: string;
   secret: string;
 };
 type SecretFlow = {
@@ -1124,6 +1126,14 @@ export function PersonFields({
               onChange={(event) => onChange('called', event.currentTarget.value)}
             />
           </Field>
+          <Field label="Title under their name">
+            <input
+              value={value.title}
+              maxLength={TITLE_MAX}
+              placeholder="Commander"
+              onChange={(event) => onChange('title', event.currentTarget.value)}
+            />
+          </Field>
           <Field label="A few words" wide>
             <textarea value={value.blurb} rows={3} onChange={(event) => onChange('blurb', event.currentTarget.value)} />
           </Field>
@@ -2154,6 +2164,7 @@ export function formFrom(person: AdminPerson): PersonForm {
     sort: String(person.sort),
     pronoun: person.pronoun ?? 'her',
     called: person.called ?? '',
+    title: person.title ?? '',
     secret: '',
   };
 }
@@ -2169,6 +2180,7 @@ function blankPerson(sort: number): PersonForm {
     sort: String(sort),
     pronoun: 'her',
     called: '',
+    title: '',
     secret: '',
   };
 }
@@ -2184,6 +2196,7 @@ function blankGuest(sort: number): PersonForm {
     sort: String(sort),
     pronoun: 'her',
     called: '',
+    title: '',
     secret: '',
   };
 }
@@ -2199,6 +2212,7 @@ export function personDraft(form: PersonForm): AdminPersonDraft {
     sort: Number(form.sort),
     pronoun: form.pronoun,
     called: form.called.trim() || null,
+    title: form.title.trim() || null,
   };
 }
 

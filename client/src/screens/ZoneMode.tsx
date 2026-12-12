@@ -15,6 +15,7 @@ import { TaskPictureMark } from './TaskMarks.tsx';
 import { tapPoint, type TapPoint } from '../tick.ts';
 import { footprint, recordFootprint, forgetFootprint } from '../kept.ts';
 import '../zone.css';
+import { PersonGlyph } from '../ui.tsx';
 
 /**
  * ZONE MODE on the home page (Phase 48, C26 and C28; mockups
@@ -181,7 +182,7 @@ export function ZoneLockBlock({ lock, canUnlock = false, busy = false, asking = 
       {lock.open.length ? (
         <ul className="zm-lock-open" aria-label="Zones still open">
           {lock.open.map(girl => (
-            <li key={girl.user_id}><span className="g" aria-hidden="true">{girl.glyph}</span><span className="t"><b>{girl.name}</b> still has {zoneLockZones(girl.zones)}</span>
+            <li key={girl.user_id}><PersonGlyph className="g" glyph={girl.glyph} /><span className="t"><b>{girl.name}</b> still has {zoneLockZones(girl.zones)}</span>
               {onDone && doneIds.includes(girl.user_id) ? <ZoneDoneButton name={girl.name} busy={busy} onDone={() => onDone(girl)} /> : null}</li>
           ))}
         </ul>
@@ -224,7 +225,7 @@ export function ZoneRollCall({ last }: { last: ZoneLast }) {
       <ul className="zm-roll">
         {last.girls.map(girl => (
           <li key={girl.name} className={girl.finished_at ? 'done' : 'not'}>
-            <span className="g" aria-hidden="true">{girl.glyph}</span>
+            <PersonGlyph className="g" glyph={girl.glyph} />
             <span className="nt"><span className="n">{girl.name}</span><span className="t">{girl.finished_at ? `done ${zoneTime(girl.finished_at, false)}` : 'not finished'}</span></span>
             {girl.finished_at ? <Seal /> : <span className="ring" aria-hidden="true" />}
           </li>
@@ -326,7 +327,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
           const open = girl.open.length;
           return (
             <li key={girl.user_id} className={`zm-face${girl.finished_at ? ' is-done' : ''}`}>
-              <span className="zm-av" aria-hidden="true">{girl.glyph}{girl.finished_at ? <Seal /> : null}</span>
+              <span className="zm-av"><PersonGlyph glyph={girl.glyph} />{girl.finished_at ? <Seal /> : null}</span>
               <span className="zm-face-name">{girl.name}</span>
               <span className="zm-face-state">{girl.finished_at ? '✓ done' : `${open} left`}</span>
               {doneIds.includes(girl.user_id) ? <ZoneDoneButton name={girl.name} busy={busy} onDone={() => void run({ done: girl })} /> : null}
@@ -466,7 +467,7 @@ export function ZoneGirlView({ me, session, serverNow, today, problem = '', savi
             const leftCount = me_ && today ? open.length : girl.open.length;
             return (
               <li key={girl.user_id} className={`zg-face${done ? ' done' : ''}${me_ ? ' me' : ''}`}>
-                <span className="zg-av" aria-hidden="true">{girl.glyph}{done ? <Seal /> : null}</span>
+                <span className="zg-av"><PersonGlyph glyph={girl.glyph} />{done ? <Seal /> : null}</span>
                 <span className="zg-fn">{me_ ? 'You' : girl.name}</span>
                 <span className="zg-fs">{done ? '✓ done' : `${leftCount} left`}</span>
               </li>

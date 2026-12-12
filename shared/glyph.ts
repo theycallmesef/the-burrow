@@ -14,10 +14,6 @@ export function isBadgeId(value: unknown): value is string {
   return typeof value === 'string' && BADGE_ID.test(value);
 }
 
-export function badgeGlyph(id: string): string {
-  return BADGE_PREFIX + id;
-}
-
 export function parseGlyph(glyph: string): ParsedGlyph {
   if (glyph.startsWith(BADGE_PREFIX)) {
     const id = glyph.slice(BADGE_PREFIX.length);

@@ -74,6 +74,7 @@
 .twl-her[data-all-done] .twl-notch { display: none; }
 .twl-bigring > .tasks-person-mark { position: relative; }
 .twl-count { margin: 14px 0 0; font-size: 40px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.twl-her .wall-person-title { margin-top: 8px; }
 .twl-count small { font-size: 26px; font-weight: 400; color: var(--ink-2); }
 .twl-her[data-all-done] .twl-count { font-size: 48px; color: var(--gold-ink); }
 .twl-purse { display: flex; align-items: center; gap: 18px; margin-top: 12px; }
@@ -241,4 +242,3 @@
   .twl-flight { display: none; }
   .twl-earnword, .twl-crown, .twl-hooray, .twl-hooray-stars > i { animation: none; }
 }
-.twl-her .wall-person-title { margin-top: 8px; }
