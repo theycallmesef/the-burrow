@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CENSUSES, countArtOutsideLooks, countFontFaces, countRawRadius, countRawShadow, countSmallPortalInputs, judgeCensus, runCensus } from '../tools/census.ts';
 
-const ZEROS = { 'font-faces': 0, 'raw-radius': 0, 'raw-shadow': 0, 'art-outside-looks': 0, 'small-portal-inputs': 0 };
+const ZEROS = Object.fromEntries(CENSUSES.map((c) => [c.name, 0]));
 const ROOT = join(import.meta.dir, '..');
 const dirs: string[] = [];
 afterEach(() => {

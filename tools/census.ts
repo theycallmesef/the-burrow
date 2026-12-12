@@ -119,7 +119,7 @@ export function countRawShadow(css: string, filename = 'x.css'): number {
 /** One count per `url(` that names a file: not a data URI, not a `#fragment` reference. */
 export function countArtOutsideLooks(css: string, filename = 'x.css'): number {
   let count = 0;
-  const seen = (url: string) => {
+  const countFileUrl = (url: string) => {
     if (!url.startsWith('data:') && !url.startsWith('#')) count++;
   };
   transform({
@@ -128,7 +128,7 @@ export function countArtOutsideLooks(css: string, filename = 'x.css'): number {
     errorRecovery: true,
     visitor: {
       Url(u) {
-        seen(u.url);
+        countFileUrl(u.url);
       },
     },
   });
@@ -157,7 +157,7 @@ function pxOf(len: unknown): number | null {
 
 /** One count per font-size (or `font` size) under 16 px declared on a portal input, select or textarea selector. */
 export function countSmallPortalInputs(css: string, filename = 'x.css'): number {
-  if (/[\\/]wall[\\/]/.test(filename)) return 0;
+  if (/client[\\/]src[\\/]wall[\\/]/.test(filename)) return 0;
   let count = 0;
   transform({
     filename,
@@ -181,19 +181,19 @@ export function countSmallPortalInputs(css: string, filename = 'x.css'): number 
   return count;
 }
 
-const sumCss = (count: (css: string, file: string) => number) => (clientDir: string) =>
+const perCssFile = (count: (css: string, file: string) => number) => (clientDir: string) =>
   cssFiles(clientDir).reduce((n, f) => n + count(readFileSync(f, 'utf8'), f), 0);
 
 export const CENSUSES: readonly Census[] = [
   {
     name: 'font-faces',
     owner: '#20',
-    measure: sumCss(countFontFaces),
+    measure: perCssFile(countFontFaces),
   },
-  { name: 'raw-radius', owner: 'fixed when a file is touched', measure: sumCss(countRawRadius) },
-  { name: 'raw-shadow', owner: 'fixed when a file is touched', measure: sumCss(countRawShadow) },
-  { name: 'art-outside-looks', owner: '#28', measure: sumCss(countArtOutsideLooks) },
-  { name: 'small-portal-inputs', owner: '#22', measure: sumCss(countSmallPortalInputs) },
+  { name: 'raw-radius', owner: 'none (fixed when a file is touched)', measure: perCssFile(countRawRadius) },
+  { name: 'raw-shadow', owner: 'none (fixed when a file is touched)', measure: perCssFile(countRawShadow) },
+  { name: 'art-outside-looks', owner: '#28', measure: perCssFile(countArtOutsideLooks) },
+  { name: 'small-portal-inputs', owner: '#22', measure: perCssFile(countSmallPortalInputs) },
 ];
 
 export type Baseline = Record<string, number>;
