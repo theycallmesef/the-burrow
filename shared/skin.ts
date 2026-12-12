@@ -193,7 +193,7 @@ export const GUARDED_WORDS = [
 ] as const;
 
 /**
- * Burrow- and owl-specific phrases written straight into client code: copy a
+ * Phrases (Burrow- and owl-specific copy) written straight into client code: a
  * look cannot reword (the look-phrases census, owner #24, counts them). Same
  * whole-word, case-sensitive match as GUARDED_WORDS, so each case is listed.
  * Seeded with the Comms first-visit lines.

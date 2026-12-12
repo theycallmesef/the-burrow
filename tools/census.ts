@@ -20,15 +20,18 @@ export interface Census {
   readonly measure: (clientDir: string) => number;
 }
 
-function cssFiles(dir: string, out: string[] = []): string[] {
+function filesWhere(dir: string, match: (name: string) => boolean, out: string[] = []): string[] {
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
-    if (entry.isDirectory()) cssFiles(full, out);
-    else if (entry.isFile() && entry.name.endsWith('.css')) out.push(full);
+    if (entry.isDirectory()) filesWhere(full, match, out);
+    else if (entry.isFile() && match(entry.name)) out.push(full);
   }
   return out;
 }
+
+const cssFiles = (dir: string) => filesWhere(dir, (n) => n.endsWith('.css'));
+const sourceFiles = (dir: string) => filesWhere(dir, (n) => /\.tsx?$/.test(n) && !n.endsWith('.d.ts'));
 
 /** Parse `css` with lightningcss (errors recovered) and walk it with `visitor`. */
 function parse(css: string, filename: string, visitor: Visitor<{}>): void {
@@ -174,16 +177,6 @@ export function countSmallPortalInputs(css: string, filename = 'x.css'): number 
     },
   });
   return count;
-}
-
-function sourceFiles(dir: string, out: string[] = []): string[] {
-  if (!existsSync(dir)) return out;
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) sourceFiles(full, out);
-    else if (entry.isFile() && /\.tsx?$/.test(entry.name) && !entry.name.endsWith('.d.ts')) out.push(full);
-  }
-  return out;
 }
 
 /** One count per look phrase written in a string, template piece or JSX text (joined across elements); skin keys and comments do not count. */
