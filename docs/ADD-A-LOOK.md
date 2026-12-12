@@ -39,12 +39,13 @@ Copy the `base` block in `design/tokens.css` into `design/looks/oakhouse/tokens.
 - Declare **every** setting in the list below; `verify-custom` names each one you missed. (A pack without a `tokens.css` paints `base`, so you can ship words and art alone.)
 - The block's closing `}` starts its own line.
 - Text on a cream card uses the `--ink*` scale; text straight on the ground uses `--on-*` (see AGENTS.md §5). Every pair must pass the contrast sweeps the existing themes pass: `bun test` runs them over your block automatically.
+- Declare `--ground-peak`: the brightest colour your ground pattern paints (a star, a lattice dot). `verify-custom` proves it is no darker than any stop in your ground CSS, and tests every `--on-*` colour against both `--bg` and the peak at 4.5:1 (docs/UX-RULES.md, Ground peak).
 - Colours only as values in this file. Fonts you ship go in `art/look/` (below); no font CDN.
 
 <!-- look-settings:start -->
 The required settings, by kind (`shared/look-settings.ts` is the source; `verify-custom` fails if this list drifts from it):
 
-- **ground**: `--bg`, `--bg-2`, `--backdrop`, `--glow`, `--glow-2`
+- **ground**: `--bg`, `--bg-2`, `--ground-peak`, `--backdrop`, `--glow`, `--glow-2`
 - **ground (text on the ground)**: `--on-bg`, `--on-bg-2`, `--on-bg-3`, `--on-accent`, `--on-ok`
 - **surface**: `--surface`, `--surface-2`, `--surface-3`, `--line`, `--line-soft`, `--disabled-bg`, `--disabled-line`
 - **ink**: `--ink`, `--ink-2`, `--ink-3`, `--disabled-ink`

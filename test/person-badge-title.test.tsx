@@ -68,13 +68,13 @@ describe('verify-custom checks a pack\'s badges', () => {
     const dir = scratch('burrow-badge-looks-');
     const pub = scratch('burrow-badge-public-');
     const tokens = join(pub, 'tokens.css');
-    writeFileSync(tokens, `:root[data-theme="base"] {\n${LOOK_SETTING_NAMES.map((name) => `  ${name}: #000;`).join('\n')}\n}\n`);
+    writeFileSync(tokens, `:root[data-theme="base"] {\n${LOOK_SETTING_NAMES.map((name) => `  ${name}: ${name === '--bg' ? '#101010' : name === '--ground-peak' ? '#303030' : name.startsWith('--on-') ? '#fff' : '#000'};`).join('\n')}\n}\n`);
     for (const [path, text] of Object.entries({ 'base/look.json': '{"title":"B"}', 'p/look.json': '{"title":"P"}', ...files })) {
       const file = join(dir, path);
       mkdirSync(join(file, '..'), { recursive: true });
       writeFileSync(file, text);
     }
-    return lookIssues(dir, { publicDir: pub, tokensPath: tokens });
+    return lookIssues(dir, { publicDir: pub, tokensPath: tokens, clientCssDir: join(dir, 'no-client-css') });
   }
   const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>';
   test('a sound badge passes', () => {

@@ -3,6 +3,7 @@
  * The look loader (server/looks.ts) checks every look's token block against it,
  * and docs/ADD-A-LOOK.md must list exactly these names (verify-custom checks).
  *
+ * `--ground-peak` is the brightest colour the ground's pattern paints (server/look-ground.ts proves it).
  * `onGround` marks a setting meant for text painted straight on the ground
  * (the `--on-*` scale); every other colour is for a card (AGENTS.md §5).
  *
@@ -18,12 +19,14 @@ export type LookSetting = {
   readonly kind: LookSettingKind;
   /** True when the setting is meant for text on the ground. */
   readonly onGround: boolean;
+  /** True when the setting may only paint large text (3:1 is enough; otherwise text needs 4.5:1). */
+  readonly largeTextOnly?: boolean;
 };
 
 const s = (kind: LookSettingKind, onGround: boolean, ...names: string[]): LookSetting[] => names.map((name) => ({ name, kind, onGround }));
 
 export const LOOK_SETTINGS: readonly LookSetting[] = [
-  ...s('ground', false, '--bg', '--bg-2', '--backdrop', '--glow', '--glow-2'),
+  ...s('ground', false, '--bg', '--bg-2', '--ground-peak', '--backdrop', '--glow', '--glow-2'),
   ...s('ground', true, '--on-bg', '--on-bg-2', '--on-bg-3', '--on-accent', '--on-ok'),
   ...s('surface', false, '--surface', '--surface-2', '--surface-3', '--line', '--line-soft', '--disabled-bg', '--disabled-line'),
   ...s('ink', false, '--ink', '--ink-2', '--ink-3', '--disabled-ink'),

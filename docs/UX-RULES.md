@@ -34,7 +34,14 @@ Basis: Laws of UX, Figure-Ground (2, 3), Common Region (3), Fitts (8), Doherty (
 
 ## Ground peak
 
-*Coming (ticket 3).* Each look will declare the brightest colour its ground pattern paints, and text colours meant for the ground will be checked against it.
+Text on the ground can land on the ground's pattern (stars, a lattice, flecks), so the flat `--bg` is not the worst case.
+
+- Each look declares `--ground-peak`: the brightest colour its ground pattern paints, written as an opaque colour in its token block.
+- The loader proves the declaration against the look's ground CSS (read with lightningcss). Every colour stop of every ground rule, laid over `--bg`, may be no brighter than the peak. A ground rule is a rule with a gradient `background-image` on `background-color: var(--bg)`, plus the portal's `.weave`. Rules the look's tokens.css writes count, and so do the client's own unthemed ones. A stop the checker cannot read is reported, never skipped. A pattern painted over any other background colour (say `--bg-2`) is not a ground rule to the checker, so keep patterns on `--bg`.
+- Every on-ground text colour (the `--on-*` settings) must reach **4.5:1** against both `--bg` and `--ground-peak`. A setting marked `largeTextOnly` in `shared/look-settings.ts` needs **3:1**.
+- `bun run verify-custom` reports each failure by name. Failures the repo's looks have today are listed in `KNOWN_GROUND_ISSUES` (`tools/verify-custom.ts`) against #21 and #22; the list only shrinks, and a listed failure that stops happening must be removed.
+
+Basis: Figure-Ground (2), Contrast / WCAG 1.4.3.
 
 ## Census
 
