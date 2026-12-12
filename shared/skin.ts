@@ -192,6 +192,19 @@ export const GUARDED_WORDS = [
   'owls',
 ] as const;
 
+/**
+ * Phrases (Burrow- and owl-specific copy) written straight into client code: a
+ * look cannot reword (the look-phrases census, owner #24, counts them). Same
+ * whole-word match as GUARDED_WORDS, but case-insensitive: list each phrase once, lowercase.
+ * Seeded with the Comms first-visit lines.
+ */
+export const LOOK_PHRASES = [
+  'her name',
+  'she will carry',
+  "she's mine",
+  'visit her',
+] as const;
+
 /** The navigation label key for each module id (and the shell's own doors). */
 export const NAV_KEYS: Record<string, SkinKey> = {
   '/': 'navHome',
