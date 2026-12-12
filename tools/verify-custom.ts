@@ -41,7 +41,7 @@ import { normalizeFamilyRole } from '../server/seed.ts';
 import ts from 'typescript';
 import { GUARDED_WORDS, missingSkinKeys, SKINS } from '../shared/skin.ts';
 import * as skinLookups from '../client/src/skin.ts';
-import { lookIssues, LOOKS_DIR } from '../server/looks.ts';
+import { guideSettingIssues, lookIssues, LOOKS_DIR } from '../server/looks.ts';
 import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 
 const REPO_ROOT = resolve(import.meta.dir, '..');
@@ -574,7 +574,8 @@ export function verifySkins(skins: Record<string, Partial<Record<string, unknown
  * a complete token block of its own id, and art that replaces a real file (or is its own).
  */
 export function verifyLooks(dir: string = LOOKS_DIR): VerifyIssue[] {
-  return lookIssues(dir).map((message) => ({ check: 'looks' as const, message }));
+  const guide = guideSettingIssues(readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8'));
+  return [...lookIssues(dir), ...guide].map((message) => ({ check: 'looks' as const, message }));
 }
 
 type GuardPattern = readonly [name: string, pattern: RegExp];

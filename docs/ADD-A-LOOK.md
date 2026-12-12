@@ -36,10 +36,24 @@ Keep scripture neutral: name the Remembrall plainly (`starwars` says "Memory ver
 
 Copy the `base` block in `design/tokens.css` into `design/looks/oakhouse/tokens.css`, change the selector to `:root[data-theme="oakhouse"]`, and change the values. Rules:
 
-- Declare **every** token the base block declares; `verify-custom` lists the ones you missed. (A pack without a `tokens.css` paints `base`, so you can ship words and art alone.)
+- Declare **every** setting in the list below; `verify-custom` names each one you missed. (A pack without a `tokens.css` paints `base`, so you can ship words and art alone.)
 - The block's closing `}` starts its own line.
 - Text on a cream card uses the `--ink*` scale; text straight on the ground uses `--on-*` (see AGENTS.md §5). Every pair must pass the contrast sweeps the existing themes pass: `bun test` runs them over your block automatically.
 - Colours only as values in this file. Fonts you ship go in `art/look/` (below); no font CDN.
+
+<!-- look-settings:start -->
+The required settings, by kind (`shared/look-settings.ts` is the source; `verify-custom` fails if this list drifts from it):
+
+- **ground**: `--bg`, `--bg-2`, `--backdrop`, `--glow`, `--glow-2`
+- **ground (text on the ground)**: `--on-bg`, `--on-bg-2`, `--on-bg-3`, `--on-accent`, `--on-ok`
+- **surface**: `--surface`, `--surface-2`, `--surface-3`, `--line`, `--line-soft`, `--disabled-bg`, `--disabled-line`
+- **ink**: `--ink`, `--ink-2`, `--ink-3`, `--disabled-ink`
+- **accent**: `--accent`, `--accent-ink`, `--accent-2`, `--gold`, `--gold-ink`
+- **calendar**: `--cal-family`, `--cal-work`, `--cal-today`
+- **calendar (text on the ground)**: `--on-cal-family`, `--on-cal-work`, `--on-cal-today`
+- **shadow**: `--shadow`, `--shadow-sm`
+- **map**: `--candle`, `--candle-halo`, `--wash`, `--parch-stain`
+<!-- look-settings:end -->
 
 ### `art/`: the artwork
 
@@ -60,7 +74,7 @@ The id is lower-case letters, digits and `-`. The label is the badge's accessibl
 Read the [UX rules](UX-RULES.md) first: every look must respect them.
 
 ```bash
-bun run verify-custom   # manifest, skin keys, token parity, art paths, for every pack
+bun run verify-custom   # manifest, skin keys, required settings, art paths, for every pack
 bun test                # contrast sweeps over your colours
 bun run build && BURROW_THEME=oakhouse bun start
 ```
