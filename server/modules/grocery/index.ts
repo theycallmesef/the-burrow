@@ -20,6 +20,7 @@ import type {
   ViewCtx,
 } from '../../module.ts';
 import { DINNER_FILE, dinnerRoutes, exportDinners, insertDinners, panelDinner, readDinners } from './dinner.ts';
+import { wallSettings as groceryWallSettings } from './wall-settings.ts';
 
 const PANEL_ACTOR = {
   kind: 'agent',
@@ -404,6 +405,7 @@ function restoreGrocery(db: DB, files: readonly ExportFile[], people: RestorePeo
 }
 
 export const grocery: BurrowModule = {
+  wallSettings: groceryWallSettings,
   id: 'grocery',
   title: 'Groceries',
   nav: { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },

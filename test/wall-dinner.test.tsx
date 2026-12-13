@@ -336,9 +336,9 @@ describe('ISC-91: the parents\' Dinner page on a signed-in phone', () => {
 
   test('set: the page is a parent\'s, at /wall-settings/dinner, and listed on the hub', () => {
     expect(WALL_SETTINGS_SECTIONS.find(({ id }) => id === 'dinner')?.ready).toBe(true);
-    expect(wallSettingsPage('/wall-settings/dinner', 'admin')).toBe('dinner');
-    expect(wallSettingsPage('/wall-settings', 'admin')).toBe('hub');
-    for (const role of ['member', 'guest'] as const) expect(wallSettingsPage('/wall-settings/dinner', role)).toBeNull();
+    expect(wallSettingsPage('/wall-settings/dinner', ['dinner'])).toBe('dinner');
+    expect(wallSettingsPage('/wall-settings', ['dinner'])).toBe('hub');
+    expect(wallSettingsPage('/wall-settings/dinner', [])).toBeNull();
     // Two numbers the page keeps beside their homes, held to them.
     expect(DINNER_HUB).toBe(WALL_SETTINGS_PATH);
     expect(DISH_LETTERS).toBe(DISH_MAX);

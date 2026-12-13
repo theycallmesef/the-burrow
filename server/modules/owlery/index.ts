@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { guestVisible, maskGuest, nameFor } from '../../lib/guests.ts';
 import { join } from 'node:path';
+import { wallSettings as owleryWallSettings } from './wall-settings.ts';
 import { audit } from '../../audit.ts';
 import { agentPerson } from '../../actor.ts';
 import type { Actor } from '../../auth.ts';
@@ -1196,6 +1197,7 @@ function publicPanel(ctx: ViewCtx) {
 }
 
 export const owlery: BurrowModule = {
+  wallSettings: owleryWallSettings,
   id: 'owlery',
   title: 'The Owlery',
   nav: { label: 'The Owlery', glyph: '✉', href: '/owlery', order: 40 },

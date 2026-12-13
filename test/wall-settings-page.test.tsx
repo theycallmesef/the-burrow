@@ -1,0 +1,132 @@
+import { describe, expect, test } from 'bun:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { capAsks, fillWords, clock12, type WallSettingView } from '../shared/wall-settings.ts';
+import { DEFAULT_SKIN } from '../shared/skin.ts';
+import { setSkin } from '../client/src/skin.ts';
+import { groupsOf, rowOf, WallSettingsHub } from '../client/src/screens/wall-settings/WallSettings.tsx';
+import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
+
+// Seam 2 (#49): the hub as a viewer gets it: rows per viewer, grouping by block, the extended address rules.
+const view = (id: string, over: Partial<WallSettingView> = {}): WallSettingView => ({
+  id, label: 'wallLabelFaces', icon: 'face', block: 'today', status: { key: 'wallStatusFacesNone', values: {}, tone: 'normal' }, ...over,
+});
+const COIN = view('coin', { label: 'coinName', icon: 'coin', block: 'tasks', place: 'koin', status: { key: 'wallStatusAsks', values: { n: 3 }, tone: 'normal' } });
+const FACES = view('faces', { status: { key: 'wallStatusFaces', values: { n: 4, m: 5 }, tone: 'normal' } });
+const COUNTDOWNS = view('countdowns', { label: 'wallLabelCountdowns', icon: 'clock', block: 'tasks', place: 'countdown', status: { key: 'wallStatusCountdowns', values: { n: 2, name: 'Beach trip', days: 12 }, tone: 'normal' } });
+const DINNER = view('dinner', { label: 'wallLabelDinner', icon: 'fork', status: { key: 'wallStatusDinner', values: { dish: 'Shepherd’s pie' }, tone: 'normal' } });
+const EVENTS = view('calendar', { label: 'wallLabelEvents', icon: 'calplus', status: { key: 'wallStatusEventsCheck', values: {}, tone: 'warning' } });
+const NOTE = view('note', { label: 'wallLabelNote', icon: 'note', block: 'photo', place: 'note', status: { key: 'wallStatusNoteBlank', values: {}, tone: 'normal' } });
+const NIGHT = view('night', { label: 'wallLabelNight', icon: 'moon', block: 'wall', status: { key: 'wallStatusNight', values: { from: '9 PM', to: '6 AM' }, tone: 'normal' } });
+const PARENT = [COIN, FACES, COUNTDOWNS, DINNER, EVENTS, NOTE, NIGHT];
+
+const hub = (settings: WallSettingView[], keeper = false) => renderToStaticMarkup(createElement(WallSettingsHub, { settings, keeper, go: () => {} }));
+const rowIds = (html: string) => [...html.matchAll(/data-item="([^"]+)"/g)].map((m) => m[1]);
+const groupIds = (html: string) => [...html.matchAll(/data-wall-group="([^"]+)"/g)].map((m) => m[1]);
+
+describe('the hub', () => {
+  test('a parent sees every row, grouped by block in the hub\'s order', () => {
+    const html = hub(PARENT);
+    expect(rowIds(html).sort()).toEqual(['calendar', 'coin', 'countdowns', 'dinner', 'faces', 'night', 'note']);
+    expect(groupIds(html)).toEqual(['today', 'tasks', 'photo', 'wall']);
+    const group = (block: string) => html.split(`data-wall-group="${block}"`)[1]!.split('</section>')[0]!;
+    expect(rowIds(group('today'))).toEqual(['faces', 'dinner', 'calendar']);
+    expect(rowIds(group('tasks'))).toEqual(['coin', 'countdowns']);
+    expect(rowIds(group('photo'))).toEqual(['note']);
+    expect(rowIds(group('wall'))).toEqual(['night']);
+  });
+
+  test('a keeper of tasks sees one row and one group', () => {
+    const html = hub([COIN], true);
+    expect(rowIds(html)).toEqual(['coin']);
+    expect(groupIds(html)).toEqual(['tasks']);
+    expect(html).toContain(DEFAULT_SKIN.wallSettingsKeeperSubline);
+  });
+
+  test('a row is label, live status and a link to its page', () => {
+    const html = hub(PARENT);
+    expect(html).toContain(DEFAULT_SKIN.coinName);
+    expect(html).toContain('3 asks waiting');
+    expect(html).toContain('4 of 5 faces set');
+    expect(html).toContain('2 showing · next: Beach trip, 12 days');
+    expect(html).toContain('Tonight: Shepherd’s pie');
+    expect(html).toContain('Front page rests 9 PM – 6 AM');
+    expect(html).toContain('data-href="/wall-settings/coin"');
+  });
+
+  test('the masthead is the skin\'s word for the kitchen wall, and the tasks group wears the tasks word', () => {
+    expect(hub(PARENT)).toContain('The kitchen <span class="drop">wall</span>');
+    setSkin({ navWall: 'The galley wall', tasks: 'Missions', coinName: 'Credits' });
+    try {
+      const html = hub(PARENT);
+      expect(html).toContain('The galley <span class="drop">wall</span>');
+      expect(html).toContain('Missions');
+      expect(html).toContain('Credits');
+    } finally {
+      setSkin(null);
+    }
+  });
+
+  test('the warning tone carries its class (and its mark, in CSS)', () => {
+    expect(hub(PARENT)).toContain('home-m home-m-warn">On · wall account needs checking');
+    expect(hub([COIN])).not.toContain('home-m-warn');
+    expect(rowOf(EVENTS).tone).toBe('warning');
+  });
+
+  test('stress: a long dish, a long name, 99+ asks', () => {
+    const long = 'Slow-roasted lamb shoulder with preserved lemon, olives and herbed couscous';
+    const html = hub([view('dinner', { label: 'wallLabelDinner', status: { key: 'wallStatusDinner', values: { dish: long }, tone: 'normal' } }),
+      view('coin', { label: 'coinName', block: 'tasks', status: { key: 'wallStatusAsks', values: { n: capAsks(120) }, tone: 'normal' } })]);
+    expect(html).toContain(`Tonight: ${long}`);
+    expect(html).toContain('99+ asks waiting');
+  });
+
+  test('an unknown block still gets a group rather than vanishing', () => {
+    expect(groupsOf([view('x', { block: 'verse' })]).map((g) => g.block)).toEqual(['verse']);
+  });
+});
+
+describe('the address rules', () => {
+  const ALL = PARENT.map((s) => s.id);
+  test('a parent opens the hub and every setting\'s page', () => {
+    expect(wallSettingsPage('/wall-settings', ALL)).toBe('hub');
+    for (const id of ['coin', 'faces', 'countdowns', 'dinner', 'calendar', 'note', 'night', 'asks', 'give', 'pay', 'shop', 'earners']) expect(wallSettingsPage(`/wall-settings/${id}`, ALL)).toBe(id);
+  });
+  test('a keeper of tasks opens the hub and the coin pages, and no other', () => {
+    expect(wallSettingsPage('/wall-settings', ['coin'])).toBe('hub');
+    for (const id of ['coin', 'asks', 'give', 'pay', 'shop', 'earners']) expect(wallSettingsPage(`/wall-settings/${id}`, ['coin'])).toBe(id);
+    for (const id of ['faces', 'countdowns', 'dinner', 'calendar', 'note', 'night']) expect(wallSettingsPage(`/wall-settings/${id}`, ['coin'])).toBeNull();
+  });
+  test('someone with no visible setting gets the unknown address for the hub and for any setting', () => {
+    for (const visible of [[], null, undefined]) {
+      expect(wallSettingsPage('/wall-settings', visible)).toBeNull();
+      expect(wallSettingsPage('/wall-settings/coin', visible)).toBeNull();
+      expect(wallSettingsPage('/wall-settings/faces', visible)).toBeNull();
+    }
+  });
+  test('an id no page answers to, and an address outside the area, are unknown', () => {
+    expect(wallSettingsPage('/wall-settings/nothing', ALL)).toBeNull();
+    expect(wallSettingsPage('/wall-settingsx', ALL)).toBeNull();
+    expect(wallSettingsPage('/tasks', ALL)).toBeNull();
+  });
+  test('a section that is off is an unknown address', () => {
+    const off = WALL_SETTINGS_SECTIONS.map((section) => (section.id === 'faces' ? { ...section, ready: false } : section));
+    expect(wallSettingsPage('/wall-settings/faces', ALL, off)).toBeNull();
+  });
+});
+
+describe('the words', () => {
+  test('statuses fill their placeholders, and a missing value stays visible', () => {
+    expect(fillWords('{n} of {m} faces set', { n: 1, m: 4 })).toBe('1 of 4 faces set');
+    expect(fillWords('Tonight: {dish}', {})).toBe('Tonight: {dish}');
+  });
+  test('times read as a person says them', () => {
+    expect(clock12('21:00')).toBe('9 PM');
+    expect(clock12('06:15')).toBe('6:15 AM');
+    expect(clock12('00:00')).toBe('12 AM');
+    expect(clock12('12:30')).toBe('12:30 PM');
+  });
+  test('asks cap at 99+', () => {
+    expect([capAsks(1), capAsks(99), capAsks(100), capAsks(5000)]).toEqual(['1', '99', '99+', '99+']);
+  });
+});

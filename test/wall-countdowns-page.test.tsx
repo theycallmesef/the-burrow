@@ -52,8 +52,8 @@ describe('the section is on, for a parent only', () => {
     expect(SECTION).toBe(true);
     expect(SAME).toBe(true);
     expect(WALL_SETTINGS_SECTIONS.find((section) => section.id === 'countdowns')?.ready).toBe(true);
-    expect(wallSettingsPage('/wall-settings/countdowns', 'admin')).toBe('countdowns');
-    for (const role of ['member', 'guest'] as const) expect(wallSettingsPage('/wall-settings/countdowns', role)).toBeNull();
+    expect(wallSettingsPage('/wall-settings/countdowns', ['countdowns'])).toBe('countdowns');
+    expect(wallSettingsPage('/wall-settings/countdowns', [])).toBeNull();
   });
 });
 

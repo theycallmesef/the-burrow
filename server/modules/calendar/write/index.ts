@@ -70,6 +70,16 @@ function wallState(db: DB): CalendarWallState {
   return { ...wallAdds(db, Date.now()), switch_on: addsAllowed(db), writer: writerStatus(db) };
 }
 
+/**
+ * The wall's adding of events in one word, for the Wall settings hub: 'off' while the switch is off,
+ * 'ready' when it is on and the wall's own account is ready, and 'check' when it is on and the account
+ * is anything else. Reads the database and the account's last known state; never calls Google.
+ */
+export function wallAddsLine(db: DB): 'off' | 'ready' | 'check' {
+  if (!addsAllowed(db)) return 'off';
+  return writerStatus(db).state === 'ready' ? 'ready' : 'check';
+}
+
 async function switchAdds(ctx: Ctx): Promise<CalendarWallState> {
   const body = await ctx.body<unknown>();
   if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).join() !== 'on' || typeof (body as { on: unknown }).on !== 'boolean') {

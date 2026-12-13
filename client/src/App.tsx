@@ -49,7 +49,7 @@ import { Grocery } from './screens/Grocery.tsx';
 import { Calendar } from './screens/Calendar.tsx';
 import { CalendarKeeper, canOpenCalendarKeeper } from './screens/CalendarKeeper.tsx';
 import { WallSettings } from './screens/wall-settings/WallSettings.tsx';
-import { wallSettingsPage } from './screens/wall-settings/sections.ts';
+import { WALL_SETTINGS_PATH } from './screens/wall-settings/sections.ts';
 import { Music } from './screens/Music.tsx';
 import { Pensieve } from './screens/Pensieve.tsx';
 import './grocery.css';
@@ -422,7 +422,13 @@ export function App() {
   const familySlug = path.startsWith('/family/') ? safeSegment(path.slice('/family/'.length)) : null;
 
   const active = (href: string) => navHrefIsActive(href, path);
-  const wallSettings = wallSettingsPage(path, me.role);
+  const wallSettingsPath = path === WALL_SETTINGS_PATH || path.startsWith(`${WALL_SETTINGS_PATH}/`);
+  // What any unknown address shows: the home screen, and the address goes back to '/'.
+  const unknown = (
+    <HomeDoor path={path} land={() => { window.history.replaceState({}, '', '/'); setPath('/'); }}>
+      <Home key={`${me.id}:${me.anki ?? 'off'}`} me={me} go={go} />
+    </HomeDoor>
+  );
   const visibleNav = nav;
   const { groups: navGroups, keeper: keeperNav } = groupNavigation(visibleNav);
 
@@ -445,8 +451,8 @@ export function App() {
       <TasksFamily key={me.id} go={go} />
     ) : path === '/tasks/keeper' && me.role === 'admin' ? (
       <TasksKeeperArea key={new URLSearchParams(window.location.search).get('user') ?? ''} initialUser={new URLSearchParams(window.location.search).get('user') ?? ''} onLeave={() => back('/tasks/family', go)} />
-    ) : wallSettings !== null ? (
-      <WallSettings key={me.id} me={me} page={wallSettings} go={go} />
+    ) : wallSettingsPath ? (
+      <WallSettings key={me.id} me={me} path={path} go={go} unknown={unknown} />
     ) : path === '/tasks' && me.role !== 'guest' ? (
       <Tasks me={me} go={go} />
     ) : path === '/grocery' ? (
@@ -467,11 +473,7 @@ export function App() {
       <Admin remembrall={me.remembrall} />
     ) : null);
 
-  const screen = routed ?? (
-    <HomeDoor path={path} land={() => { window.history.replaceState({}, '', '/'); setPath('/'); }}>
-      <Home key={`${me.id}:${me.anki ?? 'off'}`} me={me} go={go} />
-    </HomeDoor>
-  );
+  const screen = routed ?? unknown;
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
   const houseName = branding?.houseName ?? word('houseName');
   // Scripture surfaces carry this, so a look can keep them in a plain serif (design/looks/starwars/tokens.css).

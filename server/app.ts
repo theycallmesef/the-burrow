@@ -7,6 +7,7 @@ import type { DB } from './db.ts';
 import { openDb, defaultDbPath } from './db.ts';
 import { allMigrations, MODULES, navigation } from './modules/index.ts';
 import { audit, recentAudit } from './audit.ts';
+import { wallSettingsFor } from './wall-settings.ts';
 import { activityForUser, handleAdmin } from './admin.ts';
 import { ANSWERED_AS_HEADER } from '../shared/answered-as.ts';
 import {
@@ -511,6 +512,16 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
       widgets,
       ...(impersonating ? { impersonating } : {}),
     });
+  }
+
+  // The Wall settings hub (#49): the wall settings this viewer may see, with their live status. A viewer
+  // with none gets what any unknown address gets. Signed-in portal sessions and keeper tokens only; reads
+  // nothing but the database and writes nothing, so it keeps no audit row.
+  if (path === '/api/wall-settings' && req.method === 'GET') {
+    requireScope(actor, 'core:read');
+    const settings = wallSettingsFor(db, actor as Actor, MODULES);
+    if (settings.length === 0) throw notFound();
+    return json({ settings });
   }
 
   if (path === '/api/perch' && req.method === 'GET') {

@@ -105,12 +105,13 @@ describe('the pages', () => {
   });
 
   // Restated for release G4 (2026-11-22): the shop and the asks are on now.
-  test('the five Koin pages are on in the parents\' hub, for a parent only', () => {
+  test('the five Koin pages are on, for whoever may see the coin setting', () => {
     // Lane G's own sections, exactly; the other lanes' sections are pinned by test/wall-beats-places.test.ts.
     expect(WALL_SETTINGS_SECTIONS.filter((s) => s.lane === 'G').map((s) => s.id)).toEqual(['asks', 'give', 'pay', 'shop', 'earners']);
     expect(WALL_SETTINGS_SECTIONS.filter((s) => s.lane === 'G' && s.ready).map((s) => s.id)).toEqual(['asks', 'give', 'pay', 'shop', 'earners']);
-    for (const id of ['asks', 'give', 'pay', 'shop', 'earners']) expect(wallSettingsPage(`/wall-settings/${id}`, 'admin')).toBe(id);
-    for (const role of ['member', 'guest'] as const) expect(wallSettingsPage('/wall-settings/give', role)).toBeNull();
+    for (const id of ['asks', 'give', 'pay', 'shop', 'earners']) expect(wallSettingsPage(`/wall-settings/${id}`, ['coin'])).toBe(id);
+    expect(wallSettingsPage('/wall-settings/give', [])).toBeNull();
+    expect(wallSettingsPage('/wall-settings/give', ['faces'])).toBeNull();
     expect(readFileSync(join(import.meta.dir, '../client/src/screens/wall-settings/koin/KoinParts.tsx'), 'utf8')).toContain(`const WALL_SETTINGS_PATH = '${WALL_SETTINGS_PATH}';`);
   });
 

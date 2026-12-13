@@ -141,6 +141,7 @@ export const CORE_ROUTES: RouteProbe[] = [
   // media, so it belongs in the matrix. A placeholder id answers 404.
   { group: 'core', method: 'GET', path: '/api/media/:id', admin: false, scope: 'core:read', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/me/activity', admin: false, scope: 'core:read', klass: 'token' },
+  { group: 'core', method: 'GET', path: '/api/wall-settings', admin: false, scope: 'core:read', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/audit', admin: true, scope: 'core:read', klass: 'token' },
 ];
 

@@ -235,6 +235,9 @@ button.home-hrow:focus-visible {
 .home-t { color: var(--ink); font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
 .home-m { color: var(--ink-2); font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
 
+.home-m-warn { color: var(--accent-ink); font-weight: 700; }
+.home-m-warn::before { content: "\26A0\FE0E  "; }
+
 .home-end { display: flex; flex: none; align-items: center; gap: 6px; }
 .home-ring {
   width: 24px;

@@ -57,6 +57,7 @@ When adding or removing a module, update this exact checklist:
 | `shared/skin.ts` | Add a key for every user-facing name the module shows (its nav label in `NAV_KEYS`, its title in `TITLE_KEYS`, role and object words) to `DEFAULT_SKIN`. Screens read them through `word()` / `Word()` in `client/src/skin.ts`. |
 | `client/src/api.ts`, `client/src/App.tsx`, `client/src/screens/Home.tsx`, `client/src/screens/Panel.tsx` | Add TypeScript response types, the route screen in `client/src/App.tsx`, the home widget card in `client/src/screens/Home.tsx`, and (if shown on the kitchen wall) the wall place in `client/src/screens/Panel.tsx` / `client/src/wall/contract.ts` (`WALL_BLOCK_PLACES`). |
 | `server/restore-drill.ts` | If your module creates any intentionally transient or cache tables, list each one in `NOT_IN_THE_EXPORT` with a clear explanation. Every durable table **must** be exported in `module.exportContent()` and restored in `module.restore()`. |
+| `server/modules/<id>/wall-settings.ts` | Optional. A module that owns settings for the kitchen wall declares them as `wallSettings` on its `BurrowModule` (id, label skin key, icon, block, place, `<id>:keeper` scope, and a `summary` that reads the database and answers the live status). The hub lists them; `test/wall-settings-registry.test.ts` fails when one lacks a skin key, a known icon, a real block, or a page in `client/src/screens/wall-settings/sections.ts`. |
 
 ### Server Handler Invariants
 
