@@ -34,7 +34,7 @@
 .wall[data-places~="people"] .wall-ev { gap: 16px; align-items: center; }
 .wall-ev > .wall-place[data-place="people"] { flex: none; display: flex; align-items: center; width: 120px; height: 54px; }
 .wall-ev-past > .wall-place[data-place="people"] { height: 48px; }
-/* The dinner sits over the Today card's foot, inside its padding; the card's rows end above it. */
+/* The dinner sits over the Today block's foot, inside its padding; the block's rows end above it. */
 .wall[data-places~="dinner"] .wall-today { padding-bottom: 92px; }
 .wall-home > .wall-place[data-place="dinner"] {
   position: absolute; left: 76px; top: 460px; width: 636px; height: 66px; display: flex; align-items: center; padding-top: 12px;

@@ -43,7 +43,7 @@ export function usePersonFace(userId: string): string | null {
 /**
  * True once a parent has chosen a face for anyone on the panel. Until then the
  * home board draws no faces on Today's rows (home/places.ts, wallPlacesToday),
- * so an ordinary day keeps exactly the live card's rows.
+ * so an ordinary day keeps exactly the live block's rows.
  */
 export function facesChosen(people: readonly WallPerson[] | null | undefined): boolean {
   return Array.isArray(people) && people.some((person) => !!person.face);

@@ -15,7 +15,7 @@ import { PensieveWallSection, usePensieveTurn, wallSlides } from '../../screens/
 import { BreadPanelSection, GroceryPanelSection, QuillPanelRows, runPanelGroceryAdd } from '../../screens/Panel.tsx';
 import { FlyingOwl, LayeredLetter, postDay } from '../../screens/Owlery.tsx';
 import { patFeedWanted, type WallPanel } from '../contract.ts';
-import { todayCard, type TodayView } from '../home/today.ts';
+import { todayBlock, type TodayView } from '../home/today.ts';
 import { WallFit } from './WallFit.tsx';
 
 /**
@@ -197,7 +197,7 @@ function useWallGroceries() {
 /**
  * An empty day over a calendar the wall cannot vouch for (a feed not
  * connected, paused or stale) is never "nothing on": it says what the home
- * board's Today card says for it, in the Today card's words (ISC-90).
+ * board's Today block says for it, in the Today block's words (ISC-90).
  */
 function UnsureCalendar({ card }: { card: TodayView }) {
   return (
@@ -254,7 +254,7 @@ export function WallDay({ panel, onMemories }: { panel: WallPanel; onMemories?: 
   const groceries = useWallGroceries();
   const [kiosk] = useState(onKitchenKiosk);
   const now = new Date();
-  const todays = blocks.calendar ? todayCard(blocks.calendar, now) : null;
+  const todays = blocks.calendar ? todayBlock(blocks.calendar, now) : null;
   const unsure = todays && blocks.calendar!.events.length === 0 && todays.notices.length > 0 ? todays : null;
   return (
     <div className="wall-day">

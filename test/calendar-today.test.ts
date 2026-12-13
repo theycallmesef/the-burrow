@@ -501,10 +501,10 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
   test('the one Home tree and the Panel read the payload by name', () => {
     const homeSource = source('client/src/screens/Home.tsx');
     // The 1920x1080 wall (run ISA burrow-wall-command-center): the home board's
-    // Today card and THE DAY's calendar both read the shell's one /api/panel answer.
+    // Today block and THE DAY's calendar both read the shell's one /api/panel answer.
     const panelSource = source('client/src/wall/views/WallDay.tsx');
     const homeBoardSource = source('client/src/wall/home/HomeBoard.tsx');
-    const todayCardSource = source('client/src/wall/home/TodayCard.tsx');
+    const todayBlockSource = source('client/src/wall/home/TodayBlock.tsx');
     const readerSource = source('client/src/wall/home/reader.ts');
     const componentSource = source('client/src/screens/CalendarToday.tsx');
     const apiSource = source('client/src/api.ts');
@@ -525,11 +525,11 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
 
     expect(panelSource.match(/<CalendarPanelSection\b/g) ?? []).toHaveLength(1);
     expect(panelSource).toContain('<CalendarPanelSection block={blocks.calendar} now={now} />');
-    expect(homeBoardSource).toContain('<TodayCard calendar={blocks?.calendar} now={now} />');
+    expect(homeBoardSource).toContain('<TodayBlock calendar={blocks?.calendar} now={now} />');
     // It refreshes on the panel's existing minute cadence, not a second timer:
     // the shell's reader is the only one that reads /api/panel.
     expect(readerSource).toContain('export const PANEL_POLL_MS = 45_000;');
-    expect(todayCardSource).not.toMatch(/setInterval\(|\bapi\.(?!ts')|fetch\(/);
+    expect(todayBlockSource).not.toMatch(/setInterval\(|\bapi\.(?!ts')|fetch\(/);
     // THE DAY's one timer is the grocery list's own read, never the calendar's.
     expect(panelSource.match(/setInterval\(/g) ?? []).toHaveLength(1);
     // Since the list's reads became ordered (an old read never replaces what an add showed),
@@ -648,7 +648,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
   test('nothing outside this stylesheet can repaint the day on the cream house card', () => {
     // 2026-09-26: a bare `.cal-quiet { color: var(--on-bg-2) }` in calendar.css
     // (the Calendar screen, on the ground) tied `.cal-quiet-card` on specificity
-    // and won by load order, so the home card said "isn't connected yet" in
+    // and won by load order, so the home block said "isn't connected yet" in
     // ground gold on cream. The guard: every class the day body emits on a card
     // may be styled bare only by calendar-today.css; anywhere else it must sit
     // under that screen's own ancestor.

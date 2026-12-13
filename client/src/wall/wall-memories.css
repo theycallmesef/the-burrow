@@ -9,21 +9,21 @@
    thumbnails are windowed in the component, and boxes clip, never scroll.
    Every colour is a token and none is transitioned. The viewer paints the
    wall's ground, so the bar and the years take --on-*; the frame and the
-   label card paint cream, so theirs take --ink*.
+   label block paint cream, so theirs take --ink*.
    ============================================================ */
 
 /* The view under the viewer stays mounted, so closing returns to it as it was; it is not painted and takes no input. */
 .wall-home[inert], .wall-view[inert] { visibility: hidden; }
 
 /* ---------- the two places a tap opens it ---------- */
-/* The home board's photo card: the whole card is the control. */
+/* The home board's photo block: the whole block is the control. */
 .wall-photo-open {
   position: absolute; inset: 0; display: block; margin: 0; padding: 0; border: 0; border-radius: inherit;
   background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 .wall-photo-open:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-/* The word that says the card opens, on the photo's lower left corner as on THE DAY's photo. It paints the jewel
+/* The word that says the block opens, on the photo's lower left corner as on THE DAY's photo. It paints the jewel
    ground itself, so its ink is the on-ground scale. */
 .wall-photo-word {
   position: absolute; left: 26px; bottom: 86px; padding: 2px 16px; border-radius: 999px;
@@ -102,9 +102,9 @@
 /* The photos either side are fetched ahead and never drawn. */
 .wall-mem-ahead { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
-/* ---------- the label card: the gallery label, and this year's photos ---------- */
-/* Two classes, so the card's own padding (wall.css) never wins by file order. */
-.wall-card.wall-mem-side { left: 1460px; top: 152px; width: 416px; height: 888px; padding: 30px 30px 26px; display: flex; flex-direction: column; }
+/* ---------- the label block: the gallery label, and this year's photos ---------- */
+/* Two classes, so the block's own padding (wall.css) never wins by file order. */
+.wall-block.wall-mem-side { left: 1460px; top: 152px; width: 416px; height: 888px; padding: 30px 30px 26px; display: flex; flex-direction: column; }
 .wall-mem-yr { margin-top: 6px; font-size: 132px; line-height: 1; font-weight: 500; font-variant-numeric: lining-nums; color: var(--ink); }
 .wall-mem-ago { margin-top: 2px; font-size: 38px; line-height: 1.2; font-style: italic; color: var(--accent-ink); }
 .wall-mem-who {
@@ -119,7 +119,7 @@
 .wall-mem-set b { font-weight: 600; color: var(--ink); }
 .wall-mem-set span { font-size: 22px; }
 .wall-mem-more { flex: none; margin-top: 6px; font-size: 20px; line-height: 1.25; color: var(--ink-2); }
-/* "+N more": the year's other photos, one tap. A full-width control in the card's own cream. */
+/* "+N more": the year's other photos, one tap. A full-width control in the block's own cream. */
 .wall-mem-more-btn {
   flex: none; width: 100%; min-height: 64px; margin: 8px 0 0; padding: 0 12px; border-radius: 12px; cursor: pointer;
   border: 2px solid var(--gold); background: var(--surface-2); color: var(--ink); font-size: 22px; font-weight: 600; line-height: 1.2;

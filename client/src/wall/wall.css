@@ -12,7 +12,7 @@
    turning while music plays and a finished ring's shine, both only when
    nobody has asked for less motion.
 
-   Ink: the cards paint cream, so their words take --ink*; the header and
+   Ink: the blocks paint cream, so their words take --ink*; the header and
    the doors sit on (or paint) the jewel ground, so theirs take --on-*.
    ============================================================ */
 
@@ -71,11 +71,11 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-home { position: absolute; inset: 0; }
 /* The falling snow (christmas/Chrome.tsx; it renders only in a Christmas look):
    on the stage it fills the board, not the window, and stacks in board order
-   (no z-index of its own), so the cards, the header and the dock paint over it
+   (no z-index of its own), so the blocks, the header and the dock paint over it
    and Pat's dimming and light (z-index 50) over everything. It takes no space
    and moves nothing; the flakes fall by transform only (christmas.css). */
 .wall-home > .xmas-chrome { position: absolute; z-index: auto; }
-/* Zero specificity, so a card's own margin (the tasks foot, the notices) always wins. */
+/* Zero specificity, so a block's own margin (the tasks foot, the notices) always wins. */
 :where(.wall-home) :where(p, h2) { margin: 0; }
 
 /* ---------- header ---------- */
@@ -109,13 +109,13 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-clock { font-size: 88px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--on-bg); }
 .wall-clock span { font-size: 36px; color: var(--on-accent); margin-left: 8px; letter-spacing: .08em; }
 
-/* ---------- cards ---------- */
-.wall-card {
+/* ---------- blocks ---------- */
+.wall-block {
   position: absolute; margin: 0; overflow: hidden; text-align: left;
   background: var(--surface); color: var(--ink); border-radius: 8px; padding: 26px 32px;
   box-shadow: 0 0 0 2px var(--line), 0 0 0 8px var(--wall-shade-1), 0 18px 40px var(--wall-shade-2);
 }
-.wall-card::before {
+.wall-block::before {
   content: ""; position: absolute; inset: 9px; border: 1.5px solid var(--line-soft); border-radius: 4px; pointer-events: none;
 }
 .wall-label {
@@ -319,11 +319,11 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
   margin-top: 26px; padding-top: 18px; border-top: 1.5px solid var(--surface-3);
   font-size: 27px; color: var(--ink-2); text-align: center; white-space: nowrap;
 }
-/* Seven to twelve lists (data-rows 3 and 4, TasksCard's lists over three):
+/* Seven to twelve lists (data-rows 3 and 4, TasksBlock's lists over three):
    three rows of smaller rings, four across from ten, names still 32 px
    (ISC-3) and nothing scrolls. Every line height is set here, so the rows
    add up the same in any face: 27.5 label + 12 + 3 x 163.6 rings + 2 x 10
-   gaps + 77.9 foot = 628.2 of the card's 636. Thirteen or more do not fit. */
+   gaps + 77.9 foot = 628.2 of the block's 636. Thirteen or more do not fit. */
 .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-girls { gap: 10px 4px; margin-top: 12px; }
 .wall-tasks[data-rows="4"] .wall-girls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-ring { width: 96px; height: 96px; margin-bottom: 6px; }
@@ -358,10 +358,10 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 }
 .wall-cap b { flex: none; font-size: 32px; font-weight: 600; white-space: nowrap; }
 .wall-cap span { min-width: 0; font-size: 23px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* The card clips at its own edge, so the focus ring of its full-card control is drawn inside it, on the frame
+/* The block clips at its own edge, so the focus ring of its full-block control is drawn inside it, on the frame
    around the photo (7 to 10 px in from the edge; the photo starts at 14). */
 .wall-photo .wall-photo-open:focus-visible { outline-offset: -10px; }
-/* A photo still on its way is no control yet (PhotoCard.tsx): it opens nothing and does not say Open. */
+/* A photo still on its way is no control yet (PhotoBlock.tsx): it opens nothing and does not say Open. */
 .wall-photo-open:disabled { cursor: default; }
 .wall-photo-open:disabled .wall-photo-word { visibility: hidden; }
 
@@ -374,10 +374,10 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
   flex: none; display: flex; flex-direction: column; gap: 4px; margin-top: 6px; padding-top: 8px;
   border-top: 1.5px solid var(--surface-3);
 }
-/* Its name and the day's reading share one line the card's full width; a reading too long for it
+/* Its name and the day's reading share one line the block's full width; a reading too long for it
    takes a second line rather than an ellipsis, and the verse above is fitted again (breadLayoutKey).
    It never takes a third: past two whole lines it ends in an ellipsis, so the readers' row under it is
-   always in the card. Its lines are 25 px, as tall as the glyphs of either face (the Mac's Iowan reaches
+   always in the block. Its lines are 25 px, as tall as the glyphs of either face (the Mac's Iowan reaches
    24.7 px), so its own clip never cuts a letter of the two it shows. */
 .wall-bread-head { margin: 0; display: flex; align-items: baseline; gap: 12px; font-size: 20px; line-height: 1.1; color: var(--ink-2); }
 .wall-bread-head b { flex: none; font-weight: 600; color: var(--ink); }

@@ -16,7 +16,7 @@ import { EventPeople, eventRings, MOST_RINGS, READY as EVENT_PEOPLE } from '../c
 import { RING_PX, RING_TUCK } from '../client/src/wall/people/FaceRing.tsx';
 import { READY as FACES, usePersonFace, WallFacesProvider } from '../client/src/wall/people/faces.tsx';
 import { PersonMark } from '../client/src/wall/people/PersonMark.tsx';
-import { TodayCard } from '../client/src/wall/home/TodayCard.tsx';
+import { TodayBlock } from '../client/src/wall/home/TodayBlock.tsx';
 import { WALL_PLACES, wallPlacesToday } from '../client/src/wall/home/places.ts';
 import { WallRemembrall } from '../client/src/wall/views/WallFamily.tsx';
 import { installTinyDom } from './fixtures/tiny-dom.ts';
@@ -202,7 +202,7 @@ describe('the person mark everywhere else the wall shows a person (ISC-10)', () 
   });
 });
 
-describe('the Today card with the faces place on', () => {
+describe('the Today block with the faces place on', () => {
   const DAY = '2026-11-22';
   const AT = new Date(`${DAY}T23:18:00Z`);
   const calendar = {
@@ -216,7 +216,7 @@ describe('the Today card with the faces place on', () => {
   } as unknown as CalendarDayView;
 
   test('each row wears its own faces in its place: a person, the whole family, two people', () => {
-    const html = withFaces(PEOPLE, createElement(TodayCard, { calendar, now: AT, places: ['people'] }));
+    const html = withFaces(PEOPLE, createElement(TodayBlock, { calendar, now: AT, places: ['people'] }));
     const marks = [...html.matchAll(/data-event-faces="([^"]+)"/g)].map((m) => m[1]);
     expect(marks).toEqual(['u-cora', 'family', 'u-dell u-etta']);
     expect(html.match(/<span class="wall-place" data-place="people"><span class="wall-faces"/g)).toHaveLength(3);
@@ -228,13 +228,13 @@ describe('the Today card with the faces place on', () => {
       feeds: [...calendar.feeds, { id: 'work', label: 'Dad · work', person: { id: 'u-hal', name: 'Hal' }, state: 'connected', account_email: null, last_synced_at: `${DAY}T22:00:00Z`, last_error: null, stale: false }],
       events: [{ ...calendar.events[1]!, id: 'work:w1', feed: 'work', title: 'Studio shoot' }],
     } as unknown as CalendarDayView;
-    const html = withFaces(PEOPLE, createElement(TodayCard, { calendar: work, now: AT, places: ['people'] }));
+    const html = withFaces(PEOPLE, createElement(TodayBlock, { calendar: work, now: AT, places: ['people'] }));
     expect([...html.matchAll(/data-event-faces="([^"]+)"/g)].map((m) => m[1])).toEqual(['u-hal']);
-    expect(source('client/src/wall/home/TodayCard.tsx')).toContain("<EventPeople title={row.title} past={row.kind === 'past'} work={workOf(calendar, row.id)} />");
+    expect(source('client/src/wall/home/TodayBlock.tsx')).toContain("<EventPeople title={row.title} past={row.kind === 'past'} work={workOf(calendar, row.id)} />");
   });
 });
 
-describe('the Today card on the home board: the faces take room only once a face is chosen (the Today-card rule)', () => {
+describe('the Today block on the home board: the faces take room only once a face is chosen (the Today-block rule)', () => {
   const DAY = '2026-11-22';
   const AT = new Date(`${DAY}T23:18:00Z`); // 5:18 PM in the house
   const feed = { id: 'family', label: 'Family', person: null, state: 'connected', account_email: null, last_synced_at: `${DAY}T23:10:00Z`, last_error: null, stale: false };
@@ -247,7 +247,7 @@ describe('the Today card on the home board: the faces take room only once a face
       start_date: allDay ? DAY : null, end_date: allDay ? '2026-11-23' : null, days: [DAY], start_label: allDay ? null : 'x', end_label: null,
     };
   };
-  const today = (html: string) => (html.match(/<section[^>]*data-wall-card="today"[\s\S]*?<\/section>/)?.[0] ?? '').replace(/<link rel="preload"[^>]*\/>/g, '');
+  const today = (html: string) => (html.match(/<section[^>]*data-wall-block="today"[\s\S]*?<\/section>/)?.[0] ?? '').replace(/<link rel="preload"[^>]*\/>/g, '');
   const rowsOf = (html: string) => (today(html).match(/data-today-row=/g) ?? []).length;
   const board = (calendar: CalendarDayView, people?: WallPerson[]) => renderToStaticMarkup(createElement(HomeBoard, {
     panel: { today: AT.toISOString(), blocks: { calendar, grocery: { needs: 1 }, ...(people ? { pensieve: { status: 'not_connected', asOf: null, slides: [], people } } : {}) } } as unknown as WallPanel,
@@ -261,10 +261,10 @@ describe('the Today card on the home board: the faces take room only once a face
     return out;
   };
 
-  test('an ordinary day (no dinner, no face chosen): the card is the live card, row for row, with the family on the panel or not', () => {
+  test('an ordinary day (no dinner, no face chosen): the block is the live block, row for row, with the family on the panel or not', () => {
     let compared = 0;
     for (const calendar of days()) {
-      const live = renderToStaticMarkup(createElement(TodayCard, { calendar, now: AT, places: [] }));
+      const live = renderToStaticMarkup(createElement(TodayBlock, { calendar, now: AT, places: [] }));
       for (const people of [undefined, [], PEOPLE]) {
         const built = board(calendar, people);
         expect(today(built), `${calendar.events.length} events, ${people ? people.length : 'no'} people`).toBe(live);
@@ -277,12 +277,12 @@ describe('the Today card on the home board: the faces take room only once a face
     expect(wallPlacesToday(['people'], undefined, DAY, undefined, AT, undefined)).toEqual([]);
   });
 
-  test('once a face is chosen every row wears its faces, and the card keeps at most one row fewer than the live card, counted on its more line', () => {
+  test('once a face is chosen every row wears its faces, and the block keeps at most one row fewer than the live block, counted on its more line', () => {
     const chosen = PEOPLE.map((p, i) => (i === 1 ? { ...p, face: '/api/panel/m/pensieve/face/u-cora?v=0a0b0c0d' } : p));
     expect(wallPlacesToday(['people'], undefined, DAY, undefined, AT, chosen)).toEqual(['people']);
     let fewer = 0;
     for (const calendar of days()) {
-      const live = renderToStaticMarkup(createElement(TodayCard, { calendar, now: AT, places: [] }));
+      const live = renderToStaticMarkup(createElement(TodayBlock, { calendar, now: AT, places: [] }));
       const built = board(calendar, chosen);
       const kept = rowsOf(built);
       expect(today(built).match(/data-place="people"/g)?.length ?? 0).toBe(kept);

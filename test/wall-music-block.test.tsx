@@ -3,14 +3,14 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import type { WallMusicRoom, WallMusicState } from '../client/src/api.ts';
-import { MusicCard } from '../client/src/wall/home/MusicCard.tsx';
+import { MusicBlock } from '../client/src/wall/home/MusicBlock.tsx';
 import { MusicSheet } from '../client/src/wall/home/MusicSheet.tsx';
 import {
   WALL_MUSIC_POLL_MS, wallMusicChips, wallNowPlaying, wallPlayRooms, wallTakeoverWords, wallToggleRoom, wallVolumeStep, wallVolumeWords,
 } from '../client/src/wall/home/music-live.ts';
 import type { WallMusic } from '../client/src/wall/home/useWallMusic.ts';
 
-// The kitchen wall's Music card, pass 2 (run ISA burrow-wall-command-center F5).
+// The kitchen wall's Music block, pass 2 (run ISA burrow-wall-command-center F5).
 
 const KITCHEN = 'media_player.starter_kitchen';
 const STUDY = 'media_player.starter_study';
@@ -25,36 +25,36 @@ const idleHouse = () => house([
   room(kids_2, 'Kids 2', { state: 'Offline', playable: false, reason: "Not answering · check it's plugged in" }),
 ]);
 const live = (state: WallMusicState | null, extra: Partial<WallMusic> = {}): WallMusic => ({ state, busy: false, problem: '', question: null, run: () => {}, ...extra });
-const card = (state: WallMusicState | null) => renderToStaticMarkup(createElement(MusicCard, { map: null, busy: false, problem: '', onMedia: () => {}, music: live(state) }));
+const block = (state: WallMusicState | null) => renderToStaticMarkup(createElement(MusicBlock, { map: null, busy: false, problem: '', onMedia: () => {}, music: live(state) }));
 
-test('now playing: a group shows once by its leader with its title, and the card reads the speakers every 4 s', () => {
+test('now playing: a group shows once by its leader with its title, and the block reads the speakers every 4 s', () => {
   expect(WALL_MUSIC_POLL_MS).toBeLessThan(5_000);
   const state = house([
     room(KITCHEN, 'Kitchen', { state: 'Playing', title: 'Carol of the Bells', artist: 'Pentatonix', members: [KITCHEN, STUDY] }),
     room(STUDY, 'Study', { state: 'Playing', title: 'Carol of the Bells', artist: 'Pentatonix', members: [KITCHEN, STUDY] }),
   ]);
   expect(wallNowPlaying(state)).toMatchObject({ room: KITCHEN, title: 'Carol of the Bells', by: 'Pentatonix', rooms: 'Kitchen + 1 room', state: 'playing' });
-  const html = card(state);
+  const html = block(state);
   expect(html).toContain('Carol of the Bells');
   expect(html).toContain('Kitchen + 1 room · Playing');
   expect(html).toContain('data-playing="true"');
 });
 
-test('controls: back, pause and next are on the card while music plays, each a labelled button', () => {
-  const html = card(house([room(KITCHEN, 'Kitchen', { state: 'Playing', title: 'Psalm 23' })]));
+test('controls: back, pause and next are on the block while music plays, each a labelled button', () => {
+  const html = block(house([room(KITCHEN, 'Kitchen', { state: 'Playing', title: 'Psalm 23' })]));
   for (const label of ['Back', 'Pause', 'Next']) expect(html).toContain(`aria-label="${label}"`);
-  expect(card(house([room(KITCHEN, 'Kitchen', { state: 'Paused', title: 'Psalm 23' })]))).toContain('aria-label="Play"');
+  expect(block(house([room(KITCHEN, 'Kitchen', { state: 'Paused', title: 'Psalm 23' })]))).toContain('aria-label="Play"');
 });
 
-test('idle: with nothing playing the card says "Nothing playing" in words and offers no player buttons', () => {
-  const html = card(idleHouse());
+test('idle: with nothing playing the block says "Nothing playing" in words and offers no player buttons', () => {
+  const html = block(idleHouse());
   expect(html).toContain('Nothing playing');
   expect(html).not.toContain('aria-label="Pause"');
   expect(html).not.toContain('aria-label="Next"');
 });
 
-test('idle start: the hearted lists sit on the card with nothing playing, and say where they will play', () => {
-  const html = card(idleHouse());
+test('idle start: the hearted lists sit on the block with nothing playing, and say where they will play', () => {
+  const html = block(idleHouse());
   expect(html).toContain('Tap a list to play it in Kitchen');
   expect((html.match(/data-music="list"/g) ?? []).length).toBe(2);
   expect(html).toContain('aria-label="7 more lists"');
@@ -103,8 +103,8 @@ test('takeover: the question names whose music it is and what will play instead'
   expect(words).toBe("Nora's music is playing in Kitchen. Play Worship instead?");
 });
 
-test('no announce: the wall card only ever calls the music routes for play, control and group', () => {
-  const source = ['MusicCard.tsx', 'MusicSheet.tsx', 'useWallMusic.ts', 'music-live.ts']
+test('no announce: the wall block only ever calls the music routes for play, control and group', () => {
+  const source = ['MusicBlock.tsx', 'MusicSheet.tsx', 'useWallMusic.ts', 'music-live.ts']
     .map((f) => readFileSync(new URL(`../client/src/wall/home/${f}`, import.meta.url), 'utf8')).join('\n');
   expect(source).toContain('panelMusicPlay');
   expect(source).not.toMatch(/announce|tts|dinner|spell/i);
@@ -116,7 +116,7 @@ test('now playing: reads start every 4 s, so a slow answer is followed at once a
   expect(wallNextRead(0, 6_000)).toBe(0);
 });
 
-test('controls: with two rooms playing, Pause keeps the card on the room it paused, so the next tap plays that room again', async () => {
+test('controls: with two rooms playing, Pause keeps the block on the room it paused, so the next tap plays that room again', async () => {
   const { wallKeepRoom } = await import('../client/src/wall/home/music-live.ts');
   const BEDROOM = 'media_player.starter_primary_bedroom';
   const both = house([
@@ -131,7 +131,7 @@ test('controls: with two rooms playing, Pause keeps the card on the room it paus
   expect(wallKeepRoom(both, KITCHEN, null, now)).toBeNull();
   expect(wallKeepRoom(both, KITCHEN, { room: KITCHEN, at: now - 11 * 60_000 }, now)).toBeNull();
   expect(wallNowPlaying(both, KITCHEN, null)).toMatchObject({ room: BEDROOM, state: 'playing' });
-  // A room the card shows while it plays stays first even when another room started later.
+  // A room the block shows while it plays stays first even when another room started later.
   const playing = house([room(KITCHEN, 'Kitchen', { state: 'Playing', title: 'A' }), room(BEDROOM, 'Master Bedroom', { state: 'Playing', title: 'B' })]);
   expect(wallNowPlaying(playing, BEDROOM, wallKeepRoom(playing, BEDROOM, null, now))).toMatchObject({ room: BEDROOM });
 });

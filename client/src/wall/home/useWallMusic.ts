@@ -41,7 +41,7 @@ export function useWallMusic(): WallMusic {
       const next = await api.panelMusicState();
       if (alive.current && asked > settledAt.current) setState(next);
     } catch {
-      // The card keeps its last read; the next one tries again.
+      // The block keeps its last read; the next one tries again.
     } finally {
       if (alive.current && asked === count.current) timer.current = setTimeout(() => { void read(); }, wallNextRead(started, Date.now()));
     }

@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import type { PensievePanelBlock } from '../../api.ts';
 import { word } from '../../skin.ts';
-import { NO_PHOTO_FAILURES, photoCard, photoShows, PHOTO_RETRY_MS, stillWaiting, withFailure, type PhotoFailures, type PhotoView } from './photo.ts';
+import { NO_PHOTO_FAILURES, photoBlock, photoShows, PHOTO_RETRY_MS, stillWaiting, withFailure, type PhotoFailures, type PhotoView } from './photo.ts';
 
 /**
- * The tilted photo card: one of the family's Pensieve photos with its year and
+ * The tilted photo block: one of the family's Pensieve photos with its year and
  * how long ago (ISC-22). A photo that will not load, or a day with none, shows
  * a designed fallback in words, never a broken image or an empty frame
  * (ISC-24). A photo that would not load is tried again after PHOTO_RETRY_MS.
  *
- * While it shows a photo the whole card is one control: a tap opens the
+ * While it shows a photo the whole block is one control: a tap opens the
  * memories viewer on that photo (run ISA burrow-wall-memories, ISC-1). The
  * fallback is not a control and opens nothing (ISC-4).
  */
-export function PhotoCard({ block, index, onOpen }: {
+export function PhotoBlock({ block, index, onOpen }: {
   block: PensievePanelBlock | null | undefined;
   index: number;
   /** Open the memories viewer on the photo at this address. */
@@ -33,7 +33,7 @@ export function PhotoCard({ block, index, onOpen }: {
     }, Math.max(0, due));
     return () => window.clearTimeout(timer);
   }, [failures]);
-  const view = photoCard(block, index);
+  const view = photoBlock(block, index);
   const showing = view.kind === 'photo' && photoShows(view.src, failures, Date.now());
   const failed = (src: string) => {
     // Read the address and the time now, never inside the updater (CLAUDE.md, React event lifetime).
@@ -41,7 +41,7 @@ export function PhotoCard({ block, index, onOpen }: {
     setFailures((current) => withFailure(current, src, at));
   };
   return (
-    <section className="wall-card wall-photo" data-wall-card="photo" aria-label="A family photo">
+    <section className="wall-block wall-photo" data-wall-block="photo" aria-label="A family photo">
       {showing ? (
         // One photo per address: a new address is a new image, which has not loaded yet.
         <Photo key={view.src} view={view} onOpen={onOpen} onError={() => failed(view.src)} />
@@ -59,10 +59,10 @@ export function PhotoCard({ block, index, onOpen }: {
 }
 
 /**
- * One photo on the card. The card opens it only once this image has loaded: a
+ * One photo on the block. The block opens it only once this image has loaded: a
  * photo still on its way is drawn, but its control is switched off and its
  * Open word hidden (wall.css), so a tap never opens the viewer on a photo the
- * card is not showing.
+ * block is not showing.
  */
 function Photo({ view, onOpen, onError }: {
   view: Extract<PhotoView, { kind: 'photo' }>;
@@ -76,7 +76,7 @@ function Photo({ view, onOpen, onError }: {
         <img src={view.src} alt="" decoding="async" draggable={false} onLoad={() => setLoaded(true)} onError={onError} />
       </span>
       <span className="wall-cap"><b>{view.caption}</b><span>{view.ago}</span></span>
-      {/* The same word THE DAY's photo carries: this card opens. Only on the card that is a control. */}
+      {/* The same word THE DAY's photo carries: this block opens. Only on the block that is a control. */}
       {onOpen ? <span className="wall-photo-word">Open</span> : null}
     </>
   );

@@ -46,7 +46,7 @@ export function taskRings(board: TasksBoard): TaskRing[] {
   });
 }
 
-/** The card's small label: the count covers the whole day; the part of the day that is now, when the board has one. */
+/** The block's small label: the count covers the whole day; the part of the day that is now, when the board has one. */
 export function tasksPartLine(board: TasksBoard): string {
   if (board.current_part === 'anytime') return 'today';
   return `today · ${TASK_PART_LABEL[board.current_part].toLowerCase()} now`;

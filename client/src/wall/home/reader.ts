@@ -24,7 +24,7 @@ export type PanelReader = {
   heardAt: () => number | null;
   /**
    * The house accepted a command that changed what the wall shows (play or
-   * pause on the Music card): every read already out may hold the panel from
+   * pause on the Music block): every read already out may hold the panel from
    * before it, so none of them is applied. Reads asked after this are.
    */
   mark: () => void;
@@ -61,11 +61,11 @@ export const DAY_FIELDS = {
  * block for the one instant it sends as `today`; when that instant's house
  * day is not the header's (the wall lost the house overnight, or the first
  * read after midnight has not landed), the day's blocks and the day's fields
- * (DAY_FIELDS) are withheld, so the home cards and the doors say in their own
+ * (DAY_FIELDS) are withheld, so the home blocks and the doors say in their own
  * words that they do not have them rather than showing another day's as
  * today's. Every other block and field passes.
  *
- * A withheld Pensieve block leaves no photo to open: the home photo card and
+ * A withheld Pensieve block leaves no photo to open: the home photo block and
  * THE DAY's photo pane draw their words-only fallback, which is not a control,
  * and WallPage.tsx opens the memories viewer only on a photo found in this
  * panel's slides, so yesterday's photos never reach the viewer either.

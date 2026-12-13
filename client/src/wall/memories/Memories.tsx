@@ -122,7 +122,7 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
   const box = fitPhoto(size?.w ?? 0, size?.h ?? 0);
   const broken = failed.has(`photo:${current.id}`);
   const more = year.photos - year.items.length;
-  // The names take the lines the card has spare: a whole family is read in full when there is room for it.
+  // The names take the lines the block has spare: a whole family is read in full when there is room for it.
   const nameLines = whoLines({ thumbs: thumbs.shown.length, pager: thumbs.pages > 1, more: more > 0, place: Boolean(current.place) });
   const who = whoWords(current.people, nameLines);
   const place = year.items.indexOf(current) + 1;
@@ -210,7 +210,7 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
         ))}
       </div>
 
-      <aside className="wall-card wall-mem-side" aria-label="About this photo">
+      <aside className="wall-block wall-mem-side" aria-label="About this photo">
         <p className="wall-label">{Word('thePensieve')}</p>
         <p className="wall-mem-yr">{current.year}</p>
         <p className="wall-mem-ago">{current.ago}</p>

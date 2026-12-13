@@ -58,7 +58,7 @@ function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
   const weatherOn = places.includes('weather') && room.weather && !(lost && timers);
   const dateUnder = weatherOn && timers && !lost;
   return (
-    <header className="wall-header" data-wall-card="header">
+    <header className="wall-header" data-wall-block="header">
       <div className="wall-word">
         {word('houseName').toUpperCase()}
         {lost

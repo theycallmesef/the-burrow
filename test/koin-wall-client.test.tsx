@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TasksBoard } from '../client/src/api.ts';
-import { TasksCard } from '../client/src/wall/home/TasksCard.tsx';
+import { TasksBlock } from '../client/src/wall/home/TasksBlock.tsx';
 import { KoinBadgeView, READY } from '../client/src/wall/koin/KoinBadge.tsx';
 import { KoinStoryView } from '../client/src/wall/koin/KoinStory.tsx';
 import { koinArrival, noticeWords, storyWords, type KoinStory, type KoinStoryRow } from '../client/src/wall/koin/koin-wall.ts';
@@ -38,7 +38,7 @@ const BARE = { root: [], task: [], shop: [], wx: [], mark: [] } as unknown as ty
 describe('her balance by her ring on the home board (ISC-79, ISC-137)', () => {
   test('four kids who earn: the mark and the number under each name, in family order, never sorted by amount', () => {
     expect(READY).toBe(true);
-    const html = render(createElement(TasksCard, { board: board((i) => ({ balance: AMOUNTS[i]!, waiting: 0, newest: null })), onRing: noop, places: ['koin'] }));
+    const html = render(createElement(TasksBlock, { board: board((i) => ({ balance: AMOUNTS[i]!, waiting: 0, newest: null })), onRing: noop, places: ['koin'] }));
     const badges = [...html.matchAll(/<span class="wall-koin" role="img" aria-label="([^"]+)">/g)].map((m) => m[1]);
     expect(badges).toEqual(NAMES.map((name, i) => `${name} has ${AMOUNTS[i]} Burrow Koin`));
     // Restated for the picture kit (joined 2026-11-22): each mark draws the kit's painted coin in its 38 px box.
@@ -50,14 +50,14 @@ describe('her balance by her ring on the home board (ISC-79, ISC-137)', () => {
       .toBe('<span class="wall-koin" role="img" aria-label="Cora has 7 Burrow Koin"><span class="wall-koin-mark" data-picture="koin" aria-hidden="true"></span><b>7</b></span>');
   });
 
-  test('with nobody switched on to earn, the Tasks card keeps the live card: no Koin place and no Koin layout', () => {
-    const none = render(createElement(TasksCard, { board: board(() => null), onRing: noop, places: ['koin'] }));
-    expect(none).toBe(render(createElement(TasksCard, { board: board(() => null), onRing: noop, places: [] })));
+  test('with nobody switched on to earn, the Tasks block keeps the live block: no Koin place and no Koin layout', () => {
+    const none = render(createElement(TasksBlock, { board: board(() => null), onRing: noop, places: ['koin'] }));
+    expect(none).toBe(render(createElement(TasksBlock, { board: board(() => null), onRing: noop, places: [] })));
     expect(none).not.toMatch(/data-koin|data-place="koin"|wall-koin/);
   });
 
   test('a girl who does not earn shows no badge; with no board koin at all nothing is drawn', () => {
-    const html = render(createElement(TasksCard, { board: board((i) => (i === 1 ? null : { balance: 3, waiting: 0, newest: null })), onRing: noop, places: ['koin'] }));
+    const html = render(createElement(TasksBlock, { board: board((i) => (i === 1 ? null : { balance: 3, waiting: 0, newest: null })), onRing: noop, places: ['koin'] }));
     expect(html.match(/class="wall-koin"/g)).toHaveLength(5);
     expect(html).not.toContain('Dell has');
     expect(render(createElement(KoinBadgeView, { koin: undefined, name: 'Cora' }))).toBe('');

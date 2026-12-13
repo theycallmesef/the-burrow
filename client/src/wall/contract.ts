@@ -52,7 +52,7 @@ export type PatPhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'message
 
 export interface PatApi {
   phase: PatPhase;
-  /** True from her wake until her card is gone. The idle return waits while it is true (ISC-31). */
+  /** True from her wake until her block is gone. The idle return waits while it is true (ISC-31). */
   active: boolean;
   /** True when this screen has a voice service answering on its own loopback. */
   available: boolean;
@@ -84,7 +84,7 @@ export interface WallViewHostProps {
    */
   panelAsked?: number;
   /**
-   * The newest answer to a command the home board sent (the Music card's play
+   * The newest answer to a command the home board sent (the Music block's play
    * or pause): the device as the house answered, numbered on the page's
    * answer-order count as it arrived, so THE HOUSE shows it over any read of
    * its own asked before it (ISC-196).

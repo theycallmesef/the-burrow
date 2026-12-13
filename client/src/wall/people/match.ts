@@ -1,7 +1,7 @@
 /**
  * Whose event it is, read from its title (run ISA wall-kit
  * F1, ISC-12 to ISC-16, ISC-103). One pure function the whole wall uses: the
- * Today card's faces, the Week and Month pages, and the countdowns, which read
+ * Today block's faces, the Week and Month pages, and the countdowns, which read
  * a birthday's person the same way.
  *
  * A family member is named in a title when one of the names they go by

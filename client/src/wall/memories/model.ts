@@ -164,7 +164,7 @@ export function swipeStep(dx: number, dy: number): -1 | 0 | 1 {
   return dx < 0 ? 1 : -1;
 }
 
-/** Thumbnails on screen at once: three rows of three in the label card, at the approved mockup's size. Nothing scrolls. */
+/** Thumbnails on screen at once: three rows of three in the label block, at the approved mockup's size. Nothing scrolls. */
 export const THUMBS_PER_PAGE = 9;
 /** The page of a year's thumbnails that holds the photo showing. */
 export function thumbPage(items: readonly MemoryPhoto[], id: string | null): { page: number; pages: number; shown: MemoryPhoto[] } {
@@ -239,24 +239,24 @@ export function dayWords(date: string | null): string | null {
 }
 
 /**
- * How many lines the names may take in the label card: four when the card has
+ * How many lines the names may take in the label block: four when the block has
  * the room, down to two when it is full (three rows of thumbnails with their
- * pager, a more-control and a place). The numbers are the card's own boxes in
+ * pager, a more-control and a place). The numbers are the block's own boxes in
  * stage pixels (wall-memories.css): its inner height, less everything that is
  * not the names. The real-browser measure holds them to the screen.
  */
-export function whoLines(card: { thumbs: number; pager: boolean; more: boolean; place: boolean }): 2 | 3 | 4 {
-  const rows = Math.max(1, Math.ceil(Math.min(card.thumbs, THUMBS_PER_PAGE) / 3));
-  const others = (26 + 132 + 46 + 18) + (card.place ? 46 : 0) + 18 + 30 + (card.more ? 72 : 0) + 10 + (rows * 84 + (rows - 1) * 10) + (card.pager ? 74 : 0);
+export function whoLines(block: { thumbs: number; pager: boolean; more: boolean; place: boolean }): 2 | 3 | 4 {
+  const rows = Math.max(1, Math.ceil(Math.min(block.thumbs, THUMBS_PER_PAGE) / 3));
+  const others = (26 + 132 + 46 + 18) + (block.place ? 46 : 0) + 18 + 30 + (block.more ? 72 : 0) + 10 + (rows * 84 + (rows - 1) * 10) + (block.pager ? 74 : 0);
   const lines = Math.floor((832 - others) / 44);
   return lines >= 4 ? 4 : lines === 3 ? 3 : 2;
 }
 
 /**
- * Who is in the photo, for the label card: as many names in full as its
+ * Who is in the photo, for the label block: as many names in full as its
  * lines hold (four names on two lines, six on three, eight on four), and past
  * that the first of them and how many more. Empty when nobody is named: the
- * card then says nothing about who.
+ * block then says nothing about who.
  */
 export function whoWords(people: readonly string[], lines: 2 | 3 | 4 = 2): string {
   const names = [...new Set(people.map((name) => name.trim()).filter(Boolean))];

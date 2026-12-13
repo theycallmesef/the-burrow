@@ -1,11 +1,11 @@
 /**
- * Tonight's dinner at the foot of the home board's Today card (run ISA
+ * Tonight's dinner at the foot of the home board's Today block (run ISA
  * wall-kit F10, ISC-92, ISC-93): lane D10's file, inside the
- * Today card's dinner place (home/places.ts, WALL_PLACES.dinner). A day with
+ * Today block's dinner place (home/places.ts, WALL_PLACES.dinner). A day with
  * no dinner set says nothing about dinner: the line draws nothing at all.
  *
  * The approved mockup (beats-1-home.html): the dinner mark, DINNER in spaced
- * gold capitals, then the dish in the card's ink, fitted from 32 px down to 24
+ * gold capitals, then the dish in the block's ink, fitted from 32 px down to 24
  * px on one line and, when it is still too long, set on two lines at 24 px, as
  * the mockup's own fitTitle does and its fullest state shows. The server takes
  * 60 letters at most (DISH_MAX), which two lines hold, so a real dish is never

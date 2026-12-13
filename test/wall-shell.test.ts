@@ -11,7 +11,7 @@ import { createAnswerOrder } from '../client/src/answer-order.ts';
 import type { MapDevice, MapPanelBlock, TasksBoard } from '../client/src/api.ts';
 import type { WallDoor, WallPanel, WallViewHostProps } from '../client/src/wall/contract.ts';
 import { createPanelReader } from '../client/src/wall/home/reader.ts';
-import { TasksCard } from '../client/src/wall/home/TasksCard.tsx';
+import { TasksBlock } from '../client/src/wall/home/TasksBlock.tsx';
 import { createWallHouseMap } from '../client/src/wall/views/WallHouse.tsx';
 import { WallViewHost } from '../client/src/wall/views/WallViewHost.tsx';
 import { runWallMedia } from '../client/src/wall/WallPage.tsx';
@@ -190,19 +190,19 @@ describe('ISC-198 layers: nothing inside a door paints above Pat or a done card'
   });
 });
 
-describe('ISC-17 tasks card: every roster up to twelve lists fits the home card', () => {
+describe('ISC-17 tasks block: every roster up to twelve lists fits the home block', () => {
   const DENSE = '.wall-tasks:is([data-rows="3"], [data-rows="4"])';
   const n = (value: string | null): number => {
     expect(value).not.toBeNull();
     return parseFloat(value!);
   };
 
-  test('tasks card: seven to twelve lists sit in three rows inside the card, names at 32 px, from the stylesheet\'s own numbers', () => {
+  test('tasks block: seven to twelve lists sit in three rows inside the block, names at 32 px, from the stylesheet\'s own numbers', () => {
     const css = source('client/src/wall/wall.css');
-    const card = rule(css, '.wall-tasks');
-    const [padY, padX] = prop(rule(css, '.wall-card'), 'padding')!.split(/\s+/).map(parseFloat) as [number, number];
-    const contentHeight = n(prop(card, 'height')) - 2 * padY;
-    const contentWidth = n(prop(card, 'width')) - 2 * padX;
+    const block = rule(css, '.wall-tasks');
+    const [padY, padX] = prop(rule(css, '.wall-block'), 'padding')!.split(/\s+/).map(parseFloat) as [number, number];
+    const contentHeight = n(prop(block, 'height')) - 2 * padY;
+    const contentWidth = n(prop(block, 'width')) - 2 * padX;
     // The label's line: its larger type (the part of the day) at the label's line height.
     const labelLineHeight = parseFloat(/\/([\d.]+)/.exec(prop(rule(css, '.wall-label'), 'font')!)![1]!);
     const label = n(prop(rule(css, '.wall-label em'), 'font-size')) * labelLineHeight;
@@ -228,10 +228,10 @@ describe('ISC-17 tasks card: every roster up to twelve lists fits the home card'
     expect((contentWidth - 3 * columnGap) / 4).toBeGreaterThanOrEqual(n(prop(ring, 'width')));
   });
 
-  test('tasks card: the card names its rows from its lists, so seven to nine read 3 and ten to twelve read 4', () => {
+  test('tasks block: the block names its rows from its lists, so seven to nine read 3 and ten to twelve read 4', () => {
     const rowsFor = (count: number) => {
       const lists = Array.from({ length: count }, (_, i) => ({ id: `u${i}`, name: `Girl ${i}`, glyph: '', items: [] }));
-      const html = renderToStaticMarkup(createElement(TasksCard, { board: { day: '2026-11-22', current_part: 'morning', lists } as unknown as TasksBoard, onRing: () => {} }));
+      const html = renderToStaticMarkup(createElement(TasksBlock, { board: { day: '2026-11-22', current_part: 'morning', lists } as unknown as TasksBoard, onRing: () => {} }));
       return /data-rows="(\d+)"/.exec(html)?.[1];
     };
     expect([6, 7, 9, 10, 12].map(rowsFor)).toEqual(['2', '3', '3', '4', '4']);

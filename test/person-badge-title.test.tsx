@@ -170,8 +170,8 @@ describe('seeding reads the title', () => {
 });
 
 describe('a title on the wall', () => {
-  test('the home tasks card draws it under the name; a person without one is as before', async () => {
-    const { TasksCard } = await import('../client/src/wall/home/TasksCard.tsx');
+  test('the home tasks block draws it under the name; a person without one is as before', async () => {
+    const { TasksBlock } = await import('../client/src/wall/home/TasksBlock.tsx');
     const board = (titled: boolean) => ({
       day: '2026-11-21', current_part: 'afternoon' as const,
       lists: [
@@ -179,11 +179,11 @@ describe('a title on the wall', () => {
         { id: 'b', name: 'Nora', glyph: '🌿', items: [] },
       ],
     });
-    const withTitle = html(createElement(TasksCard, { board: board(true), onRing: () => {} }));
+    const withTitle = html(createElement(TasksBlock, { board: board(true), onRing: () => {} }));
     expect(withTitle).toContain('<span class="wall-person-title">Commander</span>');
     expect(withTitle.match(/wall-person-title/g)).toHaveLength(1);
     expect(withTitle).not.toContain('badge:clone');
-    expect(html(createElement(TasksCard, { board: board(false), onRing: () => {} }))).not.toContain('wall-person-title');
+    expect(html(createElement(TasksBlock, { board: board(false), onRing: () => {} }))).not.toContain('wall-person-title');
   });
   test('the wall title is at least 20px and never wraps', async () => {
     const { readFileSync } = await import('node:fs');

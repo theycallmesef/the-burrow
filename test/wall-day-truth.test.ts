@@ -12,7 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { CalendarDayView, CalendarEvent, DevotionsPanelBlock, GroceryPanelState } from '../client/src/api.ts';
 import { houseListBlocks, WallPost, type WallGroceryRead } from '../client/src/wall/views/WallDay.tsx';
 import { WallFit } from '../client/src/wall/views/WallFit.tsx';
-import { VerseCard } from '../client/src/wall/home/VerseCard.tsx';
+import { VerseBlock } from '../client/src/wall/home/VerseBlock.tsx';
 import { houseLostLine, LOST_AFTER_MS } from '../client/src/wall/home/header.ts';
 import { WallHeader } from '../client/src/wall/home/WallHeader.tsx';
 import { createPanelReader, todaysPanel } from '../client/src/wall/home/reader.ts';
@@ -75,7 +75,7 @@ describe('another day', () => {
     expect(html).toContain('The calendar is not on the wall');
     expect(html).toContain('No task lists are on the wall today');
     expect(html).not.toContain('data-wall-ring');
-    // The photo card says it does not hold the day's photos, and opens nothing.
+    // The photo block says it does not hold the day's photos, and opens nothing.
     expect(html).toContain('The family photos are not on the wall');
     expect(html).toContain('data-photo-fallback');
     expect(html).not.toContain('data-photo-open');
@@ -227,7 +227,7 @@ describe('paused', () => {
         { id: 'u3', name: 'Nora', glyph: '🐝', read: false },
       ],
     };
-    const html = renderToStaticMarkup(createElement(VerseCard, { verse: { reference: 'John 3:16', text: 'For God so loved the world.' }, bread }));
+    const html = renderToStaticMarkup(createElement(VerseBlock, { verse: { reference: 'John 3:16', text: 'For God so loved the world.' }, bread }));
     expect(html).toContain('Paused');
     expect(html).not.toContain('has not read yet');
     expect(html).not.toContain('data-read="false"');

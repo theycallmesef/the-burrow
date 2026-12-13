@@ -1,5 +1,5 @@
 import { word } from '../skin.ts';
-import { Wordmark } from '../ui.tsx';
+import { Row, Wordmark } from '../ui.tsx';
 import { useEffect, useState } from 'react';
 import {
   api,
@@ -157,31 +157,16 @@ export function HomeUpNext({ plan, go }: { plan: DayPlan; go: (href: string) => 
 
 function HomeRow({ item, go, end }: { item: HomeItem; go: (href: string) => void; end: 'ring' | 'chev' }) {
   return (
-    <li>
-      <button
-        className={`home-row${item.letter ? ' home-row-letter' : ''}`}
-        type="button"
-        data-href={item.href}
-        data-item={item.key}
-        onClick={() => go(item.href)}
-      >
-        <span className="home-ic"><Icon name={item.icon} /></span>
-        <span className="home-txt">
-          <span className="home-t">{item.title}</span>
-          <span className="home-m">{item.meta}</span>
-        </span>
-        <span className="home-end">
-          {end === 'ring' ? (
-            <>
-              <span className="home-ring" aria-hidden="true" />
-              <span className="home-vh">not done yet</span>
-            </>
-          ) : (
-            <Icon name="chev" className="i home-chev" />
-          )}
-        </span>
-      </button>
-    </li>
+    <Row
+      icon={item.icon}
+      title={item.title}
+      meta={item.meta}
+      href={item.href}
+      itemKey={item.key}
+      letter={item.letter}
+      end={end}
+      onPress={() => go(item.href)}
+    />
   );
 }
 

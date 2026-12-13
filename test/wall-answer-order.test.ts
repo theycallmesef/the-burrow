@@ -48,7 +48,7 @@ function heldReader() {
   return { reader, answers, shown, screen: () => shown.at(-1) ?? null };
 }
 
-/** The Music card's Play/Pause through the wall page's own flow; the card's patch lands on the same screen. */
+/** The Music block's Play/Pause through the wall page's own flow; the block's patch lands on the same screen. */
 function media(rig: ReturnType<typeof heldReader>, answer: () => Promise<unknown>) {
   const problems: string[] = [];
   const done = runWallMedia({
@@ -66,7 +66,7 @@ function media(rig: ReturnType<typeof heldReader>, answer: () => Promise<unknown
   return { done, problems };
 }
 
-describe('the home board Music card (WallPage.tsx)', () => {
+describe('the home board Music block (WallPage.tsx)', () => {
   test('a poll that went out while the speaker played never puts Playing back after a Pause the house accepted', async () => {
     const rig = heldReader();
     const first = rig.reader.read();
@@ -78,7 +78,7 @@ describe('the home board Music card (WallPage.tsx)', () => {
     const poll = rig.reader.read();
     await flush();
     expect(rig.answers).toHaveLength(2);
-    // ... Pause is tapped, the house accepts it and the card shows Paused ...
+    // ... Pause is tapped, the house accepts it and the block shows Paused ...
     const pause = media(rig, async () => ({ ok: true, entity: speaker('paused') }));
     await pause.done;
     expect(speakerOn(rig.screen())).toBe('paused');
@@ -97,7 +97,7 @@ describe('the home board Music card (WallPage.tsx)', () => {
     expect(speakerOn(rig.screen())).toBe('paused');
   });
 
-  test('an accepted command with no speaker in its answer still keeps an older poll off the card', async () => {
+  test('an accepted command with no speaker in its answer still keeps an older poll off the block', async () => {
     const rig = heldReader();
     const first = rig.reader.read();
     rig.answers[0]!(panelWith('playing'));
