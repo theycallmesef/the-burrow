@@ -182,7 +182,7 @@ describe('the drawing', () => {
 
   test('the drawing is one labelled picture; its tap areas are HTML buttons the rows replace', () => {
     const html = hub(PARENT);
-    expect(html).toContain('role="img" aria-label="Drawing of the kitchen wall. Lit: Today, Tasks, Photo, Whole wall."');
+    expect(html).toContain('role="img" aria-label="Drawing of the kitchen wall. Lit: Today, Tasks, Photo, Dinner, Note, Whole wall."');
     expect(html.match(/<button[^>]*data-jump="[^"]+"[^>]*tabindex="-1" aria-hidden="true"/g)?.length).toBe(3);
     expect(html.indexOf('wall-drawing')).toBeLessThan(html.indexOf('wall-settings-group'));
   });

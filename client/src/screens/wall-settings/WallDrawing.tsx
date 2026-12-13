@@ -83,6 +83,7 @@ export function WallDrawing({ settings, keeper, hovered, onJump }: {
   const drawing = drawingOf(settings);
   const names = [
     ...drawing.blocks.filter((block) => block.lit).map((block) => word(BLOCK_NAME[block.id]!)),
+    ...drawing.places.map((place) => word(PLACE_NAME[place.id]!)),
     ...(drawing.stageLit ? [word('wallGroupWall')] : []),
   ];
   const label = fillWords(word('wallDrawingLabel'), { lit: names.join(', ') });

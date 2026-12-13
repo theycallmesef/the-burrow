@@ -72,7 +72,7 @@ export function WallSettingsHub({ settings, keeper, go }: { settings: readonly W
           onMouseOver={(event) => light(event.target)}
           onMouseLeave={() => setHovered(null)}
           onFocus={(event) => light(event.target)}
-          onBlur={() => setHovered(null)}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHovered(null); }}
         >
           {groupsOf(settings).map((group) => {
             const where = WHERE_KEYS[group.block];
