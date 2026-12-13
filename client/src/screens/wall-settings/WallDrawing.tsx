@@ -51,6 +51,12 @@ export function lightOf(setting: WallSettingView): string {
   return setting.block === WHOLE_WALL ? STAGE : setting.block;
 }
 
+/** What the row with this id lights (null when no such row). */
+export function lightedBy(settings: readonly WallSettingView[], rowId: string | null | undefined): string | null {
+  const setting = settings.find((one) => one.id === rowId);
+  return setting ? lightOf(setting) : null;
+}
+
 const rotation = (box: WallBox) => (box.rotate ? `rotate(${box.rotate} ${box.left + box.width / 2} ${box.top + box.height / 2})` : undefined);
 const pct = (n: number, of: number) => `${(n / of) * 100}%`;
 

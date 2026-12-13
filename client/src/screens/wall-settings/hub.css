@@ -43,5 +43,6 @@
 .wd-stage.wd-hover { stroke: var(--accent-2); stroke-width: 8; }
 /* Pointer-only: off on touch, where the rows are the controls (and 44px or more). */
 .wd-jump { position: absolute; background: none; border: 0; padding: 0; cursor: pointer; }
+.wd-jump:hover { outline: 3px dashed var(--accent-2); outline-offset: -3px; }
 @media (pointer: coarse) { .wd-jump { display: none; } }
 .wall-drawing-cap { margin: 8px 4px 0; font-size: 14px; color: var(--ink-2); }

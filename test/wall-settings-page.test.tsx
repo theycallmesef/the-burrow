@@ -5,7 +5,7 @@ import { capAsks, fillWords, clock12, type WallSettingView } from '../shared/wal
 import { DEFAULT_SKIN } from '../shared/skin.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { groupsOf, rowOf, WallSettingsHub } from '../client/src/screens/wall-settings/WallSettings.tsx';
-import { drawingOf, lightOf } from '../client/src/screens/wall-settings/WallDrawing.tsx';
+import { drawingOf, lightOf, lightedBy } from '../client/src/screens/wall-settings/WallDrawing.tsx';
 import { WALL_BLOCKS, WALL_PLACES, PHOTO_BESIDE_NOTE } from '../client/src/wall/home/places.ts';
 import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
 
@@ -189,5 +189,24 @@ describe('the drawing', () => {
   test('its words come from the skin', () => {
     setSkin({ tasks: 'Missions', navWall: 'The galley wall' });
     try { expect(hub([COIN], true)).toContain('>Missions</text>'); } finally { setSkin(null); }
+  });
+
+  test('hovering or focusing a row lights its target; an unknown row lights nothing', () => {
+    expect(lightedBy(PARENT, 'note')).toBe('note');
+    expect(lightedBy(PARENT, 'night')).toBe('stage');
+    expect(lightedBy(PARENT, 'coin')).toBe('tasks');
+    expect(lightedBy(PARENT, null)).toBeNull();
+    expect(lightedBy(PARENT, 'nope')).toBeNull();
+  });
+
+  test('a tap area sits over the block as drawn: the photo\'s narrowed box when the note shows', () => {
+    const b = PHOTO_BESIDE_NOTE;
+    const html = hub([NOTE]);
+    expect(html).toContain(`data-jump="photo" tabindex="-1" aria-hidden="true" style="left:${(b.left / 1920) * 100}%`);
+  });
+
+  test('every lit block has a row to jump to', () => {
+    const html = hub(PARENT);
+    for (const block of ['today', 'tasks', 'photo']) expect(html).toContain(`data-wall-group="${block}"`);
   });
 });

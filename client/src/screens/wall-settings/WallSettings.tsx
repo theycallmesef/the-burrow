@@ -15,7 +15,7 @@ import type { IconName } from '../../icons.tsx';
 import { word } from '../../skin.ts';
 import { Masthead, Row, Wordmark, type RowItem } from '../../ui.tsx';
 import { WALL_SETTINGS_PATH, WALL_SETTINGS_SECTIONS, wallSettingsPage } from './sections.ts';
-import { WallDrawing, lightOf } from './WallDrawing.tsx';
+import { WallDrawing, lightedBy } from './WallDrawing.tsx';
 import { readWallSettings } from './wall-settings-api.ts';
 import './hub.css';
 
@@ -56,9 +56,7 @@ export function WallSettingsHub({ settings, keeper, go }: { settings: readonly W
   useEffect(() => () => clearTimeout(timer.current), []);
   // A row (hovered or focused) lights its block or place. Capture the row's id first: the event is gone by the time state flushes.
   const light = (target: EventTarget) => {
-    const id = (target as HTMLElement).closest?.('[data-item]')?.getAttribute('data-item');
-    const setting = settings.find((one) => one.id === id);
-    setHover(setting ? lightOf(setting) : null);
+    setHover(lightedBy(settings, (target as HTMLElement).closest?.('[data-item]')?.getAttribute('data-item')));
   };
   // A tapped block moves focus to its first row and marks its group.
   const jump = (block: string) => {
