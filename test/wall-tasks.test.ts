@@ -1,5 +1,5 @@
 /**
- * The wall's Tasks card (run ISA burrow-wall-command-center, F1: ISC-17 to ISC-21).
+ * The wall's Tasks block (run ISA burrow-wall-command-center, F1: ISC-17 to ISC-21).
  * A ring counts exactly what the Burrow's tasks board counts for that child
  * (every item on her list today, done or not), so the home board and the board
  * behind FAMILY never disagree.
@@ -9,7 +9,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { TasksBoard } from '../client/src/api.ts';
 import { taskRings, tasksPartLine } from '../client/src/wall/home/tasks.ts';
-import { TasksCard } from '../client/src/wall/home/TasksCard.tsx';
+import { TasksBlock } from '../client/src/wall/home/TasksBlock.tsx';
 import { createPanelReader, PANEL_POLL_MS, PANEL_READ_TIMEOUT_MS } from '../client/src/wall/home/reader.ts';
 
 type Item = TasksBoard['lists'][number]['items'][number];
@@ -45,8 +45,8 @@ describe('wall Tasks · rings', () => {
       expect(rings[index]!.total).toBe(list.items.length);
       expect(rings[index]!.total - rings[index]!.done).toBe(list.items.filter((entry) => !entry.done).length);
     }
-    const html = renderToStaticMarkup(createElement(TasksCard, { board: FAMILY, onRing: () => {} }));
-    expect(html).toContain('data-wall-card="tasks"');
+    const html = renderToStaticMarkup(createElement(TasksBlock, { board: FAMILY, onRing: () => {} }));
+    expect(html).toContain('data-wall-block="tasks"');
     expect(html.match(/data-wall-ring=/g)).toHaveLength(3);
     expect(html).toContain('2 of 4');
     // The Pi has no emoji face: a ring shows her initial, never the glyph.
@@ -59,8 +59,8 @@ describe('wall Tasks · rings', () => {
     expect(tasksPartLine({ ...FAMILY, current_part: 'anytime' })).toBe('today');
   });
 
-  test('no task lists: the card says so in words', () => {
-    const html = renderToStaticMarkup(createElement(TasksCard, { board: { ...FAMILY, lists: [] }, onRing: () => {} }));
+  test('no task lists: the block says so in words', () => {
+    const html = renderToStaticMarkup(createElement(TasksBlock, { board: { ...FAMILY, lists: [] }, onRing: () => {} }));
     expect(html).toContain('No task lists today');
     expect(html).not.toContain('data-wall-ring');
   });
@@ -68,7 +68,7 @@ describe('wall Tasks · rings', () => {
 
 describe('wall Tasks · done', () => {
   test('a finished child shows a gold ring and the words "All done!"', () => {
-    const html = renderToStaticMarkup(createElement(TasksCard, { board: FAMILY, onRing: () => {} }));
+    const html = renderToStaticMarkup(createElement(TasksBlock, { board: FAMILY, onRing: () => {} }));
     expect(html).toMatch(/data-wall-ring="u-nora"[^>]*data-done="true"/);
     expect(html).toMatch(/data-wall-ring="u-maya"[^>]*data-done="false"/);
     expect(html).toMatch(/data-wall-ring="u-eli"[^>]*data-done="false"/);
@@ -78,11 +78,11 @@ describe('wall Tasks · done', () => {
 
 describe('wall Tasks · pin', () => {
   test('a ring is a button that opens her list behind her PIN: setView("family", her id)', () => {
-    const html = renderToStaticMarkup(createElement(TasksCard, { board: FAMILY, onRing: () => {} }));
+    const html = renderToStaticMarkup(createElement(TasksBlock, { board: FAMILY, onRing: () => {} }));
     expect(html).toMatch(/<button[^>]*data-wall-ring="u-maya"/);
     expect(html).toContain('aria-label="Maya: 2 of 4 tasks done. Open her list with her PIN"');
     const onRing = mock((_id: string) => {});
-    const element = TasksCard({ board: FAMILY, onRing });
+    const element = TasksBlock({ board: FAMILY, onRing });
     // Walk the element tree to the first ring and press it.
     const find = (node: unknown): { props: { onClick?: () => void; 'data-wall-ring'?: string } } | null => {
       if (!node || typeof node !== 'object') return null;

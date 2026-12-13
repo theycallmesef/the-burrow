@@ -126,7 +126,7 @@ function houseClock(iso: string | null, zone: string): string | null {
   return new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit' }).format(new Date(at));
 }
 
-/** An event is done once it has ended; one with no end once it has begun (the Today card's rule). */
+/** An event is done once it has ended; one with no end once it has begun (the Today block's rule). */
 export function eventDone(event: WallMonthEvent, now: number): boolean {
   if (event.all_day) return false;
   const end = event.end ? Date.parse(event.end) : event.start ? Date.parse(event.start) : NaN;

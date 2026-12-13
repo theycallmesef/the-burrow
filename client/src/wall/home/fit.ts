@@ -15,7 +15,7 @@ export function pickSize(sizes: readonly number[], fits: (size: number) => boole
 /**
  * Steps an element's type down until its text fits its own box, measured by
  * the browser after layout (the only place fit can be known). Runs again when
- * `text` changes, when `layout` (whatever else shares the box's card) changes,
+ * `text` changes, when `layout` (whatever else shares the box's block) changes,
  * and once the wall's face has loaded. A text that does not
  * fit even at the floor is marked `data-cut="true"`, which the stylesheet
  * clamps with an ellipsis.

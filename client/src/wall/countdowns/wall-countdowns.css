@@ -6,7 +6,7 @@
    .wall-countdown fills the home board's countdown place
    (home/places.ts, WALL_PLACES.countdown: 496 by 62, its top 15.5 px
    the place's rule and padding), so its own box is 496 by 46.5 and
-   nothing here may grow it. It sits on the cream Tasks card, so its
+   nothing here may grow it. It sits on the cream Tasks block, so its
    words take the --ink scale.
 
    Every box clips; the name ends in an ellipsis. Tokens only, nothing

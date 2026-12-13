@@ -1,5 +1,5 @@
 import { word } from '../skin.ts';
-import { Wordmark } from '../ui.tsx';
+import { Row, Wordmark } from '../ui.tsx';
 import { useEffect, useState } from 'react';
 import {
   api,
@@ -155,36 +155,6 @@ export function HomeUpNext({ plan, go }: { plan: DayPlan; go: (href: string) => 
   );
 }
 
-function HomeRow({ item, go, end }: { item: HomeItem; go: (href: string) => void; end: 'ring' | 'chev' }) {
-  return (
-    <li>
-      <button
-        className={`home-row${item.letter ? ' home-row-letter' : ''}`}
-        type="button"
-        data-href={item.href}
-        data-item={item.key}
-        onClick={() => go(item.href)}
-      >
-        <span className="home-ic"><Icon name={item.icon} /></span>
-        <span className="home-txt">
-          <span className="home-t">{item.title}</span>
-          <span className="home-m">{item.meta}</span>
-        </span>
-        <span className="home-end">
-          {end === 'ring' ? (
-            <>
-              <span className="home-ring" aria-hidden="true" />
-              <span className="home-vh">not done yet</span>
-            </>
-          ) : (
-            <Icon name="chev" className="i home-chev" />
-          )}
-        </span>
-      </button>
-    </li>
-  );
-}
-
 /** Everything still to do after Up next, then any open invitations. */
 export function HomeYoursToday({ plan, go }: { plan: DayPlan; go: (href: string) => void }) {
   if (plan.today.length === 0 && plan.invitations.length === 0) return null;
@@ -195,8 +165,8 @@ export function HomeYoursToday({ plan, go }: { plan: DayPlan; go: (href: string)
     <section className="home-section" aria-labelledby="home-today">
       <SectionHead id="home-today" title="Yours today" count={count} />
       <ul className="home-sheet home-rows">
-        {plan.today.map((item) => <HomeRow key={item.key} item={item} go={go} end="ring" />)}
-        {plan.invitations.map((item) => <HomeRow key={item.key} item={item} go={go} end="chev" />)}
+        {plan.today.map((item) => <Row key={item.key} item={item} go={go} end="ring" />)}
+        {plan.invitations.map((item) => <Row key={item.key} item={item} go={go} end="chev" />)}
       </ul>
     </section>
   );
@@ -255,7 +225,7 @@ export function HomeKeepers({ items, go }: { items: HomeItem[]; go: (href: strin
     >
       <SectionHead id="home-keepers" title={`For the ${word('keepers')}`} />
       <ul className="home-sheet home-rows">
-        {items.map((item) => <HomeRow key={item.key} item={item} go={go} end="chev" />)}
+        {items.map((item) => <Row key={item.key} item={item} go={go} end="chev" />)}
       </ul>
     </section>
   );

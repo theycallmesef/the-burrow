@@ -90,7 +90,7 @@ export type WallMediaDeps = {
   command: () => Promise<MapCommandResult>;
   /** The house accepted the command: the panel reader's mark. */
   accepted: () => void;
-  /** Put the command's own answer for the speaker on the card. */
+  /** Put the command's own answer for the speaker on the block. */
   showEntity: (entity: MapDevice) => void;
   setBusy: (busy: boolean) => void;
   setProblem: (message: string) => void;
@@ -98,10 +98,10 @@ export type WallMediaDeps = {
 };
 
 /**
- * The home board's Music card: play or pause, the command's own answer on the
- * card at once, then a read. When the house accepts the command every panel
+ * The home board's Music block: play or pause, the command's own answer on the
+ * block at once, then a read. When the house accepts the command every panel
  * read already out may hold the speaker from before it, so the reader applies
- * none of them (its mark): the card never goes back to the old state, and the
+ * none of them (its mark): the block never goes back to the old state, and the
  * read asked after the command puts it right.
  */
 export async function runWallMedia(deps: WallMediaDeps): Promise<void> {

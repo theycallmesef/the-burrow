@@ -50,7 +50,7 @@ import { runCensus } from './census.ts';
 const REPO_ROOT = resolve(import.meta.dir, '..');
 
 export interface VerifyIssue {
-  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'skin' | 'looks' | 'tsc' | 'sqlite' | 'census';
+  check: 'family' | 'map' | 'css' | 'media' | 'agents' | 'skin' | 'looks' | 'tsc' | 'sqlite' | 'census' | 'wall-blocks';
   message: string;
 }
 
@@ -253,6 +253,23 @@ export function verifyClientCss(extraCssFiles: string[] = [], rootDir = REPO_ROO
   const cssFiles = walkFiles(clientSrc).filter((f) => f.endsWith('.css'));
   for (const file of [...cssFiles, ...extraCssFiles]) {
     issues.push(...verifyCssFile(resolve(file), rootDir));
+  }
+  return issues;
+}
+
+/** The wall's large boxes are blocks; their old card names must not come back (#48). Built in pieces so this file does not match itself. */
+const OLD_WALL_CARD_NAMES = new RegExp(['wall-card\\b', 'data-wall-card', 'WALL_' + 'CARDS'].join('|'));
+
+export function verifyWallBlockNames(rootDir = REPO_ROOT): VerifyIssue[] {
+  const issues: VerifyIssue[] = [];
+  const files = ['client/src', 'test', 'tools'].flatMap((dir) => walkFiles(join(rootDir, dir)))
+    .filter((f) => /\.(tsx?|css|html)$/.test(f) && !f.endsWith('verify-custom.ts'));
+  for (const file of files) {
+    readFileSync(file, 'utf8').split('\n').forEach((line, idx) => {
+      if (OLD_WALL_CARD_NAMES.test(line)) {
+        issues.push({ check: 'wall-blocks', message: `${relative(rootDir, file)}:${idx + 1}: the wall's large boxes are blocks, not cards (${line.trim().slice(0, 80)})` });
+      }
+    });
   }
   return issues;
 }
@@ -755,6 +772,7 @@ if (import.meta.main) {
     issues.push(...verifyFamilyJson(opts.familyFile ? resolve(opts.familyFile) : undefined, REPO_ROOT));
     issues.push(...verifyMapRooms(opts.checkRoomIds, REPO_ROOT));
     issues.push(...verifyClientCss(opts.checkCssFiles, REPO_ROOT));
+    issues.push(...verifyWallBlockNames(REPO_ROOT));
     issues.push(...verifyAgentsDoc(REPO_ROOT));
     issues.push(...verifySkins());
     issues.push(...verifyLooks());

@@ -13,7 +13,7 @@ function BoardRow({item,showPart=false}:{item:BoardItem;showPart?:boolean}) {
     {item.flame?<span className="tasks-flame" aria-label="habit, streak alive">streak</span>:null}{item.your_turn?<span className="chip">Your turn</span>:null}
   </div>;
 }
-/** On the wall a card never scrolls: the rows that fit, then the rest counted in words on the face button (ISC-2);
+/** On the wall a block never scrolls: the rows that fit, then the rest counted in words on the face button (ISC-2);
  *  a row taller than the whole card says "More below" there, and her open list shows it in full. */
 const BOARD_FIT:FitSelectors={item:'.tasks-board-row, .label',label:'.label',group:'.tasks-board-part, .tasks-board-done, .tasks-board-done > div',done:'.is-done'};
 function BoardCard({person,board,onFace,fit=false}:{person:BoardPerson;board:TasksBoard;onFace:BoardActions['onFace'];fit?:boolean}) {

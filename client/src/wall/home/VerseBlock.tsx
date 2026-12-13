@@ -8,7 +8,7 @@ const TICK = <svg className="wall-tick" data-tick="" viewBox="0 0 24 24"><path d
 
 /**
  * What of Today's Bread changes the verse box's height. The Bread row shares
- * the card with the verse, so when it appears, goes or changes, the verse is
+ * the block with the verse, so when it appears, goes or changes, the verse is
  * fitted again (ISC-25).
  */
 export function breadLayoutKey(bread: DevotionsPanelBlock | null | undefined): string {
@@ -22,7 +22,7 @@ export function breadLayoutKey(bread: DevotionsPanelBlock | null | undefined): s
  * well as the fill (ISC-26). The wall has no login, so nothing here marks
  * anything.
  */
-export function VerseCard({
+export function VerseBlock({
   verse,
   bread,
 }: {
@@ -32,7 +32,7 @@ export function VerseCard({
   const text = useRef<HTMLParagraphElement>(null);
   useFitText(text, VERSE_SIZES, verse?.text ?? '', breadLayoutKey(bread));
   return (
-    <section className="wall-card wall-verse" data-wall-card="verse" data-bread={bread ? 'true' : 'false'} aria-label="This week">
+    <section className="wall-block wall-verse" data-wall-block="verse" data-bread={bread ? 'true' : 'false'} aria-label="This week">
       <h2 className="wall-label">This week {verse?.reference ? <em>{verse.reference}</em> : null}</h2>
       {verse
         ? <p ref={text} className="wall-v">{verse.text}</p>

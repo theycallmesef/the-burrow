@@ -1,6 +1,6 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
 import type { CalendarDayView } from '../../api.ts';
-import { todayCard, TODAY_BUDGET, TODAY_ROW_PX } from './today.ts';
+import { todayBlock, TODAY_BUDGET, TODAY_ROW_PX } from './today.ts';
 import { TODAY_BUDGET_WITH_DINNER, TODAY_ROW_PX_WITH_PEOPLE, WallPlacesShown, type WallPlaceId } from './places.ts';
 import { EventPeople } from '../people/EventPeople.tsx';
 import { workOf } from '../people/match.ts';
@@ -12,12 +12,12 @@ const PAST_SIZES = [33, 30, 28, 26, 24] as const;
 /**
  * Steps each title's type down until it fits its line, measured after layout.
  * The next event is fitted first, and no later or all-day title may be drawn
- * larger than it, so "Next up" is always the card's largest type (ISC-14).
+ * larger than it, so "Next up" is always the block's largest type (ISC-14).
  * A title too long even at its floor ends in an ellipsis.
  */
-function useTitleFit(card: React.RefObject<HTMLElement | null>, key: string) {
+function useTitleFit(block: React.RefObject<HTMLElement | null>, key: string) {
   useLayoutEffect(() => {
-    const root = card.current;
+    const root = block.current;
     if (!root) return;
     const fitOne = (element: HTMLElement, sizes: readonly number[], cap: number) => {
       for (const size of sizes) {
@@ -37,7 +37,7 @@ function useTitleFit(card: React.RefObject<HTMLElement | null>, key: string) {
     let live = true;
     void document.fonts?.ready.then(() => { if (live) fit(); });
     return () => { live = false; };
-  }, [card, key]);
+  }, [block, key]);
 }
 
 const NOTICE_SUFFIX = /^(.*?)( calendar (?:is not connected|is paused|has not synced yet|last checked .+))$/;
@@ -51,14 +51,14 @@ function splitNotice(line: string): [string, string | null] {
  * TODAY on the home board: the day's events in time order, the past ones
  * struck through and smaller, the next one marked "Next up" in words, all-day
  * ones first, and the calendar's own health in words (ISC-14 to ISC-16,
- * ISC-90, ISC-91). The card is cream, so its words take the --ink scale.
+ * ISC-90, ISC-91). The block is cream, so its words take the --ink scale.
  *
  * Two places wait on it (places.ts): each row's faces between its time and
  * its title (lane C), and tonight's dinner over its foot (lane D10, drawn by
- * the board; the card leaves it the room only on a day the board draws it).
- * While their lanes are off neither is drawn and the card is as it was.
+ * the board; the block leaves it the room only on a day the board draws it).
+ * While their lanes are off neither is drawn and the block is as it was.
  */
-export function TodayCard({ calendar, now, places: named }: {
+export function TodayBlock({ calendar, now, places: named }: {
   calendar: CalendarDayView | null | undefined;
   now: Date;
   /** The places drawn: the home board's for today (WallPlacesShown), unless a test names them. */
@@ -69,16 +69,16 @@ export function TodayCard({ calendar, now, places: named }: {
   const places = named ?? shown;
   const people = places.includes('people');
   const dinnerOn = places.includes('dinner');
-  const card = calendar
-    ? todayCard(calendar, now, dinnerOn ? TODAY_BUDGET_WITH_DINNER : TODAY_BUDGET, people ? TODAY_ROW_PX_WITH_PEOPLE : TODAY_ROW_PX)
+  const block = calendar
+    ? todayBlock(calendar, now, dinnerOn ? TODAY_BUDGET_WITH_DINNER : TODAY_BUDGET, people ? TODAY_ROW_PX_WITH_PEOPLE : TODAY_ROW_PX)
     : null;
-  useTitleFit(ref, card ? card.rows.map((row) => `${row.id}:${row.kind}:${row.flag ?? ''}:${row.title}`).join('|') : '');
+  useTitleFit(ref, block ? block.rows.map((row) => `${row.id}:${row.kind}:${row.flag ?? ''}:${row.title}`).join('|') : '');
   return (
-    <section ref={ref} className="wall-card wall-today" data-wall-card="today" aria-label="Today">
-      <h2 className="wall-label">Today {card?.count ? <em>{card.count}</em> : null}</h2>
-      {!card ? <p className="wall-today-empty">The calendar is not on the wall</p> : (
+    <section ref={ref} className="wall-block wall-today" data-wall-block="today" aria-label="Today">
+      <h2 className="wall-label">Today {block?.count ? <em>{block.count}</em> : null}</h2>
+      {!block ? <p className="wall-today-empty">The calendar is not on the wall</p> : (
         <>
-          {card.rows.map((row) => (
+          {block.rows.map((row) => (
             <div key={row.id} className={`wall-ev wall-ev-${row.kind}${row.kind === 'later' && row.time === 'Now' ? ' wall-ev-now' : ''}`} data-today-row={row.kind}>
               <time>{row.time}</time>
               {people ? <span className="wall-place" data-place="people"><EventPeople title={row.title} past={row.kind === 'past'} work={workOf(calendar, row.id)} /></span> : null}
@@ -90,11 +90,11 @@ export function TodayCard({ calendar, now, places: named }: {
               </b>
             </div>
           ))}
-          {card.more ? <p className="wall-today-more" data-today-more="">{card.more}</p> : null}
-          {card.empty ? <p className="wall-today-empty">{card.empty}</p> : null}
-          {card.notices.length ? (
+          {block.more ? <p className="wall-today-more" data-today-more="">{block.more}</p> : null}
+          {block.empty ? <p className="wall-today-empty">{block.empty}</p> : null}
+          {block.notices.length ? (
             <div className="wall-today-notices" role="status">
-              {card.notices.map((line) => {
+              {block.notices.map((line) => {
                 const [name, status] = splitNotice(line);
                 return (
                   <p key={line} className="wall-today-notice" data-today-notice="">

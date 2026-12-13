@@ -2,15 +2,15 @@ import type { CalendarDayView, CalendarEvent, CalendarFeed } from '../../api.ts'
 import { HOUSE_TZ, houseDay } from './header.ts';
 
 /**
- * Which of today's events the wall's Today card shows, and what it says about
+ * Which of today's events the wall's Today block shows, and what it says about
  * the calendar's own health (run ISA burrow-wall-command-center, ISC-14 to
  * ISC-16, ISC-90, ISC-91).
  *
- * Order on the card: all-day events first (never struck as past), then the
+ * Order on the block: all-day events first (never struck as past), then the
  * timed ones in time order: past ones struck and smaller, the next one marked
- * in words, the later ones after it. When the card cannot hold them all, the
+ * in words, the later ones after it. When the block cannot hold them all, the
  * next and the later ones are kept first, then the all-day ones, then the most
- * recent past ones, and a "+N more" line counts what is left out. The card
+ * recent past ones, and a "+N more" line counts what is left out. The block
  * never scrolls.
  */
 
@@ -26,11 +26,11 @@ export type TodayRow = {
 };
 export type TodayView = {
   rows: TodayRow[];
-  /** Events left off the card. */
+  /** Events left off the block. */
   hidden: number;
   /** "+3 more" (with how many are earlier), or null when everything fits. */
   more: string | null;
-  /** The card's small label: "3 things". */
+  /** The block's small label: "3 things". */
   count: string;
   /** Set only when there are no events: what the day is, in words. */
   empty: string | null;
@@ -41,7 +41,7 @@ export type TodayView = {
 };
 
 /**
- * Height in CSS px each kind of line takes inside the 700 by 400 card, from the
+ * Height in CSS px each kind of line takes inside the 700 by 400 block, from the
  * mockup's type (line-height 1.12, 15 px padding above and below, a 1.5 px
  * rule), rounded up, so the Pi's P052 face fits too: measured in Chrome with
  * P052 on 2026-11-21.
@@ -51,7 +51,7 @@ export const TODAY_MORE_PX = 44;
 export const TODAY_NOTICE_PX = 34;
 /** The notices' own top padding, once. */
 export const TODAY_NOTICES_PAD_PX = 8;
-/** The card's height less its padding and its label: 400 - 2 x 26 - 26. */
+/** The block's height less its padding and its label: 400 - 2 x 26 - 26. */
 export const TODAY_BUDGET = 322;
 
 const CLOCK = new Intl.DateTimeFormat('en-US', { timeZone: HOUSE_TZ, hour: 'numeric', minute: '2-digit' });
@@ -91,11 +91,11 @@ function emptyLine(feeds: readonly CalendarFeed[]): string {
 }
 
 /**
- * `budget` and `rowPx` are the card's room and each row's height: TODAY_BUDGET
+ * `budget` and `rowPx` are the block's room and each row's height: TODAY_BUDGET
  * and TODAY_ROW_PX today, smaller room and taller rows once the dinner and the
- * faces have places on the card (places.ts).
+ * faces have places on the block (places.ts).
  */
-export function todayCard(
+export function todayBlock(
   view: CalendarDayView,
   now: Date,
   budget: number = TODAY_BUDGET,
@@ -154,7 +154,7 @@ export function todayCard(
     const cost = rowPx[candidate.kind];
     const leftAfter = total - kept.size - 1;
     const reserve = leftAfter > 0 ? TODAY_MORE_PX : 0;
-    // The next event is always on the card.
+    // The next event is always on the block.
     if (used + cost + reserve > room && candidate.kind !== 'next') continue;
     kept.add(candidate);
     used += cost;

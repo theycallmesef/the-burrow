@@ -2,6 +2,7 @@ import { word } from './skin.ts';
 import { badgeLabel } from './badges.ts';
 import { parseGlyph } from '../../shared/glyph.ts';
 import type { ReactNode } from 'react';
+import { Icon, type IconName } from './icons.tsx';
 
 /** The four printed corner ornaments. Chrome only — never on a work surface. */
 export function Corners() {
@@ -140,3 +141,40 @@ export const LONG_DATE = (d: Date) =>
 
 export const SHORT_DATE = (d: Date) =>
   d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
+
+/** What a Row shows: a Home plan item has this shape. */
+export type RowItem = { key: string; icon: IconName; title: ReactNode; meta: ReactNode; href: string; letter?: boolean };
+
+/**
+ * One tappable row: icon, title, meta line and an end mark (an open ring for
+ * something still to do, or a chevron). Pressing it calls `go` with the href.
+ */
+export function Row({ item, go, end }: { item: RowItem; go: (href: string) => void; end: 'ring' | 'chev' }) {
+  return (
+    <li>
+      <button
+        className={`home-row${item.letter ? ' home-row-letter' : ''}`}
+        type="button"
+        data-href={item.href}
+        data-item={item.key}
+        onClick={() => go(item.href)}
+      >
+        <span className="home-ic"><Icon name={item.icon} /></span>
+        <span className="home-txt">
+          <span className="home-t">{item.title}</span>
+          <span className="home-m">{item.meta}</span>
+        </span>
+        <span className="home-end">
+          {end === 'ring' ? (
+            <>
+              <span className="home-ring" aria-hidden="true" />
+              <span className="home-vh">not done yet</span>
+            </>
+          ) : (
+            <Icon name="chev" className="i home-chev" />
+          )}
+        </span>
+      </button>
+    </li>
+  );
+}

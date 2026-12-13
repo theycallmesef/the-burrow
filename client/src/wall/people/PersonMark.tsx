@@ -1,7 +1,7 @@
 /**
  * The person mark (run ISA wall-kit F1, ISC-10): the one
  * component that draws a family member wherever the wall shows a person. It
- * stands in a girl's progress ring on the home board (TasksCard), beside each
+ * stands in a girl's progress ring on the home board (TasksBlock), beside each
  * name in FAMILY's Remembrall rows (WallFamily), and in each ring an event's
  * row wears (EventPeople, through FaceRing).
  *

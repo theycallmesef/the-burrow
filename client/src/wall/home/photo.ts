@@ -3,7 +3,7 @@ import { statusLine } from '../../pensieve.ts';
 import { Word } from '../../skin.ts';
 import { PENSIEVE_TURN_MS, wallSlides } from '../../screens/PensieveWall.tsx';
 
-/** The photo card turns on the Pensieve's own interval (ISC-23). */
+/** The photo block turns on the Pensieve's own interval (ISC-23). */
 export const PHOTO_TURN_MS = PENSIEVE_TURN_MS;
 
 export type PhotoView =
@@ -15,7 +15,7 @@ export type PhotoView =
  * Pensieve routes (ISC-22), or a designed fallback in words when there is
  * none (ISC-24). `index` counts turns and wraps.
  */
-export function photoCard(block: PensievePanelBlock | null | undefined, index: number): PhotoView {
+export function photoBlock(block: PensievePanelBlock | null | undefined, index: number): PhotoView {
   if (!block) return { kind: 'empty', line: 'The family photos are not on the wall.' };
   const slides = wallSlides(block);
   if (slides.length === 0) return { kind: 'empty', line: statusLine(block.status, false) ?? 'No photos from this day yet.' };
@@ -49,7 +49,7 @@ export function withFailure(failures: PhotoFailures, src: string, at: number): P
 }
 
 /**
- * Whether the card draws the photo at `src` now. A failure keeps its fallback
+ * Whether the block draws the photo at `src` now. A failure keeps its fallback
  * up only for PHOTO_RETRY_MS, so a photo that failed in a short outage comes
  * back even when the day has only that one slide (ISC-24).
  */

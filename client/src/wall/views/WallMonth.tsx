@@ -136,7 +136,7 @@ function cellLabel(cell: MonthCell, longName: string, unsure: boolean): string {
  * An event's faces on its line or bar (run ISA wall-kit F1, ISC-12 to ISC-16;
  * approved mockup beats-10-month.html): the people its title names, or the whole family's mark,
  * a work event its person's face first. Nothing until a parent has chosen someone's face (facesChosen,
- * the Today card's rule), so until then the month is drawn exactly as it was before faces.
+ * the Today block's rule), so until then the month is drawn exactly as it was before faces.
  */
 function MonthFaces({ title, work, model, size }: { title: string; work: boolean; model: MonthModel; size: 'chip' | 'tiny' }) {
   const people = useWallPeople();

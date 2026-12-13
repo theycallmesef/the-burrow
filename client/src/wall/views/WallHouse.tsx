@@ -60,7 +60,7 @@ export type WallHouseMap = {
   /** Play or pause, or a TV remote key; `fallback` is the words when the house sends none. */
   media: (run: { device: MapDevice; command: () => Promise<unknown>; fallback?: string }) => Promise<void>;
   /**
-   * A command sent from elsewhere on the wall (the home board's Music card)
+   * A command sent from elsewhere on the wall (the home board's Music block)
    * came back with this device as the house now holds it, numbered `at` on the
    * page's count as it arrived: the one device is shown unless the map already
    * shows a read asked after it, and no read asked before it is shown after it
@@ -523,7 +523,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
     const music = current(activeMediaId);
     const tvRemote = music?.kind === 'media' ? music.extra?.remote : undefined;
     if (music && tvRemote) {
-      // A screen with a remote opens the remote (Map run ISA ISC-23); a speaker keeps the music card (ISC-26).
+      // A screen with a remote opens the remote (Map run ISA ISC-23); a speaker keeps the music block (ISC-26).
       card = (
         <WallMapRemoteCard
           device={music}

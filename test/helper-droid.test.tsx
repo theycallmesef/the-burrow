@@ -10,7 +10,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { TasksBoard } from '../client/src/api.ts';
 import { setSkin } from '../client/src/skin.ts';
-import { TasksCard } from '../client/src/wall/home/TasksCard.tsx';
+import { TasksBlock } from '../client/src/wall/home/TasksBlock.tsx';
 import { taskRings } from '../client/src/wall/home/tasks.ts';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
 import { resolveSkin } from '../shared/skin.ts';
@@ -25,7 +25,7 @@ const board = (marks: Record<string, boolean[]>): TasksBoard => ({
   lists: Object.entries(marks).map(([id, m]) => ({ id, name: id, glyph: '', items: m.map((d, i) => item(`${id}${i}`, d)) })),
 });
 const BOARD = board({ done: [true, true], part: [true, false], none: [] });
-const html = () => renderToStaticMarkup(createElement(TasksCard, { board: BOARD, onRing: () => {} }));
+const html = () => renderToStaticMarkup(createElement(TasksBlock, { board: BOARD, onRing: () => {} }));
 const pack = join(LOOKS_DIR, 'starwars');
 
 afterEach(() => setSkin(null));
@@ -53,7 +53,7 @@ describe('the mascot on the home board', () => {
   });
 
   test('undoing the last mark takes the cheer and the droid away', () => {
-    const one = (done: boolean) => renderToStaticMarkup(createElement(TasksCard, { board: board({ kid: [true, done] }), onRing: () => {} }));
+    const one = (done: boolean) => renderToStaticMarkup(createElement(TasksBlock, { board: board({ kid: [true, done] }), onRing: () => {} }));
     expect(one(true)).toContain('look-mascot');
     expect(one(true)).toContain('data-done="true"');
     expect(one(false)).not.toContain('look-mascot');

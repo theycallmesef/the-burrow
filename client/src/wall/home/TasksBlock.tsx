@@ -13,16 +13,16 @@ import { CountdownLine } from '../countdowns/CountdownLine.tsx';
  * TASKS on the home board: one ring per child, filled to how much she has done,
  * the count in words, a gold ring and "All done!" when she finishes (ISC-17,
  * ISC-18). A ring is a button: it opens her list behind her PIN (ISC-21).
- * No hooks here, so the card renders the same on the server and in a test.
+ * No hooks here, so the block renders the same on the server and in a test.
  *
  * Two places wait on it (places.ts): each child's Burrow Koin under her name
  * (lane G, laid out for up to two rows of three), and the nearest countdown in
  * place of the foot's "Tap your name" line (lane D4). While their lanes are
- * off neither is drawn and the card is as it was. With lane G on, the balances
+ * off neither is drawn and the block is as it was. With lane G on, the balances
  * take their room only while some girl on the board earns (her list carries
- * `koin`): a house where nobody is switched on to earn keeps the card as it was.
+ * `koin`): a house where nobody is switched on to earn keeps the block as it was.
  */
-export function TasksCard({ board, onRing, countdowns, now, places = [] }: {
+export function TasksBlock({ board, onRing, countdowns, now, places = [] }: {
   board: TasksBoard | null | undefined;
   onRing: (id: string) => void;
   /** The calendar block's countdowns, for the countdown place. */
@@ -36,7 +36,7 @@ export function TasksCard({ board, onRing, countdowns, now, places = [] }: {
   const koin = places.includes('koin') && rows <= TASKS_WITH_KOIN.rows && Boolean(board?.lists.some((list) => list.koin));
   const countdown = places.includes('countdown');
   return (
-    <section className="wall-card wall-tasks" data-wall-card="tasks" data-rows={rows} data-koin={koin ? 'true' : undefined} aria-label={word('tasks')}>
+    <section className="wall-block wall-tasks" data-wall-block="tasks" data-rows={rows} data-koin={koin ? 'true' : undefined} aria-label={word('tasks')}>
       <h2 className="wall-label">{word('tasks')} {board ? <em>{tasksPartLine(board)}</em> : null}</h2>
       {/* No board is not an empty board: the wall does not have today's (ISC-178), in FAMILY's words. */}
       {!board ? <p className="wall-tasks-none">No task lists are on the wall today</p> : rings.length === 0 ? <p className="wall-tasks-none">No task lists today</p> : (

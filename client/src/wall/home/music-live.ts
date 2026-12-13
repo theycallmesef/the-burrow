@@ -1,7 +1,7 @@
 import type { WallMusicList, WallMusicResult, WallMusicRoom, WallMusicState } from '../../api.ts';
 
 /**
- * The home board's Music card in pass 2 (run ISA burrow-wall-command-center
+ * The home board's Music block in pass 2 (run ISA burrow-wall-command-center
  * F5): read from the wall's own music route, every 4 s, so a change on the
  * house speakers shows within 5 (ISC-61). Pure, so it is tested on its own.
  *
@@ -10,23 +10,23 @@ import type { WallMusicList, WallMusicResult, WallMusicRoom, WallMusicState } fr
  * "Chosen", and an unavailable one says why in words (ISC-66).
  */
 
-/** How often the card reads the speakers while it is on the screen. */
+/** How often the block reads the speakers while it is on the screen. */
 export const WALL_MUSIC_POLL_MS = 4_000;
 /** How long to wait before the next read: reads start every 4 s, and one that answered late is followed at once. */
 export function wallNextRead(startedAt: number, answeredAt: number): number {
   return Math.max(0, WALL_MUSIC_POLL_MS - (answeredAt - startedAt));
 }
-/** How long the card stays on a room the wall paused while another room plays. */
+/** How long the block stays on a room the wall paused while another room plays. */
 export const WALL_MUSIC_KEEP_PAUSED_MS = 10 * 60_000;
 
-/** The room the card keeps first: the one it showed while that room plays, or for a while after the wall paused it. */
+/** The room the block keeps first: the one it showed while that room plays, or for a while after the wall paused it. */
 export function wallKeepRoom(state: WallMusicState, shown: string | null, pausedHere: { room: string; at: number } | null, now: number): string | null {
   const room = shown ? state.rooms.find((r) => r.id === shown) : undefined;
   if (!room) return null;
   if (room.state === 'Playing') return room.id;
   return room.state === 'Paused' && pausedHere?.room === room.id && now - pausedHere.at < WALL_MUSIC_KEEP_PAUSED_MS ? room.id : null;
 }
-/** How many hearted lists sit on the card itself; the rest are in the sheet. */
+/** How many hearted lists sit on the block itself; the rest are in the sheet. */
 export const WALL_MUSIC_CHIPS = 2;
 /** One tap of − or + on a room's volume. */
 export const WALL_MUSIC_VOLUME_STEP = 0.05;
@@ -49,11 +49,11 @@ function loaded(room: WallMusicRoom): boolean {
 }
 
 /**
- * What the card shows. First the room it is keeping (`keep`: the room it showed,
+ * What the block shows. First the room it is keeping (`keep`: the room it showed,
  * while that room plays or for a while after the wall paused it), so Pause and
  * then Play act on one room even when another room is playing; then the music
  * playing (a group once, by its leader) before the music paused, the one the
- * card showed last first among the paused, then the wall's own room, then the
+ * block showed last first among the paused, then the wall's own room, then the
  * house's order. Null when nothing is loaded.
  */
 export function wallNowPlaying(state: WallMusicState, shown: string | null = null, keep: string | null = null): WallNowPlaying | null {
@@ -82,7 +82,7 @@ export function wallNowPlaying(state: WallMusicState, shown: string | null = nul
   };
 }
 
-/** The lists on the card itself, and how many more wait in the sheet. */
+/** The lists on the block itself, and how many more wait in the sheet. */
 export function wallMusicChips(lists: WallMusicList[]): { chips: WallMusicList[]; more: number } {
   return { chips: lists.slice(0, WALL_MUSIC_CHIPS), more: Math.max(0, lists.length - WALL_MUSIC_CHIPS) };
 }
@@ -118,7 +118,7 @@ export function wallTakeoverWords(result: Extract<WallMusicResult, { outcome: 't
   return result.question.requested ? `${lead} Play ${result.question.requested} instead?` : `${lead} Move this music there?`;
 }
 
-/** What a finished command leaves on the card: nothing when it was confirmed, a plain line otherwise. */
+/** What a finished command leaves on the block: nothing when it was confirmed, a plain line otherwise. */
 export function wallMusicProblem(result: WallMusicResult): string {
   if ('outcome' in result) return result.outcome === 'unknown' ? result.message : '';
   return result.message ?? 'The speakers did not take that. Try again in a moment.';

@@ -15,7 +15,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { PensievePanelBlock, PensieveSlide, PensieveWallDay, PensieveWallYearDay, ZoneModeView } from '../client/src/api.ts';
 import { PensieveWallPane, PensieveWallSection } from '../client/src/screens/PensieveWall.tsx';
 import type { WallView } from '../client/src/wall/contract.ts';
-import { PhotoCard } from '../client/src/wall/home/PhotoCard.tsx';
+import { PhotoBlock } from '../client/src/wall/home/PhotoBlock.tsx';
 import { WallMemories, WallMemoriesView, type WallMemoriesViewProps } from '../client/src/wall/memories/Memories.tsx';
 import {
   allPhotos, daySet, dayWords, fitPhoto, PHOTO_MAX_H, PHOTO_MAX_W, photoId, slidePhoto, slidesSet, stayOrFirst, stepFrom, SWIPE_MIN_PX, swipeStep, takeDay, thumbPage,
@@ -62,17 +62,17 @@ function view(set: MemorySet, currentId: string | null, more: Partial<WallMemori
 const count = (html: string, needle: string | RegExp) => html.split(needle).length - 1;
 
 describe('F1 · opening (ISC-1 to ISC-4)', () => {
-  test('opens from the home card: the card is one control around its photo, and the viewer\'s first frame is that photo, drawn from the slides with no read', () => {
-    const card = renderToStaticMarkup(createElement(PhotoCard, { block: BLOCK, index: 0, onOpen: noop }));
-    expect(card).toMatch(/<button type="button" class="wall-photo-open" data-photo-open=""[^>]*>.*<img[^>]* src="\/api\/panel\/m\/pensieve\/asset\/[0-9a-f-]+\/preview"[^>]*>.*<\/button>/s);
-    expect(card).toContain(`src="${SLIDES[0]!.src}"`);
-    expect(card).toContain('Open the photos from this day.');
-    // The card says it opens, in a word on the photo, as THE DAY's photo does; the old card with no handler says nothing.
-    expect(card).toMatch(/<span class="wall-photo-word">Open<\/span><\/button>/);
-    expect(renderToStaticMarkup(createElement(PhotoCard, { block: BLOCK, index: 0 }))).not.toContain('wall-photo-word');
-    expect(source('client/src/wall/home/PhotoCard.tsx')).toContain('onClick={() => onOpen(view.src)}');
-    // Without a handler the card is the old card, with no control.
-    expect(renderToStaticMarkup(createElement(PhotoCard, { block: BLOCK, index: 0 }))).not.toContain('<button');
+  test('opens from the home block: the block is one control around its photo, and the viewer\'s first frame is that photo, drawn from the slides with no read', () => {
+    const block = renderToStaticMarkup(createElement(PhotoBlock, { pensieve: BLOCK, index: 0, onOpen: noop }));
+    expect(block).toMatch(/<button type="button" class="wall-photo-open" data-photo-open=""[^>]*>.*<img[^>]* src="\/api\/panel\/m\/pensieve\/asset\/[0-9a-f-]+\/preview"[^>]*>.*<\/button>/s);
+    expect(block).toContain(`src="${SLIDES[0]!.src}"`);
+    expect(block).toContain('Open the photos from this day.');
+    // The block says it opens, in a word on the photo, as THE DAY's photo does; the old block with no handler says nothing.
+    expect(block).toMatch(/<span class="wall-photo-word">Open<\/span><\/button>/);
+    expect(renderToStaticMarkup(createElement(PhotoBlock, { pensieve: BLOCK, index: 0 }))).not.toContain('wall-photo-word');
+    expect(source('client/src/wall/home/PhotoBlock.tsx')).toContain('onClick={() => onOpen(view.src)}');
+    // Without a handler the block is the old block, with no control.
+    expect(renderToStaticMarkup(createElement(PhotoBlock, { pensieve: BLOCK, index: 0 }))).not.toContain('<button');
 
     let asked = 0;
     const first = renderToStaticMarkup(createElement(WallMemories, { opened: SLIDES[0]!, slides: SLIDES, onClose: noop, load: () => { asked++; return new Promise<PensieveWallDay>(() => {}); } }));
@@ -97,7 +97,7 @@ describe('F1 · opening (ISC-1 to ISC-4)', () => {
     expect(plain).toContain('<div class="pv-one">');
     // A pane with no photo to show is words only, never a control.
     expect(renderToStaticMarkup(createElement(PensieveWallSection, { block: { ...BLOCK, slides: [] }, index: 0, onOpen: noop }))).not.toContain('<button');
-    // Open is offered exactly when a tap would open something (the home card's rule, ISC-4 on this pane): until the
+    // Open is offered exactly when a tap would open something (the home block's rule, ISC-4 on this pane): until the
     // photo showing has loaded, and after it would not load, the control is switched off and says no Open.
     for (const loaded of [new Set<string>(), new Set([SLIDES[0]!.src, SLIDES[2]!.src])]) {
       const waiting = renderToStaticMarkup(createElement(PensieveWallPane, { block: BLOCK, index: 1, onOpen: noop, loaded }));
@@ -146,7 +146,7 @@ describe('F1 · opening (ISC-1 to ISC-4)', () => {
     // Two conditions from this guard's owner (2026-11-22): the front page's lead photograph is a memory, so
     // the file that draws it goes in MEMORIES with its own open control wired to onMemories; and if
     // PersonMark ever draws a face cut from a Pensieve photo of the day, it moves to MEMORIES.
-    const MEMORIES = ['screens/PensieveWall.tsx', 'wall/front/LeadPhoto.tsx', 'wall/home/PhotoCard.tsx', 'wall/memories/Memories.tsx'];
+    const MEMORIES = ['screens/PensieveWall.tsx', 'wall/front/LeadPhoto.tsx', 'wall/home/PhotoBlock.tsx', 'wall/memories/Memories.tsx'];
     const NOT_MEMORIES: Record<string, string> = {
       'wall/people/PersonMark.tsx': 'a family member\'s face, a crop a parent picked, served by the faces read; never a Pensieve memory',
       'wall/kit/KitPicture.tsx': 'painted pictures the Burrow serves from /wall/kit/; no photo at all',
@@ -159,10 +159,10 @@ describe('F1 · opening (ISC-1 to ISC-4)', () => {
     for (const file of Object.keys(NOT_MEMORIES)) {
       expect(source(`client/src/${file}`), file).not.toMatch(/pensieve\/asset|memories\/model|PensieveSlide/);
     }
-    expect(source('client/src/wall/home/PhotoCard.tsx')).toContain('data-photo-open=""');
+    expect(source('client/src/wall/home/PhotoBlock.tsx')).toContain('data-photo-open=""');
     expect(source('client/src/wall/front/LeadPhoto.tsx')).toContain('data-photo-open=""');
     expect(source('client/src/screens/PensieveWall.tsx')).toContain('data-pensieve-open=""');
-    expect(source('client/src/wall/home/HomeBoard.tsx')).toContain('<PhotoCard block={blocks?.pensieve} index={turn} onOpen={onMemories} />');
+    expect(source('client/src/wall/home/HomeBoard.tsx')).toContain('<PhotoBlock pensieve={blocks?.pensieve} index={turn} onOpen={onMemories} />');
     expect(source('client/src/wall/views/WallDay.tsx')).toContain('<PensieveWallSection block={blocks.pensieve} index={turn} now={now} onOpen={onMemories} />');
     expect(source('client/src/wall/views/WallDayDoor.tsx')).toContain('<WallDay panel={panel} onMemories={onMemories} />');
     expect(source('client/src/wall/views/WallViewHost.tsx')).toContain('<WallDayDoor panel={panel} onHome={onHome} onMemories={onMemories} />');
@@ -170,9 +170,9 @@ describe('F1 · opening (ISC-1 to ISC-4)', () => {
     expect(count(shell, 'onMemories={openMemories}')).toBe(2);
   });
 
-  test('fallback opens nothing: a card with no photo is words, never a control', () => {
+  test('fallback opens nothing: a block with no photo is words, never a control', () => {
     for (const block of [null, { ...BLOCK, slides: [] }, { ...BLOCK, status: 'not_connected' as const, slides: [] }]) {
-      const html = renderToStaticMarkup(createElement(PhotoCard, { block, index: 0, onOpen: noop }));
+      const html = renderToStaticMarkup(createElement(PhotoBlock, { pensieve: block, index: 0, onOpen: noop }));
       expect(html).toContain('data-photo-fallback');
       expect(html).not.toContain('<button');
     }
@@ -220,19 +220,19 @@ describe('F2 · going through the photos (ISC-5 to ISC-10, ISC-32, ISC-35)', () 
     expect(whoWords(['Mama', 'Cora', 'Cora'])).toBe('Mama and Cora');
     expect(whoWords(['Papa', 'Mama', 'Cora', 'Alma'])).toBe('Papa, Mama, Cora and Alma');
     expect(whoWords(['Papa', 'Mama', 'Cora', 'Alma', 'Esme', 'Fern'])).toBe('Papa, Mama, Cora and 3 more');
-    // With room in the card the names are read in full: six on three lines, eight people on four.
+    // With room in the block the names are read in full: six on three lines, eight people on four.
     const eight = ['Papa', 'Mama', 'Cora', 'Alma', 'Esme', 'Fern', 'Beatrix', 'Delia'];
     expect(whoWords(eight.slice(0, 6), 3)).toBe('Papa, Mama, Cora, Alma, Esme and Fern');
     expect(whoWords(eight, 3)).toBe('Papa, Mama, Cora, Alma, Esme and 3 more');
     expect(whoWords(eight, 4)).toBe('Papa, Mama, Cora, Alma, Esme, Fern, Beatrix and Delia');
     expect(whoWords([...eight, 'Gwen'], 4)).toBe('Papa, Mama, Cora, Alma, Esme, Fern, Beatrix and 2 more');
-    // How many lines the card has for them: four with one row of thumbnails, two when the card is full.
+    // How many lines the block has for them: four with one row of thumbnails, two when the block is full.
     expect(whoLines({ thumbs: 3, pager: false, more: false, place: true })).toBe(4);
     expect(whoLines({ thumbs: 9, pager: false, more: false, place: true })).toBe(4);
     expect(whoLines({ thumbs: 9, pager: true, more: false, place: true })).toBe(3);
     expect(whoLines({ thumbs: 9, pager: true, more: true, place: true })).toBe(2);
     expect(whoLines({ thumbs: 9, pager: true, more: true, place: false })).toBe(3);
-    // The card draws what the rule says: eight people in full beside one row of thumbnails, cut to a count when full.
+    // The block draws what the rule says: eight people in full beside one row of thumbnails, cut to a count when full.
     const family = day([[2020, [1, 2, 3]]]);
     family.years[0]!.items[0]!.people = eight;
     expect(view(daySet(family), id(1))).toContain('style="-webkit-line-clamp:4">Papa, Mama, Cora, Alma, Esme, Fern, Beatrix and Delia</p>');
@@ -668,8 +668,8 @@ describe('the photo that opens is the photo on screen (ISC-2)', () => {
     expect(pane).toContain('onClick={() => onOpen(current.src)}');
     expect(pane).toContain('disabled={!ready}');
     expect(pane).not.toMatch(/getComputedStyle|opacity|naturalWidth/);
-    // The home card swaps its one picture with no fade, so what it opens is what it draws.
-    expect(source('client/src/wall/home/PhotoCard.tsx')).toContain('onClick={() => onOpen(view.src)}');
+    // The home block swaps its one picture with no fade, so what it opens is what it draws.
+    expect(source('client/src/wall/home/PhotoBlock.tsx')).toContain('onClick={() => onOpen(view.src)}');
     expect(source('client/src/wall/wall.css')).not.toMatch(/\.wall-pic img[^{]*\{[^}]*transition/);
   });
 });

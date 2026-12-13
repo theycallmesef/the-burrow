@@ -271,26 +271,26 @@ async function main() {
     // 1. Home board at 1920x1080 (ISC-21)
     await cdp.navigate(`${baseUrl}/panel`, 1100);
     await cdp.waitFor(
-      `document.querySelector('[data-wall-card="today"]') !== null && document.querySelector('[data-place="dinner"]') !== null`,
+      `document.querySelector('[data-wall-block="today"]') !== null && document.querySelector('[data-place="dinner"]') !== null`,
       10_000,
     );
 
     const homeCheck = await cdp.eval<{
       scrollWidth: number;
       scrollHeight: number;
-      cards: string[];
+      blocks: string[];
       places: string[];
       doors: string[];
       hasWeather: boolean;
       hasTimerBtn: boolean;
     }>(`(() => {
-      const cards = Array.from(document.querySelectorAll('[data-wall-card]')).map(el => el.getAttribute('data-wall-card') || '');
+      const blocks = Array.from(document.querySelectorAll('[data-wall-block]')).map(el => el.getAttribute('data-wall-block') || '');
       const places = Array.from(document.querySelectorAll('[data-place]')).map(el => el.getAttribute('data-place') || '');
       const doors = Array.from(document.querySelectorAll('[data-wall-door], .wall-dock button')).map(el => (el.textContent || '').trim());
       return {
         scrollWidth: document.documentElement.scrollWidth,
         scrollHeight: document.documentElement.scrollHeight,
-        cards,
+        blocks,
         places,
         doors,
         hasWeather: document.body.innerText.includes('°'),
@@ -301,9 +301,9 @@ async function main() {
     if (homeCheck.scrollWidth !== 1920 || homeCheck.scrollHeight !== 1080) {
       throw new Error(`Expected 1920x1080 no-scroll wall stage, got ${homeCheck.scrollWidth}x${homeCheck.scrollHeight}`);
     }
-    for (const requiredCard of ['today', 'tasks', 'music', 'photo', 'verse', 'dock']) {
-      if (!homeCheck.cards.includes(requiredCard)) {
-        throw new Error(`Missing home board card [data-wall-card="${requiredCard}"]. Found: ${homeCheck.cards.join(', ')}`);
+    for (const requiredBlock of ['today', 'tasks', 'music', 'photo', 'verse', 'dock']) {
+      if (!homeCheck.blocks.includes(requiredBlock)) {
+        throw new Error(`Missing home board block [data-wall-block="${requiredBlock}"]. Found: ${homeCheck.blocks.join(', ')}`);
       }
     }
     for (const requiredPlace of ['dinner', 'note', 'koin', 'countdown', 'weather', 'timer']) {
@@ -315,7 +315,7 @@ async function main() {
       throw new Error(`Missing header weather (${homeCheck.hasWeather}) or timer control (${homeCheck.hasTimerBtn})`);
     }
     cdp.assertClean('home-board');
-    console.log('✓ /panel home board verified at 1920×1080 (all 6 cards, weather, timer, dock, 0 overflow, 0 errors)');
+    console.log('✓ /panel home board verified at 1920×1080 (all 6 blocks, weather, timer, dock, 0 overflow, 0 errors)');
 
     if (writeScreenshots) {
       await cdp.screenshot(join(ROOT, 'docs/screenshots/wall-home.png'));

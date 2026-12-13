@@ -13,7 +13,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { MapWeather } from '../client/src/api.ts';
 import type { WallPanel } from '../client/src/wall/contract.ts';
 import { todaysPanel } from '../client/src/wall/home/reader.ts';
-import { WALL_CARDS, WALL_PLACES } from '../client/src/wall/home/places.ts';
+import { WALL_BLOCKS, WALL_PLACES } from '../client/src/wall/home/places.ts';
 import { DayForecast } from '../client/src/wall/weather/DayForecast.tsx';
 import { HeaderWeather } from '../client/src/wall/weather/HeaderWeather.tsx';
 import { SKY, ageWords, currentWeather, degrees, forecastFor, forecastHeld, skyWord } from '../client/src/wall/weather/sky.ts';
@@ -255,7 +255,7 @@ describe('the header\'s weather fits its place (ISC-102, by the mockup\'s number
   };
 
   test('its tallest part is inside the place, and the place is the header\'s height', () => {
-    expect(WALL_PLACES.weather.height).toBe(WALL_CARDS.header.height);
+    expect(WALL_PLACES.weather.height).toBe(WALL_BLOCKS.header.height);
     const mark = px('.wall-wx-mark', 'height');
     const temp = px('.wall-wx-temp', 'font-size');
     // The word and the age stacked, each at the column's 1.15 line height.
@@ -297,7 +297,7 @@ describe('the weather steps out of the header for the timers (the rule agreed wi
     unhoisted(html(createElement(TimersShow, { state }, createElement(WallHeader, { now: NOW, lost, weather: reading, places }))));
   /** The header's own children, in order, as `tag.class[place]`. */
   const parts = (markup: string) => {
-    const inner = /^<header class="wall-header" data-wall-card="header">([\s\S]*)<\/header>$/.exec(markup)?.[1];
+    const inner = /^<header class="wall-header" data-wall-block="header">([\s\S]*)<\/header>$/.exec(markup)?.[1];
     expect(inner, 'the header renders').toBeDefined();
     const out: string[] = [];
     let depth = 0;

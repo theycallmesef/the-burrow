@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, type MapPanelBlock, type WallMusicList } from '../../api.ts';
-import { musicCard } from './music.ts';
+import { musicBlock } from './music.ts';
 import { wallKeepRoom, wallMusicChips, wallNowPlaying, wallPlayRooms } from './music-live.ts';
 import { useWallMusic, type WallMusic } from './useWallMusic.ts';
 import { MusicAsk, MusicSheet } from './MusicSheet.tsx';
@@ -13,14 +13,14 @@ const PLAY = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"
 
 /**
  * MUSIC on the home board. Pass 2 (run ISA burrow-wall-command-center F5):
- * the card reads the speakers itself every 4 s (useWallMusic) and offers back,
+ * the block reads the speakers itself every 4 s (useWallMusic) and offers back,
  * play or pause, next, everyone's hearted lists and the Rooms sheet, where each
  * room is chosen and its volume set. Until that first read answers it shows
  * pass 1: what the Map block's media players report, with play or pause
  * through the Map media route (music.ts). Playing is told by the word, the
  * turning record and the button's own label, never by colour alone (ISC-9).
  */
-export function MusicCard({
+export function MusicBlock({
   map,
   busy,
   problem,
@@ -34,14 +34,14 @@ export function MusicCard({
   /** A test hands in the speakers as read; the wall reads them itself. */
   music?: WallMusic;
 }) {
-  // The player this card showed last: after Pause the card stays on the speaker it paused (music.ts).
+  // The player this block showed last: after Pause the block stays on the speaker it paused (music.ts).
   const [last, setLast] = useState<string | null>(null);
   const own = useWallMusic();
   const live = music ?? own;
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<string[]>([]);
-  const view = musicCard(map, last);
-  // The room the wall itself paused, and when: the card keeps it until it is played again or a while passes.
+  const view = musicBlock(map, last);
+  // The room the wall itself paused, and when: the block keeps it until it is played again or a while passes.
   const [pausedHere, setPausedHere] = useState<{ room: string; at: number } | null>(null);
   const np = live.state ? wallNowPlaying(live.state, last, wallKeepRoom(live.state, last, pausedHere, Date.now())) : null;
   const showing = live.state ? np?.room ?? null : view.kind === 'player' ? view.entityId : null;
@@ -51,7 +51,7 @@ export function MusicCard({
 
   if (!live.state) {
     return (
-      <section className="wall-card wall-music" data-wall-card="music" data-playing={view.kind === 'player' && view.state === 'playing' ? 'true' : 'false'} aria-label={word('music')}>
+      <section className="wall-block wall-music" data-wall-block="music" data-playing={view.kind === 'player' && view.state === 'playing' ? 'true' : 'false'} aria-label={word('music')}>
         <h2 className="wall-label">{`${word('music')} `}{view.kind === 'player' ? <em>{view.rooms} · {view.state === 'playing' ? 'Playing' : 'Paused'}</em> : null}</h2>
         {view.kind === 'unknown' ? (
           <div className="wall-np wall-np-idle">
@@ -102,7 +102,7 @@ export function MusicCard({
   const lost = !state.connected && !np;
   return (
     <>
-      <section className="wall-card wall-music" data-wall-card="music" data-music="live" data-playing={np?.state === 'playing' ? 'true' : 'false'} aria-label={word('music')}>
+      <section className="wall-block wall-music" data-wall-block="music" data-music="live" data-playing={np?.state === 'playing' ? 'true' : 'false'} aria-label={word('music')}>
         <h2 className="wall-label">{`${word('music')} `}{np ? <em>{np.rooms} · {np.state === 'playing' ? 'Playing' : 'Paused'}</em> : null}</h2>
         {np ? (
           <div className="wall-np">

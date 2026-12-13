@@ -26,7 +26,7 @@
 import type { CalendarDayView, PensieveFront, PensieveSlide, WallPerson } from '../../api.ts';
 import { pensieveSrc } from '../../pensieve.ts';
 import { HOUSE_TZ, houseDay } from '../home/header.ts';
-import { todayCard, type TodayRow } from '../home/today.ts';
+import { todayBlock, type TodayRow } from '../home/today.ts';
 import { clipMayTry, clipWanted, refusedClips } from './clip.ts';
 import { DEFAULT_SKIN } from '../../../../shared/skin.ts';
 import { word } from '../../skin.ts';
@@ -270,14 +270,14 @@ export type AheadRow = Pick<TodayRow, 'id' | 'kind' | 'time' | 'title' | 'flag'>
 
 /**
  * The day ahead: today's events not yet over, next first, then all-day ones,
- * at most AHEAD_MOST, from the Today card's own rules (today.ts), so the front
+ * at most AHEAD_MOST, from the Today block's own rules (today.ts), so the front
  * page and the board never disagree. A calendar held from another day lists
- * nothing (todayCard), and the shell's day rule has already withheld it.
+ * nothing (todayBlock), and the shell's day rule has already withheld it.
  */
 export function dayAhead(calendar: CalendarDayView | null | undefined, now: Date): { rows: AheadRow[]; more: number } {
   if (!calendar) return { rows: [], more: 0 };
-  const card = todayCard(calendar, now, Number.MAX_SAFE_INTEGER);
-  const ahead = [...card.rows.filter((row) => row.kind === 'next' || row.kind === 'later'), ...card.rows.filter((row) => row.kind === 'allday')];
+  const today = todayBlock(calendar, now, Number.MAX_SAFE_INTEGER);
+  const ahead = [...today.rows.filter((row) => row.kind === 'next' || row.kind === 'later'), ...today.rows.filter((row) => row.kind === 'allday')];
   return { rows: ahead.slice(0, AHEAD_MOST), more: Math.max(0, ahead.length - AHEAD_MOST) };
 }
 
