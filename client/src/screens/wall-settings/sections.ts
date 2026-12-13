@@ -22,50 +22,55 @@ import * as dinner from './DinnerSection.tsx';
 import * as night from './NightHoursSection.tsx';
 import * as calendar from './CalendarSection.tsx';
 import * as note from './NoteSection.tsx';
+import * as coin from './CoinSetting.tsx';
 
 /** What every section is handed: the signed-in parent and the app's navigation. */
 export type WallSettingsSectionProps = { me: Person; go: (href: string) => void };
 
 export type WallSettingsSection = {
   id: string;
-  /** The hub row's words, as the mockup names it. */
-  label: string;
+  /** The words a link to this page uses, where one is drawn (the coin page's links); the hub's rows read the server's skin keys. */
+  label?: string;
   lane: string;
   ready: boolean;
+  /** The server-declared setting this page belongs to; a viewer opens it only while they may see that setting. */
+  setting: string;
   Section: ComponentType<WallSettingsSectionProps>;
 };
 
 export const WALL_SETTINGS_PATH = '/wall-settings';
 
 export const WALL_SETTINGS_SECTIONS: readonly WallSettingsSection[] = [
-  { id: 'asks', label: 'Asks', lane: 'G', ready: asks.READY, Section: asks.AsksSection },
-  { id: 'give', get label() { return `Give or take ${word('coin')}`; }, lane: 'G', ready: give.READY, Section: give.GiveSection },
-  { id: 'pay', label: 'What jobs pay', lane: 'G', ready: pay.READY, Section: pay.PaySection },
-  { id: 'shop', get label() { return Word('theShop'); }, lane: 'G', ready: shop.READY, Section: shop.ShopSection },
-  { id: 'earners', get label() { return `Who earns ${word('coin')}`; }, lane: 'G', ready: earners.READY, Section: earners.EarnersSection },
-  { id: 'faces', label: 'Faces', lane: 'C', ready: faces.READY, Section: faces.FacesSection },
-  { id: 'countdowns', label: 'Countdowns', lane: 'D4', ready: countdowns.READY, Section: countdowns.CountdownsSection },
-  { id: 'dinner', label: 'Dinner', lane: 'D10', ready: dinner.READY, Section: dinner.DinnerSection },
-  { id: 'night', label: 'Night hours', lane: 'F', ready: night.READY, Section: night.NightHoursSection },
-  { id: 'calendar', label: 'Adding events at the wall', lane: 'H', ready: calendar.READY, Section: calendar.CalendarSection },
-  { id: 'note', label: 'The note', lane: 'E', ready: note.READY, Section: note.NoteSection },
+  // The coin setting's own address, until its five tabs land (#52): Asks, with links to the other four.
+  { id: 'coin', lane: 'hub', setting: 'coin', ready: coin.READY, Section: coin.CoinSetting },
+  { id: 'asks', lane: 'G', setting: 'coin', ready: asks.READY, Section: asks.AsksSection },
+  { id: 'give', get label() { return `Give or take ${word('coin')}`; }, lane: 'G', setting: 'coin', ready: give.READY, Section: give.GiveSection },
+  { id: 'pay', label: 'What jobs pay', lane: 'G', setting: 'coin', ready: pay.READY, Section: pay.PaySection },
+  { id: 'shop', get label() { return Word('theShop'); }, lane: 'G', setting: 'coin', ready: shop.READY, Section: shop.ShopSection },
+  { id: 'earners', get label() { return `Who earns ${word('coin')}`; }, lane: 'G', setting: 'coin', ready: earners.READY, Section: earners.EarnersSection },
+  { id: 'faces', lane: 'C', setting: 'faces', ready: faces.READY, Section: faces.FacesSection },
+  { id: 'countdowns', lane: 'D4', setting: 'countdowns', ready: countdowns.READY, Section: countdowns.CountdownsSection },
+  { id: 'dinner', lane: 'D10', setting: 'dinner', ready: dinner.READY, Section: dinner.DinnerSection },
+  { id: 'night', lane: 'F', setting: 'night', ready: night.READY, Section: night.NightHoursSection },
+  { id: 'calendar', lane: 'H', setting: 'calendar', ready: calendar.READY, Section: calendar.CalendarSection },
+  { id: 'note', lane: 'E', setting: 'note', ready: note.READY, Section: note.NoteSection },
 ];
 
 /**
  * What an address opens: 'hub' for /wall-settings, a section's id for
- * /wall-settings/<id>, or null when it is not a page: not a parent, no
- * section on, or a section that is off.
+ * /wall-settings/<id>, or null when it is not a page. `visible` is the ids of the
+ * settings the server says this viewer may see (a parent sees all; a keeper only
+ * their modules'); with none, every address here is an unknown address. A section
+ * opens only while its setting is visible and its lane's file says READY.
  */
 export function wallSettingsPage(
   path: string,
-  role: Person['role'],
+  visible: readonly string[] | null | undefined,
   sections: readonly WallSettingsSection[] = WALL_SETTINGS_SECTIONS,
 ): 'hub' | string | null {
-  if (role !== 'admin') return null;
-  const on = sections.filter((section) => section.ready);
-  if (on.length === 0) return null;
+  if (!visible || visible.length === 0) return null;
   if (path === WALL_SETTINGS_PATH) return 'hub';
   if (!path.startsWith(`${WALL_SETTINGS_PATH}/`)) return null;
   const id = path.slice(WALL_SETTINGS_PATH.length + 1);
-  return on.some((section) => section.id === id) ? id : null;
+  return sections.some((section) => section.id === id && section.ready && visible.includes(section.setting)) ? id : null;
 }

@@ -143,7 +143,7 @@ export const SHORT_DATE = (d: Date) =>
   d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
 
 /** What a Row shows: a Home plan item has this shape. */
-export type RowItem = { key: string; icon: IconName; title: ReactNode; meta: ReactNode; href: string; letter?: boolean };
+export type RowItem = { key: string; icon: IconName; title: ReactNode; meta: ReactNode; href: string; letter?: boolean; /** A warning reads with a mark, never colour alone. */ tone?: 'warning' };
 
 /**
  * One tappable row: icon, title, meta line and an end mark (an open ring for
@@ -162,7 +162,7 @@ export function Row({ item, go, end }: { item: RowItem; go: (href: string) => vo
         <span className="home-ic"><Icon name={item.icon} /></span>
         <span className="home-txt">
           <span className="home-t">{item.title}</span>
-          <span className="home-m">{item.meta}</span>
+          <span className={`home-m${item.tone === 'warning' ? ' home-m-warn' : ''}`}>{item.meta}</span>
         </span>
         <span className="home-end">
           {end === 'ring' ? (

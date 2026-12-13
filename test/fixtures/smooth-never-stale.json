@@ -33,6 +33,7 @@
     { "prefix": "/api/m/tasks/tasks/", "suffix": "/audio", "why": "media" },
     { "prefix": "/api/m/school/narrations/", "suffix": "/audio", "why": "media" },
     { "prefix": "/assets/", "why": "files, never answers" },
+    { "path": "/api/wall-settings", "why": "the Wall settings hub's live status lines (#49): what a setting says must never be a moment-old copy after a change" },
     { "path": "/api/m/calendar/today", "why": "the Calendar's day view carries the free or busy line (ISA Decisions 2026-11-12 18:40, ruling iii)" }
   ]
 }

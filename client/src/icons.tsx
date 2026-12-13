@@ -208,6 +208,12 @@ const PATHS = {
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   // tracked issue (design/prayer-folders-mockup.html): a folder on each folder tab, a lock on who can see it.
   folder: <path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5h-7L10 5H4.5A1.5 1.5 0 0 0 3 6.5z" />,
+  // #49: the Wall settings hub's rows (design/mockups/wall-settings.html).
+  coin: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v9M9.5 10c0-1.2 1-1.8 2.5-1.8s2.5.6 2.5 1.8-1 1.5-2.5 1.8-2.5.6-2.5 1.8 1 1.8 2.5 1.8 2.5-.6 2.5-1.8" /></>,
+  face: <><circle cx="12" cy="12" r="8.5" /><circle cx="9" cy="10.5" r=".6" /><circle cx="15" cy="10.5" r=".6" /><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2" /></>,
+  fork: <path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3" />,
+  calplus: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5h5" /></>,
+  moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
   lock: <><rect x="5" y="10.5" width="14" height="9.5" rx="1.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></>,
 } as const;
 

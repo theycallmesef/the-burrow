@@ -28,6 +28,7 @@ import type { BurrowModule, Ctx, ExportFile, PanelApiCtx, RestorePeople } from '
 import * as faces from './faces.ts';
 import * as front from './front.ts';
 import * as motion from './motion.ts';
+import { wallSettings as pensieveWallSettings } from './wall-settings.ts';
 import { assetImageResponse, faceResponse, videoResponse } from './bytes.ts';
 import { uuid } from './items.ts';
 import { exportMapping, familyPerson, mappingRows, requireParent, restoreMapping, setMapping } from './mapping.ts';
@@ -113,6 +114,7 @@ function restorePensieve(db: DB, files: readonly ExportFile[], people: RestorePe
 }
 
 export const pensieve: BurrowModule = {
+  wallSettings: pensieveWallSettings,
   id: 'pensieve',
   title: 'Pensieve',
   nav: { label: 'Pensieve', glyph: '🌀', href: '/pensieve', order: 77 },

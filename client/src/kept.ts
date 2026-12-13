@@ -79,6 +79,7 @@ const NEVER_KEPT: readonly AddressRule[] = [
   { prefix: '/api/m/videos/uploads/' }, { path: '/api/media' }, { prefix: '/api/media/' },   // upload offsets, media
   { prefix: '/api/m/tasks/tasks/', suffix: '/audio' }, { prefix: '/api/m/school/narrations/', suffix: '/audio' },
   { prefix: '/assets/' },
+  { path: '/api/wall-settings' },                                              // the Wall settings hub's live status lines (#49)
   { path: '/api/m/calendar/today' },                                           // the day view: the free or busy line (ruling iii)
 ];
 

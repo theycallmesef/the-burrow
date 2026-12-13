@@ -32,6 +32,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { wallSettings as calendarWallSettings } from './wall-settings.ts';
 import { audit } from '../../audit.ts';
 import { actorPerson } from '../../actor.ts';
 import type { DB } from '../../db.ts';
@@ -216,6 +217,7 @@ function restoreCalendar(db: DB, files: readonly ExportFile[], people: RestorePe
 }
 
 export const calendar: BurrowModule = {
+  wallSettings: calendarWallSettings,
   id: 'calendar',
   title: 'The Calendar',
   nav: { label: 'The Calendar', glyph: '🗓', href: '/calendar', order: 18 },

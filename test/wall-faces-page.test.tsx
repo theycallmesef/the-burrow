@@ -24,9 +24,9 @@ describe('the section is on, for a parent only', () => {
   test('the hub lists Faces and its address is a page for a parent alone', () => {
     expect(SECTION).toBe(true);
     expect(WALL_SETTINGS_SECTIONS.find((section) => section.id === 'faces')?.ready).toBe(true);
-    expect(wallSettingsPage('/wall-settings', 'admin')).toBe('hub');
-    expect(wallSettingsPage('/wall-settings/faces', 'admin')).toBe('faces');
-    for (const role of ['member', 'guest'] as const) expect(wallSettingsPage('/wall-settings/faces', role)).toBeNull();
+    expect(wallSettingsPage('/wall-settings', ['faces'])).toBe('hub');
+    expect(wallSettingsPage('/wall-settings/faces', ['faces'])).toBe('faces');
+    expect(wallSettingsPage('/wall-settings/faces', [])).toBeNull();
   });
 });
 

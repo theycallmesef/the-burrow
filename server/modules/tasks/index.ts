@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { wallSettings } from './wall-settings.ts';
 import type { BurrowModule, Ctx, PanelApiCtx } from '../../module.ts';
 import type { DB } from '../../db.ts';
 import { actorPerson, actorRef, boundKeeper, getUser, keeperPerson } from '../../actor.ts';
@@ -449,7 +450,7 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     return json({ ...result, audio: String(result.audio).replace('/api/m/tasks/', '/api/panel/m/tasks/') });
   return json(result);
 }
-export const tasks: BurrowModule = { id: 'tasks', title: 'Tasks', nav: { label: 'Tasks', glyph: '✅', href: '/tasks', order: 72 }, migrations: [{ name: 'tasks/001_schema.sql', sql: readFileSync(join(import.meta.dir, 'schema.sql'), 'utf8'), afterSchema: db=>{
+export const tasks: BurrowModule = { id: 'tasks', title: 'Tasks', wallSettings, nav: { label: 'Tasks', glyph: '✅', href: '/tasks', order: 72 }, migrations: [{ name: 'tasks/001_schema.sql', sql: readFileSync(join(import.meta.dir, 'schema.sql'), 'utf8'), afterSchema: db=>{
   // Core 006 owns grants. Legacy rehearsals apply module table SQL before
   // that core migration, so retire its obsolete grants only after the schema.
   db.query("DELETE FROM module_grants WHERE module_id='chores'").run();

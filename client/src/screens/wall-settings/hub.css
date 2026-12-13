@@ -1,0 +1,20 @@
+/* The Wall settings hub (#49; design/mockups/wall-settings.html). The rows sit in one surface (.home-sheet):
+   divided rows, with a tinted band for each group's heading. Text on the surface takes the --ink scale. */
+.wall-settings { max-width: var(--frame-width, 640px); margin: 0 auto; padding-bottom: 48px; }
+.wall-settings-sheet { overflow: clip; }
+.wall-settings-group-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 10px var(--sp-4);
+  background-color: var(--surface-2);
+  color: var(--ink-2);
+  font: 400 13px var(--display);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+.wall-settings-group-head small { font: inherit; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.wall-settings-group + .wall-settings-group { border-top: 1px solid var(--line-soft); }
+.wall-settings-more { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px 0; }
+.wall-settings-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-bg); }

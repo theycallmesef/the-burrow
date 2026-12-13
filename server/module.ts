@@ -2,6 +2,8 @@ import type { DB, Migration } from './db.ts';
 import type { Actor, Role } from './auth.ts';
 import type { TextNormalization } from './lib/text.ts';
 import type { JsonBodyOptions } from './lib/request-body.ts';
+import type { SkinKey } from '../shared/skin.ts';
+import type { WallStatus } from '../shared/wall-settings.ts';
 
 /**
  * THE MODULE CONTRACT.
@@ -60,7 +62,35 @@ type ModuleParts = {
    * that keeps no habit omits it.
    */
   dailyHabits?: (ctx: DailyHabitsCtx) => ProvidedHabit[];
+  /**
+   * Optional: the settings a parent (or this module's keeper) makes for the
+   * kitchen wall from a signed-in phone (#23). The Wall settings hub lists them
+   * with their live status; removing the module removes its rows. A module that
+   * has no wall setting omits it. `test/wall-settings-registry.test.ts` holds each
+   * one to a skin key, a known icon, a real block and a client page.
+   */
+  wallSettings?: WallSetting[];
 };
+
+/** One wall setting a module declares. The id is also the page's address: /wall-settings/<id>. */
+export type WallSetting = {
+  id: string;
+  /** Skin key of the row's label. */
+  label: SkinKey;
+  /** An icon name from `client/src/icons.tsx`. */
+  icon: string;
+  /** The block of the wall it changes (`WALL_BLOCKS`), or `WHOLE_WALL`. */
+  block: string;
+  /** The place it changes, when it has one (`WALL_PLACES`). */
+  place?: string;
+  /** Who may see it besides a parent: the module's keeper scope (`<id>:keeper`, in `KEEPER_SCOPES`). */
+  scope: string;
+  /** Reads the database and answers the live status. Reads only: it never writes, queues or calls out. */
+  summary: (ctx: WallSettingCtx) => WallStatus;
+};
+
+/** What a wall setting's summary is asked with. */
+export type WallSettingCtx = { db: DB; now: Date };
 
 /** What the daily-habits hook is asked with. */
 export type DailyHabitsCtx = { db: DB; userId: string; day: string; at: number };

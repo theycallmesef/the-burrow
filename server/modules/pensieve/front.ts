@@ -106,6 +106,11 @@ export function panelFront(ctx: ViewCtx): FrontView | undefined {
   return { rest: restOf(ctx.db), live: [] };
 }
 
+/** The night hours and whether a parent has set them, as the Wall settings hub reads them (the database alone). */
+export function restSummary(db: DB): { rest: { from: string; to: string }; set: boolean } {
+  return { rest: restOf(db), set: frontRow(db) !== null };
+}
+
 /** The parents' page: the two times, and whether a parent has set them. */
 function frontPage(db: DB) {
   return { rest: restOf(db), set: frontRow(db) !== null };

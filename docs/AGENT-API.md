@@ -115,6 +115,7 @@ into "something went wrong", and never retry the same request.
 | `POST /api/media` | `core:write` | **multipart**, field `file`; type decided by magic bytes |
 | `GET /api/media/:id` | `core:read` | raw bytes; every module votes on who may fetch them |
 | `GET /api/me/activity` | `core:read` | the bound person's own activity — there is no `?user=` |
+| `GET /api/wall-settings` | `core:read` | the wall settings this token may see, with live status lines: all of them for a Keeper-bound token, a module's own for its `<id>:keeper` scope; `404` when none |
 
 Nobody, Keeper included, reads another person's home screen or perch, so the
 agent lane gets no wider reach there either. A media id is the sha256 of the

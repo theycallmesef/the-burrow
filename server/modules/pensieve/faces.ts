@@ -121,6 +121,13 @@ function members(db: DB): Member[] {
   ).all();
 }
 
+/** How many of the family have chosen a face, of how many there are: a read of the database alone (the Wall settings hub). */
+export function faceCounts(db: DB): { set: number; of: number } {
+  const rows = faceRows(db);
+  const family = members(db);
+  return { set: family.filter((member) => rows.get(member.id)?.personId).length, of: family.length };
+}
+
 /**
  * The names a title may call this person: always their own first name, then
  * the nicknames a parent listed, each once. The list a parent types only adds
