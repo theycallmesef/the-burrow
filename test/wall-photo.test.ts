@@ -24,7 +24,7 @@ const BLOCK: PensievePanelBlock = {
 describe('wall photo · caption', () => {
   test('a slide shows with its year and how long ago', () => {
     expect(photoBlock(BLOCK, 0)).toMatchObject({ kind: 'photo', src: '/api/panel/m/pensieve/a', caption: 'On this day, 2018', ago: 'eight years ago' });
-    const html = renderToStaticMarkup(createElement(PhotoBlock, { block: BLOCK, index: 0 }));
+    const html = renderToStaticMarkup(createElement(PhotoBlock, { pensieve: BLOCK, index: 0 }));
     expect(html).toContain('data-wall-block="photo"');
     expect(html).toContain('On this day, 2018');
     expect(html).toContain('eight years ago');
@@ -50,7 +50,7 @@ describe('wall photo · empty', () => {
     for (const block of [null, { ...BLOCK, slides: [] }, { ...BLOCK, status: 'not_connected' as const, slides: [] }]) {
       const shown = photoBlock(block, 0);
       expect(shown.kind).toBe('empty');
-      const html = renderToStaticMarkup(createElement(PhotoBlock, { block, index: 0 }));
+      const html = renderToStaticMarkup(createElement(PhotoBlock, { pensieve: block, index: 0 }));
       expect(html).toContain('data-wall-block="photo"');
       expect(html).not.toContain('<img');
       expect(html).toContain('data-photo-fallback');
@@ -117,7 +117,7 @@ describe('wall photo · empty · a photo that failed to load', () => {
 
 describe('wall photo · a photo still loading', () => {
   test('the block is no control until its photo has loaded: a stalled image opens nothing', () => {
-    const html = renderToStaticMarkup(createElement(PhotoBlock, { block: BLOCK, index: 0, onOpen: () => {} }));
+    const html = renderToStaticMarkup(createElement(PhotoBlock, { pensieve: BLOCK, index: 0, onOpen: () => {} }));
     // Before the image's load event the photo is drawn, but its control is switched off.
     expect(html).toContain('src="/api/panel/m/pensieve/a"');
     expect(html).toMatch(/<button type="button" class="wall-photo-open" data-photo-open=""[^>]* disabled=""/);

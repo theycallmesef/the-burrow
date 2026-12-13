@@ -13,8 +13,8 @@ import { NO_PHOTO_FAILURES, photoBlock, photoShows, PHOTO_RETRY_MS, stillWaiting
  * memories viewer on that photo (run ISA burrow-wall-memories, ISC-1). The
  * fallback is not a control and opens nothing (ISC-4).
  */
-export function PhotoBlock({ block, index, onOpen }: {
-  block: PensievePanelBlock | null | undefined;
+export function PhotoBlock({ pensieve, index, onOpen }: {
+  pensieve: PensievePanelBlock | null | undefined;
   index: number;
   /** Open the memories viewer on the photo at this address. */
   onOpen?: (src: string) => void;
@@ -33,7 +33,7 @@ export function PhotoBlock({ block, index, onOpen }: {
     }, Math.max(0, due));
     return () => window.clearTimeout(timer);
   }, [failures]);
-  const view = photoBlock(block, index);
+  const view = photoBlock(pensieve, index);
   const showing = view.kind === 'photo' && photoShows(view.src, failures, Date.now());
   const failed = (src: string) => {
     // Read the address and the time now, never inside the updater (CLAUDE.md, React event lifetime).

@@ -155,21 +155,6 @@ export function HomeUpNext({ plan, go }: { plan: DayPlan; go: (href: string) => 
   );
 }
 
-function HomeRow({ item, go, end }: { item: HomeItem; go: (href: string) => void; end: 'ring' | 'chev' }) {
-  return (
-    <Row
-      icon={item.icon}
-      title={item.title}
-      meta={item.meta}
-      href={item.href}
-      itemKey={item.key}
-      letter={item.letter}
-      end={end}
-      onPress={() => go(item.href)}
-    />
-  );
-}
-
 /** Everything still to do after Up next, then any open invitations. */
 export function HomeYoursToday({ plan, go }: { plan: DayPlan; go: (href: string) => void }) {
   if (plan.today.length === 0 && plan.invitations.length === 0) return null;
@@ -180,8 +165,8 @@ export function HomeYoursToday({ plan, go }: { plan: DayPlan; go: (href: string)
     <section className="home-section" aria-labelledby="home-today">
       <SectionHead id="home-today" title="Yours today" count={count} />
       <ul className="home-sheet home-rows">
-        {plan.today.map((item) => <HomeRow key={item.key} item={item} go={go} end="ring" />)}
-        {plan.invitations.map((item) => <HomeRow key={item.key} item={item} go={go} end="chev" />)}
+        {plan.today.map((item) => <Row key={item.key} item={item} go={go} end="ring" />)}
+        {plan.invitations.map((item) => <Row key={item.key} item={item} go={go} end="chev" />)}
       </ul>
     </section>
   );
@@ -240,7 +225,7 @@ export function HomeKeepers({ items, go }: { items: HomeItem[]; go: (href: strin
     >
       <SectionHead id="home-keepers" title={`For the ${word('keepers')}`} />
       <ul className="home-sheet home-rows">
-        {items.map((item) => <HomeRow key={item.key} item={item} go={go} end="chev" />)}
+        {items.map((item) => <Row key={item.key} item={item} go={go} end="chev" />)}
       </ul>
     </section>
   );

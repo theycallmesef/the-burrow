@@ -63,16 +63,16 @@ const count = (html: string, needle: string | RegExp) => html.split(needle).leng
 
 describe('F1 · opening (ISC-1 to ISC-4)', () => {
   test('opens from the home block: the block is one control around its photo, and the viewer\'s first frame is that photo, drawn from the slides with no read', () => {
-    const block = renderToStaticMarkup(createElement(PhotoBlock, { block: BLOCK, index: 0, onOpen: noop }));
+    const block = renderToStaticMarkup(createElement(PhotoBlock, { pensieve: BLOCK, index: 0, onOpen: noop }));
     expect(block).toMatch(/<button type="button" class="wall-photo-open" data-photo-open=""[^>]*>.*<img[^>]* src="\/api\/panel\/m\/pensieve\/asset\/[0-9a-f-]+\/preview"[^>]*>.*<\/button>/s);
     expect(block).toContain(`src="${SLIDES[0]!.src}"`);
     expect(block).toContain('Open the photos from this day.');
     // The block says it opens, in a word on the photo, as THE DAY's photo does; the old block with no handler says nothing.
     expect(block).toMatch(/<span class="wall-photo-word">Open<\/span><\/button>/);
-    expect(renderToStaticMarkup(createElement(PhotoBlock, { block: BLOCK, index: 0 }))).not.toContain('wall-photo-word');
+    expect(renderToStaticMarkup(createElement(PhotoBlock, { pensieve: BLOCK, index: 0 }))).not.toContain('wall-photo-word');
     expect(source('client/src/wall/home/PhotoBlock.tsx')).toContain('onClick={() => onOpen(view.src)}');
     // Without a handler the block is the old block, with no control.
-    expect(renderToStaticMarkup(createElement(PhotoBlock, { block: BLOCK, index: 0 }))).not.toContain('<button');
+    expect(renderToStaticMarkup(createElement(PhotoBlock, { pensieve: BLOCK, index: 0 }))).not.toContain('<button');
 
     let asked = 0;
     const first = renderToStaticMarkup(createElement(WallMemories, { opened: SLIDES[0]!, slides: SLIDES, onClose: noop, load: () => { asked++; return new Promise<PensieveWallDay>(() => {}); } }));
@@ -162,7 +162,7 @@ describe('F1 · opening (ISC-1 to ISC-4)', () => {
     expect(source('client/src/wall/home/PhotoBlock.tsx')).toContain('data-photo-open=""');
     expect(source('client/src/wall/front/LeadPhoto.tsx')).toContain('data-photo-open=""');
     expect(source('client/src/screens/PensieveWall.tsx')).toContain('data-pensieve-open=""');
-    expect(source('client/src/wall/home/HomeBoard.tsx')).toContain('<PhotoBlock block={blocks?.pensieve} index={turn} onOpen={onMemories} />');
+    expect(source('client/src/wall/home/HomeBoard.tsx')).toContain('<PhotoBlock pensieve={blocks?.pensieve} index={turn} onOpen={onMemories} />');
     expect(source('client/src/wall/views/WallDay.tsx')).toContain('<PensieveWallSection block={blocks.pensieve} index={turn} now={now} onOpen={onMemories} />');
     expect(source('client/src/wall/views/WallDayDoor.tsx')).toContain('<WallDay panel={panel} onMemories={onMemories} />');
     expect(source('client/src/wall/views/WallViewHost.tsx')).toContain('<WallDayDoor panel={panel} onHome={onHome} onMemories={onMemories} />');
@@ -172,7 +172,7 @@ describe('F1 · opening (ISC-1 to ISC-4)', () => {
 
   test('fallback opens nothing: a block with no photo is words, never a control', () => {
     for (const block of [null, { ...BLOCK, slides: [] }, { ...BLOCK, status: 'not_connected' as const, slides: [] }]) {
-      const html = renderToStaticMarkup(createElement(PhotoBlock, { block, index: 0, onOpen: noop }));
+      const html = renderToStaticMarkup(createElement(PhotoBlock, { pensieve: block, index: 0, onOpen: noop }));
       expect(html).toContain('data-photo-fallback');
       expect(html).not.toContain('<button');
     }

@@ -142,33 +142,27 @@ export const LONG_DATE = (d: Date) =>
 export const SHORT_DATE = (d: Date) =>
   d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
 
+/** What a Row shows: a Home plan item has this shape. */
+export type RowItem = { key: string; icon: IconName; title: ReactNode; meta: ReactNode; href: string; letter?: boolean };
+
 /**
- * One tappable row: icon, title, meta line and an end mark (an open ring or a
- * chevron). Home's lists use it; `href` and `itemKey` ride as data attributes.
+ * One tappable row: icon, title, meta line and an end mark (an open ring for
+ * something still to do, or a chevron). Pressing it calls `go` with the href.
  */
-export function Row({ icon, title, meta, href, itemKey, letter = false, end, onPress }: {
-  icon: IconName;
-  title: ReactNode;
-  meta: ReactNode;
-  href: string;
-  itemKey: string;
-  letter?: boolean;
-  end: 'ring' | 'chev';
-  onPress: () => void;
-}) {
+export function Row({ item, go, end }: { item: RowItem; go: (href: string) => void; end: 'ring' | 'chev' }) {
   return (
     <li>
       <button
-        className={`home-row${letter ? ' home-row-letter' : ''}`}
+        className={`home-row${item.letter ? ' home-row-letter' : ''}`}
         type="button"
-        data-href={href}
-        data-item={itemKey}
-        onClick={onPress}
+        data-href={item.href}
+        data-item={item.key}
+        onClick={() => go(item.href)}
       >
-        <span className="home-ic"><Icon name={icon} /></span>
+        <span className="home-ic"><Icon name={item.icon} /></span>
         <span className="home-txt">
-          <span className="home-t">{title}</span>
-          <span className="home-m">{meta}</span>
+          <span className="home-t">{item.title}</span>
+          <span className="home-m">{item.meta}</span>
         </span>
         <span className="home-end">
           {end === 'ring' ? (
