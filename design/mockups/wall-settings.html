@@ -160,9 +160,9 @@ function settings(look, s) {
     { id: 'coin', group: 'tasks', lit: ['tasks'], icon: 'coin', label: L.coinName, status: asks, tone: '' },
     { id: 'faces', group: 'today', lit: ['today'], icon: 'face', label: 'Faces', status: s.faces[0] === 0 ? 'No faces set yet' : `${s.faces[0]} of ${s.faces[1]} faces set`, tone: '' },
     { id: 'countdowns', group: 'tasks', lit: ['tasks'], icon: 'clock', label: 'Countdowns', status: s.cd.n === 0 ? 'None yet · add one' : `${s.cd.n} showing · next: ${s.cd.name}, ${s.cd.days} days`, tone: '' },
-    { id: 'dinner', group: 'today', lit: ['dinner'], icon: 'fork', label: 'Dinner', status: s.dinner ? `Tonight: ${s.dinner}` : 'Tonight: not set', tone: '' },
+    { id: 'dinner', group: 'today', lit: ['today', 'dinner'], icon: 'fork', label: 'Dinner', status: s.dinner ? `Tonight: ${s.dinner}` : 'Tonight: not set', tone: '' },
     { id: 'events', group: 'today', lit: ['today'], icon: 'calplus', label: 'Adding events at the wall', status: events[0], tone: events[1] },
-    { id: 'note', group: 'beside', lit: ['note'], icon: 'note', label: 'The note', status: s.note ? `Edited ${s.note}` : 'Blank', tone: '' },
+    { id: 'note', group: 'beside', lit: ['photo', 'note'], icon: 'note', label: 'The note', status: s.note ? `Edited ${s.note}` : 'Blank', tone: '' },
     { id: 'night', group: 'whole', lit: ['stage'], icon: 'moon', label: 'Night hours', status: s.night ? `Front page rests ${s.night[0]} – ${s.night[1]}` : 'Front page rests 9 PM – 6 AM · default', tone: '' },
   ];
 }
@@ -322,7 +322,7 @@ function gallery() {
     <tr><td>Coin row label</td><td>(not given)</td><td>The look’s coin name</td><td>“Burrow Koin” / “Credits”, from the skin</td></tr>
     <tr><td>Unchanged</td><td colspan="3">Nothing waiting · Tonight: X / not set · Front page rests A – B · On · wall account needs checking (warning, with a ⚠ mark so colour is not alone) · Off · Blank · Edited T ago</td></tr></table>
     <h2 style="margin-top:16px">Notes</h2>
-    <p>Hub: the drawing sits on a surface (UX rule 2); rows are divided rows in one surface, 64 px tall, grouped under tinted bands. The drawing’s boxes are never tap targets on touch; on a mouse a block jumps to its rows. Hover or focus a row to see its block or place outlined dashed. Night hours lights the wall\u2019s outer edge (the whole wall). Only the note and dinner get exact boxes; the note narrows the photo, as on the wall. Keeper view: one row (coin), only Tasks lit. Try hovering rows and the Coin tabs; Asks first with its count. All colours, type, radius and shadow are the look’s settings.</p></div>`;
+    <p>Hub: the drawing sits on a surface (UX rule 2); rows are divided rows in one surface, 64 px tall, grouped under tinted bands. The drawing’s boxes are never tap targets on touch; on a mouse a block jumps to its rows. Hover or focus a row to see its block or place outlined dashed. Night hours lights the wall\u2019s outer edge (the whole wall). A setting lights its block; only the note and dinner also get exact boxes (#50); the note narrows the photo, as on the wall. Keeper view: one row (coin), only Tasks lit. Try hovering rows and the Coin tabs; Asks first with its count. All colours, type, radius and shadow are the look’s settings.</p></div>`;
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { q.set('g' + b.dataset.k, b.dataset.v); location.search = q.toString(); });
 }
 if (q.has('look')) frame(); else gallery();
