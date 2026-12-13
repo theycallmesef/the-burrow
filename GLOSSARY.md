@@ -80,6 +80,10 @@ _Avoid_: shared check
 **Each does it**:
 Every assigned person does the task independently and keeps their own marks and habit streak.
 
+**Block**:
+One of the kitchen wall's large boxes on the home board: header, Today, Music, Tasks, photo, verse or dock. Each has a fixed pixel box (`WALL_BLOCKS`). A place sits inside a block or on the stage.
+_Avoid_: card (a card is a Remembrall study card), tile, panel
+
 **Wall session**:
 The brief period after a person enters their PIN when the kitchen wall can act as them.
 
