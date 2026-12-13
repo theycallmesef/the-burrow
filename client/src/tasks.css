@@ -132,7 +132,7 @@
 .tasks-board-row .tasks-name { flex: 1; min-width: 0; font-size: 24px; }
 .tasks-board-row .tasks-box { width: 34px; height: 34px; }
 /* The task's 40 px picture lays out as 36 px, the row's room inside its 4 px padding, so a row stays 44 px
-   apart as it was before pictures and a wall card keeps its three rows; the picture still sits inside the row. */
+   apart as it was before pictures and a wall block keeps its three rows; the picture still sits inside the row. */
 .tasks-board-row .tasks-kit-picture { margin-block: -2px; }
 .tasks-part.label { color: var(--ink-2); font-size: 13px; margin: var(--sp-3) 0 6px; }
 .tasks-part-now.label { color: var(--accent-ink); }

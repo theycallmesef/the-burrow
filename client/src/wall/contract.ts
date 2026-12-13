@@ -52,7 +52,7 @@ export type PatPhase = 'idle' | 'listening' | 'thinking' | 'speaking' | 'message
 
 export interface PatApi {
   phase: PatPhase;
-  /** True from her wake until her block is gone. The idle return waits while it is true (ISC-31). */
+  /** True from her wake until her card is gone. The idle return waits while it is true (ISC-31). */
   active: boolean;
   /** True when this screen has a voice service answering on its own loopback. */
   available: boolean;

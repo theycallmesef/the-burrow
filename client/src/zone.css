@@ -339,7 +339,7 @@
 .zw-locked .zw-roll .st { flex-wrap: wrap; justify-content: center; overflow-wrap: anywhere; }
 
 /* a parent's Done beside a girl (C47): the word AND a tick, never colour alone, a 44 px target at least.
-   It sits on cream (the home card, the lock block, the wall's cards and roll), so it is .quiet and takes --ink. */
+   It sits on cream (the home card, the lock block, the wall's blocks and roll), so it is .quiet and takes --ink. */
 .zone-done { gap: 4px; }
 .zm-face .zone-done { width: 100%; min-height: 44px; margin-top: 4px; padding: 4px 2px; font-size: 14px; overflow-wrap: anywhere; }
 .zm-lock-open .zone-done { flex: none; min-height: 44px; padding: 4px 12px; font-size: 15px; }

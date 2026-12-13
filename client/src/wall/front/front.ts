@@ -276,8 +276,8 @@ export type AheadRow = Pick<TodayRow, 'id' | 'kind' | 'time' | 'title' | 'flag'>
  */
 export function dayAhead(calendar: CalendarDayView | null | undefined, now: Date): { rows: AheadRow[]; more: number } {
   if (!calendar) return { rows: [], more: 0 };
-  const shown = todayBlock(calendar, now, Number.MAX_SAFE_INTEGER);
-  const ahead = [...shown.rows.filter((row) => row.kind === 'next' || row.kind === 'later'), ...shown.rows.filter((row) => row.kind === 'allday')];
+  const today = todayBlock(calendar, now, Number.MAX_SAFE_INTEGER);
+  const ahead = [...today.rows.filter((row) => row.kind === 'next' || row.kind === 'later'), ...today.rows.filter((row) => row.kind === 'allday')];
   return { rows: ahead.slice(0, AHEAD_MOST), more: Math.max(0, ahead.length - AHEAD_MOST) };
 }
 
