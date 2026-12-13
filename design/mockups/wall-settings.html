@@ -163,7 +163,7 @@ function settings(look, s) {
     { id: 'dinner', group: 'today', lit: ['dinner'], icon: 'fork', label: 'Dinner', status: s.dinner ? `Tonight: ${s.dinner}` : 'Tonight: not set', tone: '' },
     { id: 'events', group: 'today', lit: ['today'], icon: 'calplus', label: 'Adding events at the wall', status: events[0], tone: events[1] },
     { id: 'note', group: 'beside', lit: ['note'], icon: 'note', label: 'The note', status: s.note ? `Edited ${s.note}` : 'Blank', tone: '' },
-    { id: 'night', group: 'whole', lit: ['stage'], icon: 'moon', label: 'Night hours', status: s.night ? `Front page rests ${s.night[0]} – ${s.night[1]}` : 'Front page any time', tone: '' },
+    { id: 'night', group: 'whole', lit: ['stage'], icon: 'moon', label: 'Night hours', status: s.night ? `Front page rests ${s.night[0]} – ${s.night[1]}` : 'Front page rests 9 PM – 6 AM · default', tone: '' },
   ];
 }
 const GROUPS = [['today', 'Today', 'left column'], ['tasks', 'Tasks', 'middle'], ['beside', 'Beside the photo', 'the note'], ['whole', 'Whole wall', 'outer edge']];
@@ -314,12 +314,13 @@ function gallery() {
     <div class="g-row">${cells}</div>
     <div class="g-notes"><h2>Wording changes proposed for #23 (status lines)</h2>
     <table><tr><th>Setting</th><th>#23 had</th><th>Mockup says</th><th>Why</th></tr>
+    <tr><td>Night hours, unset</td><td>“Front page any time”</td><td>“Front page rests 9 PM – 6 AM · default”</td><td>The wall rests by its default hours until a parent sets them, so “any time” was false (#49)</td></tr>
     <tr><td>Faces, none</td><td>“0 of 4 faces set”</td><td>“No faces set yet”</td><td>Says it, no sum to read</td></tr>
     <tr><td>Countdowns</td><td>“N showing · next: X in D days”</td><td>“N showing · next: X, D days”</td><td>Shorter; the name may be long, so the days stay last</td></tr>
     <tr><td>Countdowns, none</td><td>(not given)</td><td>“None yet · add one”</td><td>Empty state says what to do</td></tr>
     <tr><td>Asks over 99</td><td>“N asks waiting”</td><td>“99+ asks waiting”</td><td>Same cap as the tab badge</td></tr>
     <tr><td>Coin row label</td><td>(not given)</td><td>The look’s coin name</td><td>“Burrow Koin” / “Credits”, from the skin</td></tr>
-    <tr><td>Unchanged</td><td colspan="3">Nothing waiting · Tonight: X / not set · Front page rests A – B / any time · On · wall account needs checking (warning, with a ⚠ mark so colour is not alone) · Off · Blank · Edited T ago</td></tr></table>
+    <tr><td>Unchanged</td><td colspan="3">Nothing waiting · Tonight: X / not set · Front page rests A – B · On · wall account needs checking (warning, with a ⚠ mark so colour is not alone) · Off · Blank · Edited T ago</td></tr></table>
     <h2 style="margin-top:16px">Notes</h2>
     <p>Hub: the drawing sits on a surface (UX rule 2); rows are divided rows in one surface, 64 px tall, grouped under tinted bands. The drawing’s boxes are never tap targets on touch; on a mouse a block jumps to its rows. Hover or focus a row to see its block or place outlined dashed. Night hours lights the wall\u2019s outer edge (the whole wall). Only the note and dinner get exact boxes; the note narrows the photo, as on the wall. Keeper view: one row (coin), only Tasks lit. Try hovering rows and the Coin tabs; Asks first with its count. All colours, type, radius and shadow are the look’s settings.</p></div>`;
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { q.set('g' + b.dataset.k, b.dataset.v); location.search = q.toString(); });
