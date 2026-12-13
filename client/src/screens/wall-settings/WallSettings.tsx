@@ -15,16 +15,12 @@ import type { IconName } from '../../icons.tsx';
 import { word } from '../../skin.ts';
 import { Masthead, Row, Wordmark, type RowItem } from '../../ui.tsx';
 import { WALL_SETTINGS_PATH, WALL_SETTINGS_SECTIONS, wallSettingsPage } from './sections.ts';
-import { WallDrawing, lightedBy } from './WallDrawing.tsx';
+import { GROUP_KEYS, WallDrawing, jumpTo, lightedBy } from './WallDrawing.tsx';
 import { readWallSettings } from './wall-settings-api.ts';
 import './hub.css';
 
-/** The groups, in the order the hub shows them; any other block follows. The Tasks block's heading is the `tasks` word itself. */
+/** The groups, in the order the hub shows them; any other block follows. */
 const GROUP_ORDER: readonly string[] = ['today', 'tasks', 'photo', WHOLE_WALL];
-const GROUP_KEYS: Readonly<Record<string, SkinKey>> = {
-  header: 'wallGroupHeader', today: 'wallGroupToday', tasks: 'tasks', music: 'wallGroupMusic', photo: 'wallGroupPhoto',
-  verse: 'wallGroupVerse', dock: 'wallGroupDock', [WHOLE_WALL]: 'wallGroupWall',
-};
 const WHERE_KEYS: Readonly<Record<string, SkinKey>> = {
   today: 'wallWhereToday', tasks: 'wallWhereTasks', photo: 'wallWherePhoto', [WHOLE_WALL]: 'wallWhereWall',
 };
@@ -49,19 +45,18 @@ export function groupsOf(settings: readonly WallSettingView[]): { block: string;
 }
 
 export function WallSettingsHub({ settings, keeper, go }: { settings: readonly WallSettingView[]; keeper: boolean; go: (href: string) => void }) {
-  const [hover, setHover] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const rows = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   // A row (hovered or focused) lights its block or place. Capture the row's id first: the event is gone by the time state flushes.
   const light = (target: EventTarget) => {
-    setHover(lightedBy(settings, (target as HTMLElement).closest?.('[data-item]')?.getAttribute('data-item')));
+    setHovered(lightedBy(settings, (target as HTMLElement).closest?.('[data-item]')?.getAttribute('data-item')));
   };
   // A tapped block moves focus to its first row and marks its group.
   const jump = (block: string) => {
-    const group = rows.current?.querySelector<HTMLElement>(`[data-wall-group="${block}"]`);
-    group?.querySelector<HTMLElement>('[data-item]')?.focus();
+    jumpTo(rows.current, block);
     setFlash(block);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setFlash(null), 1200);
@@ -70,14 +65,14 @@ export function WallSettingsHub({ settings, keeper, go }: { settings: readonly W
     <section className="wall-settings" aria-label={word('navWall')}>
       <Masthead title={<Wordmark name={word('navWall')} emphasis="drop" />} sub={word(keeper ? 'wallSettingsKeeperSubline' : 'wallSettingsSubline')} />
       <div className="wall-settings-hub">
-        <WallDrawing settings={settings} keeper={keeper} hover={hover} onJump={jump} />
+        <WallDrawing settings={settings} keeper={keeper} hovered={hovered} onJump={jump} />
         <div
           ref={rows}
           className="home-sheet wall-settings-sheet"
           onMouseOver={(event) => light(event.target)}
-          onMouseLeave={() => setHover(null)}
+          onMouseLeave={() => setHovered(null)}
           onFocus={(event) => light(event.target)}
-          onBlur={() => setHover(null)}
+          onBlur={() => setHovered(null)}
         >
           {groupsOf(settings).map((group) => {
             const where = WHERE_KEYS[group.block];

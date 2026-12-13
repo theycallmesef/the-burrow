@@ -5,8 +5,9 @@ import { capAsks, fillWords, clock12, type WallSettingView } from '../shared/wal
 import { DEFAULT_SKIN } from '../shared/skin.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { groupsOf, rowOf, WallSettingsHub } from '../client/src/screens/wall-settings/WallSettings.tsx';
-import { drawingOf, lightOf, lightedBy } from '../client/src/screens/wall-settings/WallDrawing.tsx';
+import { drawingOf, jumpTo, lightOf, lightedBy } from '../client/src/screens/wall-settings/WallDrawing.tsx';
 import { WALL_BLOCKS, WALL_PLACES, PHOTO_BESIDE_NOTE } from '../client/src/wall/home/places.ts';
+import { installTinyDom } from './fixtures/tiny-dom.ts';
 import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
 
 // Seam 2 (#49): the hub as a viewer gets it: rows per viewer, grouping by block, the extended address rules.
@@ -208,5 +209,35 @@ describe('the drawing', () => {
   test('every lit block has a row to jump to', () => {
     const html = hub(PARENT);
     for (const block of ['today', 'tasks', 'photo']) expect(html).toContain(`data-wall-group="${block}"`);
+  });
+
+  test('a tap on a block moves focus to the first row of its group', async () => {
+    const dom = installTinyDom();
+    try {
+      const { createRoot } = await import('react-dom/client');
+      const { act } = await import('react');
+      const root = createRoot(dom.container as unknown as HTMLElement);
+      await act(async () => { root.render(createElement(WallSettingsHub, { settings: PARENT, keeper: false, go: () => {} })); });
+      const focused: string[] = [];
+      for (const el of dom.container.querySelectorAll('[data-item]')) el.focus = () => { focused.push(el.getAttribute('data-item')!); };
+      const rows = dom.container as unknown as ParentNode;
+      expect(jumpTo(rows, 'today')?.getAttribute('data-item')).toBe('faces');
+      expect(jumpTo(rows, 'tasks')?.getAttribute('data-item')).toBe('coin');
+      expect(jumpTo(rows, 'photo')?.getAttribute('data-item')).toBe('note');
+      expect(focused).toEqual(['faces', 'coin', 'note']);
+      expect(jumpTo(rows, 'music')).toBeNull();
+      expect(jumpTo(null, 'today')).toBeNull();
+      await act(async () => { root.unmount(); });
+    } finally { dom.restore(); }
+  });
+
+  test('stress: a long skin word, every setting and a keeper\'s one', () => {
+    setSkin({ tasks: 'The Very Long Name Of The Household Missions Board', wallBlockPhoto: 'Photograph beside the note' });
+    try {
+      const html = hub([...PARENT, view('x', { block: 'music' }), view('y', { block: 'verse' }), view('z', { block: 'dock' })]);
+      expect(html).toContain('>The Very Long Name Of The Household Missions Board</text>');
+      expect(lit(html).sort()).toEqual(['dock', 'music', 'photo', 'tasks', 'today', 'verse']);
+      expect(hub([], true)).toContain('wall-drawing');
+    } finally { setSkin(null); }
   });
 });

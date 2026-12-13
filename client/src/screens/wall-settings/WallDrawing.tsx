@@ -15,11 +15,13 @@ import { word } from '../../skin.ts';
 import { PHOTO_BESIDE_NOTE, WALL_BLOCKS, WALL_PLACES, type WallBox } from '../../wall/home/places.ts';
 import { WALL_H, WALL_W } from '../../wall/contract.ts';
 
-/** The word each block wears on the drawing; the Tasks block wears the `tasks` word itself. */
-const BLOCK_NAME: Readonly<Record<string, SkinKey>> = {
-  header: 'wallGroupHeader', today: 'wallGroupToday', tasks: 'tasks', music: 'wallGroupMusic',
-  photo: 'wallBlockPhoto', verse: 'wallGroupVerse', dock: 'wallGroupDock',
+/** The word each block wears as a group heading on the hub; the Tasks block wears the `tasks` word itself. */
+export const GROUP_KEYS: Readonly<Record<string, SkinKey>> = {
+  header: 'wallGroupHeader', today: 'wallGroupToday', tasks: 'tasks', music: 'wallGroupMusic', photo: 'wallGroupPhoto',
+  verse: 'wallGroupVerse', dock: 'wallGroupDock', [WHOLE_WALL]: 'wallGroupWall',
 };
+/** The same words on the drawing, where the photo block is named short. */
+const BLOCK_NAME: Readonly<Record<string, SkinKey>> = { ...GROUP_KEYS, photo: 'wallBlockPhoto' };
 const PLACE_NAME: Readonly<Record<string, SkinKey>> = { note: 'wallPlaceNote', dinner: 'wallPlaceDinner' };
 
 /** The id the drawing gives the whole wall's outer edge, for lighting it. */
@@ -57,14 +59,24 @@ export function lightedBy(settings: readonly WallSettingView[], rowId: string | 
   return setting ? lightOf(setting) : null;
 }
 
-const rotation = (box: WallBox) => (box.rotate ? `rotate(${box.rotate} ${box.left + box.width / 2} ${box.top + box.height / 2})` : undefined);
-const pct = (n: number, of: number) => `${(n / of) * 100}%`;
+/**
+ * A tap on a block: the first row of its group takes focus. Returns that row (null when the block
+ * has none), so the caller can mark the group and a test can see where focus went.
+ */
+export function jumpTo(rows: ParentNode | null | undefined, block: string): HTMLElement | null {
+  const row = rows?.querySelector<HTMLElement>(`[data-wall-group="${block}"]`)?.querySelector<HTMLElement>('[data-item]') ?? null;
+  row?.focus();
+  return row;
+}
 
-export function WallDrawing({ settings, keeper, hover, onJump }: {
+const rotation = (box: WallBox) => (box.rotate ? `rotate(${box.rotate} ${box.left + box.width / 2} ${box.top + box.height / 2})` : undefined);
+const percent = (n: number, of: number) => `${(n / of) * 100}%`;
+
+export function WallDrawing({ settings, keeper, hovered, onJump }: {
   settings: readonly WallSettingView[];
   keeper: boolean;
   /** The block, place or stage a hovered or focused row lights. */
-  hover: string | null;
+  hovered: string | null;
   /** A tap on a lit block (a pointer's shortcut to its rows). */
   onJump: (block: string) => void;
 }) {
@@ -78,15 +90,15 @@ export function WallDrawing({ settings, keeper, hover, onJump }: {
     <div className="home-sheet wall-drawing">
       <div className="wall-drawing-box">
         <svg viewBox={`0 0 ${WALL_W} ${WALL_H}`} role="img" aria-label={label}>
-          <rect className={`wd-stage${drawing.stageLit ? ' wd-lit' : ''}${hover === STAGE ? ' wd-hover' : ''}`} x={0} y={0} width={WALL_W} height={WALL_H} rx={18} />
+          <rect className={`wd-stage${drawing.stageLit ? ' wd-lit' : ''}${hovered === STAGE ? ' wd-hover' : ''}`} x={0} y={0} width={WALL_W} height={WALL_H} rx={18} />
           {drawing.blocks.map(({ id, box, lit }) => (
-            <g key={id} data-block={id} className={`wd-block${lit ? ' wd-lit' : ''}${hover === id ? ' wd-hover' : ''}`}>
+            <g key={id} data-block={id} className={`wd-block${lit ? ' wd-lit' : ''}${hovered === id ? ' wd-hover' : ''}`}>
               <rect className="wd-box" x={box.left} y={box.top} width={box.width} height={box.height} rx={14} transform={rotation(box)} />
               <text className="wd-name" x={box.left + 28} y={box.top + 62}>{word(BLOCK_NAME[id]!)}</text>
             </g>
           ))}
           {drawing.places.map(({ id, box }) => (
-            <g key={id} data-place={id} className={`wd-place wd-lit${hover === id ? ' wd-hover' : ''}`}>
+            <g key={id} data-place={id} className={`wd-place wd-lit${hovered === id ? ' wd-hover' : ''}`}>
               <rect className="wd-box" x={box.left} y={box.top} width={box.width} height={box.height} rx={14} transform={rotation(box)} />
               <text className="wd-place-name" x={box.left + 16} y={box.top + (box.height < 100 ? 44 : 56)}>{word(PLACE_NAME[id]!)}</text>
             </g>
@@ -100,7 +112,7 @@ export function WallDrawing({ settings, keeper, hover, onJump }: {
             data-jump={id}
             tabIndex={-1}
             aria-hidden="true"
-            style={{ left: pct(box.left, WALL_W), top: pct(box.top, WALL_H), width: pct(box.width, WALL_W), height: pct(box.height, WALL_H) }}
+            style={{ left: percent(box.left, WALL_W), top: percent(box.top, WALL_H), width: percent(box.width, WALL_W), height: percent(box.height, WALL_H) }}
             onClick={() => onJump(id)}
           />
         ))}
