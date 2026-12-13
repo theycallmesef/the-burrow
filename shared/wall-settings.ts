@@ -16,6 +16,9 @@ export type WallTone = 'normal' | 'warning';
 /** A live status line: a skin key, the values its `{placeholders}` take, and its tone. */
 export type WallStatus = { key: SkinKey; values: Record<string, string | number>; tone: WallTone };
 
+/** A normal-tone status; the common case, so a summary reads as one line. */
+export const say = (key: SkinKey, values: Record<string, string | number> = {}, tone: WallTone = 'normal'): WallStatus => ({ key, values, tone });
+
 /** One setting a viewer may see, with its status. `label` is a skin key. */
 export type WallSettingView = {
   id: string;

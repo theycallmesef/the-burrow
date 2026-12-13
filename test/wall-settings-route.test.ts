@@ -83,9 +83,9 @@ describe('the live status lines', () => {
     hold('Nora');
     expect(says((await settingsOf(await h.call('Sam', PATH))).coin)).toEqual({ key: 'wallStatusAsksOne', values: {}, tone: 'normal' });
     hold('Eli');
-    expect(says((await settingsOf(await h.call('Sam', PATH))).coin)).toEqual({ key: 'wallStatusAsks', values: { n: 2 }, tone: 'normal' });
+    expect(says((await settingsOf(await h.call('Sam', PATH))).coin)).toEqual({ key: 'wallStatusAsks', values: { n: '2' }, tone: 'normal' });
     hold('Nora');
-    expect(says((await settingsOf(await h.call('Sam', PATH))).coin)).toEqual({ key: 'wallStatusAsks', values: { n: 3 }, tone: 'normal' });
+    expect(says((await settingsOf(await h.call('Sam', PATH))).coin)).toEqual({ key: 'wallStatusAsks', values: { n: '3' }, tone: 'normal' });
   });
 
   test('faces set, night hours set, dinner set, note edited, a countdown showing', async () => {
@@ -105,7 +105,7 @@ describe('the live status lines', () => {
     expect(got.faces!.status.values.m as number).toBeGreaterThanOrEqual(2);
     expect(says(got.night)).toEqual({ key: 'wallStatusNight', values: { from: '9:30 PM', to: '6:15 AM' }, tone: 'normal' });
     expect(says(got.dinner)).toEqual({ key: 'wallStatusDinner', values: { dish: 'Shepherd’s pie' }, tone: 'normal' });
-    expect(says(got.note)).toEqual({ key: 'wallStatusNoteHours', values: { n: 2 }, tone: 'normal' });
+    expect(says(got.note)).toEqual({ key: 'wallStatusNoteHours', values: { n: '2' }, tone: 'normal' });
     expect(got.countdowns!.status.values.name).toBe('Beach trip');
     expect(got.countdowns!.status.values.days).toBe(1);
     expect(got.countdowns!.status.key).toBe('wallStatusCountdownsTomorrow');

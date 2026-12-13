@@ -15,8 +15,8 @@ import type { WallSettingView } from '../shared/wall-settings.ts';
 export function wallSettingsFor(db: DB, actor: Actor, mods: readonly BurrowModule[], now: Date = new Date()): WallSettingView[] {
   const views: WallSettingView[] = [];
   for (const module of mods) {
+    if (!isAdmin(actor) && !keeperByProxy(db, actor, module.id)) continue;
     for (const setting of module.wallSettings ?? []) {
-      if (!isAdmin(actor) && !keeperByProxy(db, actor, module.id)) continue;
       views.push({
         id: setting.id,
         label: setting.label,

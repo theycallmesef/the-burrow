@@ -1,17 +1,17 @@
 /** The Owlery's wall setting (#49 for #23): the finger-drawn note pinned beside the photo. */
-import type { WallStatus } from '../../../shared/wall-settings.ts';
+import { say, type WallStatus } from '../../../shared/wall-settings.ts';
 import type { WallSetting } from '../../module.ts';
 import { noteView } from './note.ts';
 
 /** "Edited 2 h ago", as a skin key and its number. */
 export function editedStatus(updatedAt: string, now: Date): WallStatus {
   const minutes = Math.max(0, Math.floor((now.getTime() - Date.parse(updatedAt)) / 60_000));
-  if (minutes < 1) return { key: 'wallStatusNoteJust', values: {}, tone: 'normal' };
-  if (minutes < 60) return { key: 'wallStatusNoteMinutes', values: { n: minutes }, tone: 'normal' };
+  if (minutes < 1) return say('wallStatusNoteJust');
+  if (minutes < 60) return say('wallStatusNoteMinutes', { n: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return { key: 'wallStatusNoteHours', values: { n: hours }, tone: 'normal' };
+  if (hours < 24) return say('wallStatusNoteHours', { n: hours });
   const days = Math.floor(hours / 24);
-  return days === 1 ? { key: 'wallStatusNoteDay', values: {}, tone: 'normal' } : { key: 'wallStatusNoteDays', values: { n: days }, tone: 'normal' };
+  return days === 1 ? say('wallStatusNoteDay') : say('wallStatusNoteDays', { n: days });
 }
 
 export const wallSettings: WallSetting[] = [
@@ -20,7 +20,7 @@ export const wallSettings: WallSetting[] = [
     summary: ({ db, now }): WallStatus => {
       const note = noteView(db);
       return !note || note.ink.strokes.length === 0
-        ? { key: 'wallStatusNoteBlank', values: {}, tone: 'normal' }
+        ? say('wallStatusNoteBlank')
         : editedStatus(note.updated_at, now);
     },
   },

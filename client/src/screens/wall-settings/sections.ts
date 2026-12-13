@@ -29,8 +29,8 @@ export type WallSettingsSectionProps = { me: Person; go: (href: string) => void 
 
 export type WallSettingsSection = {
   id: string;
-  /** The hub row's words, as the mockup names it. */
-  label: string;
+  /** The words a link to this page uses, where one is drawn (the coin page's links); the hub's rows read the server's skin keys. */
+  label?: string;
   lane: string;
   ready: boolean;
   /** The server-declared setting this page belongs to; a viewer opens it only while they may see that setting. */
@@ -42,18 +42,18 @@ export const WALL_SETTINGS_PATH = '/wall-settings';
 
 export const WALL_SETTINGS_SECTIONS: readonly WallSettingsSection[] = [
   // The coin setting's own address, until its five tabs land (#52): Asks, with links to the other four.
-  { id: 'coin', get label() { return word('coinName'); }, lane: 'hub', setting: 'coin', ready: coin.READY, Section: coin.CoinSetting },
-  { id: 'asks', label: 'Asks', lane: 'G', setting: 'coin', ready: asks.READY, Section: asks.AsksSection },
+  { id: 'coin', lane: 'hub', setting: 'coin', ready: coin.READY, Section: coin.CoinSetting },
+  { id: 'asks', lane: 'G', setting: 'coin', ready: asks.READY, Section: asks.AsksSection },
   { id: 'give', get label() { return `Give or take ${word('coin')}`; }, lane: 'G', setting: 'coin', ready: give.READY, Section: give.GiveSection },
   { id: 'pay', label: 'What jobs pay', lane: 'G', setting: 'coin', ready: pay.READY, Section: pay.PaySection },
   { id: 'shop', get label() { return Word('theShop'); }, lane: 'G', setting: 'coin', ready: shop.READY, Section: shop.ShopSection },
   { id: 'earners', get label() { return `Who earns ${word('coin')}`; }, lane: 'G', setting: 'coin', ready: earners.READY, Section: earners.EarnersSection },
-  { id: 'faces', label: 'Faces', lane: 'C', setting: 'faces', ready: faces.READY, Section: faces.FacesSection },
-  { id: 'countdowns', label: 'Countdowns', lane: 'D4', setting: 'countdowns', ready: countdowns.READY, Section: countdowns.CountdownsSection },
-  { id: 'dinner', label: 'Dinner', lane: 'D10', setting: 'dinner', ready: dinner.READY, Section: dinner.DinnerSection },
-  { id: 'night', label: 'Night hours', lane: 'F', setting: 'night', ready: night.READY, Section: night.NightHoursSection },
-  { id: 'calendar', label: 'Adding events at the wall', lane: 'H', setting: 'calendar', ready: calendar.READY, Section: calendar.CalendarSection },
-  { id: 'note', label: 'The note', lane: 'E', setting: 'note', ready: note.READY, Section: note.NoteSection },
+  { id: 'faces', lane: 'C', setting: 'faces', ready: faces.READY, Section: faces.FacesSection },
+  { id: 'countdowns', lane: 'D4', setting: 'countdowns', ready: countdowns.READY, Section: countdowns.CountdownsSection },
+  { id: 'dinner', lane: 'D10', setting: 'dinner', ready: dinner.READY, Section: dinner.DinnerSection },
+  { id: 'night', lane: 'F', setting: 'night', ready: night.READY, Section: night.NightHoursSection },
+  { id: 'calendar', lane: 'H', setting: 'calendar', ready: calendar.READY, Section: calendar.CalendarSection },
+  { id: 'note', lane: 'E', setting: 'note', ready: note.READY, Section: note.NoteSection },
 ];
 
 /**
