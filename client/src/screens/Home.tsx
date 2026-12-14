@@ -218,7 +218,7 @@ export function HomeDoneFold({ plan, go }: { plan: DayPlan; go: (href: string) =
   );
 }
 
-/** Only for a Keeper, and only when a parent is actually needed. */
+/** Only for a Keeper: the wall's most urgent status (or a calm line), and whatever else needs a parent. */
 export function HomeKeepers({ items, go }: { items: HomeItem[]; go: (href: string) => void }) {
   if (items.length === 0) return null;
   return (

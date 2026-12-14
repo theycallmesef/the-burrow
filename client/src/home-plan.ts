@@ -353,7 +353,7 @@ function keeperLines(
       cta: 'Open Gringotts',
     });
   }
-  const status = wall && wall.length > 0 ? mostUrgentWallStatus(wall) : null;
+  const status = wall ? mostUrgentWallStatus(wall) : null;
   if (status) {
     out.push({
       key: 'keeper-wall',

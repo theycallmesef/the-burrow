@@ -325,11 +325,19 @@ describe('ISC-14 For the Keepers: admins only, and only when a parent is needed'
     expect(adminSrc).not.toContain('/wall-settings');
   });
 
-  test('the rendered keeper row opens the hub', () => {
-    const day = planWall([view('coin', ASKS)]);
-    const html = renderToStaticMarkup(createElement(HomeKeepers, { items: day.keepers, go: () => {} }));
-    expect(html).toContain('data-href="/wall-settings"');
-    expect(html).toContain('3 asks waiting');
+  test('the rendered keeper row opens the hub and says the most urgent status', () => {
+    const html = (wall: WallSettingView[]) =>
+      renderToStaticMarkup(createElement(HomeKeepers, { items: planWall(wall).keepers, go: () => {} }));
+    const cases: [WallSettingView[], string][] = [
+      [[view('coin', ASKS), view('events', CHECK)], 'On · wall account needs checking'],
+      [[view('dinner', NO_DINNER), view('coin', ASKS)], '3 asks waiting'],
+      [[view('coin', say('wallStatusAsksNone'))], 'All set'],
+    ];
+    for (const [wall, line] of cases) {
+      const out = html(wall);
+      expect(out).toContain('data-href="/wall-settings"');
+      expect(out).toContain(line);
+    }
   });
 });
 
