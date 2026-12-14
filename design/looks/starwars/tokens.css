@@ -18,7 +18,8 @@
   /* ground */
   --bg:         #232a30;   /* gunmetal */
   --bg-2:       #171c20;
-  --ground-peak: #dedfe0;   /* a bright star over gunmetal */
+  --ground-peak: #41484e;   /* the portal ground: the fallback lattice over gunmetal (its glow dots) */
+  --wall-ground-peak: #dedfe0;   /* a bright star over gunmetal */
 
   /* card surfaces: sand and cream */
   --surface:    #f1e8d2;

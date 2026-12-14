@@ -606,19 +606,22 @@ export function guideSettingIssues(guide: string): string[] {
  * shrinks): `verifyLooks` lets exactly these through, fails on any other, and fails on one that no longer happens.
  */
 export const KNOWN_GROUND_ISSUES: readonly string[] = [
-  // #22 (readability on the background): the base look's gold glow lifts the ground under --on-bg-3
+  // #22 (readability on the background): the base look's gold glow lifts the portal ground peak under --on-bg-3
   'design/tokens.css: the look "base" has --on-bg-3 at 3.62:1 on the ground peak #365235, under 4.5:1.',
-  // #21 (a quiet starfield) and #22: bright stars are the ground peak, and no on-ground text holds 4.5:1 over one
+  'design/tokens.css: the look "base" has --on-bg-3 at 3.79:1 on the wall ground peak #264f4d, under 4.5:1.',
+  // #22 (readability on the background): bright stars are Mandalorian Covert's wall ground peak, and no on-ground
+  // text holds 4.5:1 over one; its portal lattice peak also sits over --on-bg-3. Listed in the order the checker reports them.
   ...[
-    ['--on-bg', '1.09'],
-    ['--on-bg-2', '1.13'],
-    ['--on-bg-3', '1.64'],
-    ['--on-accent', '1.54'],
-    ['--on-ok', '1.34'],
-    ['--on-cal-family', '1.48'],
-    ['--on-cal-work', '1.54'],
-    ['--on-cal-today', '1.54'],
-  ].map(([name, ratio]) => `looks/starwars/tokens.css: the look "starwars" has ${name} at ${ratio}:1 on the ground peak #dedfe0, under 4.5:1.`),
+    ['--on-bg', 'wall ground peak #dedfe0', '1.09'],
+    ['--on-bg-2', 'wall ground peak #dedfe0', '1.13'],
+    ['--on-bg-3', 'ground peak #41484e', '4.24'],
+    ['--on-bg-3', 'wall ground peak #dedfe0', '1.64'],
+    ['--on-accent', 'wall ground peak #dedfe0', '1.54'],
+    ['--on-ok', 'wall ground peak #dedfe0', '1.34'],
+    ['--on-cal-family', 'wall ground peak #dedfe0', '1.48'],
+    ['--on-cal-work', 'wall ground peak #dedfe0', '1.54'],
+    ['--on-cal-today', 'wall ground peak #dedfe0', '1.54'],
+  ].map(([name, peak, ratio]) => `looks/starwars/tokens.css: the look "starwars" has ${name} at ${ratio}:1 on the ${peak}, under 4.5:1.`),
 ];
 
 export function verifyLooks(dir: string = LOOKS_DIR, known: readonly string[] = KNOWN_GROUND_ISSUES): VerifyIssue[] {

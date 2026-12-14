@@ -15,7 +15,7 @@ import { roleBlock } from './fixtures/type-roles.ts';
 import { themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
 
 /** The base block's token names, so a test pack can carry a complete block. */
-const SOUND: Record<string, string> = { '--bg': '#101010', '--ground-peak': '#303030' };
+const SOUND: Record<string, string> = { '--bg': '#101010', '--ground-peak': '#303030', '--wall-ground-peak': '#303030' };
 const tokenValue = (name: string) => SOUND[name] ?? (LOOK_SETTINGS.find((s) => s.name === name)?.onGround ? '#ffffff' : '#000000');
 const tokenBlock = (override: Record<string, string> = {}, drop: string[] = []) =>
   '\n  ' + LOOK_SETTING_NAMES.filter((name) => !drop.includes(name)).map((name) => `${name}: ${override[name] ?? tokenValue(name)};`).join(' ');
@@ -436,6 +436,42 @@ describe('the ground checks', () => {
     expect(issues()).toEqual(['looks/g/tokens.css: the look "g" declares no ground peak (--ground-peak): the brightest colour its ground pattern paints.']);
   });
 
+  test('a missing wall ground peak is named', () => {
+    withBlock({}, ['--wall-ground-peak']);
+    expect(issues()).toEqual(['looks/g/tokens.css: the look "g" declares no wall ground peak (--wall-ground-peak): the brightest colour its wall ground pattern paints.']);
+  });
+
+  test('a wall-only ground rule is held to the wall peak, a ground-hook rule to the portal peak', () => {
+    const wall = (selector: string, colour: string) => `:root[data-theme="g"] ${selector} { background-color: var(--bg); background-image: radial-gradient(circle, ${colour} 0 1px, transparent 2px); }\n`;
+    for (const selector of ['.wall', '.app.panel', '.wall-front', '.app.panel.wall, .wall-front']) {
+      withBlock({}, [], wall(selector, '#808080'));
+      expect(issues().join('\n')).toContain('declares a wall ground peak of #303030, darker than a stop its wall ground CSS paints (#808080)');
+      expect(issues().join('\n')).not.toContain('declares a ground peak');
+    }
+    withBlock({}, [], `:root[data-theme="g"] [data-ground] { background-image: radial-gradient(circle, #808080 0 1px, transparent 2px); }\n`);
+    expect(issues().join('\n')).toContain('declares a ground peak of #303030, darker than a stop its ground CSS paints (#808080)');
+    expect(issues().join('\n')).not.toContain('wall ground peak');
+  });
+
+  test('a bright wall star does not break a quiet portal peak', () => {
+    withBlock({ '--wall-ground-peak': '#606060' }, [], `:root[data-theme="g"] .app.panel.wall { background-color: var(--bg); background-image: radial-gradient(circle, #606060 0 1px, transparent 2px); }\n:root[data-theme="g"] [data-ground] { background-image: radial-gradient(circle, rgba(255,255,255,.1) 0 1px, transparent 2px); }\n`);
+    expect(issues()).toEqual([]);
+  });
+
+  test('a rule with mixed wall and non-wall selectors counts as the portal\'s', () => {
+    withBlock({}, [], `:root[data-theme="g"] .wall, :root[data-theme="g"] .app { background-color: var(--bg); background-image: radial-gradient(circle, #808080 0 1px, transparent 2px); }\n`);
+    expect(issues().join('\n')).toContain('declares a ground peak of #303030, darker than a stop its ground CSS paints (#808080)');
+    expect(issues().join('\n')).not.toContain('wall ground peak');
+  });
+
+  test('text that fails only the wall peak is caught', () => {
+    withBlock({ '--on-bg-2': '#a0a0a0', '--wall-ground-peak': '#707070' }, [], `:root[data-theme="g"] .wall { background-color: var(--bg); background-image: radial-gradient(circle, #707070 0 1px, transparent 2px); }\n`);
+    const all = issues();
+    expect(all.some((m) => m.includes('--on-bg-2') && m.includes('on the wall ground peak #707070'))).toBe(true);
+    expect(all.some((m) => m.includes('--on-bg-2') && m.includes('flat ground'))).toBe(false);
+    expect(all.some((m) => m.includes('--on-bg-2') && m.includes('on the ground peak'))).toBe(false);
+  });
+
   test('a peak darker than a colour stop of the ground CSS is named, with the stop it undercuts', () => {
     withBlock({}, [], stars('#808080'));
     expect(issues().join('\n')).toContain('declares a ground peak of #303030, darker than a stop its ground CSS paints (#808080)');
@@ -474,7 +510,7 @@ describe('the ground checks', () => {
   });
 
   test('a setting marked large-text-only needs 3:1 only', () => {
-    const values = new Map([['--bg', '#101010'], ['--ground-peak', '#303030'], ['--on-bg', '#808080']]);
+    const values = new Map([['--bg', '#101010'], ['--ground-peak', '#303030'], ['--wall-ground-peak', '#303030'], ['--on-bg', '#808080']]);
     const css = { client: '', own: '' };
     const small = { name: '--on-bg', kind: 'ground', onGround: true } as const;
     expect(groundIssues('g', 'f', values, css, [small]).join()).toContain('under 4.5:1');

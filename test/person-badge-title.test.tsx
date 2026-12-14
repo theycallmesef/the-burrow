@@ -69,7 +69,7 @@ describe('verify-custom checks a pack\'s badges', () => {
     const dir = scratch('burrow-badge-looks-');
     const pub = scratch('burrow-badge-public-');
     const tokens = join(pub, 'tokens.css');
-    writeFileSync(tokens, `:root[data-theme="base"] {\n${LOOK_SETTING_NAMES.map((name) => `  ${name}: ${name === '--bg' ? '#101010' : name === '--ground-peak' ? '#303030' : name.startsWith('--on-') ? '#fff' : '#000'};`).join('\n')}${roleBlock()}\n}\n`);
+    writeFileSync(tokens, `:root[data-theme="base"] {\n${LOOK_SETTING_NAMES.map((name) => `  ${name}: ${name === '--bg' ? '#101010' : (name === '--ground-peak' || name === '--wall-ground-peak') ? '#303030' : name.startsWith('--on-') ? '#fff' : '#000'};`).join('\n')}${roleBlock()}\n}\n`);
     for (const [path, text] of Object.entries({ 'base/look.json': '{"title":"B"}', 'p/look.json': '{"title":"P"}', ...files })) {
       const file = join(dir, path);
       mkdirSync(join(file, '..'), { recursive: true });

@@ -189,7 +189,7 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
     if (css !== null) {
       issues.push(...tokenIssues(css, id));
       const own = blockValues(css, `:root[data-theme="${id}"]`);
-      if (own) issues.push(...groundIssues(id, `looks/${id}/tokens.css`, new Map([...baseValues].filter(([name]) => name !== '--ground-peak').concat([...own])), { client: sharedGroundCss, own: css }));
+      if (own) issues.push(...groundIssues(id, `looks/${id}/tokens.css`, new Map([...baseValues].filter(([name]) => !PEAKS.includes(name)).concat([...own])), { client: sharedGroundCss, own: css }));
     }
     issues.push(...artIssues(art, css ?? '', id, publicDir));
   }
@@ -276,10 +276,12 @@ function badgeIssues(root: string, id: string): string[] {
 }
 
 /** One plain sentence per listed setting (shared/look-settings.ts) a look's block leaves out. */
+const PEAKS = ['--ground-peak', '--wall-ground-peak'];
+
 function missingSettings(declared: ReadonlySet<string> | null, id: string, file: string): string[] {
   if (!declared) return [`${file}: the look "${id}" has no \`:root[data-theme="${id}"] { … }\` block (its closing brace must start a line)`];
-  // the ground peak has its own sentence (look-ground.ts)
-  return LOOK_SETTING_NAMES.filter((name) => name !== '--ground-peak' && !declared.has(name)).map((name) => `${file}: the look "${id}" is missing the setting ${name}.`);
+  // the ground peaks have their own sentences (look-ground.ts)
+  return LOOK_SETTING_NAMES.filter((name) => !PEAKS.includes(name) && !declared.has(name)).map((name) => `${file}: the look "${id}" is missing the setting ${name}.`);
 }
 
 function tokenIssues(css: string, id: string): string[] {
