@@ -277,6 +277,19 @@ describe('the setting shell', () => {
     }
   });
 
+  test('the back link goes to Wall settings', () => {
+    const went: string[] = [];
+    const tree = SettingShell({ setting: COIN, go: (href) => went.push(href), children: null }) as any;
+    const link = (function find(node: any): any {
+      if (!node || typeof node !== 'object') return null;
+      if (node.props?.className === 'wall-shell-back') return node;
+      for (const child of [node.props?.children].flat()) { const hit = find(child); if (hit) return hit; }
+      return null;
+    })(tree);
+    link.props.onClick({ preventDefault() {} });
+    expect(went).toEqual(['/wall-settings']);
+  });
+
   test('no page keeps its own bar or back button', () => {
     const { readFileSync } = require('node:fs') as typeof import('node:fs');
     const dir = 'client/src/screens/wall-settings';

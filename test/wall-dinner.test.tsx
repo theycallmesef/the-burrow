@@ -309,7 +309,7 @@ describe('the dinner line keeps the wall\'s rules and fits its place', () => {
   });
 
   test('every control on the parents\' page is at least 64 px', () => {
-    for (const selector of ['.dinner-back', '.dinner-chip']) {
+    for (const selector of ['.dinner-chip']) {
       const body = rule(phoneCss, selector);
       expect(px(body, 'min-height'), selector).toBeGreaterThanOrEqual(64);
     }
@@ -331,7 +331,7 @@ describe('ISC-91: the parents\' Dinner page on a signed-in phone', () => {
   };
   const view = (over: Partial<DinnerSectionViewProps> = {}) => html(createElement(DinnerSectionView, {
     page: PAGE, problem: '', editing: null, draft: '', busy: false,
-    onOpen: () => {}, onDraft: () => {}, onSave: () => {}, onClear: () => {}, onCancel: () => {}, onBack: () => {}, ...over,
+    onOpen: () => {}, onDraft: () => {}, onSave: () => {}, onClear: () => {}, onCancel: () => {}, ...over,
   }));
 
   test('set: the page is a parent\'s, at /wall-settings/dinner, and listed on the hub', () => {

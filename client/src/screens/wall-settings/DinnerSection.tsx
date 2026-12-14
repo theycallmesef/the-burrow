@@ -74,7 +74,6 @@ export type DinnerSectionViewProps = {
   onSave: (day: string, dish: string) => void;
   onClear: (day: string) => void;
   onCancel: () => void;
-  onBack: () => void;
 };
 
 /** The page as drawn from its state; DinnerSection below holds the state and talks to the Burrow. */
@@ -246,7 +245,6 @@ export function DinnerSection({ go }: WallSettingsSectionProps) {
       onSave={(day, dish) => void send(day, { method: 'PUT', body: JSON.stringify({ dish }) })}
       onClear={(day) => void send(day, { method: 'DELETE' })}
       onCancel={() => { ensureCurrentWindow(); setEditing(null); setDraft(''); }}
-      onBack={() => go(DINNER_HUB)}
     />
   );
 }

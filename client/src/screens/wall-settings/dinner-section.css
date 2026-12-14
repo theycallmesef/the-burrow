@@ -12,14 +12,6 @@
 
 .dinner-page { display: grid; gap: 14px; padding: 8px var(--page-gutter) 24px; color: var(--on-bg); }
 
-.dinner-bar { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.dinner-back {
-  flex: none; min-width: 64px; min-height: 64px; padding: 0 16px; border-radius: var(--radius-pill);
-  border: 2px solid var(--gold); background: var(--surface); color: var(--ink); font: inherit; font-size: 20px; font-weight: 600;
-}
-.dinner-title { min-width: 0; }
-.dinner-title h1 { margin: 0; font-size: 32px; line-height: 1.1; color: var(--on-bg); }
-.dinner-title p { margin: 2px 0 0; font-size: 20px; font-style: italic; color: var(--on-bg-2); }
 
 .dinner-problem {
   margin: 0; padding: 12px 16px; border-radius: var(--radius); background: var(--surface); color: var(--ink);
