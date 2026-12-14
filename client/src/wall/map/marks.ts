@@ -850,7 +850,7 @@ export type RoomLabel = {
   h: number;
 };
 
-/** A rough width of a label line in P052, for fitting only (the rig measures the real thing). */
+/** A rough width of a label line in the wall's body face, for fitting only (the rig measures the real thing). */
 export function estimateWidth(text: string, size: LabelSize, hand: boolean): number {
   const px = LABEL_PX[size];
   if (hand) return text.length * px * .54;

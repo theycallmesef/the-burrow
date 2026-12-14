@@ -25,7 +25,7 @@ import { TaskPersonMark, TaskPictureMark } from './TaskMarks.tsx';
  * Everything on the ground takes `--on-*`; the girls' cards and the roll call
  * paint cream and take `--ink*`.
  *
- * The Pi's one typeface (P052) has no emoji and no symbol font behind it, so
+ * The Pi's one typeface has no emoji and no symbol font behind it, so
  * nothing here prints a person's glyph or a pictograph (wall beats F8, the
  * polish run): a person is her mark (TaskPersonMark: her chosen face, or her
  * letter in a gold ring) beside her name, and every tick, cross, star and lock

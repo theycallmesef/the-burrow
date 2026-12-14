@@ -4,7 +4,7 @@
  * (screens/Map.tsx MapRemoteCard) drawn for the wall: the same eight commands, sent through the
  * login-free panel route at kid level, styled as the wall's music block.
  *
- * Wall rules: P052 only, no emoji and no glyph font, so the arrows, Select and Play/Pause are drawn
+ * Wall rules: the Pi's one face only, no emoji and no glyph font, so the arrows, Select and Play/Pause are drawn
  * as SVG and every button also carries its word for the screen reader; every button is at least
  * 64 px; no state by colour alone (a locked remote says so in words, and its buttons are disabled).
  * The pad sits beside Menu, Home and Play/Pause so the card stays short enough for the sheet

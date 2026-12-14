@@ -51,7 +51,16 @@ function namesAFace(tokens: TokenOrValue[]): boolean {
   return tokens.some((t) => t.type === 'token' && (t.value.type === 'string' || (t.value.type === 'ident' && !KEYWORDS.has(t.value.value))));
 }
 
-/** One count per font-family value (a `font-family` or `font` declaration), not per face: those that name a face instead of a look setting or `inherit`. */
+const GENERIC_FAMILIES = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong']);
+const TYPE_ROLES = new Set(['--display', '--body', '--mono', '--scripture', '--hand']);
+
+/** A custom property holds a face stack when it is a type role set to a face, or any value ending in a generic family (`serif`, `ui-monospace`, ...). A value that only reads `var()` is a look setting. */
+function isFaceStack(name: string, tokens: TokenOrValue[]): boolean {
+  if (tokens.some((t) => t.type === 'token' && t.value.type === 'ident' && GENERIC_FAMILIES.has(t.value.value))) return true;
+  return TYPE_ROLES.has(name) && !readsASetting(tokens) && !isNoValue(tokens) && namesAFace(tokens);
+}
+
+/** One count per font-family value (a `font-family` or `font` declaration) or custom property holding a face stack, not per face: those that name a face instead of a look setting or `inherit`. */
 export function countFontFaces(css: string, filename = 'x.css'): number {
   let count = 0;
   parse(css, filename, {
@@ -60,6 +69,8 @@ export function countFontFaces(css: string, filename = 'x.css'): number {
         if (!isKeywordList(d.value)) count++;
       } else if (d.property === 'font') {
         if (!isKeywordList(d.value.family)) count++;
+      } else if (d.property === 'custom') {
+        if (isFaceStack(d.value.name, d.value.value)) count++;
       } else if (d.property === 'unparsed') {
         const id = d.value.propertyId.property;
         if (id !== 'font-family' && id !== 'font') return;

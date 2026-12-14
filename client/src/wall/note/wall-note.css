@@ -355,7 +355,7 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, var(--kit-koin-1), var(--gold) 58%, var(--gold-ink));
 }
-.wall-note-slip-label { color: var(--gold-ink); font: 600 20px/1.2 var(--wall-serif); letter-spacing: .24em; }
+.wall-note-slip-label { color: var(--gold-ink); font: 600 20px/1.2 var(--display); letter-spacing: .24em; }
 /* The note small: the board's sheet in proportion, 200 by 122. */
 .wall-note-slip-sheet {
   position: relative;

@@ -8,12 +8,6 @@
    Colours are tokens only; no colour here is transitioned. */
 
 .wall-view {
-  /* Every hosted section names --display, --body or --hand; on the wall all
-     three are the wall's one stack, so nothing falls back to a face the Pi
-     lacks (ISC-5). */
-  --display: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --body: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --hand: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   position: absolute;
   inset: 0;
   display: flex;

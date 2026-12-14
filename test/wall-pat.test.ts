@@ -1530,6 +1530,7 @@ describe('review read 2, disproved: her answer is fitted in the face it is drawn
     }
     expect(source('client/index.html')).not.toContain('@font-face');
     expect(source('design/tokens.css')).not.toContain('@font-face');
-    expect(source('design/tokens.css')).toContain("--wall-serif: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;");
+    expect(source('design/tokens.css')).not.toContain('--wall-serif');
+    expect(source('design/tokens.css')).toMatch(/\.app\.panel\.wall, \.wall-view\) \{[^}]*--body:[^;]*P052/);
   });
 });

@@ -26,7 +26,7 @@ Other rules live in one place and are linked, not copied:
 
    A heading that is a whole sentence (it has a verb or ends in punctuation, like "Good evening, Alex." or "All done for today.") is set in the body face, not display: add the shared `.sentence-heading` class. Headings default to display. This is checked in review, not by a census.
 
-   **Pairing rule** (also in [ADD-A-LOOK](ADD-A-LOOK.md#type-roles)): one display face and one body face that share a mood. Display only for names and labels of a few words. Scripture may be a third face, never the display face, and must read well at 20 px. Hand only for letter words; mono only for codes. A look's token block may use a role in its own selectors for a look-specific touch, but client code never names a face.
+   **Pairing rule** (also in [ADD-A-LOOK](ADD-A-LOOK.md#type-roles)): one display face and one body face that share a mood. Display only for names and labels of a few words. Scripture may be a third face, never the display face, and must read well at 20 px. Hand only for letter words; mono only for codes. A look's token block may use a role in its own selectors for a look-specific touch, but client code never names a face. The wall asks for the same roles (`--display` for caps labels, `--body` for sentences and buttons); the base look's token block answers them there with a Pi-safe serif stack.
 2. **Nothing small on the ground.** Text under 20 px, or in muted ink, takes one of three fixes, and no fourth:
    1. move it onto a surface;
    2. put a scrim behind it;
@@ -64,7 +64,7 @@ CSS censuses are measured with a real parser (lightningcss), so comments and tok
 
 | Census | Counts | Owner |
 |---|---|---|
-| `font-faces` | `font-family` / `font` values in `client/src` CSS that name a face instead of a look setting (`var(--…)`) or `inherit` (rule 1, rule 9) | [#20](https://github.com/theycallmesef/the-burrow/issues/20) |
+| `font-faces` | `font-family` / `font` values, and custom properties holding a face stack, in `client/src` CSS that name a face instead of a look setting (`var(--…)`) or `inherit` (rule 1, rule 9) | [#20](https://github.com/theycallmesef/the-burrow/issues/20) |
 | `raw-radius` | `border-radius` values that are not a look setting (`var(--…)`), `0` or `inherit` (rule 4, rule 9); fixed when a file is touched | none |
 | `raw-shadow` | `box-shadow` values that are not a look setting or `none` (rule 9); fixed when a file is touched | none |
 | `art-outside-looks` | `url(` references to a file, not a data URI or fragment: art a look cannot replace | [#28](https://github.com/theycallmesef/the-burrow/issues/28) |

@@ -947,8 +947,8 @@ describe('ISC-15 look: a flat, hand-inked map on parchment, room names on ink ri
     }
     expect(Number(rule('.wmf-label em').match(/font-size:\s*(\d+)px/)![1])).toBeGreaterThanOrEqual(MIN_NAME);
     expect(rule('.wmf-scroll b')).toMatch(/font-style:\s*italic|font-variant:\s*small-caps/);
-    expect(rule('.wmf')).toMatch(/font-family:\s*var\(--wall-serif\)/);
-    expect(tokens).toMatch(/--wall-serif:[^;]*P052/);
+    expect(rule('.wmf')).toMatch(/font-family:\s*var\(--body\)/);
+    expect(tokens).toMatch(/\.wall-view\) \{[^}]*--body:[^;]*P052/);
   });
 
   test('the ink still draws in on "in" and wipes on "out", inside the filtered layer', () => {

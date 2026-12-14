@@ -132,7 +132,7 @@
   overflow: hidden;
 }
 /* Five lines at 48 px; eight at the 30 px floor. The size is set inline by the fit (ISC-55). */
-/* The fit compares line boxes to max-height; the few pixels of P052's ink
+/* The fit compares line boxes to max-height; the few pixels of the Pi face's ink
    below the last line sit in the bottom padding, so nothing is clipped. */
 .wall-pat-answer {
   box-sizing: content-box;

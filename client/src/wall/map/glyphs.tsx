@@ -80,7 +80,7 @@ export function EyeGlyph({ open }: { open: boolean }): ReactElement {
   );
 }
 
-/** A music note, drawn (not a font glyph, so the Pi's P052 never needs one). */
+/** A music note, drawn (not a font glyph, so the Pi's face never needs one). */
 function Note({ step }: { step: number }): ReactElement {
   return (
     <span className={`wmf-note wmf-note-${step}`} aria-hidden="true">
