@@ -53,6 +53,10 @@
      app renderable with zero external fetches. */
   --display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --body:    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  /* Memory verses and quotes: the same serif body uses, so a look can restyle body without touching scripture. */
+  --scripture: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  /* Codes: PINs, ids, code/kbd/samp. A plain system monospace. */
+  --mono:    ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --track: .26em;   /* letterspacing for caps labels */
 
   /* The hand a child writes in — Owlery letter content only. Ships on every

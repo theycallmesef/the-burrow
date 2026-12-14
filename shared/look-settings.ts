@@ -7,8 +7,9 @@
  * `onGround` marks a setting meant for text painted straight on the ground
  * (the `--on-*` scale); every other colour is for a card (AGENTS.md §5).
  *
- * Type roles (`--display`, `--body`), radii and art keys are not listed: the
- * base block inherits them from design/tokens.css `:root`, and a look that
+ * The five type roles (`TYPE_ROLES`) are listed apart: only the base look must set them. Any
+ * other look may leave a role unset and inherits the base look's face. Radii and art keys are
+ * not listed: the base block inherits them from design/tokens.css `:root`, and a look that
  * wants its own declares them in its block without being required to.
  */
 export type LookSettingKind = 'ground' | 'surface' | 'ink' | 'accent' | 'calendar' | 'shadow' | 'map';
@@ -22,6 +23,12 @@ export type LookSetting = {
   /** True when the setting may only paint large text (3:1 is enough; otherwise text needs 4.5:1). */
   readonly largeTextOnly?: boolean;
 };
+
+/** A type role: the CSS custom property holding a font stack. docs/ADD-A-LOOK.md says what each is for. */
+export type TypeRole = { readonly name: string };
+
+/** The five type roles. The base look sets every one; verify-custom fails when it leaves one unset. */
+export const TYPE_ROLES: readonly TypeRole[] = ['--display', '--body', '--mono', '--scripture', '--hand'].map((name) => ({ name }));
 
 const s = (kind: LookSettingKind, onGround: boolean, ...names: string[]): LookSetting[] => names.map((name) => ({ name, kind, onGround }));
 

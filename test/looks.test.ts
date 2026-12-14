@@ -8,9 +8,10 @@ import { groundIssues } from '../server/look-ground.ts';
 import { readSkin } from '../server/seed.ts';
 import type { BurrowModule } from '../server/module.ts';
 import { guideSettingIssues, KNOWN_GROUND_ISSUES, verifyLooks } from '../tools/verify-custom.ts';
-import { LOOK_SETTINGS, LOOK_SETTING_NAMES, lookSettingsGuide } from '../shared/look-settings.ts';
+import { LOOK_SETTINGS, LOOK_SETTING_NAMES, lookSettingsGuide, TYPE_ROLES } from '../shared/look-settings.ts';
 import { DEFAULT_SKIN, skinDelta } from '../shared/skin.ts';
 import { pathToFileURL } from 'node:url';
+import { roleBlock } from './fixtures/type-roles.ts';
 import { themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
 
 /** The base block's token names, so a test pack can carry a complete block. */
@@ -41,7 +42,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'burrow-looks-'));
   publicDir = mkdtempSync(join(tmpdir(), 'burrow-public-'));
   tokensPath = join(publicDir, 'tokens.css');
-  writeFileSync(tokensPath, block('base'));
+  writeFileSync(tokensPath, `:root[data-theme="base"] {${BASE_TOKENS}${roleBlock()}\n}\n`);
   setLooksDir(dir);
   delete process.env.BURROW_THEME;
 });
@@ -307,6 +308,23 @@ describe('verify-custom checks every pack', () => {
     expect(issues()).toContain('design/tokens.css: the look "base" is missing the setting --surface.');
   });
 
+  test('a base look missing a type role is named; a non-base look missing every role passes', () => {
+    for (const { name } of TYPE_ROLES) {
+      writeFileSync(tokensPath, `:root[data-theme="base"] {${BASE_TOKENS}${roleBlock([name])}\n}\n`);
+      expect(issues()).toEqual([`design/tokens.css: the look "base" leaves the type role ${name} unset.`]);
+    }
+    writeFileSync(tokensPath, `:root[data-theme="base"] {${BASE_TOKENS}\n}\n`);
+    expect(issues()).toHaveLength(TYPE_ROLES.length);
+    writeFileSync(tokensPath, `:root[data-theme="base"] {${BASE_TOKENS}${roleBlock()}\n}\n`);
+    pack('good', good);
+    expect(issues()).toEqual([]);
+  });
+
+  test('a role set in the shared :root block counts for the base look', () => {
+    writeFileSync(tokensPath, `:root {${roleBlock()}\n}\n\n:root[data-theme="base"] {${BASE_TOKENS}\n}\n`);
+    expect(issues()).toEqual([]);
+  });
+
   test('an art file with no extension is named as such', () => {
     pack('good', { ...good, 'art/look/Makefile': 'x' });
     expect(issues().join('\n')).toContain('art/look/Makefile: no extension is not an art file type');
@@ -349,6 +367,8 @@ describe('the typed list of look settings', () => {
     expect(guideSettingIssues(guide.replace('`--ink-2`, ', ''))[0]).toContain('differs');
     expect(guideSettingIssues(guide.replace('`--ink-2`', '`--ink-2`, `--nope`'))[0]).toContain('differs');
     expect(guideSettingIssues('no markers')[0]).toContain('missing');
+    expect(TYPE_ROLES.map((r) => r.name)).toEqual(['--display', '--body', '--mono', '--scripture', '--hand']);
+    expect(guideSettingIssues(guide.replaceAll('`--scripture`', '`--scrip`'))).toEqual(['docs/ADD-A-LOOK.md: the type role --scripture is not listed under Type roles']);
     expect(lookSettingsGuide()).toContain('**calendar (text on the ground)**: `--on-cal-family`');
   });
 });
@@ -383,7 +403,7 @@ describe('the ground checks', () => {
 
   beforeEach(() => {
     pack('base', { 'look.json': MANIFEST });
-    writeFileSync(tokensPath, `:root[data-theme="base"] {${tokenBlock()}\n}\n`);
+    writeFileSync(tokensPath, `:root[data-theme="base"] {${tokenBlock()}${roleBlock()}\n}\n`);
   });
 
   test('a look that declares a sound peak has no issues', () => {

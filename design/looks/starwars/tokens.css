@@ -104,11 +104,6 @@
   src: url('/look/fonts/sharetechmono.woff2') format('woff2');
 }
 
-/* Codes (PINs, ids, the clock's seconds) set in the mono. */
-:root[data-theme="starwars"] code,
-:root[data-theme="starwars"] kbd,
-:root[data-theme="starwars"] samp { font-family: var(--mono); }
-
 /* Scripture stays plain: the Memory verses keep the readable serif, never the display faces. */
 :root[data-theme="starwars"] [data-surface="remembrall"] .main {
   --display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
