@@ -20,7 +20,7 @@ function screen(rung: 'read' | 'cloze', shown: boolean) {
   const card = rung === 'cloze' ? CLOZE_CARD : READ_CARD;
   return (
     <div className="app">
-      <div className="weave" />
+      <div data-ground />
       <div className="inner touch">
         <ReviewMasthead onLeave={() => undefined} sub={reviewSub(card, 0, 11)} />
         <div style={{ height: 16 }} />

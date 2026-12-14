@@ -407,7 +407,7 @@ export function App() {
   if (path === '/panel/tasks') return <TasksWall />;
 
   if (me === undefined) {
-    return <div className="app"><div className="weave" /></div>;
+    return <div className="app"><div data-ground /></div>;
   }
 
   if (me === null) {
@@ -479,7 +479,7 @@ export function App() {
 
   return (
     <div className="app">
-      <div className="weave" />
+      <div data-ground />
       {impersonating ? (
         <ImpersonationBanner as={impersonating.as} onExit={exitImpersonation} />
       ) : null}

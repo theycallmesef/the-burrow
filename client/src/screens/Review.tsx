@@ -390,7 +390,7 @@ export function Review({ onLeave }: { onLeave: () => void }) {
 
   if (cards === null) {
     return (
-      <div className="app"><div className="weave" /><div className="inner touch">
+      <div className="app"><div data-ground /><div className="inner touch">
         <ReviewMasthead onLeave={onLeave} sub="opening the book" />
       </div></div>
     );
@@ -399,7 +399,7 @@ export function Review({ onLeave }: { onLeave: () => void }) {
   if (!card) {
     return (
       <div className="app">
-        <div className="weave" />
+        <div data-ground />
         <div className="inner touch">
           <ReviewMasthead onLeave={onLeave} sub={done ? 'that is the lot' : 'nothing due'} />
           <div className="done-mark">
@@ -425,7 +425,7 @@ export function Review({ onLeave }: { onLeave: () => void }) {
 
   return (
     <div className="app">
-      <div className="weave" />
+      <div data-ground />
       <div className="inner touch">
         {/*
           The queue is refetched after every answer, so `at` is 0 again each

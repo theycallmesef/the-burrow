@@ -59,15 +59,11 @@ code, kbd, samp { font-family: var(--mono); }
   background: radial-gradient(ellipse at 50% 0%, var(--glow) 0%, transparent 68%);
 }
 
-.weave {
+/* The ground hook: the look paints it (the base look's lattice is the fallback, in design/tokens.css).
+   Client CSS keeps only where it sits and that it never takes a touch. */
+[data-ground] {
   position: absolute; inset: 0;
   pointer-events: none;
-  background-image:
-    repeating-linear-gradient(60deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 14px),
-    repeating-linear-gradient(-60deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 14px),
-    radial-gradient(circle at 20% 30%, var(--glow) 0 3px, transparent 4px),
-    radial-gradient(circle at 70% 60%, var(--glow) 0 3px, transparent 4px);
-  background-size: auto, auto, 60px 60px, 60px 60px;
 }
 
 .impersonation-banner {

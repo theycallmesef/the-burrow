@@ -169,7 +169,9 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
   const baseValues = new Map([...(blockValues(baseCss, ':root {') ?? []), ...(blockValues(baseCss, `:root[data-theme="${DEFAULT_LOOK_ID}"]`) ?? [])]);
   issues.push(...TYPE_ROLES.filter((role) => !baseValues.has(role.name)).map((role) => `design/tokens.css: the look "${DEFAULT_LOOK_ID}" leaves the type role ${role.name} unset.`));
   const clientCss = opts.clientCssDir === undefined ? readCss(cssFiles(CLIENT_CSS)) : existsSync(opts.clientCssDir) ? readCss(cssFiles(opts.clientCssDir)) : '';
-  issues.push(...groundIssues(DEFAULT_LOOK_ID, 'design/tokens.css', baseValues, { client: clientCss, own: '' }));
+  // The base lattice lives in design/tokens.css and is every look's fallback ground, so its stops count for all.
+  const sharedGroundCss = `${clientCss}\n${baseCss}`;
+  issues.push(...groundIssues(DEFAULT_LOOK_ID, 'design/tokens.css', baseValues, { client: sharedGroundCss, own: '' }));
   for (const id of ids) {
     if (!isThemeWord(id)) {
       issues.push(`looks/${id}: the folder name must be a lower-case theme word (a-z, 0-9, "-", at most 40)`);
@@ -187,7 +189,7 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
     if (css !== null) {
       issues.push(...tokenIssues(css, id));
       const own = blockValues(css, `:root[data-theme="${id}"]`);
-      if (own) issues.push(...groundIssues(id, `looks/${id}/tokens.css`, new Map([...baseValues].filter(([name]) => name !== '--ground-peak').concat([...own])), { client: clientCss, own: css }));
+      if (own) issues.push(...groundIssues(id, `looks/${id}/tokens.css`, new Map([...baseValues].filter(([name]) => name !== '--ground-peak').concat([...own])), { client: sharedGroundCss, own: css }));
     }
     issues.push(...artIssues(art, css ?? '', id, publicDir));
   }
