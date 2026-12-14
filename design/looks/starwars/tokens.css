@@ -127,9 +127,9 @@
 :root[data-theme="starwars"] .look-mascot { display: block; background: url('/look/droid.svg') center / contain no-repeat; }
 
 /* The portal's ground hook: a quiet starfield, stars only, in two scales (about 1 px and 1.4 px).
-   No grid, no nebula, no motion. Tile sizes are coprime, like the wall's, so the pattern does not visibly repeat.
+   No grid, no nebula, no motion. Tile sizes are distinct primes like the wall's, so coprime and the pattern does not visibly repeat.
    The brightest star is white at .12, the --ground-peak (#3e4449: the checker reads alpha in 1/255 steps).
-   Tile sizes are distinct primes, so coprime. The .app top light stays (--glow, kept inside the peak). */
+   The .app top light stays (--glow, kept inside the peak). */
 :root[data-theme="starwars"] [data-ground] {
   background-image:
     radial-gradient(circle at 12% 18%, rgba(255,255,255,.12) 0 .5px, transparent 1px),
