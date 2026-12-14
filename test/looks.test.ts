@@ -11,6 +11,7 @@ import { guideSettingIssues, KNOWN_GROUND_ISSUES, verifyLooks } from '../tools/v
 import { LOOK_SETTINGS, LOOK_SETTING_NAMES, lookSettingsGuide, TYPE_ROLES } from '../shared/look-settings.ts';
 import { DEFAULT_SKIN, skinDelta } from '../shared/skin.ts';
 import { pathToFileURL } from 'node:url';
+import { roleBlock } from './fixtures/type-roles.ts';
 import { themeBlock, tokenThemes, tokensCss } from './fixtures/christmas-looks.ts';
 
 /** The base block's token names, so a test pack can carry a complete block. */
@@ -19,8 +20,6 @@ const tokenValue = (name: string) => SOUND[name] ?? (LOOK_SETTINGS.find((s) => s
 const tokenBlock = (override: Record<string, string> = {}, drop: string[] = []) =>
   '\n  ' + LOOK_SETTING_NAMES.filter((name) => !drop.includes(name)).map((name) => `${name}: ${override[name] ?? tokenValue(name)};`).join(' ');
 const BASE_TOKENS = tokenBlock();
-/** The five type roles, declared the way the base block does. */
-const roleBlock = (drop: string[] = []) => '\n  ' + TYPE_ROLES.filter((r) => !drop.includes(r.name)).map((r) => `${r.name}: serif;`).join(' ');
 
 let dir: string;
 let publicDir: string;
