@@ -128,7 +128,8 @@
 
 /* The portal's ground hook: a quiet starfield, stars only, in two scales (about 1 px and 1.4 px).
    No grid, no nebula, no motion. Tile sizes are coprime, like the wall's, so the pattern does not visibly repeat.
-   The brightest star is white at .12, the --ground-peak; the .app top light stays (--glow). */
+   The brightest star is white at .12, the --ground-peak (#3e4449: the checker reads alpha in 1/255 steps).
+   Tile sizes are distinct primes, so coprime. The .app top light stays (--glow, kept inside the peak). */
 :root[data-theme="starwars"] [data-ground] {
   background-image:
     radial-gradient(circle at 12% 18%, rgba(255,255,255,.12) 0 .5px, transparent 1px),
@@ -140,6 +141,9 @@
   background-position: 0 0, 40px 60px, 90px 20px, 20px 110px, 60px 30px;
   background-repeat: repeat;
 }
+
+/* --glow above is the portal's quiet top light. The wall keeps the brighter glow it always had (grid, halos, rings). */
+:root[data-theme="starwars"] .app.panel.wall { --glow: rgba(185,192,200,.20); }
 
 /* The wall's ground: a starfield, a two-scale schematic grid (64 px minor, 256 px major) and faint
    nebula hazes, all CSS. Layers paint top to bottom; nothing here moves a pixel of layout.
@@ -155,8 +159,8 @@
     radial-gradient(circle at 85% 12%, rgba(255,236,210,.55) 0 1px, transparent 1.6px),
     radial-gradient(circle at 25% 55%, rgba(255,255,255,.4) 0 .8px, transparent 1.4px),
     /* schematic grid: major lines over minor */
-    linear-gradient(rgba(185,192,200,.20) 0 1px, transparent 1px),
-    linear-gradient(90deg, rgba(185,192,200,.20) 0 1px, transparent 1px),
+    linear-gradient(var(--glow) 0 1px, transparent 1px),
+    linear-gradient(90deg, var(--glow) 0 1px, transparent 1px),
     linear-gradient(rgba(185,192,200,.07) 0 1px, transparent 1px),
     linear-gradient(90deg, rgba(185,192,200,.07) 0 1px, transparent 1px),
     /* nebula hazes */
