@@ -7,7 +7,7 @@
  * the server which settings this viewer may see and then draws the hub, one section's page,
  * or (when there is nothing to see) the unknown address.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { fillWords, WHOLE_WALL, type WallSettingView } from '../../../../shared/wall-settings.ts';
 import type { SkinKey } from '../../../../shared/skin.ts';
 import type { Person } from '../../api.ts';
@@ -15,15 +15,12 @@ import type { IconName } from '../../icons.tsx';
 import { word } from '../../skin.ts';
 import { Masthead, Row, Wordmark, type RowItem } from '../../ui.tsx';
 import { WALL_SETTINGS_PATH, WALL_SETTINGS_SECTIONS, wallSettingsPage } from './sections.ts';
+import { GROUP_KEYS, WallDrawing, jumpTo, lightedBy } from './WallDrawing.tsx';
 import { readWallSettings } from './wall-settings-api.ts';
 import './hub.css';
 
-/** The groups, in the order the hub shows them; any other block follows. The Tasks block's heading is the `tasks` word itself. */
+/** The groups, in the order the hub shows them; any other block follows. */
 const GROUP_ORDER: readonly string[] = ['today', 'tasks', 'photo', WHOLE_WALL];
-const GROUP_KEYS: Readonly<Record<string, SkinKey>> = {
-  header: 'wallGroupHeader', today: 'wallGroupToday', tasks: 'tasks', music: 'wallGroupMusic', photo: 'wallGroupPhoto',
-  verse: 'wallGroupVerse', dock: 'wallGroupDock', [WHOLE_WALL]: 'wallGroupWall',
-};
 const WHERE_KEYS: Readonly<Record<string, SkinKey>> = {
   today: 'wallWhereToday', tasks: 'wallWhereTasks', photo: 'wallWherePhoto', [WHOLE_WALL]: 'wallWhereWall',
 };
@@ -48,25 +45,51 @@ export function groupsOf(settings: readonly WallSettingView[]): { block: string;
 }
 
 export function WallSettingsHub({ settings, keeper, go }: { settings: readonly WallSettingView[]; keeper: boolean; go: (href: string) => void }) {
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+  const rows = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // A row (hovered or focused) lights its block or place. Capture the row's id first: the event is gone by the time state flushes.
+  const light = (target: EventTarget) => {
+    setHovered(lightedBy(settings, (target as HTMLElement).closest?.('[data-item]')?.getAttribute('data-item')));
+  };
+  // A tapped block moves focus to its first row and marks its group.
+  const jump = (block: string) => {
+    jumpTo(rows.current, block);
+    setFlash(block);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setFlash(null), 1200);
+  };
   return (
     <section className="wall-settings" aria-label={word('navWall')}>
       <Masthead title={<Wordmark name={word('navWall')} emphasis="drop" />} sub={word(keeper ? 'wallSettingsKeeperSubline' : 'wallSettingsSubline')} />
-      <div className="home-sheet wall-settings-sheet">
-        {groupsOf(settings).map((group) => {
-          const where = WHERE_KEYS[group.block];
-          const id = `wall-group-${group.block}`;
-          return (
-            <section key={group.block} className="wall-settings-group" data-wall-group={group.block} aria-labelledby={id}>
-              <h2 className="wall-settings-group-head" id={id}>
-                {word(GROUP_KEYS[group.block] ?? 'wallGroupWall')}
-                {where ? <small>{word(where)}</small> : null}
-              </h2>
-              <ul className="home-rows">
-                {group.settings.map((setting) => <Row key={setting.id} item={rowOf(setting)} go={go} end="chev" />)}
-              </ul>
-            </section>
-          );
-        })}
+      <div className="wall-settings-hub">
+        <WallDrawing settings={settings} keeper={keeper} hovered={hovered} onJump={jump} />
+        <div
+          ref={rows}
+          className="home-sheet wall-settings-sheet"
+          onMouseOver={(event) => light(event.target)}
+          onMouseLeave={() => setHovered(null)}
+          onFocus={(event) => light(event.target)}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHovered(null); }}
+        >
+          {groupsOf(settings).map((group) => {
+            const where = WHERE_KEYS[group.block];
+            const id = `wall-group-${group.block}`;
+            return (
+              <section key={group.block} className={`wall-settings-group${flash === group.block ? ' wall-settings-flash' : ''}`} data-wall-group={group.block} aria-labelledby={id}>
+                <h2 className="wall-settings-group-head" id={id}>
+                  {word(GROUP_KEYS[group.block] ?? 'wallGroupWall')}
+                  {where ? <small>{word(where)}</small> : null}
+                </h2>
+                <ul className="home-rows">
+                  {group.settings.map((setting) => <Row key={setting.id} item={rowOf(setting)} go={go} end="chev" />)}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

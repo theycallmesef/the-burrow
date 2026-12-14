@@ -18,3 +18,31 @@
 .wall-settings-group + .wall-settings-group { border-top: 1px solid var(--line-soft); }
 .wall-settings-more { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px 0; }
 .wall-settings-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-bg); }
+
+/* The hub: the drawing above the rows, side by side where there is room (#50). */
+.wall-settings-hub { display: grid; gap: var(--sp-4); }
+@media (min-width: 900px) {
+  .wall-settings { max-width: 1100px; }
+  .wall-settings-hub { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+  .wall-drawing { position: sticky; top: var(--sp-4); }
+}
+.wall-settings-flash .wall-settings-group-head { background-color: var(--surface-3); }
+
+/* The drawing: a picture on a surface. The svg ignores pointer events; the tap areas are HTML buttons over it. */
+.wall-drawing { padding: 12px; }
+.wall-drawing-box { position: relative; }
+.wall-drawing-box svg { display: block; width: 100%; height: auto; pointer-events: none; }
+.wd-box { fill: none; stroke: var(--line); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.wd-name { fill: var(--ink-2); font: 400 44px var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.wd-lit > .wd-box { fill: var(--wash); stroke: var(--accent); stroke-width: 4; }
+.wd-lit > .wd-name { fill: var(--ink); font-weight: 700; }
+.wd-hover > .wd-box { fill: var(--glow); stroke: var(--accent-2); stroke-width: 5; stroke-dasharray: 12 6; }
+.wd-place-name { fill: var(--ink); font: 700 34px var(--body); }
+.wd-stage { fill: var(--surface-2); stroke: var(--ink-3); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.wd-stage.wd-lit { stroke: var(--accent); stroke-width: 8; }
+.wd-stage.wd-hover { stroke: var(--accent-2); stroke-width: 8; }
+/* Pointer-only (UX-RULES 8 is for touch): off on touch, where the rows, 64px tall, are the controls. Keyboard users reach the rows too. */
+.wd-jump { position: absolute; background: none; border: 0; padding: 0; cursor: pointer; }
+.wd-jump:hover { outline: 3px dashed var(--accent-2); outline-offset: -3px; }
+@media (pointer: coarse) { .wd-jump { display: none; } }
+.wall-drawing-cap { margin: 8px 4px 0; font-size: 14px; color: var(--ink-2); }

@@ -5,6 +5,9 @@ import { capAsks, fillWords, clock12, type WallSettingView } from '../shared/wal
 import { DEFAULT_SKIN } from '../shared/skin.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { groupsOf, rowOf, WallSettingsHub } from '../client/src/screens/wall-settings/WallSettings.tsx';
+import { drawingOf, jumpTo, lightOf, lightedBy } from '../client/src/screens/wall-settings/WallDrawing.tsx';
+import { WALL_BLOCKS, WALL_PLACES, PHOTO_BESIDE_NOTE } from '../client/src/wall/home/places.ts';
+import { installTinyDom } from './fixtures/tiny-dom.ts';
 import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
 
 // Seam 2 (#49): the hub as a viewer gets it: rows per viewer, grouping by block, the extended address rules.
@@ -14,7 +17,7 @@ const view = (id: string, over: Partial<WallSettingView> = {}): WallSettingView 
 const COIN = view('coin', { label: 'coinName', icon: 'coin', block: 'tasks', place: 'koin', status: { key: 'wallStatusAsks', values: { n: 3 }, tone: 'normal' } });
 const FACES = view('faces', { status: { key: 'wallStatusFaces', values: { n: 4, m: 5 }, tone: 'normal' } });
 const COUNTDOWNS = view('countdowns', { label: 'wallLabelCountdowns', icon: 'clock', block: 'tasks', place: 'countdown', status: { key: 'wallStatusCountdowns', values: { n: 2, name: 'Beach trip', days: 12 }, tone: 'normal' } });
-const DINNER = view('dinner', { label: 'wallLabelDinner', icon: 'fork', status: { key: 'wallStatusDinner', values: { dish: 'Shepherd’s pie' }, tone: 'normal' } });
+const DINNER = view('dinner', { label: 'wallLabelDinner', icon: 'fork', place: 'dinner', status: { key: 'wallStatusDinner', values: { dish: 'Shepherd’s pie' }, tone: 'normal' } });
 const EVENTS = view('calendar', { label: 'wallLabelEvents', icon: 'calplus', status: { key: 'wallStatusEventsCheck', values: {}, tone: 'warning' } });
 const NOTE = view('note', { label: 'wallLabelNote', icon: 'note', block: 'photo', place: 'note', status: { key: 'wallStatusNoteBlank', values: {}, tone: 'normal' } });
 const NIGHT = view('night', { label: 'wallLabelNight', icon: 'moon', block: 'wall', status: { key: 'wallStatusNight', values: { from: '9 PM', to: '6 AM' }, tone: 'normal' } });
@@ -128,5 +131,113 @@ describe('the words', () => {
   });
   test('asks cap at 99+', () => {
     expect([capAsks(1), capAsks(99), capAsks(100), capAsks(5000)]).toEqual(['1', '99', '99+', '99+']);
+  });
+});
+
+// Seam 2 (#50): the drawing, from the wall's own geometry.
+describe('the drawing', () => {
+  const lit = (html: string) => [...html.matchAll(/data-block="([^"]+)" class="wd-block wd-lit/g)].map((m) => m[1]);
+  const boxes = (html: string) => [...html.matchAll(/data-place="([^"]+)"/g)].map((m) => m[1]);
+
+  test('every block is outlined, from the wall\'s own boxes', () => {
+    const html = hub(PARENT);
+    for (const [id, box] of Object.entries(WALL_BLOCKS)) {
+      expect(html).toContain(`data-block="${id}"`);
+      if (id !== 'photo') expect(html).toContain(`x="${box.left}" y="${box.top}" width="${box.width}" height="${box.height}"`);
+    }
+    expect(drawingOf(PARENT).blocks.map((b) => b.id)).toEqual(Object.keys(WALL_BLOCKS));
+  });
+
+  test('a parent lights the blocks of visible settings, and the stage for night hours', () => {
+    expect(lit(hub(PARENT)).sort()).toEqual(['photo', 'tasks', 'today']);
+    expect(drawingOf(PARENT).stageLit).toBe(true);
+    expect(hub(PARENT)).toContain('wd-stage wd-lit');
+    expect(drawingOf([FACES]).stageLit).toBe(false);
+  });
+
+  test('a tasks keeper lights only the Tasks block', () => {
+    const html = hub([COIN], true);
+    expect(lit(html)).toEqual(['tasks']);
+    expect(boxes(html)).toEqual([]);
+    expect(html).not.toContain('wd-stage wd-lit');
+    expect(html).toContain(DEFAULT_SKIN.wallDrawingCaptionKeeper);
+  });
+
+  test('exact boxes only for places with coordinates: the note and the dinner, not the koin or countdown', () => {
+    expect(boxes(hub(PARENT)).sort()).toEqual(['dinner', 'note']);
+    expect(drawingOf([COIN, COUNTDOWNS]).places).toEqual([]);
+    const html = hub([DINNER]);
+    const d = WALL_PLACES.dinner;
+    expect(html).toContain(`x="${d.left}" y="${d.top}" width="${d.width}" height="${d.height}"`);
+  });
+
+  test('the note narrows the photo, as on the wall', () => {
+    expect(drawingOf([NOTE]).blocks.find((b) => b.id === 'photo')!.box).toBe(PHOTO_BESIDE_NOTE);
+    expect(drawingOf([FACES]).blocks.find((b) => b.id === 'photo')!.box).toBe(WALL_BLOCKS.photo);
+  });
+
+  test('a row lights its place, else its block, else the stage', () => {
+    expect([lightOf(NOTE), lightOf(DINNER), lightOf(COIN), lightOf(FACES), lightOf(NIGHT)]).toEqual(['note', 'dinner', 'tasks', 'today', 'stage']);
+  });
+
+  test('the drawing is one labelled picture; its tap areas are HTML buttons the rows replace', () => {
+    const html = hub(PARENT);
+    expect(html).toContain('role="img" aria-label="Drawing of the kitchen wall. Lit: Today, Tasks, Photo, Dinner, Note, Whole wall."');
+    expect(html.match(/<button[^>]*data-jump="[^"]+"[^>]*tabindex="-1" aria-hidden="true"/g)?.length).toBe(3);
+    expect(html.indexOf('wall-drawing')).toBeLessThan(html.indexOf('wall-settings-group'));
+  });
+
+  test('its words come from the skin', () => {
+    setSkin({ tasks: 'Missions', navWall: 'The galley wall' });
+    try { expect(hub([COIN], true)).toContain('>Missions</text>'); } finally { setSkin(null); }
+  });
+
+  test('hovering or focusing a row lights its target; an unknown row lights nothing', () => {
+    expect(lightedBy(PARENT, 'note')).toBe('note');
+    expect(lightedBy(PARENT, 'night')).toBe('stage');
+    expect(lightedBy(PARENT, 'coin')).toBe('tasks');
+    expect(lightedBy(PARENT, null)).toBeNull();
+    expect(lightedBy(PARENT, 'nope')).toBeNull();
+  });
+
+  test('a tap area sits over the block as drawn: the photo\'s narrowed box when the note shows', () => {
+    const b = PHOTO_BESIDE_NOTE;
+    const html = hub([NOTE]);
+    expect(html).toContain(`data-jump="photo" tabindex="-1" aria-hidden="true" style="left:${(b.left / 1920) * 100}%`);
+  });
+
+  test('every lit block has a row to jump to', () => {
+    const html = hub(PARENT);
+    for (const block of ['today', 'tasks', 'photo']) expect(html).toContain(`data-wall-group="${block}"`);
+  });
+
+  test('a tap on a block moves focus to the first row of its group', async () => {
+    const dom = installTinyDom();
+    try {
+      const { createRoot } = await import('react-dom/client');
+      const { act } = await import('react');
+      const root = createRoot(dom.container as unknown as HTMLElement);
+      await act(async () => { root.render(createElement(WallSettingsHub, { settings: PARENT, keeper: false, go: () => {} })); });
+      const focused: string[] = [];
+      for (const el of dom.container.querySelectorAll('[data-item]')) el.focus = () => { focused.push(el.getAttribute('data-item')!); };
+      const rows = dom.container as unknown as ParentNode;
+      expect(jumpTo(rows, 'today')?.getAttribute('data-item')).toBe('faces');
+      expect(jumpTo(rows, 'tasks')?.getAttribute('data-item')).toBe('coin');
+      expect(jumpTo(rows, 'photo')?.getAttribute('data-item')).toBe('note');
+      expect(focused).toEqual(['faces', 'coin', 'note']);
+      expect(jumpTo(rows, 'music')).toBeNull();
+      expect(jumpTo(null, 'today')).toBeNull();
+      await act(async () => { root.unmount(); });
+    } finally { dom.restore(); }
+  });
+
+  test('stress: a long skin word, every setting and a keeper\'s one', () => {
+    setSkin({ tasks: 'The Very Long Name Of The Household Missions Board', wallBlockPhoto: 'Photograph beside the note' });
+    try {
+      const html = hub([...PARENT, view('x', { block: 'music' }), view('y', { block: 'verse' }), view('z', { block: 'dock' })]);
+      expect(html).toContain('>The Very Long Name Of The Household Missions Board</text>');
+      expect(lit(html).sort()).toEqual(['dock', 'music', 'photo', 'tasks', 'today', 'verse']);
+      expect(hub([], true)).toContain('wall-drawing');
+    } finally { setSkin(null); }
   });
 });
