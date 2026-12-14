@@ -39,15 +39,15 @@ Copy the `base` block in `design/tokens.css` into `design/looks/oakhouse/tokens.
 - Declare **every** setting in the list below; `verify-custom` names each one you missed. (A pack without a `tokens.css` paints `base`, so you can ship words and art alone.)
 - The block's closing `}` starts its own line.
 - Text on a cream card uses the `--ink*` scale; text straight on the ground uses `--on-*` (see AGENTS.md §5). Every pair must pass the contrast sweeps the existing themes pass: `bun test` runs them over your block automatically.
-- Declare `--ground-peak`: the brightest colour your ground pattern paints (a star, a lattice dot). `verify-custom` proves it is no darker than any stop in your ground CSS, and tests every `--on-*` colour against both `--bg` and the peak at 4.5:1 (docs/UX-RULES.md, Ground peak).
-- **The ground hook.** Every portal page (the app shell, Sign-in, Review, Guided review) renders one `<div data-ground />` over `--bg`. Client CSS only places it; the look paints it. Paint yours from this file, scoped to your theme: `:root[data-theme="oakhouse"] [data-ground] { background-image: …; background-size: …; }` (set `background-size` too, or the lattice's tile sizes carry over). A look that paints none gets the base look's diamond lattice and glow dots (`design/tokens.css`, the fallback). Keep the pattern on `--bg` and inside `--ground-peak`.
+- Declare **both ground peaks**. `--ground-peak` is the brightest colour your portal's ground paints (the ground hook, a lattice dot); `--wall-ground-peak` is the brightest your kitchen wall's ground paints (a star). A quiet portal and a sparkling wall each declare their own. `verify-custom` proves each is no darker than any stop of its ground CSS, and tests every `--on-*` colour against `--bg` and both peaks at 4.5:1. A ground rule whose selectors all name the wall (`.wall`, `.panel`, or a class beginning `wall-`) is the wall's; any other is the portal's (docs/UX-RULES.md, Ground peak).
+- **The ground hook.** Every portal page (the app shell, Sign-in, Review, Guided review) renders one `<div data-ground />` over `--bg`. Client CSS only places it; the look paints it. Paint yours from this file, scoped to your theme: `:root[data-theme="oakhouse"] [data-ground] { background-image: …; background-size: …; }` (set `background-size` too, or the lattice's tile sizes carry over). A look that paints none gets the base look's diamond lattice and glow dots (`design/tokens.css`, the fallback). Keep the pattern on `--bg` and inside `--ground-peak`. Paint the wall's ground by scoping a rule to the wall (`:root[data-theme="oakhouse"] .app.panel.wall { … }`) and keep it inside `--wall-ground-peak`.
 - **`--glow` is the light at the top of the page.** The warm pool at the head of every portal page is `--glow` in client CSS; set `--glow` to `transparent` to turn it off. The base lattice's glow dots read `--glow` too, so they go with it unless your look paints its own ground.
 - Colours only as values in this file. Fonts you ship go in `art/look/` (below); no font CDN.
 
 <!-- look-settings:start -->
 The required settings, by kind (`shared/look-settings.ts` is the source; `verify-custom` fails if this list drifts from it):
 
-- **ground**: `--bg`, `--bg-2`, `--ground-peak`, `--backdrop`, `--glow`, `--glow-2`
+- **ground**: `--bg`, `--bg-2`, `--ground-peak`, `--wall-ground-peak`, `--backdrop`, `--glow`, `--glow-2`
 - **ground (text on the ground)**: `--on-bg`, `--on-bg-2`, `--on-bg-3`, `--on-accent`, `--on-ok`
 - **surface**: `--surface`, `--surface-2`, `--surface-3`, `--line`, `--line-soft`, `--disabled-bg`, `--disabled-line`
 - **ink**: `--ink`, `--ink-2`, `--ink-3`, `--disabled-ink`

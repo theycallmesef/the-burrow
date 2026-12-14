@@ -3,7 +3,8 @@
  * The look loader (server/looks.ts) checks every look's token block against it,
  * and docs/ADD-A-LOOK.md must list exactly these names (verify-custom checks).
  *
- * `--ground-peak` is the brightest colour the ground's pattern paints (server/look-ground.ts proves it).
+ * `--ground-peak` is the brightest colour the portal's ground pattern paints, and `--wall-ground-peak` the
+ * kitchen wall's (server/look-ground.ts proves both).
  * `onGround` marks a setting meant for text painted straight on the ground
  * (the `--on-*` scale); every other colour is for a card (AGENTS.md §5).
  *
@@ -33,7 +34,7 @@ export const TYPE_ROLES: readonly TypeRole[] = ['--display', '--body', '--mono',
 const s = (kind: LookSettingKind, onGround: boolean, ...names: string[]): LookSetting[] => names.map((name) => ({ name, kind, onGround }));
 
 export const LOOK_SETTINGS: readonly LookSetting[] = [
-  ...s('ground', false, '--bg', '--bg-2', '--ground-peak', '--backdrop', '--glow', '--glow-2'),
+  ...s('ground', false, '--bg', '--bg-2', '--ground-peak', '--wall-ground-peak', '--backdrop', '--glow', '--glow-2'),
   ...s('ground', true, '--on-bg', '--on-bg-2', '--on-bg-3', '--on-accent', '--on-ok'),
   ...s('surface', false, '--surface', '--surface-2', '--surface-3', '--line', '--line-soft', '--disabled-bg', '--disabled-line'),
   ...s('ink', false, '--ink', '--ink-2', '--ink-3', '--disabled-ink'),
@@ -72,4 +73,7 @@ export function guideBlockOf(guide: string): string | null {
 }
 
 /** The names alone, in list order. */
+/** The two ground peaks: the portal's and the kitchen wall's. Each has its own check sentence (server/look-ground.ts). */
+export const GROUND_PEAK_NAMES: readonly string[] = ['--ground-peak', '--wall-ground-peak'];
+
 export const LOOK_SETTING_NAMES: readonly string[] = LOOK_SETTINGS.map((setting) => setting.name);

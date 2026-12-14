@@ -93,32 +93,45 @@ export function resolveVars(text: string, values: Values): string | null {
 
 const over = (c: { rgb: Rgb; alpha: number }, ground: Rgb): Rgb => [0, 1, 2].map((i) => Math.round(c.rgb[i]! * c.alpha + ground[i]! * (1 - c.alpha))) as unknown as Rgb;
 
-type Stop = { color: Rgb; where: string };
+/** Which ground a rule paints: the portal's or the kitchen wall's. */
+type Ground = 'portal' | 'wall';
+
+type Stop = { color: Rgb; where: string; ground: Ground };
 
 /**
- * Every colour stop of every ground rule in `css`, laid over `ground`; `unread` names what could not be read.
+ * Whether a rule is the wall's ground: every selector in its list names the wall, by a class that is
+ * `.wall`, `.panel` or begins `wall-`. Anything else (a mixed list, the ground hook) is the portal's.
+ */
+export function namesTheWall(selectors: unknown): boolean {
+  if (!Array.isArray(selectors) || selectors.length === 0) return false;
+  return selectors.every((selector) => Array.isArray(selector) && selector.some((part: { type?: string; name?: string }) => part.type === 'class' && typeof part.name === 'string' && (part.name === 'wall' || part.name === 'panel' || part.name.startsWith('wall-'))));
+}
+
+/**
+ * Every colour stop of every ground rule in `css`, laid over `flat` (the flat ground), each marked with the ground it belongs to (the wall's or the portal's); `unread` names what could not be read.
  * `own` is a look's own stylesheet; otherwise the rules a theme selector scopes (`[data-theme=…]`) are another look's.
  */
-export function groundStops(css: string, values: Values, ground: Rgb, own: boolean): { stops: Stop[]; unread: string[] } {
+export function groundStops(css: string, values: Values, flat: Rgb, own: boolean): { stops: Stop[]; unread: string[] } {
   const stops: Stop[] = [];
   const unread: string[] = [];
   const resolved = substituteVars(css, values);
-  const collect = (images: unknown[], where: string) => {
+  const collect = (images: unknown[], where: string, ground: Ground) => {
     for (const image of images as { type?: string; value?: { items?: { type: string; color?: Color }[] } }[]) {
       if (image.type !== 'gradient') continue;
       for (const item of image.value?.items ?? []) {
         if (item.type !== 'color-stop' || !item.color) continue;
         const c = toRgba(item.color);
-        if (c) stops.push({ color: over(c, ground), where });
+        if (c) stops.push({ color: over(c, flat), where, ground });
         else unread.push(`${where}: a ${item.color.type} colour stop`);
       }
     }
   };
   const selectorsMention = (selectors: unknown, text: string) => JSON.stringify(selectors).includes(text);
+  const isHook = (selectors: unknown) => selectorsMention(selectors, '"name":"data-ground"');
   const paintsFlatGround = (decls: { property: string; value: unknown }[]) => {
     const bg = decls.find((d) => d.property === 'background-color')?.value as Color | undefined;
-    const flat = bg && toRgba(bg);
-    return Boolean(flat && flat.rgb.join() === ground.join());
+    const paint = bg && toRgba(bg);
+    return Boolean(paint && paint.rgb.join() === flat.join());
   };
   try {
     transform({
@@ -131,15 +144,17 @@ export function groundStops(css: string, values: Values, ground: Rgb, own: boole
           style: (rule: { value: { selectors: unknown; declarations: { declarations: { property: string; value: unknown }[] } } }) => {
             const decls = rule.value.declarations.declarations;
             // Selectors are matched as lightningcss's serialised JSON, so the hook is its attribute selector's name.
-            if (!paintsFlatGround(decls) && !selectorsMention(rule.value.selectors, '"name":"data-ground"')) return;
+            const hook = isHook(rule.value.selectors);
+            if (!paintsFlatGround(decls) && !hook) return;
             if (!own && selectorsMention(rule.value.selectors, '"data-theme"')) return;
+            const kind: Ground = !hook && namesTheWall(rule.value.selectors) ? 'wall' : 'portal';
             for (const d of decls) {
               if (d.property === 'unparsed') {
                 const id = (d.value as { propertyId?: { property?: string } }).propertyId?.property;
                 if (id === 'background-image' || id === 'background') unread.push(`${id} uses a var() with no value`);
               }
-              if (d.property === 'background-image') collect(d.value as unknown[], 'background-image');
-              else if (d.property === 'background') collect((d.value as { image?: unknown }[]).map((b) => b.image), 'background');
+              if (d.property === 'background-image') collect(d.value as unknown[], 'background-image', kind);
+              else if (d.property === 'background') collect((d.value as { image?: unknown }[]).map((b) => b.image), 'background', kind);
             }
           },
         },
@@ -171,16 +186,46 @@ export function readCss(files: readonly string[]): string {
 
 const hex = ([r, g, b]: Rgb) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 
-/** One on-ground text setting tested against the flat ground and the peak. */
-function textIssues(id: string, at: string, setting: LookSetting, values: Values, flat: Rgb, peak: Rgb): string[] {
+/** One on-ground text setting tested against the flat ground and each peak. */
+function textIssues(id: string, at: string, setting: LookSetting, values: Values, flat: Rgb, peaks: { label: string; rgb: Rgb }[]): string[] {
   const text = values.get(setting.name);
   const color = text === undefined ? null : parseColor(resolveVars(text, values) ?? '');
   if (!color) return [`${at}: the look "${id}" has an ${setting.name} the checker cannot read as a colour.`];
   const need = setting.largeTextOnly ? 3 : 4.5;
   const issues: string[] = [];
-  for (const [label, ground] of [['flat ground', flat], ['ground peak', peak]] as const) {
+  for (const { label, rgb: ground } of [{ label: 'flat ground', rgb: flat }, ...peaks]) {
     const ratio = contrast(over(color, ground), ground);
     if (ratio < need) issues.push(`${at}: the look "${id}" has ${setting.name} at ${ratio.toFixed(2)}:1 on the ${label} ${hex(ground)}, under ${need}:1.`);
+  }
+  return issues;
+}
+
+/** A ground's peak setting; `kind` is the word the sentences put before "ground peak". */
+const PEAK_GROUNDS = [
+  { name: '--ground-peak', ground: 'portal', kind: '' },
+  { name: '--wall-ground-peak', ground: 'wall', kind: 'wall ' },
+] as const;
+
+type Peak = { name: string; ground: Ground; kind: string; rgb: Rgb };
+
+/** Both declared peaks read as opaque colours, or the sentences saying why not. */
+function readPeaks(id: string, at: string, values: Values): { peaks: Peak[] } | { issues: string[] } {
+  const missing = PEAK_GROUNDS.filter((g) => values.get(g.name) === undefined);
+  if (missing.length) return { issues: missing.map((g) => `${at}: the look "${id}" declares no ${g.kind}ground peak (${g.name}): the brightest colour its ${g.kind}ground pattern paints.`) };
+  const read = PEAK_GROUNDS.map((g) => ({ ...g, color: parseColor(resolveVars(values.get(g.name)!, values) ?? '') }));
+  const bad = read.filter((p) => !p.color || p.color.alpha !== 1);
+  if (bad.length) return { issues: bad.map((p) => `${at}: the look "${id}" has a ${p.name} the checker cannot read as an opaque colour.`) };
+  return { peaks: read.map((p) => ({ name: p.name, ground: p.ground, kind: p.kind, rgb: p.color!.rgb })) };
+}
+
+/** A peak darker than the brightest stop of its own ground. */
+function peakIssues(id: string, at: string, peaks: readonly Peak[], stops: readonly Stop[]): string[] {
+  const issues: string[] = [];
+  for (const p of peaks) {
+    const brightest = stops.filter((s) => s.ground === p.ground).reduce<Stop | null>((best, s) => (best === null || luminance(s.color) > luminance(best.color) ? s : best), null);
+    if (brightest && luminance(brightest.color) > luminance(p.rgb) + 1e-4) {
+      issues.push(`${at}: the look "${id}" declares a ${p.kind}ground peak of ${hex(p.rgb)}, darker than a stop its ${p.kind}ground CSS paints (${hex(brightest.color)}).`);
+    }
   }
   return issues;
 }
@@ -190,23 +235,17 @@ function textIssues(id: string, at: string, setting: LookSetting, values: Values
  * `groundCss` its ground CSS (a stylesheet's text); `at` is the file the sentences name.
  */
 export function groundIssues(id: string, at: string, values: Values, groundCss: { client: string; own: string }, settings: readonly LookSetting[] = LOOK_SETTINGS): string[] {
-  const peakText = values.get('--ground-peak');
   const bgText = values.get('--bg');
-  if (peakText === undefined) return [`${at}: the look "${id}" declares no ground peak (--ground-peak): the brightest colour its ground pattern paints.`];
   const bg = bgText === undefined ? null : parseColor(resolveVars(bgText, values) ?? '');
-  const peak = parseColor(resolveVars(peakText, values) ?? '');
+  const read = readPeaks(id, at, values);
+  if ('issues' in read) return read.issues;
   if (!bg || bg.alpha !== 1) return [`${at}: the look "${id}" has a --bg the checker cannot read as an opaque colour.`];
-  if (!peak || peak.alpha !== 1) return [`${at}: the look "${id}" has a --ground-peak the checker cannot read as an opaque colour.`];
-  const issues: string[] = [];
   const fromClient = groundStops(groundCss.client, values, bg.rgb, false);
   const fromOwn = groundStops(groundCss.own, values, bg.rgb, true);
-  const stops = [...fromClient.stops, ...fromOwn.stops];
   const unread = [...new Set([...fromClient.unread, ...fromOwn.unread])];
-  for (const what of unread) issues.push(`${at}: the look "${id}" has a ground stop the checker cannot read (${what}).`);
-  const brightest = stops.reduce<Stop | null>((best, s) => (best === null || luminance(s.color) > luminance(best.color) ? s : best), null);
-  if (brightest && luminance(brightest.color) > luminance(peak.rgb) + 1e-4) {
-    issues.push(`${at}: the look "${id}" declares a ground peak of ${hex(peak.rgb)}, darker than a stop its ground CSS paints (${hex(brightest.color)}).`);
-  }
-  for (const setting of settings.filter((s) => s.onGround)) issues.push(...textIssues(id, at, setting, values, bg.rgb, peak.rgb));
+  const issues = unread.map((what) => `${at}: the look "${id}" has a ground stop the checker cannot read (${what}).`);
+  issues.push(...peakIssues(id, at, read.peaks, [...fromClient.stops, ...fromOwn.stops]));
+  const textPeaks = read.peaks.map((p) => ({ label: `${p.kind}ground peak`, rgb: p.rgb }));
+  for (const setting of settings.filter((s) => s.onGround)) issues.push(...textIssues(id, at, setting, values, bg.rgb, textPeaks));
   return issues;
 }
