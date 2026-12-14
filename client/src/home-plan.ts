@@ -16,6 +16,7 @@ import type {
 } from './api.ts';
 import type { IconName } from './icons.tsx';
 import { word, Word } from './skin.ts';
+import { fillWords, mostUrgentWallStatus, WALL_HUB, type WallSettingView } from '../../shared/wall-settings.ts';
 
 /**
  * THE DAY PLAN — what the home page says, worked out with no React in sight.
@@ -76,6 +77,8 @@ export type DayInput = {
    * rather than claim a narration is owed that may already be done.
    */
   school?: SchoolState | null;
+  /** The wall settings summary the Keeper may see; `null`/absent while unread, so the row waits. */
+  wall?: readonly WallSettingView[] | null;
   now: Date;
 };
 
@@ -281,6 +284,7 @@ function keeperLines(
   role: Person['role'],
   widgets: HomeWidgets,
   now: Date,
+  wall?: readonly WallSettingView[] | null,
 ): HomeItem[] {
   if (role !== 'admin') return [];
   const out: HomeItem[] = [];
@@ -348,16 +352,16 @@ function keeperLines(
       cta: 'Open Gringotts',
     });
   }
-  const asksWaiting = widgets.tasks?.koin_asks_waiting ?? 0;
-  if (asksWaiting > 0) {
+  const status = wall ? mostUrgentWallStatus(wall) : null;
+  if (status) {
     out.push({
       key: 'keeper-wall',
       icon: 'door',
       title: word('navWall'),
-      meta: `${asksWaiting} ${asksWaiting === 1 ? 'ask' : 'asks'} waiting in ${word('theShop')}`,
-      href: '/wall-settings/coin/asks',
+      meta: fillWords(word(status.key), status.values),
+      href: WALL_HUB,
       slot: 'any',
-      cta: 'Answer asks',
+      cta: 'Open the wall settings',
     });
   }
   return out;
@@ -407,7 +411,7 @@ export function planDay(input: DayInput): DayPlan {
     today: pending.slice(1),
     invitations: [],
     done,
-    keepers: keeperLines(input.role, widgets, input.now),
+    keepers: keeperLines(input.role, widgets, input.now, input.wall),
     toGo: pending.length,
   };
 }

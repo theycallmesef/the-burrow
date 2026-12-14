@@ -350,9 +350,6 @@ export function Admin({ remembrall }: { remembrall?: Person['remembrall'] } = {}
   return (
     <main className="touch wide ad-page">
       <Masthead title={Word('theKeepersDesk')} sub="run the family without opening a shell" />
-      <p style={{ margin: '0 0 var(--sp-3)' }}>
-        <a className="cta quiet" href="/wall-settings">The kitchen wall</a>
-      </p>
       <nav ref={areasRef} className="ad-areas" aria-label={`${wordBare('theKeepersDesk')} areas`}>
         {AREAS.map((area) => (
           <button

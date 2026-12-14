@@ -1,5 +1,5 @@
 /** The Owlery's wall setting (#49 for #23): the finger-drawn note pinned beside the photo. */
-import { say, type WallStatus } from '../../../shared/wall-settings.ts';
+import { say, unset, type WallStatus } from '../../../shared/wall-settings.ts';
 import type { WallSetting } from '../../module.ts';
 import { noteView } from './note.ts';
 
@@ -20,7 +20,7 @@ export const wallSettings: WallSetting[] = [
     summary: ({ db, now }): WallStatus => {
       const note = noteView(db);
       return !note || note.ink.strokes.length === 0
-        ? say('wallStatusNoteBlank')
+        ? unset('wallStatusNoteBlank')
         : editedStatus(note.updated_at, now);
     },
   },

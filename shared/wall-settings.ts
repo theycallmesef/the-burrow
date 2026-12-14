@@ -13,11 +13,35 @@ export const WHOLE_WALL = 'wall';
 
 export type WallTone = 'normal' | 'warning';
 
-/** A live status line: a skin key, the values its `{placeholders}` take, and its tone. */
-export type WallStatus = { key: SkinKey; values: Record<string, string | number>; tone: WallTone };
+/** What a status asks of a parent: answers waiting, or a setting not yet set. Home ranks by it. */
+export type WallNeed = 'asks' | 'unset';
+
+/** A live status line: a skin key, the values its `{placeholders}` take, its tone, and what it needs, if anything. */
+export type WallStatus = { key: SkinKey; values: Record<string, string | number>; tone: WallTone; need?: WallNeed };
 
 /** A normal-tone status; the common case, so a summary reads as one line. */
 export const say = (key: SkinKey, values: Record<string, string | number> = {}, tone: WallTone = 'normal'): WallStatus => ({ key, values, tone });
+
+/** A status with waiting asks. */
+export const asksWaiting = (key: SkinKey, values: Record<string, string | number> = {}): WallStatus => ({ ...say(key, values), need: 'asks' });
+
+/** A status for a setting not yet set. */
+export const unset = (key: SkinKey): WallStatus => ({ ...say(key), need: 'unset' });
+
+/** The hub, never one setting: Home's row says the most urgent thing, the hub says the rest. */
+export const WALL_HUB = '/wall-settings';
+
+/** The calm line, when nothing needs a parent. */
+export const CALM: WallStatus = say('wallHomeCalm');
+
+/** The one status Home shows: a warning first, then waiting asks, then the first unset setting (hub order), else calm. */
+export function mostUrgentWallStatus(wall: readonly WallSettingView[]): WallStatus {
+  const statuses = wall.map((setting) => setting.status);
+  return statuses.find((status) => status.tone === 'warning')
+    ?? statuses.find((status) => status.need === 'asks')
+    ?? statuses.find((status) => status.need === 'unset')
+    ?? CALM;
+}
 
 /** One setting a viewer may see, with its status. `label` is a skin key. */
 export type WallSettingView = {

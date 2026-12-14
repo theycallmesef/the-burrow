@@ -95,6 +95,15 @@ describe('the registry of wall settings', () => {
     expect([...statusKeys].sort()).toEqual([...inSkin].sort());
   });
 
+  test('a status that needs a parent says so, so Home ranks it (no ranking by key name)', () => {
+    for (const module of MODULES) {
+      if (!module.wallSettings?.length) continue;
+      const src = readFileSync(join(ROOT, 'server/modules', module.id, 'wall-settings.ts'), 'utf8');
+      const bare = src.match(/\bsay\('wallStatus(?:\w*None|NoteBlank|Asks\w*)'/g) ?? [];
+      expect(bare.filter((hit) => !hit.includes('AsksNone'))).toEqual([]);
+    }
+  });
+
   test('every default word is a non-empty string', () => {
     for (const key of SKIN_KEYS.filter((k) => k.startsWith('wall'))) expect(DEFAULT_SKIN[key].trim()).not.toBe('');
   });

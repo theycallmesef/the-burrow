@@ -31,6 +31,8 @@ import {
   type DayPlan,
   type HomeItem,
 } from '../client/src/home-plan.ts';
+import { asksWaiting, say, unset, type WallSettingView, type WallStatus } from '../shared/wall-settings.ts';
+import { HomeKeepers } from '../client/src/screens/Home.tsx';
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Person, PrayerWidget } from '../client/src/api.ts';
@@ -289,33 +291,53 @@ describe('ISC-14 For the Keepers: admins only, and only when a parent is needed'
     expect(day.keepers).toEqual([]);
   });
 
-  test('ISC-2: waiting Burrow Koin asks add a For the Keepers row linking to /wall-settings/coin/asks for admins only', () => {
-    const one = planDay({
-      role: 'admin', userId: 'u_alex', now: MORNING,
-      widgets: { tasks: { day: '2026-11-25', current_part: 'morning', user_id: 'u_alex', read_aloud: false, items: [], koin_asks_waiting: 1 } },
-    });
-    expect(one.keepers).toEqual([expect.objectContaining({
-      key: 'keeper-wall',
-      icon: 'door',
-      title: 'The kitchen wall',
-      meta: '1 ask waiting in the shop',
-      href: '/wall-settings/coin/asks',
+  const view = (id: string, status: WallStatus): WallSettingView => ({ id, label: 'coinName', icon: 'coin', block: 'tasks', status });
+  const planWall = (wall: WallSettingView[], role: Person['role'] = 'admin') =>
+    planDay({ role, userId: 'u_alex', now: MORNING, widgets: {}, wall });
+  const ASKS = asksWaiting('wallStatusAsks', { n: 3 });
+  const CHECK = say('wallStatusEventsCheck', {}, 'warning');
+  const NO_DINNER = unset('wallStatusDinnerNone');
+
+  test('the keeper row shows the wall account warning over waiting asks', () => {
+    const day = planWall([view('coin', ASKS), view('events', CHECK), view('dinner', NO_DINNER)]);
+    expect(day.keepers).toEqual([expect.objectContaining({
+      key: 'keeper-wall', title: 'The kitchen wall', meta: 'On · wall account needs checking', href: '/wall-settings',
     })]);
-    const three = planDay({
-      role: 'admin', userId: 'u_sam', now: MORNING,
-      widgets: { tasks: { day: '2026-11-25', current_part: 'morning', user_id: 'u_sam', read_aloud: false, items: [], koin_asks_waiting: 3 } },
-    });
-    expect(three.keepers[0]!.meta).toBe('3 asks waiting in the shop');
-    const member = planDay({
-      role: 'member', userId: 'u_nora', now: MORNING,
-      widgets: { tasks: { day: '2026-11-25', current_part: 'morning', user_id: 'u_nora', read_aloud: false, items: [], koin_asks_waiting: 2 } },
-    });
-    expect(member.keepers).toEqual([]);
   });
 
-  test('ISC-3: Keeper Desk includes a link to /wall-settings', () => {
+  test('waiting asks outrank an unset dinner; the first unset setting outranks nothing else', () => {
+    expect(planWall([view('dinner', NO_DINNER), view('coin', ASKS)]).keepers[0]!.meta).toBe('3 asks waiting');
+    expect(planWall([view('coin', say('wallStatusAsksNone')), view('dinner', NO_DINNER), view('note', unset('wallStatusNoteBlank'))]).keepers[0]!.meta).toBe('Tonight: not set');
+  });
+
+  test('a calm line when nothing needs a parent; the row still opens the hub', () => {
+    const day = planWall([view('coin', say('wallStatusAsksNone')), view('dinner', say('wallStatusDinner', { dish: 'Soup' }))]);
+    expect(day.keepers[0]).toMatchObject({ meta: 'All set', href: '/wall-settings' });
+  });
+
+  test('no row for a member, or before the summary is read', () => {
+    expect(planWall([view('coin', ASKS)], 'member').keepers).toEqual([]);
+    expect(planDay({ role: 'admin', userId: 'u', now: MORNING, widgets: {}, wall: null }).keepers).toEqual([]);
+  });
+
+  test('the Keeper Desk has no kitchen-wall link', () => {
     const adminSrc = readFileSync(new URL('../client/src/screens/Admin.tsx', import.meta.url), 'utf8');
-    expect(adminSrc).toContain('<a className="cta quiet" href="/wall-settings">The kitchen wall</a>');
+    expect(adminSrc).not.toContain('/wall-settings');
+  });
+
+  test('the rendered keeper row opens the hub and says the most urgent status', () => {
+    const html = (wall: WallSettingView[]) =>
+      renderToStaticMarkup(createElement(HomeKeepers, { items: planWall(wall).keepers, go: () => {} }));
+    const cases: [WallSettingView[], string][] = [
+      [[view('coin', ASKS), view('events', CHECK)], 'On · wall account needs checking'],
+      [[view('dinner', NO_DINNER), view('coin', ASKS)], '3 asks waiting'],
+      [[view('coin', say('wallStatusAsksNone'))], 'All set'],
+    ];
+    for (const [wall, line] of cases) {
+      const out = html(wall);
+      expect(out).toContain('data-href="/wall-settings"');
+      expect(out).toContain(line);
+    }
   });
 });
 
