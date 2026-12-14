@@ -74,7 +74,9 @@ describe('the starwars look pack', () => {
     expect(first(scripture!)).not.toBe(first(tokens.get('--display')!));
     const css = readFileSync(join(PACK, 'tokens.css'), 'utf8');
     expect(css).toMatch(/font-family:\s*'Source Serif 4'[^}]*\/look\/fonts\/sourceserif4\.woff2'\)\s*format\('woff2'\)/);
-    expect(existsSync(join(PACK, 'art', 'look', 'fonts', 'sourceserif4.woff2'))).toBe(true);
+    for (const file of ['sourceserif4', 'sourceserif4-italic']) {
+      expect(readFileSync(join(PACK, 'art', 'look', 'fonts', `${file}.woff2`)).subarray(0, 4).toString('latin1'), file).toBe('wOF2');
+    }
     expect(look().art.has('/look/fonts/sourceserif4.woff2')).toBe(true);
     expect(readFileSync(join(PACK, 'FONTS.md'), 'utf8')).toContain('sourceserif4.woff2');
     // The pack no longer overrides display, body or the wall's serif to keep scripture a serif.
