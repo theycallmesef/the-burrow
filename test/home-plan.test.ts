@@ -31,7 +31,7 @@ import {
   type DayPlan,
   type HomeItem,
 } from '../client/src/home-plan.ts';
-import { say, type WallSettingView, type WallStatus } from '../shared/wall-settings.ts';
+import { asksWaiting, say, unset, type WallSettingView, type WallStatus } from '../shared/wall-settings.ts';
 import { HomeKeepers } from '../client/src/screens/Home.tsx';
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -294,9 +294,9 @@ describe('ISC-14 For the Keepers: admins only, and only when a parent is needed'
   const view = (id: string, status: WallStatus): WallSettingView => ({ id, label: 'coinName', icon: 'coin', block: 'tasks', status });
   const planWall = (wall: WallSettingView[], role: Person['role'] = 'admin') =>
     planDay({ role, userId: 'u_alex', now: MORNING, widgets: {}, wall });
-  const ASKS = say('wallStatusAsks', { n: 3 });
+  const ASKS = asksWaiting('wallStatusAsks', { n: 3 });
   const CHECK = say('wallStatusEventsCheck', {}, 'warning');
-  const NO_DINNER = say('wallStatusDinnerNone');
+  const NO_DINNER = unset('wallStatusDinnerNone');
 
   test('the keeper row shows the wall account warning over waiting asks', () => {
     const day = planWall([view('coin', ASKS), view('events', CHECK), view('dinner', NO_DINNER)]);
@@ -307,7 +307,7 @@ describe('ISC-14 For the Keepers: admins only, and only when a parent is needed'
 
   test('waiting asks outrank an unset dinner; the first unset setting outranks nothing else', () => {
     expect(planWall([view('dinner', NO_DINNER), view('coin', ASKS)]).keepers[0]!.meta).toBe('3 asks waiting');
-    expect(planWall([view('coin', say('wallStatusAsksNone')), view('dinner', NO_DINNER), view('note', say('wallStatusNoteBlank'))]).keepers[0]!.meta).toBe('Tonight: not set');
+    expect(planWall([view('coin', say('wallStatusAsksNone')), view('dinner', NO_DINNER), view('note', unset('wallStatusNoteBlank'))]).keepers[0]!.meta).toBe('Tonight: not set');
   });
 
   test('a calm line when nothing needs a parent; the row still opens the hub', () => {
