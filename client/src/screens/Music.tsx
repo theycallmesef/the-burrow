@@ -71,7 +71,7 @@ export function TakeoverSheet({ question, pending, onConfirm, onCancel, message 
   const owners = [...new Set(question.people.map(person => `${person.name}'s`))].join(' and ');
   return <Sheet label={adding ? 'Add music?' : 'Replace music?'} onClose={onCancel}>
     {question.people.map((person, index) => <p className="mu-who" key={index}>{person.tv ? <>The <b>{person.room}</b> is on <b>TV audio</b>.</> : <><b>{person.name}</b> is playing <i>{person.title || 'music'}</i> in the <b>{person.room}</b>.</>}</p>)}
-    {adding ? <h2>Add <i>{question.requested || 'your music'}</i> to {owners} music in the {question.rooms.join(' and ')}?</h2> : <h2>Play <i>{question.requested || 'your music'}</i> there instead?</h2>}{question.grouped_message ? <p className="mu-note">♧ {question.grouped_message}</p> : null}
+    {adding ? <h2 className="sentence-heading">Add <i>{question.requested || 'your music'}</i> to {owners} music in the {question.rooms.join(' and ')}?</h2> : <h2 className="sentence-heading">Play <i>{question.requested || 'your music'}</i> there instead?</h2>}{question.grouped_message ? <p className="mu-note">♧ {question.grouped_message}</p> : null}
     {message ? <p role="status">{message}</p> : null}
     <button className="mu-cta" disabled={pending} onClick={onConfirm}>{pending ? 'Checking speaker…' : adding ? 'Add this music' : 'Play mine instead'}</button>
     <button className="mu-cancel" disabled={pending} onClick={onCancel}>Cancel</button>

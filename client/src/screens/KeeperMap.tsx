@@ -860,7 +860,7 @@ export function KeeperMapEditor({
       <div className="ad-section-head">
         <div>
           <p className="label">{Word('theMap')}</p>
-          <h1 id="ad-map-heading">Put every mark in its proper place</h1>
+          <h1 id="ad-map-heading" className="sentence-heading">Put every mark in its proper place</h1>
         </div>
         {onRefresh ? (
           <button
@@ -923,7 +923,7 @@ export function KeeperMapEditor({
         <div className="ad-map-board-head">
           <div>
             <p className="label">{floorName(selectedFloor)} floor</p>
-            <h2>Drag a mark to move it</h2>
+            <h2 className="sentence-heading">Drag a mark to move it</h2>
           </div>
           <div className="ad-map-board-note">
             <p id="ad-map-placement-help">
@@ -2082,7 +2082,7 @@ export function KeeperMapArea({
         <div className="ad-section-head">
           <div>
             <p className="label">{Word('theMap')}</p>
-            <h1 id="ad-map-heading">Put every mark in its proper place</h1>
+            <h1 id="ad-map-heading" className="sentence-heading">Put every mark in its proper place</h1>
           </div>
         </div>
         {notice ? (

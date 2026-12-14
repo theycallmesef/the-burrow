@@ -79,7 +79,7 @@ export function Home({ me, go }: Props) {
 
       <header className="home-greet">
         <p className="home-date">{homeDateLine(now)}</p>
-        <h1 className="home-hello">{greeting(now)}, {me.name}.</h1>
+        <h1 className="home-hello sentence-heading">{greeting(now)}, {me.name}.</h1>
         {birthday ? (
           <p className="home-now"><Icon name="cake" />{birthday}</p>
         ) : null}
@@ -133,14 +133,14 @@ export function HomeUpNext({ plan, go }: { plan: DayPlan; go: (href: string) => 
       return (
         <section className="home-sheet home-next home-alldone" aria-label="Up next">
           <Seal className="seal home-bigseal" />
-          <h2 className="home-next-title">All done for today.</h2>
+          <h2 className="home-next-title sentence-heading">All done for today.</h2>
           <p className="home-next-sub">{doneLine(plan.done)}</p>
         </section>
       );
     }
     return (
       <section className="home-sheet home-next home-alldone" aria-label="Up next">
-        <h2 className="home-next-title">All clear.</h2>
+        <h2 className="home-next-title sentence-heading">All clear.</h2>
         <p className="home-next-sub">There is nothing waiting for you right now.</p>
       </section>
     );

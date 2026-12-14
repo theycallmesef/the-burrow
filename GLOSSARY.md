@@ -97,6 +97,10 @@ _Avoid_: theme, skin (for the whole), pack (for the idea; a pack is its folder)
 A look's words: every user-facing name for a module, role, action or currency. A look without its own word for something uses the default look's word.
 _Avoid_: vocabulary, strings, labels
 
+**Type role**:
+One of five named faces a look sets: display (names, wordmarks, caps labels), body (sentences, lists, buttons), mono (codes), scripture (verse words), hand (letter words). Client code names a role, never a face.
+_Avoid_: font role, typeface slot
+
 **Ground**:
 The page behind everything else, painted by the look, which may carry a pattern. Text on the ground uses the look's light-on-ground colours.
 _Avoid_: background, backdrop, wallpaper

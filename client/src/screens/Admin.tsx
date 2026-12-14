@@ -440,7 +440,7 @@ function ActivityStatsArea() {
       <div className="ad-section-head">
         <div>
           <p className="label">Family activity</p>
-          <h1 id="ad-activity-heading">What the house has been doing</h1>
+          <h1 id="ad-activity-heading" className="sentence-heading">What the house has been doing</h1>
         </div>
       </div>
       <p className="ad-activity-note">
@@ -810,7 +810,7 @@ function PeopleArea() {
         <div className="ad-section-head">
           <div>
             <p className="label">People & secrets</p>
-            <h1 id="ad-people-heading">Everybody who lives here</h1>
+            <h1 id="ad-people-heading" className="sentence-heading">Everybody who lives here</h1>
           </div>
         </div>
         {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
@@ -832,7 +832,7 @@ function PeopleArea() {
       <div className="ad-section-head">
         <div>
           <p className="label">People & secrets</p>
-          <h1 id="ad-people-heading">Everybody who lives here</h1>
+          <h1 id="ad-people-heading" className="sentence-heading">Everybody who lives here</h1>
         </div>
         <button
           className="ad-button ad-button-primary btn"
@@ -1173,7 +1173,7 @@ function SecretPanel({
     return (
       <aside className="card ad-card ad-reveal" role="status">
         <p className="label">Shown this once</p>
-        <h2>{flow.name}'s new password — shown this once</h2>
+        <h2 className="sentence-heading">{flow.name}'s new password — shown this once</h2>
         <output className="ad-secret">{flow.secret}</output>
         <p className="meta">{`Once this panel closes, ${word('houseName')} cannot show it again.`}</p>
         <button className="ad-button ad-button-primary btn" type="button" onClick={onDismiss}>
@@ -1185,7 +1185,7 @@ function SecretPanel({
   return (
     <aside className="card ad-card ad-confirm">
       <p className="label">Reset password</p>
-      <h2>{flow.step === 'type' ? `A new password for ${flow.name}` : `Change ${flow.name}'s password?`}</h2>
+      <h2 className="sentence-heading">{flow.step === 'type' ? `A new password for ${flow.name}` : `Change ${flow.name}'s password?`}</h2>
       {flow.step === 'type' ? (
         <>
           <label className="ad-field">
@@ -2119,7 +2119,7 @@ function AgentKeysArea() {
       {revoke ? (
         <aside className="card ad-card ad-confirm">
           <p className="label">Confirm revoke</p>
-          <h2>Close {revoke.name}'s door?</h2>
+          <h2 className="sentence-heading">Close {revoke.name}'s door?</h2>
           <p className="ad-confirm-copy">Anything using this key is refused immediately.</p>
           <div className="ad-actions">
             <button className="ad-button btn btn-quiet btn-danger" type="button" disabled={pending} onClick={revokeToken}>

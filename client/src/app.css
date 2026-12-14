@@ -293,6 +293,9 @@ svg.i {
   text-transform: uppercase;
   text-wrap: balance;
 }
+/* A heading that is a whole sentence reads in the body face (UX-RULES rule 1).
+   Two classes of specificity so it wins over a heading's own display rule. */
+.sentence-heading.sentence-heading { font-family: var(--body); }
 .page-subtitle {
   margin: var(--sp-2) 0 0;
   color: var(--on-bg-2);
