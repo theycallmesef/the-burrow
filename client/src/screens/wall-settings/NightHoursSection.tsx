@@ -21,7 +21,7 @@ export const READY: boolean = true;
 
 /** The parents' route for the night hours (server/modules/pensieve/front.ts). */
 export const NIGHT_PATH = '/api/m/pensieve/front';
-export const NIGHT_HUB = '/wall-settings';
+
 /** One tap moves a time this far. */
 export const NIGHT_STEP_MINUTES = 15;
 
@@ -99,7 +99,6 @@ export type NightHoursViewProps = {
   problem: string;
   busy: boolean;
   onStep: (end: 'from' | 'to', way: 1 | -1) => void;
-  onBack: () => void;
 };
 
 function TimeRow({ end, words, time, busy, onStep }: { end: 'from' | 'to'; words: string; time: string; busy: boolean; onStep: NightHoursViewProps['onStep'] }) {
@@ -116,15 +115,11 @@ function TimeRow({ end, words, time, busy, onStep }: { end: 'from' | 'to'; words
 }
 
 /** The page as drawn from its state; NightHoursSection below holds the state and talks to the Burrow. */
-export function NightHoursView({ page, problem, busy, onStep, onBack }: NightHoursViewProps) {
+export function NightHoursView({ page, problem, busy, onStep }: NightHoursViewProps) {
   return (
-    <section className="wall-settings night-page" aria-label="Night hours">
-      <div className="night-bar">
-        <button type="button" className="night-back" onClick={onBack}>Back</button>
-        <div className="night-title"><h1>Night hours</h1><p>the same every night</p></div>
-      </div>
+    <section className="night-page" aria-label={word('wallLabelNight')}>
       {problem ? <p className="night-problem" role="alert">{problem}</p> : null}
-      {!page ? (problem ? null : <p className="night-loading">Reading the night hours…</p>) : (
+      {!page ? (problem ? null : <p className="night-loading">{word('wallReadingNight')}</p>) : (
         <>
           <div className="night-card"><NightDial rest={page.rest} /></div>
           <div className="night-card">
@@ -176,5 +171,5 @@ export function NightHoursSection({ go }: WallSettingsSectionProps) {
     }
   }
 
-  return <NightHoursView page={page} problem={problem} busy={busy} onStep={(end, way) => void step(end, way)} onBack={() => go(NIGHT_HUB)} />;
+  return <NightHoursView page={page} problem={problem} busy={busy} onStep={(end, way) => void step(end, way)} />;
 }

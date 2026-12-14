@@ -11,6 +11,7 @@
  * "Add a countdown" opens the second screen: tap something already on the
  * calendar, or type a name and pick a day.
  */
+import { word } from '../../skin.ts';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../api.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
@@ -84,7 +85,7 @@ export function AddCountdown({ page, busy, problem, onAddEvent, onAddDate, onBac
     <section className="wsc" aria-label="Add a countdown">
       <div className="wsc-bar">
         <BackButton label="Back to Countdowns" onBack={onBack} />
-        <div className="wsc-title"><h1>Add a countdown</h1><p>to anything coming</p></div>
+        <div className="wsc-title"><h2>Add a countdown</h2><p>to anything coming</p></div>
       </div>
       <div className="wsc-card">
         <p className="wsc-label">On the calendar</p>
@@ -213,13 +214,9 @@ export function CountdownsSection({ go }: WallSettingsSectionProps) {
   }
 
   return (
-    <section className="wsc" aria-label="Countdowns">
-      <div className="wsc-bar">
-        <BackButton label="Back to the kitchen wall" onBack={() => go('/wall-settings')} />
-        <div className="wsc-title"><h1>Countdowns</h1><p>nearest shows on the wall</p></div>
-      </div>
+    <section className="wsc" aria-label={word('wallLabelCountdowns')}>
       {!page ? (
-        <p className="wsc-status" role="status">{failed ?? 'Opening the countdowns…'}</p>
+        <p className="wsc-status" role="status">{failed ?? word('wallOpeningCountdowns')}</p>
       ) : (
         <>
           <button type="button" className="wsc-go" disabled={busy} onClick={() => { refreshIfNewDay(); setAdding(true); setProblem(null); }}>Add a countdown</button>

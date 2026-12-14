@@ -46,3 +46,13 @@
 .wd-jump:hover { outline: 3px dashed var(--accent-2); outline-offset: -3px; }
 @media (pointer: coarse) { .wd-jump { display: none; } }
 .wall-drawing-cap { margin: 8px 4px 0; font-size: 14px; color: var(--ink-2); }
+
+/* The shared setting shell (#51; mockup .shell-head). Back link, title and status sit on the ground, so they take the --on-* ink. */
+.wall-shell-head { padding: 4px 0 12px; }
+.wall-shell-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px 0 0; color: var(--on-bg); font-size: 20px; text-decoration: none; }
+.wall-shell-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.wall-shell-back:hover { text-decoration: underline; }
+.wall-shell-title { margin: 4px 0 0; font: 400 26px var(--display); letter-spacing: var(--track); text-transform: uppercase; color: var(--on-bg); overflow-wrap: anywhere; }
+.wall-shell-status { margin: 6px 0 0; font-size: 20px; color: var(--on-bg-2); }
+.wall-shell-warn { color: var(--on-accent); font-weight: 700; }
+.wall-shell-warn::before { content: "\26A0\FE0E  "; }

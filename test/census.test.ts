@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CENSUSES, countArtOutsideLooks, countFontFaces, countLookPhrases, countRawRadius, countRawShadow, countSmallPortalInputs, judgeCensus, runCensus } from '../tools/census.ts';
+import { CENSUSES, countArtOutsideLooks, countFontFaces, countLookPhrases, countRawRadius, countTypedPageWords, countRawShadow, countSmallPortalInputs, judgeCensus, runCensus } from '../tools/census.ts';
 
 const ZEROS = Object.fromEntries(CENSUSES.map((c) => [c.name, 0]));
 const ROOT = join(import.meta.dir, '..');
@@ -151,4 +151,12 @@ test('the real repo is at or below baseline', () => {
   const r = runCensus(ROOT);
   expect(r.failures).toEqual([]);
   expect(r.lines.length).toBe(CENSUSES.length);
+});
+
+describe('wall-settings-typed-words (#51)', () => {
+  test('counts JSX text and plain label attributes, not skin reads', () => {
+    expect(countTypedPageWords("const a = <p aria-label=\"Faces\">Reading the note.</p>;")).toBe(2);
+    expect(countTypedPageWords("const a = <p aria-label={word('wallLabelFaces')}>{word('wallReadingNote')}</p>;")).toBe(0);
+    expect(countTypedPageWords('const a = <b>{n}</b>;')).toBe(0);
+  });
 });

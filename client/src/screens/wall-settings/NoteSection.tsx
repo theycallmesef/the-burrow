@@ -8,6 +8,7 @@
  * the last cleared one in its place (server/modules/owlery/note.ts). Nothing
  * here is reachable from the wall; the routes are a parent's alone.
  */
+import { word } from '../../skin.ts';
 import { useEffect, useState } from 'react';
 import { call, type OwleryNote } from '../../api.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
@@ -105,23 +106,15 @@ export function NoteSection({ go }: WallSettingsSectionProps) {
   };
 
   return (
-    <section className="ws-note" aria-label="The note">
-      <header className="ws-note-bar">
-        <button type="button" className="btn btn-quiet ws-note-back" onClick={() => go(HUB)}>Back</button>
-        <div>
-          <h1>The note</h1>
-          <p>the family&rsquo;s note on the kitchen wall</p>
-        </div>
-      </header>
-
-      {read === null && !problem ? <p className="ws-note-words">Reading the note.</p> : null}
+    <section className="ws-note" aria-label={word('wallLabelNote')}>
+      {read === null && !problem ? <p className="ws-note-words">{word('wallReadingNote')}</p> : null}
       {problem ? <p className="ws-note-words" role="alert">{problem}</p> : null}
       {done ? <p className="ws-note-words" role="status">{done}</p> : null}
 
       {read ? (
         <>
           <div className="card ws-note-card">
-            <h2>On the wall now</h2>
+            <h2>{word('wallNoteOnWall')}</h2>
             {onWall.length ? (
               <span className="ws-note-sheet"><NoteSheet strokes={onWall} className="ws-note-ink" /></span>
             ) : (
@@ -130,7 +123,7 @@ export function NoteSection({ go }: WallSettingsSectionProps) {
           </div>
 
           <div className="card ws-note-card">
-            <h2>The last note cleared</h2>
+            <h2>{word('wallNoteCleared')}</h2>
             {cleared ? (
               <>
                 <span className="ws-note-sheet"><NoteSheet strokes={clearedStrokes} className="ws-note-ink" /></span>

@@ -8,6 +8,7 @@
  * yet"; a line said to Pat says so. Tapping a row opens it: type the line, or
  * tap a dish had before, then Done. A set row also offers Clear.
  */
+import { word } from '../../skin.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { call } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
@@ -74,24 +75,16 @@ export type DinnerSectionViewProps = {
   onSave: (day: string, dish: string) => void;
   onClear: (day: string) => void;
   onCancel: () => void;
-  onBack: () => void;
 };
 
 /** The page as drawn from its state; DinnerSection below holds the state and talks to the Burrow. */
 export function DinnerSectionView(props: DinnerSectionViewProps) {
   const { page, problem, editing, draft, busy } = props;
   return (
-    <section className="wall-settings dinner-page" aria-label="Dinner">
-      <div className="dinner-bar">
-        <button type="button" className="dinner-back" onClick={props.onBack}>Back</button>
-        <div className="dinner-title">
-          <h1>Dinner</h1>
-          <p>one line a day</p>
-        </div>
-      </div>
+    <section className="dinner-page" aria-label={word('wallLabelDinner')}>
       {problem ? <p className="dinner-problem" role="alert">{problem}</p> : null}
       {!page ? (
-        problem ? null : <p className="dinner-loading">Reading the days ahead…</p>
+        problem ? null : <p className="dinner-loading">{word('wallReadingDinner')}</p>
       ) : (
         <ol className="dinner-days">
           {page.days.map((row) => {
@@ -253,7 +246,6 @@ export function DinnerSection({ go }: WallSettingsSectionProps) {
       onSave={(day, dish) => void send(day, { method: 'PUT', body: JSON.stringify({ dish }) })}
       onClear={(day) => void send(day, { method: 'DELETE' })}
       onCancel={() => { ensureCurrentWindow(); setEditing(null); setDraft(''); }}
-      onBack={() => go(DINNER_HUB)}
     />
   );
 }
