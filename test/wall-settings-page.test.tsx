@@ -93,11 +93,12 @@ describe('the address rules', () => {
   const ALL = PARENT.map((s) => s.id);
   test('a parent opens the hub and every setting\'s page', () => {
     expect(wallSettingsPage('/wall-settings', ALL)).toBe('hub');
-    for (const id of ['coin', 'faces', 'countdowns', 'dinner', 'calendar', 'note', 'night', 'asks', 'give', 'pay', 'shop', 'earners']) expect(wallSettingsPage(`/wall-settings/${id}`, ALL)).toBe(id);
+    for (const id of ['coin', 'faces', 'countdowns', 'dinner', 'calendar', 'note', 'night']) expect(wallSettingsPage(`/wall-settings/${id}`, ALL)).toBe(id);
   });
   test('a keeper of tasks opens the hub and the coin pages, and no other', () => {
     expect(wallSettingsPage('/wall-settings', ['coin'])).toBe('hub');
-    for (const id of ['coin', 'asks', 'give', 'pay', 'shop', 'earners']) expect(wallSettingsPage(`/wall-settings/${id}`, ['coin'])).toBe(id);
+    expect(wallSettingsPage('/wall-settings/coin', ['coin'])).toBe('coin');
+    expect(wallSettingsPage('/wall-settings/coin/shop', ['coin'])).toBe('coin');
     for (const id of ['faces', 'countdowns', 'dinner', 'calendar', 'note', 'night']) expect(wallSettingsPage(`/wall-settings/${id}`, ['coin'])).toBeNull();
   });
   test('someone with no visible setting gets the unknown address for the hub and for any setting', () => {
@@ -287,6 +288,15 @@ describe('the setting shell', () => {
       expect(html.match(/<h1/g), section.id).toHaveLength(1);
       expect(html.indexOf('wall-shell-back'), section.id).toBeLessThan(html.indexOf('wall-shell-body'));
     }
+  });
+
+  test('the coin setting opens the tab its address names, inside the shell, Asks for the bare address', () => {
+    const at = (path: string) => renderToStaticMarkup(createElement(SettingPage, { id: 'coin', settings: [COIN], me: { id: 'u-sam', role: 'admin' } as never, go: () => {}, path }));
+    expect(at('/wall-settings/coin')).toContain('id="coin-tab-asks" aria-selected="true"');
+    const pay = at('/wall-settings/coin/pay');
+    expect(pay).toContain('id="coin-tab-pay" aria-selected="true"');
+    expect(pay).toContain('role="tabpanel" aria-labelledby="coin-tab-pay"');
+    expect(pay).toContain('wall-shell-back');
   });
 
   test('the back link goes to Wall settings', () => {

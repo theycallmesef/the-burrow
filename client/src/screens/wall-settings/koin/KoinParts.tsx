@@ -51,6 +51,8 @@ export function KoinWaiting({ problem, message, opening }: { problem: string; me
  * A re-read that fails after the page has loaded takes the page's numbers away with it, so no change is
  * ever made from numbers the house may no longer hold.
  */
+export type KoinFamilyState = ReturnType<typeof useKoinFamily>;
+
 export function useKoinFamily() {
   const [family, setFamily] = useState<KoinFamily | null>(null);
   const [problem, setProblem] = useState('');

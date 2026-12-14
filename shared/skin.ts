@@ -158,6 +158,7 @@ export const DEFAULT_SKIN = {
   wallKoinAsksSub: 'what the kids asked for',
   wallKoinAsksSubEmpty: 'nothing waiting',
   wallKoinAsksSubWaiting: '{n} waiting for you',
+  wallKoinTabWaiting: 'waiting',
   wallKoinGiveSub: '{coin} by hand',
   wallKoinPaySub: 'in whole {coin}',
   wallKoinEarnersSub: 'the kids a parent switches on',

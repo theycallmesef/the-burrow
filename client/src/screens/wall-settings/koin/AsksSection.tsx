@@ -13,7 +13,7 @@ import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useState } from 'react';
 import { houseTimeZone } from '../../../wall/home/header.ts';
 import type { WallSettingsSectionProps } from '../sections.ts';
-import { KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
+import { KoinHead, KoinWaiting, type KoinFamilyState } from './KoinParts.tsx';
 import { answeredWords, answerReplyWords, koinWords, sendAnswer, sendFailureWords, type KoinFamily } from './koin-client.ts';
 
 export const READY: boolean = true;
@@ -45,8 +45,8 @@ export function AsksView({ asks, saving, message, onAnswer }: { asks: KoinFamily
   );
 }
 
-export function AsksSection({ go }: WallSettingsSectionProps) {
-  const { family, problem, reload } = useKoinFamily();
+export function AsksSection({ koin }: WallSettingsSectionProps & { koin: KoinFamilyState }) {
+  const { family, problem, reload } = koin;
   const [saving, setSaving] = useState<number | null>(null), [message, setMessage] = useState('');
   const onAnswer = async (seq: number, yes: boolean) => {
     const ask = family?.asks.waiting.find((a) => a.seq === seq);

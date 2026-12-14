@@ -8,14 +8,9 @@
  * lane's file says READY; while every one is off there is no such page and
  * both addresses are what any unknown address is today.
  */
-import { word, Word } from '../../skin.ts';
 import type { ComponentType } from 'react';
+import { WALL_SETTINGS_PATH, parseWallSettingsAddress } from './paths.ts';
 import type { Person } from '../../api.ts';
-import * as asks from './koin/AsksSection.tsx';
-import * as give from './koin/GiveSection.tsx';
-import * as pay from './koin/PaySection.tsx';
-import * as shop from './koin/ShopSection.tsx';
-import * as earners from './koin/EarnersSection.tsx';
 import * as faces from './FacesSection.tsx';
 import * as countdowns from './CountdownsSection.tsx';
 import * as dinner from './DinnerSection.tsx';
@@ -25,12 +20,12 @@ import * as note from './NoteSection.tsx';
 import * as coin from './CoinSetting.tsx';
 
 /** What every section is handed: the signed-in parent and the app's navigation. */
-export type WallSettingsSectionProps = { me: Person; go: (href: string) => void };
+export type WallSettingsSectionProps = { me: Person; go: (href: string) => void; /** The address being shown, for a section with tabs. */ path?: string };
 
 export type WallSettingsSection = {
   id: string;
-  /** The words a link to this page uses, where one is drawn (the coin page's links); the hub's rows read the server's skin keys. */
-  label?: string;
+  /** The ids of its tabs, in order, where it has them: /wall-settings/<id>/<tab> opens one; the first is what the bare address shows. */
+  tabs?: readonly string[];
   lane: string;
   ready: boolean;
   /** The server-declared setting this page belongs to; a viewer opens it only while they may see that setting. */
@@ -38,16 +33,11 @@ export type WallSettingsSection = {
   Section: ComponentType<WallSettingsSectionProps>;
 };
 
-export const WALL_SETTINGS_PATH = '/wall-settings';
+export { WALL_SETTINGS_PATH };
 
 export const WALL_SETTINGS_SECTIONS: readonly WallSettingsSection[] = [
-  // The coin setting's own address, until its five tabs land (#52): Asks, with links to the other four.
-  { id: 'coin', lane: 'hub', setting: 'coin', ready: coin.READY, Section: coin.CoinSetting },
-  { id: 'asks', lane: 'G', setting: 'coin', ready: asks.READY, Section: asks.AsksSection },
-  { id: 'give', get label() { return `Give or take ${word('coin')}`; }, lane: 'G', setting: 'coin', ready: give.READY, Section: give.GiveSection },
-  { id: 'pay', get label() { return word('wallKoinPay'); }, lane: 'G', setting: 'coin', ready: pay.READY, Section: pay.PaySection },
-  { id: 'shop', get label() { return Word('theShop'); }, lane: 'G', setting: 'coin', ready: shop.READY, Section: shop.ShopSection },
-  { id: 'earners', get label() { return `Who earns ${word('coin')}`; }, lane: 'G', setting: 'coin', ready: earners.READY, Section: earners.EarnersSection },
+  // The coin setting: one page, five tabs, each at /wall-settings/coin/<tab>; the bare address opens Asks.
+  { id: 'coin', lane: 'G', setting: 'coin', ready: coin.READY, tabs: coin.COIN_TABS, Section: coin.CoinSetting },
   { id: 'faces', lane: 'C', setting: 'faces', ready: faces.READY, Section: faces.FacesSection },
   { id: 'countdowns', lane: 'D4', setting: 'countdowns', ready: countdowns.READY, Section: countdowns.CountdownsSection },
   { id: 'dinner', lane: 'D10', setting: 'dinner', ready: dinner.READY, Section: dinner.DinnerSection },
@@ -70,7 +60,10 @@ export function wallSettingsPage(
 ): 'hub' | string | null {
   if (!visible || visible.length === 0) return null;
   if (path === WALL_SETTINGS_PATH) return 'hub';
-  if (!path.startsWith(`${WALL_SETTINGS_PATH}/`)) return null;
-  const id = path.slice(WALL_SETTINGS_PATH.length + 1);
-  return sections.some((section) => section.id === id && section.ready && visible.includes(section.setting)) ? id : null;
+  const address = parseWallSettingsAddress(path);
+  if (!address) return null;
+  const { id, tab, extra } = address;
+  const section = sections.find((entry) => entry.id === id);
+  if (!section || !section.ready || !visible.includes(section.setting) || extra) return null;
+  return tab === undefined || section.tabs?.includes(tab) ? id : null;
 }

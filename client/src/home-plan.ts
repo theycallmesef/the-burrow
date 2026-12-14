@@ -355,7 +355,7 @@ function keeperLines(
       icon: 'door',
       title: word('navWall'),
       meta: `${asksWaiting} ${asksWaiting === 1 ? 'ask' : 'asks'} waiting in ${word('theShop')}`,
-      href: '/wall-settings/asks',
+      href: '/wall-settings/coin/asks',
       slot: 'any',
       cta: 'Answer asks',
     });
