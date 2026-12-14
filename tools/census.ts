@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { LOOK_PHRASES } from '../shared/skin.ts';
 import { findSkinLiterals } from './skin-literals.ts';
+import ts from 'typescript';
 import { transform, type Declaration, type Selector, type TokenOrValue, type Visitor } from 'lightningcss';
 
 export const BASELINE_PATH = resolve(import.meta.dir, 'census-baseline.json');
@@ -184,6 +185,25 @@ export function countLookPhrases(source: string, filename = 'x.tsx'): number {
   return findSkinLiterals(filename, source, LOOK_PHRASES, { ignoreCase: true }).length;
 }
 
+const WORD_ATTRS = new Set(['aria-label', 'placeholder', 'title', 'alt']);
+
+/**
+ * Words a person reads that a wall-settings page types in itself (#51): JSX text with letters in
+ * it, and a plain string handed to aria-label, placeholder, title or alt. A skin read
+ * (`{word('x')}`) is an expression, so it does not count.
+ */
+export function countTypedPageWords(source: string, filename = 'x.tsx'): number {
+  const file = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let count = 0;
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxText(node) && /[A-Za-z]{2}/.test(node.text)) count += 1;
+    else if (ts.isJsxAttribute(node) && WORD_ATTRS.has(node.name.getText(file)) && node.initializer && ts.isStringLiteral(node.initializer) && /[A-Za-z]{2}/.test(node.initializer.text)) count += 1;
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return count;
+}
+
 const perCssFile = (count: (css: string, file: string) => number) => (clientDir: string) =>
   cssFiles(clientDir).reduce((n, f) => n + count(readFileSync(f, 'utf8'), f), 0);
 
@@ -201,6 +221,11 @@ export const CENSUSES: readonly Census[] = [
     name: 'look-phrases',
     owner: '#24',
     measure: (clientDir) => sourceFiles(clientDir).reduce((n, f) => n + countLookPhrases(readFileSync(f, 'utf8'), f), 0),
+  },
+  {
+    name: 'wall-settings-typed-words',
+    owner: '#23',
+    measure: (clientDir) => sourceFiles(join(clientDir, 'screens', 'wall-settings')).reduce((n, f) => n + countTypedPageWords(readFileSync(f, 'utf8'), f), 0),
   },
 ];
 
