@@ -56,6 +56,18 @@ The required settings, by kind (`shared/look-settings.ts` is the source; `verify
 - **map**: `--candle`, `--candle-halo`, `--wash`, `--parch-stain`
 <!-- look-settings:end -->
 
+### Type roles
+
+Five type roles name the faces a look can set. Each is a font stack in the block:
+
+- `--display`: headings, labels and the wordmark.
+- `--body`: running text and controls.
+- `--mono`: codes: PINs, ids, `code`, `kbd` and `samp`.
+- `--scripture`: Memory verses and quotes.
+- `--hand`: a child's handwriting in Owlery letters and notes.
+
+You may leave any of them out. A role your block leaves unset uses the default look's face (`base`, in `design/tokens.css`), so you set only the ones that change. Only `base` must set all five; `verify-custom` fails when it leaves one unset, or when this guide stops naming one.
+
 ### `art/`: the artwork
 
 A file's path under `art/` is the URL it answers: `art/map/parchment.webp` answers `/map/parchment.webp` and replaces the default parchment. Either replace a file that already exists in `client/public/`, or add one of your own under `art/look/`, then point at it from your `tokens.css` (`url('/look/fonts/display.woff2')`). Allowed types: `.svg .png .jpg .jpeg .webp .woff2 .ico`.

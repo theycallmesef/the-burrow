@@ -33,6 +33,9 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Codes (PINs, ids, the clock's seconds) set in the look's mono. */
+code, kbd, samp { font-family: var(--mono); }
+
 /* ---------------- the ground ---------------- */
 
 .app {

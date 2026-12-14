@@ -43,7 +43,7 @@ import ts from 'typescript';
 import { missingSkinKeys, SKINS } from '../shared/skin.ts';
 import { findSkinLiterals, scriptKindOf, SKIN_READERS } from './skin-literals.ts';
 import { lookIssues, LOOKS_DIR } from '../server/looks.ts';
-import { guideBlockOf, lookSettingsGuide } from '../shared/look-settings.ts';
+import { guideBlockOf, lookSettingsGuide, TYPE_ROLES } from '../shared/look-settings.ts';
 import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 import { runCensus } from './census.ts';
 
@@ -598,7 +598,7 @@ export function guideSettingIssues(guide: string): string[] {
   const block = guideBlockOf(guide);
   if (block === null) return ['docs/ADD-A-LOOK.md: the list of look settings (between look-settings markers) is missing'];
   if (block !== lookSettingsGuide()) return ['docs/ADD-A-LOOK.md: the list of look settings differs from shared/look-settings.ts; paste lookSettingsGuide() between the look-settings markers'];
-  return [];
+  return TYPE_ROLES.filter((role) => !guide.includes(`\`${role.name}\``)).map((role) => `docs/ADD-A-LOOK.md: the type role ${role.name} is not named`);
 }
 
 /**

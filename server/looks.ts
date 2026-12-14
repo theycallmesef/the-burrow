@@ -21,7 +21,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { SEASON_NAMES, THEME_NAMES } from '../shared/christmas.ts';
 import { isBadgeId } from '../shared/glyph.ts';
-import { LOOK_SETTING_NAMES } from '../shared/look-settings.ts';
+import { LOOK_SETTING_NAMES, TYPE_ROLES } from '../shared/look-settings.ts';
 import { SKIN_KEYS } from '../shared/skin.ts';
 import { cssFiles, groundIssues, readCss } from './look-ground.ts';
 
@@ -167,6 +167,7 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
   if (!ids.includes(DEFAULT_LOOK_ID)) issues.push(`looks: the default pack "${DEFAULT_LOOK_ID}" is missing`);
   issues.push(...missingSettings(blockTokens(baseCss, DEFAULT_LOOK_ID), DEFAULT_LOOK_ID, 'design/tokens.css'));
   const baseValues = new Map([...(blockValues(baseCss, ':root {') ?? []), ...(blockValues(baseCss, `:root[data-theme="${DEFAULT_LOOK_ID}"]`) ?? [])]);
+  issues.push(...TYPE_ROLES.filter((role) => !baseValues.has(role.name)).map((role) => `design/tokens.css: the look "${DEFAULT_LOOK_ID}" leaves the type role ${role.name} unset.`));
   const clientCss = opts.clientCssDir === undefined ? readCss(cssFiles(CLIENT_CSS)) : existsSync(opts.clientCssDir) ? readCss(cssFiles(opts.clientCssDir)) : '';
   issues.push(...groundIssues(DEFAULT_LOOK_ID, 'design/tokens.css', baseValues, { client: clientCss, own: '' }));
   for (const id of ids) {
