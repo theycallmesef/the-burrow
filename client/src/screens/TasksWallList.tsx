@@ -519,7 +519,7 @@ export function TasksWallList({ person, today, koin, canGet, saving, onMark, onH
             </div>
           </>}
           {pageCount > 1 ? <button type="button" className="btn btn-quiet tasks-list-more twl-more" data-wall-list-more="" onClick={() => setRowPage((onPage + 1) % pageCount)}>{fitPageWords(onPage, pageCount)}</button> : null}
-        </> : <h2 className="twl-empty"><Mascot />{word('tasksEmpty')}</h2>}
+        </> : <h2 className="twl-empty sentence-heading"><Mascot />{word('tasksEmpty')}</h2>}
       </section>
       {flight ? (
         <div className="twl-flight" key={flight.seq} aria-hidden="true">

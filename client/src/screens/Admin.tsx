@@ -1370,7 +1370,7 @@ function RemembrallArea() {
       <div className="ad-section-head">
         <div>
           <p className="label">{Word('theRemembrall')}</p>
-          <h1 id="ad-memory-heading">Everybody's shelf, one at a time</h1>
+          <h1 id="ad-memory-heading" className="sentence-heading">Everybody's shelf, one at a time</h1>
         </div>
       </div>
       {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
@@ -1403,7 +1403,7 @@ function RemembrallArea() {
           <div className="ad-card-title">
             <div>
               <p className="label">{person.name}'s dials{saving ? ' · saving' : ''}</p>
-              <h2>How much comes back, and when</h2>
+              <h2 className="sentence-heading">How much comes back, and when</h2>
             </div>
             <PersonGlyph className="ad-person-glyph" glyph={person.glyph} />
           </div>
@@ -1557,7 +1557,7 @@ function RemembrallArea() {
       {person ? (
         <div className="card ad-card ad-bulk">
           <p className="label">Whole-shelf actions</p>
-          <h2>Nothing moves without a second press</h2>
+          <h2 className="sentence-heading">Nothing moves without a second press</h2>
           <div className="ad-bulk-grid">
             <div className="ad-bulk-deck">
               <label className="ad-field">
