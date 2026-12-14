@@ -80,12 +80,24 @@ _Avoid_: shared check
 **Each does it**:
 Every assigned person does the task independently and keeps their own marks and habit streak.
 
-**Block**:
-One of the kitchen wall's large boxes on the home board: header, Today, Music, Tasks, photo, verse or dock. Each has a fixed pixel box (`WALL_BLOCKS`). A place sits inside a block or on the stage.
-_Avoid_: card (a card is a Remembrall study card), tile, panel
-
 **Wall session**:
 The brief period after a person enters their PIN when the kitchen wall can act as them.
+
+**Block**:
+One of the kitchen wall's fixed large boxes: Header, Today, Music, Tasks, Photo, Verse, Dock.
+_Avoid_: card (a card is a Remembrall study card), panel, tile
+
+**Place**:
+A smaller fixed box on the kitchen wall, inside or beside a block, that one feature fills, such as Dinner, a balance or the Note.
+_Avoid_: slot, widget
+
+**Wall settings**:
+The page where parents and keepers set what the kitchen wall shows and when, one setting per module that has one. Its front page shows a drawing of the wall with each setting's live state.
+_Avoid_: wall admin, wall config
+
+**Night hours**:
+The hours when the kitchen wall never opens the front page.
+_Avoid_: dark hours, sleep mode
 
 ### Looks
 
@@ -98,12 +110,16 @@ A look's words: every user-facing name for a module, role, action or currency. A
 _Avoid_: vocabulary, strings, labels
 
 **Type role**:
-One of five named faces a look sets: display (names, wordmarks, caps labels), body (sentences, lists, buttons), mono (codes), scripture (verse words), hand (letter words). Client code names a role, never a face.
-_Avoid_: font role, typeface slot
+One job type does on a page, and the look chooses its face: display for names, wordmarks and caps labels; body for sentences, lists and buttons, including a heading that is a whole sentence; mono for codes such as a PIN; scripture for the words of a verse; hand for the words of a letter. A look that leaves a role unchosen uses the default look's face.
+_Avoid_: font role, font token, typeface slot
 
 **Ground**:
-The page behind everything else, painted by the look, which may carry a pattern. Text on the ground uses the look's light-on-ground colours.
+The page behind everything else, painted by the look, which may carry a pattern. Text on the ground uses the look's light-on-ground colours. The portal and the kitchen wall each have their own ground; a look that does not paint one gets the default look's.
 _Avoid_: background, backdrop, wallpaper
+
+**Ground peak**:
+The brightest colour a ground's pattern paints, which text on that ground must stay readable against. The portal's ground and the wall's ground each have their own peak.
+_Avoid_: highlight, max colour
 
 **Surface**:
 Anything that paints its own background over the ground, such as a panel, sheet or dialog. Text on a surface uses the look's ink colours. A surface never sits inside another surface; a tinted band or a divided row inside one is part of it, not a second surface.

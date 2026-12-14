@@ -10,8 +10,9 @@ Other rules live in one place and are linked, not copied:
 
 ## Words
 
-- **Ground**: the page behind everything, with its pattern. A **scrim** is part of the ground: a translucent wash behind text so it reads. Adding one does not add a surface.
-- **Surface**: a panel painted on the ground, with its own fill. One full **frame** is border + radius + shadow.
+**Ground**, **surface** and **scrim** are defined in the [glossary](../GLOSSARY.md#looks). Two more words for inside a surface:
+
+- **Frame**: border + radius + shadow. A surface has one full frame.
 - **Tinted band**: a row or strip inside a surface with a different fill, no border, no shadow.
 - **Divided row**: one item in a list inside a surface, set off by a rule line.
 
