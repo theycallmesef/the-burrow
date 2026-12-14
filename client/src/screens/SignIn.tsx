@@ -28,7 +28,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="app">
-      <div className="weave" />
+      <div data-ground />
       <div className="inner touch">
         <Masthead sub="sign in" />
         <div className="signin">

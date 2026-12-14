@@ -428,6 +428,13 @@ describe('the ground checks', () => {
     expect(issues().join('\n')).toContain('darker than a stop');
   });
 
+  test('the portal\'s ground hook is a ground rule, whatever it paints on', () => {
+    withBlock({}, [], `:root[data-theme="g"] [data-ground] { background-image: radial-gradient(circle, #808080 0 1px, transparent 2px); }\n`);
+    expect(issues().join('\n')).toContain('darker than a stop its ground CSS paints (#808080)');
+    withBlock({}, [], `:root[data-theme="g"] [data-ground] { background-image: radial-gradient(circle, rgba(255,255,255,.1) 0 1px, transparent 2px); }\n`);
+    expect(issues()).toEqual([]);
+  });
+
   test('a stop on another look\'s ground rule, or on something that is not the ground, is not counted', () => {
     withBlock({}, [], `:root[data-theme="g"] .card { background-color: #fff; background-image: linear-gradient(#fff, #eee); }\n`);
     expect(issues()).toEqual([]);

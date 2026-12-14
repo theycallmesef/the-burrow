@@ -19,7 +19,7 @@ function Proof() {
   const [answer, setAnswer] = useState<number | null>(null);
   return (
     <div className="app">
-      <div className="weave" />
+      <div data-ground />
       <div className="inner touch">
         <ReviewMasthead onLeave={() => undefined} sub={reviewSub(card, 0, 1)} />
         <div className="pad">

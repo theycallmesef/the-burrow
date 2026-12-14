@@ -91,7 +91,7 @@ export function GuidedPractice({ view, allowance, opening = false, busy, error, 
   const button = (text: string, action: GuidedAction, outline = false): ReactNode =>
     <button type="button" className={`guided-button${outline ? ' guided-outline' : ''}`} disabled={busy || !!error}
       onClick={event => { if (event.detail < 2) onAction(action); }}>{text}</button>;
-  return <div className="app guided-review"><div className="weave" /><div className="inner guided-inner">
+  return <div className="app guided-review"><div data-ground /><div className="inner guided-inner">
     <ReviewMasthead onLeave={onLeave} sub="A little scripture, learned together." />
     <section aria-label="Scripture practice" aria-busy={busy || (opening && !error)}>
       <div className="guided-session-line"><span>{label} · about {minutes}</span>

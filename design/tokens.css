@@ -207,6 +207,19 @@
   --parch-stain: rgba(122,111,86,.08);
 }
 
+/* The portal's ground hook, `[data-ground]`: the diamond lattice and its glow dots. This is the
+   fallback, so every look that paints no ground of its own (the seasons too) wears it. A look
+   paints its own by scoping a rule to its theme on `[data-ground]` (docs/ADD-A-LOOK.md), which
+   outranks this one; set background-size as well, or the lattice's tile sizes carry over. */
+[data-ground] {
+  background-image:
+    repeating-linear-gradient(60deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-60deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 14px),
+    radial-gradient(circle at 20% 30%, var(--glow) 0 3px, transparent 4px),
+    radial-gradient(circle at 70% 60%, var(--glow) 0 3px, transparent 4px);
+  background-size: auto, auto, 60px 60px, 60px 60px;
+}
+
 /* ---------------- HALLOWEEN ---------------- */
 /* A season changes these values and nothing else. Adding Christmas, Easter
    or a birthday takeover means adding one more block of exactly this shape. */

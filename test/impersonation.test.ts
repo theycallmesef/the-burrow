@@ -833,7 +833,7 @@ describe('impersonation client', () => {
     expect(exit.indexOf('await loadSession();')).toBeLessThan(exit.indexOf("go('/');"));
 
     const needles = [
-      '<div className="weave" />',
+      '<div data-ground />',
       '<ImpersonationBanner',
       '<div className="shell">',
     ];
