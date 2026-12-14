@@ -30,7 +30,7 @@ Every name the screens show is a key in `DEFAULT_SKIN` (`shared/skin.ts`). Give 
 
 A value carries its own article ("the Owlery"), so a look can say "Comms" with none. Read the comments above each key in `shared/skin.ts`: they say where the word appears. Your family config (`data/family.local.json`) and the `BURROW_HOUSE_NAME`, `BURROW_DAILY_TITLE` and `BURROW_COIN_NAME` settings still win over the pack's words. A value may hold `{surname}`: it becomes the `surname` in your family config, or else the last word of its house name ("The Burrow" gives "Burrow"), so `"houseName": "Clan {surname}"` reads "Clan Rouggly". A house name left at the shipped default ("The Burrow") in the family config counts as not set, so your pack's shows; any other name still wins.
 
-Keep scripture neutral: name the Remembrall plainly (`starwars` says "Memory verses") with none of your look's words, and in `tokens.css` keep its font a serif by overriding `--display` and `--body` under `[data-surface="remembrall"] .main` (the shell stamps `.app` so on the Remembrall's screens).
+Keep scripture neutral: name the Remembrall plainly (`starwars` says "Memory verses") with none of your look's words, and in `tokens.css` set `--scripture` to a readable face that is not your display face (verse words read it; the Remembrall's chrome keeps display and body).
 
 ### `tokens.css`: the colours
 

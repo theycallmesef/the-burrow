@@ -65,13 +65,48 @@ describe('the starwars look pack', () => {
     expect(same).toEqual([]);
   });
 
-  test('the scripture surface keeps a serif, and its fonts are not the pack display faces', () => {
+  test('verse words read the pack\'s --scripture: a shipped serif that is not its display face, and no surface stamp', () => {
+    const tokens = themeTokens('starwars', tokensCss());
+    const scripture = tokens.get('--scripture');
+    expect(scripture).toBeDefined();
+    const first = (stack: string) => stack.split(',')[0]!.trim().replace(/['"]/g, '');
+    expect(first(scripture!)).toBe('Source Serif 4');
+    expect(first(scripture!)).not.toBe(first(tokens.get('--display')!));
     const css = readFileSync(join(PACK, 'tokens.css'), 'utf8');
-    const rule = css.match(/\[data-surface="remembrall"\] \.main\s*\{([^}]*)\}/);
-    expect(rule).not.toBeNull();
-    expect(rule![1]).toMatch(/Georgia/);
-    expect(rule![1]).not.toMatch(/sans-serif/);
-    expect(rule![1]).not.toMatch(/Orbitron|Exo 2/);
+    expect(css).toMatch(/font-family:\s*'Source Serif 4'[^}]*\/look\/fonts\/sourceserif4\.woff2'\)\s*format\('woff2'\)/);
+    expect(existsSync(join(PACK, 'art', 'look', 'fonts', 'sourceserif4.woff2'))).toBe(true);
+    expect(look().art.has('/look/fonts/sourceserif4.woff2')).toBe(true);
+    expect(readFileSync(join(PACK, 'FONTS.md'), 'utf8')).toContain('sourceserif4.woff2');
+    // The pack no longer overrides display, body or the wall's serif to keep scripture a serif.
+    expect(css).not.toContain('data-surface');
+    expect(css).not.toContain('.wall-verse');
+    expect(css).not.toMatch(/Iowan|P052/);
+  });
+
+  test('the client reads var(--scripture) for every verse selector, and stamps no data-surface', () => {
+    const verseSelectors: [string, string][] = [
+      ['client/src/screens/remembrall/remembrall.css', '.ak-card'],
+      ['client/src/screens/remembrall/remembrall.css', '.ak-mini > div'],
+      ['client/src/screens/remembrall/remembrall.css', '.pe-verse-text'],
+      ['client/src/screens/remembrall/remembrall.css', '.pe-front'],
+      ['client/src/app.css', '.work .verse'],
+      ['client/src/app.css', '.panel .pverse .t'],
+      ['client/src/guided.css', '.guided-scripture'],
+      ['client/src/wall/wall.css', '.wall-v'],
+    ];
+    for (const [file, selector] of verseSelectors) {
+      const css = readFileSync(join(import.meta.dir, '..', file), 'utf8');
+      const at = css.split('\n').findIndex((line) => line.startsWith(`${selector} {`));
+      expect(at, `${file} has no rule for ${selector}`).toBeGreaterThanOrEqual(0);
+      let block = '';
+      for (const line of css.split('\n').slice(at)) { block += line; if (line.includes('}')) break; }
+      const font = block.match(/font(?:-family)?:[^;}]*/)?.[0] ?? '';
+      expect(font, `${file} ${selector}`).toContain('var(--scripture)');
+      expect(font, `${file} ${selector}`).not.toMatch(/var\(--(display|body|wall-serif)\)/);
+    }
+    for (const file of ['client/src/App.tsx', 'client/src/app.css', 'client/src/screens/remembrall/remembrall.css', 'client/src/wall/wall.css']) {
+      expect(readFileSync(join(import.meta.dir, '..', file), 'utf8'), file).not.toContain('data-surface');
+    }
   });
 
   test('type is the pack\'s own: Orbitron, Exo 2, Share Tech Mono, from art/look/fonts, never a CDN', () => {

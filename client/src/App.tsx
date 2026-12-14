@@ -77,7 +77,7 @@ type LegacyLocation = Pick<Location, 'pathname' | 'search' | 'hash'>;
 
 export { MOBILE_PINNED_HREFS };
 
-/** The paths the Remembrall owns (and the shell stamps `data-surface="remembrall"` for). */
+/** The paths the Remembrall owns. */
 export function isRemembrallPath(path: string): boolean {
   return path === '/review' || path === '/remembrall' || path.startsWith('/remembrall/') || path.startsWith('/decks/');
 }
@@ -476,11 +476,9 @@ export function App() {
   const screen = routed ?? unknown;
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
   const houseName = branding?.houseName ?? word('houseName');
-  // Scripture surfaces carry this, so a look can keep them in a plain serif (design/looks/starwars/tokens.css).
-  const scripture = isRemembrallPath(path);
 
   return (
-    <div className="app" data-surface={scripture ? 'remembrall' : undefined}>
+    <div className="app">
       <div className="weave" />
       {impersonating ? (
         <ImpersonationBanner as={impersonating.as} onExit={exitImpersonation} />
