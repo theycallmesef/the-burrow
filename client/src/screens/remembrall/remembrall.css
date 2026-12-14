@@ -110,7 +110,7 @@
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   color: var(--ink);
-  font: 21px/1.55 var(--display);
+  font: 21px/1.55 var(--scripture);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -202,7 +202,7 @@ textarea.ak-input { min-height: 96px; padding: var(--sp-2) var(--sp-3); line-hei
 
 /* a small two-sided preview of one card (pile editor, drafts) */
 .ak-mini { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); width: 100%; }
-.ak-mini > div { min-width: 0; padding: var(--sp-2) var(--sp-3); background-color: var(--surface-2); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); color: var(--ink); font: 14px/1.45 var(--display); overflow-wrap: anywhere; }
+.ak-mini > div { min-width: 0; padding: var(--sp-2) var(--sp-3); background-color: var(--surface-2); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); color: var(--ink); font: 14px/1.45 var(--scripture); overflow-wrap: anywhere; }
 .ak-mini > div::before { display: block; margin-bottom: 2px; color: var(--ink-2); font: 10px/1.2 var(--display); letter-spacing: .16em; text-transform: uppercase; }
 .ak-mini > .ak-mini-front::before { content: 'Front'; }
 .ak-mini > .ak-mini-back::before { content: 'Back'; }
@@ -242,7 +242,7 @@ textarea.ak-input { min-height: 96px; padding: var(--sp-2) var(--sp-3); line-hei
 .pe-verse-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-3); }
 .pe-verse-ref { margin: 0; color: var(--ink); font: 600 20px/1.3 var(--display); }
 .pe-deck-sm { color: var(--ink-2); font: 13px/1.3 var(--display); letter-spacing: .12em; text-transform: uppercase; }
-.pe-verse-text { margin: 0; color: var(--ink); font: 17px/1.55 var(--display); overflow-wrap: anywhere; }
+.pe-verse-text { margin: 0; color: var(--ink); font: 17px/1.55 var(--scripture); overflow-wrap: anywhere; }
 .pe-confirm { display: grid; gap: var(--sp-2); padding: var(--sp-3); background-color: var(--surface-3); border: 1px dashed var(--line); border-radius: var(--radius-sm); }
 .pe-confirm p { margin: 0; color: var(--ink); font-size: 15px; }
 
@@ -275,7 +275,7 @@ textarea.ak-input { min-height: 96px; padding: var(--sp-2) var(--sp-3); line-hei
 }
 .pe-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
 .pe-n { color: var(--ink-2); font: 600 13px/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
-.pe-front { margin: var(--sp-2) 0 var(--sp-1); color: var(--ink); font: 17px/1.55 var(--display); overflow-wrap: anywhere; }
+.pe-front { margin: var(--sp-2) 0 var(--sp-1); color: var(--ink); font: 17px/1.55 var(--scripture); overflow-wrap: anywhere; }
 .pe-front .cloze, .pe-hides b, .pe-preview .cloze { font-weight: 700; color: var(--accent-ink); }
 .pe-hides { margin: 0 0 var(--sp-3); color: var(--ink-2); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
 .pe-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }

@@ -482,7 +482,7 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   box-shadow: var(--shadow);
 }
 .work .ref { font-family: var(--display); font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 22px; }
-.work .verse { font-family: var(--display); font-size: 25px; line-height: 1.5; color: var(--ink); margin: 0; white-space: pre-line; }
+.work .verse { font-family: var(--scripture); font-size: 25px; line-height: 1.5; color: var(--ink); margin: 0; white-space: pre-line; }
 .work .prompt { font-size: 14px; color: var(--ink-2); font-style: italic; margin: 22px 0 0; }
 /* The read-through's whole instruction. On the cream card, so the --ink scale. */
 .work .read-aloud { font-size: 13px; color: var(--ink-2); font-style: italic; margin: 22px 0 0; }
@@ -935,8 +935,8 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   border-bottom: 1px solid var(--line-soft);
 }
 .panel .pverse .r { font-family: var(--display); font-size: 19px; letter-spacing: .12em; text-transform: uppercase; color: var(--on-bg-2); margin: 0 0 var(--sp-3); }
-/* The wall keeps its display-scripture character at the ambient type scale. */
-.panel .pverse .t { font-family: var(--display); font-size: 32px; line-height: 1.35; color: var(--on-bg); margin: 0; }
+/* The wall keeps its scripture character at the ambient type scale. */
+.panel .pverse .t { font-family: var(--scripture); font-size: 32px; line-height: 1.35; color: var(--on-bg); margin: 0; }
 /* Verse of the week is whatever the family is memorising, and Psalm 139:1-6 is
    not Psalm 46:10. Step the size down by length so a long passage still fits
    the 1920px panel instead of running off the bottom of the kitchen wall. */

@@ -53,8 +53,8 @@
      app renderable with zero external fetches. */
   --display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --body:    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  /* Memory verses and quotes: the same serif body uses, so a look can restyle body without touching scripture. */
-  --scripture: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  /* Memory verses and quotes. Its own role, so a look can restyle display and body without touching scripture; the base stack also carries the wall's P052 so the wall verse and the study card keep the face they had. */
+  --scripture: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   /* Codes: PINs, ids, code/kbd/samp. A plain system monospace. */
   --mono:    ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --track: .26em;   /* letterspacing for caps labels */

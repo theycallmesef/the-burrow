@@ -10,7 +10,7 @@
 .guided-card { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 32px; overflow-wrap: anywhere; }
 .guided-reference { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 18px; }
 .guided-instruction { font: 400 18px/1.4 var(--body); margin: 0 0 16px; }
-.guided-scripture { font: 400 28px/1.6 var(--display); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.guided-scripture { font: 400 28px/1.6 var(--scripture); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .guided-blank { display: inline-block; border-bottom: 2px solid var(--accent); color: var(--accent-ink); min-width: 4ch; text-align: center; line-height: 1.15; font-family: var(--body); }
 .guided-answer-word { color: var(--accent-ink); text-decoration: underline; text-underline-offset: .2em; }
 .guided-support-label { font-size: 15px; margin: 0 0 12px; color: var(--ink-2); }
