@@ -76,6 +76,16 @@ describe('no face named in client code', () => {
   });
 });
 
+describe('the wall type rule', () => {
+  test('lists every season block of design/tokens.css, so none loses the Pi-safe stack', () => {
+    const css = readFileSync(join(ROOT, 'design', 'tokens.css'), 'utf8');
+    const rule = css.slice(css.indexOf("THE WALL'S TYPE"));
+    const words = [...css.slice(0, css.indexOf("THE WALL'S TYPE")).matchAll(/^:root\[data-theme="([^"]+)"\]/gm)].map((m) => m[1]!);
+    expect(words.length).toBeGreaterThan(3);
+    for (const w of words) expect(rule, w).toContain(`:root[data-theme="${w}"]`);
+  });
+});
+
 describe('raw radius census', () => {
   test('planted raw values count, shorthand and longhand', () => {
     expect(countRawRadius('a{border-radius: 8px} b{border-top-left-radius: 4px} c{border-radius: 4px 0}')).toBe(3);

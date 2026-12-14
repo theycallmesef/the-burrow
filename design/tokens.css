@@ -510,5 +510,8 @@
 :is(:root[data-theme="base"], :root:not([data-theme]), :root[data-theme="halloween"], :root[data-theme="christmas"], :root[data-theme="christmas-evergreen"], :root[data-theme="christmas-gingerbread"]) :is(.app.panel.wall, .wall-view) {
   --display: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --body:    'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --hand:    'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+/* Hand is the same on every look: no look's hand face (the Apple script faces in the base look) is on the Pi. */
+:is(.app.panel.wall, .wall-view) {
+  --hand: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
 }
