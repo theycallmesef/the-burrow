@@ -118,8 +118,12 @@ One job type does on a page, and the look chooses its face: display for names, w
 _Avoid_: font role, font token, typeface slot
 
 **Ground**:
-The page behind everything else, painted by the look, which may carry a pattern. Text on the ground uses the look's light-on-ground colours.
+The page behind everything else, painted by the look, which may carry a pattern. Text on the ground uses the look's light-on-ground colours. The portal and the kitchen wall each have their own ground; a look that does not paint one gets the default look's.
 _Avoid_: background, backdrop, wallpaper
+
+**Ground peak**:
+The brightest colour a ground's pattern paints, which text on that ground must stay readable against. The portal's ground and the wall's ground each have their own peak.
+_Avoid_: highlight, max colour
 
 **Surface**:
 Anything that paints its own background over the ground, such as a panel, sheet or dialog. Text on a surface uses the look's ink colours. A surface never sits inside another surface; a tinted band or a divided row inside one is part of it, not a second surface.
