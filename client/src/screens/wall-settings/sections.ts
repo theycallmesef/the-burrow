@@ -45,7 +45,7 @@ export const WALL_SETTINGS_SECTIONS: readonly WallSettingsSection[] = [
   { id: 'coin', lane: 'hub', setting: 'coin', ready: coin.READY, Section: coin.CoinSetting },
   { id: 'asks', lane: 'G', setting: 'coin', ready: asks.READY, Section: asks.AsksSection },
   { id: 'give', get label() { return `Give or take ${word('coin')}`; }, lane: 'G', setting: 'coin', ready: give.READY, Section: give.GiveSection },
-  { id: 'pay', label: 'What jobs pay', lane: 'G', setting: 'coin', ready: pay.READY, Section: pay.PaySection },
+  { id: 'pay', get label() { return word('wallKoinPay'); }, lane: 'G', setting: 'coin', ready: pay.READY, Section: pay.PaySection },
   { id: 'shop', get label() { return Word('theShop'); }, lane: 'G', setting: 'coin', ready: shop.READY, Section: shop.ShopSection },
   { id: 'earners', get label() { return `Who earns ${word('coin')}`; }, lane: 'G', setting: 'coin', ready: earners.READY, Section: earners.EarnersSection },
   { id: 'faces', lane: 'C', setting: 'faces', ready: faces.READY, Section: faces.FacesSection },

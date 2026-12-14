@@ -243,6 +243,7 @@ describe('the drawing', () => {
 });
 
 // Seam 2 (#51): the one shell every setting page wears.
+import { SettingPage } from '../client/src/screens/wall-settings/WallSettings.tsx';
 import { SettingShell } from '../client/src/screens/wall-settings/SettingShell.tsx';
 
 describe('the setting shell', () => {
@@ -274,6 +275,17 @@ describe('the setting shell', () => {
       expect(html).toContain('Credits');
     } finally {
       setSkin(null);
+    }
+  });
+
+  test('every section renders inside the shell, with its own setting\'s title and status and no h1 of its own', () => {
+    const settings = [COIN, FACES, COUNTDOWNS, DINNER, EVENTS, NOTE, NIGHT];
+    for (const section of WALL_SETTINGS_SECTIONS.filter((entry) => entry.ready)) {
+      const html = renderToStaticMarkup(createElement(SettingPage, { id: section.id, settings, me: { id: 'u-sam', role: 'admin' } as never, go: () => {} }));
+      expect(html, section.id).toContain(`data-setting="${section.setting}"`);
+      expect(html, section.id).toContain('wall-shell-back');
+      expect(html.match(/<h1/g), section.id).toHaveLength(1);
+      expect(html.indexOf('wall-shell-back'), section.id).toBeLessThan(html.indexOf('wall-shell-body'));
     }
   });
 

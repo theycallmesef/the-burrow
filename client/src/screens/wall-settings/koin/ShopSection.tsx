@@ -10,6 +10,7 @@
  * and stays empty when the kit holds no such picture. Nothing is preset. Taking a thing out keeps it, because a request names it.
  */
 import { word, Word } from '../../../skin.ts';
+import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { SHOP_PICTURES, shopPictureKey } from '../../../../../shared/koin-shop.ts';
@@ -106,7 +107,7 @@ export function ShopSection({ go }: WallSettingsSectionProps) {
   return (
     <section className="koin-page" aria-label={Word('theShop')}>
       <KoinHead title={Word('theShop')} sub={family ? `${family.shop.length} ${family.shop.length === 1 ? 'thing' : 'things'} to ask for` : 'the price list the kids see'} />
-      {family ? <ShopView shop={family.shop} draft={draft} saving={saving} message={message} actions={actions} /> : <KoinWaiting problem={problem} message={message} opening={`Opening ${word('theShop')}…`} />}
+      {family ? <ShopView shop={family.shop} draft={draft} saving={saving} message={message} actions={actions} /> : <KoinWaiting problem={problem} message={message} opening={fillWords(word('wallOpeningShop'), { shop: word('theShop') })} />}
     </section>
   );
 }

@@ -9,6 +9,7 @@
  * kept until the server answers, so a retry never gives twice.
  */
 import { word } from '../../../skin.ts';
+import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { GirlPicker, KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
@@ -97,8 +98,8 @@ export function GiveSection({ go }: WallSettingsSectionProps) {
   };
   return (
     <section className="koin-page" aria-label={`Give or take ${word('coin')}`}>
-      <KoinHead title="Give or take" sub={`${word('coin')} by hand`} />
-      {family ? <GiveView family={family} draft={draft} saving={saving} message={message} actions={{ onDraft, onSend: () => void onSend() }} /> : <KoinWaiting problem={problem} message={message} opening={`Opening the kids’ ${word('coin')}…`} />}
+      <KoinHead title={word('wallKoinGive')} sub={fillWords(word('wallKoinGiveSub'), { coin: word('coin') })} />
+      {family ? <GiveView family={family} draft={draft} saving={saving} message={message} actions={{ onDraft, onSend: () => void onSend() }} /> : <KoinWaiting problem={problem} message={message} opening={fillWords(word('wallOpeningGive'), { coin: word('coin') })} />}
     </section>
   );
 }

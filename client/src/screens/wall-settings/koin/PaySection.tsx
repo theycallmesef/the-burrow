@@ -9,6 +9,7 @@
  * sends it: there is no Save step.
  */
 import { word } from '../../../skin.ts';
+import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { GirlPicker, KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
@@ -69,15 +70,15 @@ export function PaySection({ go }: WallSettingsSectionProps) {
   };
   const shown = picked ?? family?.people[0]?.id ?? null;
   return (
-    <section className="koin-page" aria-label="What jobs pay">
-      <KoinHead title="What jobs pay" sub={`in whole ${word('coin')}`} />
+    <section className="koin-page" aria-label={word('wallKoinPay')}>
+      <KoinHead title={word('wallKoinPay')} sub={fillWords(word('wallKoinPaySub'), { coin: word('coin') })} />
       {family ? (
         <PayView family={family} picked={shown} saving={saving} message={message} actions={{
           onPick: setPicked,
           onEarns: (girl, earns) => void send(girl, () => sendEarns(girl, earns), earns ? `Earns ${word('coin')} now.` : `They have stopped earning ${word('coin')}.`),
           onPay: (task, koin) => void send(task.id, () => sendPay(task.id, koin), koin ? `${task.name} pays ${koin} ${word('coin')} from the next tick.` : `${task.name} pays nothing now.`),
         }} />
-      ) : <KoinWaiting problem={problem} message={message} opening="Opening what jobs pay…" />}
+      ) : <KoinWaiting problem={problem} message={message} opening={word('wallOpeningPay')} />}
     </section>
   );
 }

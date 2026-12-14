@@ -96,6 +96,13 @@ export function WallSettingsHub({ settings, keeper, go }: { settings: readonly W
   );
 }
 
+/** One setting's page: the section with this id inside the shared shell, titled and status-lined by its setting. */
+export function SettingPage({ id, settings, me, go }: { id: string; settings: readonly WallSettingView[]; me: Person; go: (href: string) => void }) {
+  const open = WALL_SETTINGS_SECTIONS.find((section) => section.id === id)!;
+  const setting = settings.find((entry) => entry.id === open.setting)!;
+  return <SettingShell setting={setting} go={go}><open.Section me={me} go={go} /></SettingShell>;
+}
+
 /**
  * The route: App.tsx renders this for every /wall-settings address. `unknown` is what any unknown
  * address shows; it is drawn when the viewer has no setting to see, and while the answer is on its
@@ -117,7 +124,5 @@ export function WallSettings({ me, path, go, unknown }: { me: Person; path: stri
   const page = wallSettingsPage(path, settings?.map((setting) => setting.id));
   if (page === null || !settings) return <>{unknown}</>;
   if (page === 'hub') return <WallSettingsHub settings={settings} keeper={me.role !== 'admin'} go={go} />;
-  const open = WALL_SETTINGS_SECTIONS.find((section) => section.id === page)!;
-  const setting = settings.find((entry) => entry.id === open.setting)!;
-  return <SettingShell setting={setting} go={go}><open.Section me={me} go={go} /></SettingShell>;
+  return <SettingPage id={page} settings={settings} me={me} go={go} />;
 }

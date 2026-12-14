@@ -108,7 +108,7 @@ describe('a parent picks on a phone (ISC-35)', () => {
       expect(add).not.toBeNull();
       const screen = mounted(() => AddCountdown(add.props));
       let html = renderToStaticMarkup(screen.render());
-      expect(html).toContain('<h1>Add a countdown</h1>');
+      expect(html).toContain('<h2>Add a countdown</h2>');
       expect(html).toMatch(/data-countdown-event="family:recital".*<b>Piano recital<\/b><span>Sat 19 Dec<\/span>/s);
       expect(html).toContain('min="2026-11-22" max="2027-11-23"');
       // Nothing chosen, nothing typed: the add is not offered yet.

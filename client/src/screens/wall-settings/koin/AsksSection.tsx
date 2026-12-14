@@ -9,6 +9,7 @@
  * parent answered first, the tap says who and how, and nothing changes.
  */
 import { word } from '../../../skin.ts';
+import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useState } from 'react';
 import { houseTimeZone } from '../../../wall/home/header.ts';
 import type { WallSettingsSectionProps } from '../sections.ts';
@@ -57,9 +58,9 @@ export function AsksSection({ go }: WallSettingsSectionProps) {
   };
   const waiting = family?.asks.waiting.length ?? 0;
   return (
-    <section className="koin-page" aria-label="Asks">
-      <KoinHead title="Asks" sub={family ? (waiting ? `${waiting} waiting for you` : 'nothing waiting') : 'what the kids asked for'} />
-      {family ? <AsksView asks={family.asks} saving={saving} message={message} onAnswer={(seq, yes) => void onAnswer(seq, yes)} /> : <KoinWaiting problem={problem} message={message} opening="Opening the asks…" />}
+    <section className="koin-page" aria-label={word('wallKoinAsks')}>
+      <KoinHead title={word('wallKoinAsks')} sub={family ? (waiting ? fillWords(word('wallKoinAsksSubWaiting'), { n: waiting }) : word('wallKoinAsksSubEmpty')) : word('wallKoinAsksSub')} />
+      {family ? <AsksView asks={family.asks} saving={saving} message={message} onAnswer={(seq, yes) => void onAnswer(seq, yes)} /> : <KoinWaiting problem={problem} message={message} opening={word('wallOpeningAsks')} />}
     </section>
   );
 }

@@ -127,7 +127,7 @@ describe('the parents\' Faces page (ISC-11, ISC-12)', () => {
       const chooser = element(h.ui.render(), (c) => c.type === Chooser)!;
       expect(chooser.props.person.id).toBe('u-cora');
       const html = renderToStaticMarkup(chooser);
-      expect(html).toContain("<h1>Cora&#x27;s face</h1>");
+      expect(html).toContain("<h2>Cora&#x27;s face</h2>");
       expect(html).toContain('2 people');
       expect(html).toContain('aria-pressed="true"'); // the letter is what she shows now
       expect(html).toContain('Showing the letter');

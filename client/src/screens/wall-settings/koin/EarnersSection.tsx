@@ -8,6 +8,7 @@
  * nothing new until she is switched on again.
  */
 import { word } from '../../../skin.ts';
+import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
@@ -45,8 +46,8 @@ export function EarnersSection({ go }: WallSettingsSectionProps) {
   };
   return (
     <section className="koin-page" aria-label={`Who earns ${word('coin')}`}>
-      <KoinHead title={`Who earns ${word('coin')}`} sub="the kids a parent switches on" />
-      {family ? <EarnersView family={family} saving={saving} message={message} onEarns={(girl, earns) => void onEarns(girl, earns)} /> : <KoinWaiting problem={problem} message={message} opening="Opening who earns…" />}
+      <KoinHead title={fillWords(word('wallKoinEarners'), { coin: word('coin') })} sub={word('wallKoinEarnersSub')} />
+      {family ? <EarnersView family={family} saving={saving} message={message} onEarns={(girl, earns) => void onEarns(girl, earns)} /> : <KoinWaiting problem={problem} message={message} opening={word('wallOpeningEarners')} />}
     </section>
   );
 }

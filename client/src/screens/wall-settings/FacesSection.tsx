@@ -14,6 +14,7 @@
  * This is a phone page, outside the wall's files, so it draws the faces
  * themselves, from the family's own signed-in face route.
  */
+import { word } from '../../skin.ts';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../api.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
@@ -123,7 +124,7 @@ export function Chooser({ person, page, busy, problem, onPick, onBack }: {
     <section className="wsf" aria-label={`${person.name}'s face`}>
       <div className="wsf-bar">
         <BackButton label="Back to Faces" onBack={onBack} />
-        <div className="wsf-title"><h1>{person.name}'s face</h1><p>from the photo library</p></div>
+        <div className="wsf-title"><h2>{person.name}'s face</h2><p>from the photo library</p></div>
       </div>
       <div className="wsf-card">
         <p className="wsf-label">On the wall</p>
@@ -210,9 +211,9 @@ export function FacesSection({ go }: WallSettingsSectionProps) {
   }
 
   return (
-    <section className="wsf" aria-label="Faces">
+    <section className="wsf" aria-label={word('wallLabelFaces')}>
       {!page ? (
-        <p className="wsf-status" role="status">{failed ?? 'Opening the faces…'}</p>
+        <p className="wsf-status" role="status">{failed ?? word('wallOpeningFaces')}</p>
       ) : (
         <div className="wsf-card">
           {page.people.map((entry) => (

@@ -8,6 +8,7 @@
  * yet"; a line said to Pat says so. Tapping a row opens it: type the line, or
  * tap a dish had before, then Done. A set row also offers Clear.
  */
+import { word } from '../../skin.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { call } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
@@ -80,10 +81,10 @@ export type DinnerSectionViewProps = {
 export function DinnerSectionView(props: DinnerSectionViewProps) {
   const { page, problem, editing, draft, busy } = props;
   return (
-    <section className="dinner-page" aria-label="Dinner">
+    <section className="dinner-page" aria-label={word('wallLabelDinner')}>
       {problem ? <p className="dinner-problem" role="alert">{problem}</p> : null}
       {!page ? (
-        problem ? null : <p className="dinner-loading">Reading the days ahead…</p>
+        problem ? null : <p className="dinner-loading">{word('wallReadingDinner')}</p>
       ) : (
         <ol className="dinner-days">
           {page.days.map((row) => {

@@ -43,15 +43,15 @@ export function CalendarSection(_props: WallSettingsSectionProps) {
     }
   };
   return (
-    <section className="card wall-settings-calendar" aria-label="Adding events at the wall">
+    <section className="card wall-settings-calendar" aria-label={word('wallLabelEvents')}>
       <p>Anyone with a family PIN can add an event to the family's Google calendar from the kitchen wall. It never writes to the work calendar.</p>
       {view ? (
         <>
-          <h2>The wall's Google account</h2>
+          <h2>{word('wallCalendarAccount')}</h2>
           <p role="status"><b>{WRITER_WORDS[view.writer.state]}</b>{view.writer.reason ? ` ${view.writer.reason}` : ''}</p>
           <button type="button" className="btn btn-quiet" disabled={busy}
             onClick={() => void run(() => call<CalendarWallState>(`${BASE}/check`, { method: 'POST', body: '{}' }))}>Check now</button>
-          <h2>The wall may add events</h2>
+          <h2>{word('wallCalendarMay')}</h2>
           <p>
             {view.switch_on ? 'On.' : 'Off.'}{' '}
             {view.allowed ? `It can add ${view.left_this_hour} more this hour.` : view.switch_on ? view.why_not ?? '' : ''}
