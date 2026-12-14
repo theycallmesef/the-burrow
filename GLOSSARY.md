@@ -114,8 +114,8 @@ A look's words: every user-facing name for a module, role, action or currency. A
 _Avoid_: vocabulary, strings, labels
 
 **Type role**:
-One of five named faces a look sets: display (names, wordmarks, caps labels), body (sentences, lists, buttons), mono (codes), scripture (verse words), hand (letter words). Client code names a role, never a face.
-_Avoid_: font role, typeface slot
+One job type does on a page, and the look chooses its face: display for names, wordmarks and caps labels; body for sentences, lists and buttons, including a heading that is a whole sentence; mono for codes such as a PIN; scripture for the words of a verse; hand for the words of a letter. A look that leaves a role unchosen uses the default look's face.
+_Avoid_: font role, font token, typeface slot
 
 **Ground**:
 The page behind everything else, painted by the look, which may carry a pattern. Text on the ground uses the look's light-on-ground colours.
