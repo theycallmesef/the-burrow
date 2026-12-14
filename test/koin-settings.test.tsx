@@ -145,6 +145,14 @@ describe('the pages', () => {
     expect(went).toEqual(['/wall-settings/coin/pay']);
   });
 
+  test('arrow keys, Home and End move between tabs, wrapping', () => {
+    const went: string[] = [];
+    const tree = CoinTabs({ tab: 'asks', waiting: 0, go: (href) => went.push(href) }) as any;
+    const press = (key: string) => tree.props.onKeyDown({ key, preventDefault() {} });
+    press('ArrowRight'); press('ArrowLeft'); press('End'); press('Home'); press('x');
+    expect(went).toEqual(['/wall-settings/coin/give', '/wall-settings/coin/earners', '/wall-settings/coin/earners', '/wall-settings/coin/asks']);
+  });
+
   test('the pages call only the parents\' phone routes', () => {
     const client = readFileSync(join(import.meta.dir, '../client/src/screens/wall-settings/koin/koin-client.ts'), 'utf8');
     const addresses = [...client.matchAll(/`?['`](\/api\/[^'`$]+)/g)].map((m) => m[1]);

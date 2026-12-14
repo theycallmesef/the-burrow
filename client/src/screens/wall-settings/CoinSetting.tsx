@@ -43,7 +43,14 @@ export const waitingBadge = (n: number): string => (n > 99 ? '99+' : String(n));
 
 export function CoinTabs({ tab, waiting, go }: { tab: CoinTab; waiting: number; go: (href: string) => void }) {
   return (
-    <div className="coin-tabs" role="tablist" aria-label={word('coin')}>
+    <div className="coin-tabs" role="tablist" aria-label={word('coin')} onKeyDown={(event) => {
+      // Arrow keys, Home and End move between tabs, as a tablist does.
+      const key = event.key, at = COIN_TABS.indexOf(tab);
+      const next = key === 'ArrowRight' ? at + 1 : key === 'ArrowLeft' ? at - 1 : key === 'Home' ? 0 : key === 'End' ? COIN_TABS.length - 1 : null;
+      if (next === null) return;
+      event.preventDefault();
+      go(coinTabPath(COIN_TABS[(next + COIN_TABS.length) % COIN_TABS.length]!));
+    }}>
       {COIN_TABS.map((id) => (
         <a
           key={id}

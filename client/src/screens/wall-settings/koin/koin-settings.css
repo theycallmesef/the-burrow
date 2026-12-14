@@ -3,7 +3,7 @@
    control is said in words and drawn with a heavier border, never by colour alone. */
 .koin-page { display: grid; gap: var(--section-gap); padding: 0 var(--page-gutter); }
 .koin-head { display: flex; align-items: center; gap: 12px; }
-.koin-title { margin: 0; font: 400 22px var(--display); }
+.koin-title { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; } /* the tab above already names the page (#52); the heading stays for screen readers */
 .koin-sub { margin: 0; color: var(--on-bg-2); }
 
 .koin-girls { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
