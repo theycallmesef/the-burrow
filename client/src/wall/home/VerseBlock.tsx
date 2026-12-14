@@ -3,7 +3,7 @@ import type { DevotionsPanelBlock } from '../../api.ts';
 import { useFitText, VERSE_SIZES } from './fit.ts';
 import { word } from '../../skin.ts';
 
-/** The read tick, drawn: the Pi's P052 face has no check-mark glyph. */
+/** The read tick, drawn: the Pi's face has no check-mark glyph. */
 const TICK = <svg className="wall-tick" data-tick="" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 
 /**

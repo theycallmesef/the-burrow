@@ -43,8 +43,8 @@ export type TodayView = {
 /**
  * Height in CSS px each kind of line takes inside the 700 by 400 block, from the
  * mockup's type (line-height 1.12, 15 px padding above and below, a 1.5 px
- * rule), rounded up, so the Pi's P052 face fits too: measured in Chrome with
- * P052 on 2026-11-21.
+ * rule), rounded up, so the Pi's face fits too: measured in Chrome with
+ * the Pi's face on 2026-11-21.
  */
 export const TODAY_ROW_PX: Record<TodayRowKind, number> = { allday: 84, past: 69, next: 114, later: 84 };
 export const TODAY_MORE_PX = 44;

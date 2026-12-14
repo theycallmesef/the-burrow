@@ -87,8 +87,7 @@
      every theme, so they live here and never in a theme block: the wall's
      look follows the season through the theme tokens it reads, and these
      only carry the approved mockup's fixed light, shade and Pat's glow.
-     The wall draws in one stack: P052 is the Palatino-style face the Pi has. */
-  --wall-serif: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+     The wall's type stack is below, scoped onto the wall (P052 is the Palatino-style face the Pi has). */
   --wall-foil:    #ffe9a6;               /* the gold foil's bright stop on THE BURROW */
   --wall-speck-1: rgba(255,255,255,.10); /* the ground's flecks, and the doors' top light */
   --wall-speck-2: rgba(255,255,255,.07);
@@ -503,3 +502,17 @@
       touches nothing else. If a theme needs a layout change, the design
       is wrong, not the theme.
    ============================================================ */
+
+/* ---------------- THE WALL'S TYPE (base look and the seasons) ----------------
+   The Pi has P052 and no Iowan, so on the wall display, body and hand are one Pi-safe
+   serif stack: the type roles stay, the wall just answers them with faces the Pi
+   carries. A look pack that sets its own roles is left out on purpose, so its type shows. */
+:is(.app.panel.wall, .wall-view) {
+  --wall-stack: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  /* Hand is the same on every look: no look's hand face (the Apple script faces in the base look) is on the Pi. */
+  --hand: var(--wall-stack);
+}
+:is(:root[data-theme="base"], :root:not([data-theme]), :root[data-theme="halloween"], :root[data-theme="christmas"], :root[data-theme="christmas-evergreen"], :root[data-theme="christmas-gingerbread"]) :is(.app.panel.wall, .wall-view) {
+  --display: var(--wall-stack);
+  --body:    var(--wall-stack);
+}

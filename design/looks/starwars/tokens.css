@@ -13,7 +13,6 @@
   --mono:    'Share Tech Mono', ui-monospace, monospace;
   --scripture: 'Source Serif 4', Georgia, serif;   /* verse words: a readable serif that pairs with Exo 2 */
   --track: .18em;
-  --wall-serif: 'Exo 2', system-ui, sans-serif;
   --wall-foil:  #e8ecf0;   /* beskar's bright stop, where the base look has gold foil */
 
   /* ground */
@@ -170,7 +169,6 @@
   --news-ink:     var(--holo-ink);
   --news-ink-2:   var(--holo-ink-2);
   --news-rule:    var(--holo-dim);
-  --wall-serif:   var(--body);
   font-family: var(--body);
   border: 2px solid var(--holo); border-radius: 6px;
   box-shadow: 0 0 0 1px var(--holo-dim), 0 0 40px var(--holo-glow), inset 0 0 70px rgba(111,227,255,.14);

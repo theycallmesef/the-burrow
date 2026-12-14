@@ -6,7 +6,7 @@ type Cell=RecordTask['cells'][number];
 /**
  * Each day's state as a mark of its own shape, beside its word in the key and in every cell's name: a drawn tick
  * (done), a cross, the letter P, a back arrow and a dot. Drawn the same on the phone and at the kitchen wall,
- * whose one typeface (P052) has no tick and no return arrow, so neither is ever a character here.
+ * whose one typeface has no tick and no return arrow, so neither is ever a character here.
  */
 const SYMBOL:Record<Cell['state'],string>={done:'',not_done:'×',pardoned:'P',sent_back:'←',not_due:'·'};
 const WORDS={done:'done',not_done:'not done',pardoned:'pardoned',sent_back:'sent back',not_due:'not due'};

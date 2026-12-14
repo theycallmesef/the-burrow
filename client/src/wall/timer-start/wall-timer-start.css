@@ -29,7 +29,7 @@
 .wall-ts-plus {
   position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
   background: var(--on-accent); color: var(--bg-2); box-shadow: 0 0 0 2px var(--bg-2);
-  font-family: var(--wall-serif); font-size: 28px; font-style: normal; font-weight: 700; line-height: 1;
+  font-family: var(--body); font-size: 28px; font-style: normal; font-weight: 700; line-height: 1;
 }
 .wall-ts-button:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 4px; }
 
@@ -42,7 +42,7 @@
 .wall-ts-sheet {
   position: absolute; z-index: 44; left: 96px; top: 154px; width: 1728px; height: 878px; box-sizing: border-box;
   display: flex; flex-direction: column; padding: 30px 48px; overflow: clip;
-  border-radius: 16px; background: var(--surface); color: var(--ink); font-family: var(--wall-serif);
+  border-radius: 16px; background: var(--surface); color: var(--ink); font-family: var(--body);
   box-shadow: 0 0 0 3px var(--line), 0 0 0 11px var(--wall-shade-3), 0 30px 70px var(--wall-shade-2);
 }
 .wall-ts-sheet::before {

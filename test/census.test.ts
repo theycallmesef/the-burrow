@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CENSUSES, countArtOutsideLooks, countFontFaces, countLookPhrases, countRawRadius, countTypedPageWords, countRawShadow, countSmallPortalInputs, judgeCensus, runCensus } from '../tools/census.ts';
@@ -39,9 +39,50 @@ describe('font-face census', () => {
   test('a shorthand with a look setting is not miscounted for style words', () => {
     expect(countFontFaces('a{font: italic 600 50px/1.05 var(--display)}')).toBe(0);
   });
+  test('a custom property set to a face stack counts', () => {
+    expect(countFontFaces("a{--display: 'Iowan Old Style', serif}")).toBe(1);
+    expect(countFontFaces('a{--x: Georgia, serif}')).toBe(1);
+    expect(countFontFaces('a{--body: Arial}')).toBe(1);
+  });
+  test('a custom property reading a look setting, a length or a colour does not', () => {
+    expect(countFontFaces('a{--wall-face: var(--body)} b{--body: var(--x, Arial)} c{--gap: 12px; --ink: #000; --body: inherit}')).toBe(0);
+  });
   test('measures a folder', () => {
     const { root, baselinePath } = fixture('a{font-family: Arial} b{font-family: Georgia}', { ...ZEROS, 'font-faces': 2 });
     expect(runCensus(root, baselinePath).failures).toEqual([]);
+  });
+});
+
+describe('no face named in client code', () => {
+  test('no face from any look token block appears in client source, comments included', () => {
+    const faces = new Set<string>();
+    const blocks = [join(ROOT, 'design', 'tokens.css'), ...readdirSync(join(ROOT, 'design', 'looks')).map((d) => join(ROOT, 'design', 'looks', d, 'tokens.css')).filter((f) => existsSync(f))];
+    for (const f of blocks) {
+      for (const m of readFileSync(f, 'utf8').matchAll(/^\s*--(?:display|body|mono|scripture|hand):\s*([^;]+);/gm)) {
+        for (const part of m[1]!.split(',')) {
+          const face = part.trim().replace(/^['"]|['"]$/g, '');
+          if (face && !/^(serif|sans-serif|monospace|cursive|system-ui|ui-monospace)$/.test(face)) faces.add(face);
+        }
+      }
+    }
+    expect(faces.size).toBeGreaterThan(5);
+    const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : /\.(css|tsx?)$/.test(e.name) ? [join(dir, e.name)] : []));
+    const hits: string[] = [];
+    for (const file of walk(join(ROOT, 'client', 'src'))) {
+      const text = readFileSync(file, 'utf8');
+      for (const face of faces) if (text.includes(face)) hits.push(`${file}: ${face}`);
+    }
+    expect(hits).toEqual([]);
+  });
+});
+
+describe('the wall type rule', () => {
+  test('lists every season block of design/tokens.css, so none loses the Pi-safe stack', () => {
+    const css = readFileSync(join(ROOT, 'design', 'tokens.css'), 'utf8');
+    const rule = css.slice(css.indexOf("THE WALL'S TYPE"));
+    const words = [...css.slice(0, css.indexOf("THE WALL'S TYPE")).matchAll(/^:root\[data-theme="([^"]+)"\]/gm)].map((m) => m[1]!);
+    expect(words.length).toBeGreaterThan(3);
+    for (const w of words) expect(rule, w).toContain(`:root[data-theme="${w}"]`);
   });
 });
 

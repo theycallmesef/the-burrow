@@ -16,7 +16,7 @@
 
 .wmf {
   position: relative;
-  font-family: var(--wall-serif);
+  font-family: var(--body);
   color: var(--ink);
   -webkit-user-select: none;
   user-select: none;

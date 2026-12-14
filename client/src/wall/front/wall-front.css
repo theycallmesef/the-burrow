@@ -21,7 +21,7 @@
 .wall-front-paper {
   position: absolute; left: 20px; top: 16px; width: 1880px; height: 1048px; padding: 22px 25px 20px;
   display: flex; flex-direction: column; overflow: clip; border-radius: 3px;
-  background-color: var(--news-paper); color: var(--news-ink); font-family: var(--wall-serif);
+  background-color: var(--news-paper); color: var(--news-ink); font-family: var(--body);
   box-shadow: 0 0 0 1.5px var(--line), 0 0 0 7px var(--wall-shade-1), 0 26px 60px var(--wall-shade-2);
 }
 .wall-front-paper::after {

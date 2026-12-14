@@ -104,7 +104,7 @@ describe('the starwars look pack', () => {
       for (const line of css.split('\n').slice(at)) { block += line; if (line.includes('}')) break; }
       const font = block.match(/font(?:-family)?:[^;}]*/)?.[0] ?? '';
       expect(font, `${file} ${selector}`).toContain('var(--scripture)');
-      expect(font, `${file} ${selector}`).not.toMatch(/var\(--(display|body|wall-serif)\)/);
+      expect(font, `${file} ${selector}`).not.toMatch(/var\(--(display|body)\)/);
     }
     for (const file of ['client/src/App.tsx', 'client/src/app.css', 'client/src/screens/remembrall/remembrall.css', 'client/src/wall/wall.css']) {
       expect(readFileSync(join(import.meta.dir, '..', file), 'utf8'), file).not.toContain('data-surface');
