@@ -7,7 +7,8 @@
  *
  * The declaration is proved against the look's real ground CSS, read with lightningcss: every colour stop
  * of every ground rule (a rule with a gradient `background-image` on `background-color: var(--bg)`, or the
- * portal's ground hook, `[data-ground]`) is laid over the flat ground, and the declared peak may not be darker than any of them.
+ * portal's ground hook, `[data-ground]`) is laid over the flat ground, and the declared peak may not be
+ * darker than any of them.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -129,6 +130,7 @@ export function groundStops(css: string, values: Values, ground: Rgb, own: boole
         Rule: {
           style: (rule: { value: { selectors: unknown; declarations: { declarations: { property: string; value: unknown }[] } } }) => {
             const decls = rule.value.declarations.declarations;
+            // Selectors are matched as lightningcss's serialised JSON, so the hook is its attribute selector's name.
             if (!paintsFlatGround(decls) && !selectorsMention(rule.value.selectors, '"name":"data-ground"')) return;
             if (!own && selectorsMention(rule.value.selectors, '"data-theme"')) return;
             for (const d of decls) {

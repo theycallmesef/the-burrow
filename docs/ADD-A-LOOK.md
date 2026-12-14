@@ -41,7 +41,7 @@ Copy the `base` block in `design/tokens.css` into `design/looks/oakhouse/tokens.
 - Text on a cream card uses the `--ink*` scale; text straight on the ground uses `--on-*` (see AGENTS.md §5). Every pair must pass the contrast sweeps the existing themes pass: `bun test` runs them over your block automatically.
 - Declare `--ground-peak`: the brightest colour your ground pattern paints (a star, a lattice dot). `verify-custom` proves it is no darker than any stop in your ground CSS, and tests every `--on-*` colour against both `--bg` and the peak at 4.5:1 (docs/UX-RULES.md, Ground peak).
 - **The ground hook.** Every portal page (the app shell, Sign-in, Review, Guided review) renders one `<div data-ground />` over `--bg`. Client CSS only places it; the look paints it. Paint yours from this file, scoped to your theme: `:root[data-theme="oakhouse"] [data-ground] { background-image: …; background-size: …; }` (set `background-size` too, or the lattice's tile sizes carry over). A look that paints none gets the base look's diamond lattice and glow dots (`design/tokens.css`, the fallback). Keep the pattern on `--bg` and inside `--ground-peak`.
-- **`--glow` is the light at the top of the page.** The warm pool at the head of every portal page is `--glow` in client CSS; set `--glow` to `transparent` to turn it off. The lattice's dots read `--glow` too.
+- **`--glow` is the light at the top of the page.** The warm pool at the head of every portal page is `--glow` in client CSS; set `--glow` to `transparent` to turn it off. The base lattice's glow dots read `--glow` too, so they go with it unless your look paints its own ground.
 - Colours only as values in this file. Fonts you ship go in `art/look/` (below); no font CDN.
 
 <!-- look-settings:start -->

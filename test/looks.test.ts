@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp, everydayOf, houseSeason, stampTheme, staticFile } from '../server/app.ts';
 import { activeLook, chooseLook, LOOKS_DIR, loadLooks, lookIssues, setLooksDir } from '../server/looks.ts';
-import { groundIssues } from '../server/look-ground.ts';
+import { cssFiles, groundIssues } from '../server/look-ground.ts';
 import { readSkin } from '../server/seed.ts';
 import type { BurrowModule } from '../server/module.ts';
 import { guideSettingIssues, KNOWN_GROUND_ISSUES, verifyLooks } from '../tools/verify-custom.ts';
@@ -392,6 +392,26 @@ describe('the packs in the repo', () => {
   test('every pack that paints its own colours is among the swept themes', () => {
     const themes = tokenThemes();
     for (const look of loadLooks(LOOKS_DIR).values()) expect(themes).toContain(look.theme);
+  });
+});
+
+describe('the portal ground hook', () => {
+  const read = (...parts: string[]) => readFileSync(join(import.meta.dir, '..', ...parts), 'utf8');
+
+  test('client CSS only places the hook: no colour, no weave class', () => {
+    const css = cssFiles(join(import.meta.dir, '..', 'client', 'src')).map((f) => readFileSync(f, 'utf8')).join('\n');
+    const rule = css.match(/\[data-ground\]\s*\{([^}]*)\}/)?.[1];
+    expect(rule).toBeDefined();
+    expect(rule).not.toMatch(/background|rgba?\(|#[0-9a-f]{3,8}\b|var\(/i);
+    expect(css).not.toContain('.weave');
+  });
+
+  test('the lattice is the unscoped fallback in the base tokens, so a look with no ground of its own wears it', () => {
+    const tokens = read('design', 'tokens.css');
+    const rule = tokens.match(/(?:^|\n)\[data-ground\]\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(rule).toContain('repeating-linear-gradient(60deg');
+    expect(rule).toContain('var(--glow)');
+    expect(tokens).not.toMatch(/data-theme="[\w-]+"\]\s*\[data-ground\]/);
   });
 });
 
