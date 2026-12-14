@@ -598,7 +598,7 @@ export function guideSettingIssues(guide: string): string[] {
   const block = guideBlockOf(guide);
   if (block === null) return ['docs/ADD-A-LOOK.md: the list of look settings (between look-settings markers) is missing'];
   if (block !== lookSettingsGuide()) return ['docs/ADD-A-LOOK.md: the list of look settings differs from shared/look-settings.ts; paste lookSettingsGuide() between the look-settings markers'];
-  return TYPE_ROLES.filter((role) => !guide.includes(`\`${role.name}\``)).map((role) => `docs/ADD-A-LOOK.md: the type role ${role.name} is not named`);
+  return TYPE_ROLES.filter((role) => !new RegExp(`^- \`${role.name}\`: `, 'm').test(guide)).map((role) => `docs/ADD-A-LOOK.md: the type role ${role.name} is not listed under Type roles`);
 }
 
 /**

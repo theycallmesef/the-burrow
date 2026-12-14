@@ -24,21 +24,11 @@ export type LookSetting = {
   readonly largeTextOnly?: boolean;
 };
 
-export type TypeRole = {
-  /** The CSS custom property holding the role's font stack. */
-  readonly name: '--display' | '--body' | '--mono' | '--scripture' | '--hand';
-  /** What the role is for, in the words docs/ADD-A-LOOK.md uses. */
-  readonly job: string;
-};
+/** A type role: the CSS custom property holding a font stack. docs/ADD-A-LOOK.md says what each is for. */
+export type TypeRole = { readonly name: string };
 
 /** The five type roles. The base look sets every one; verify-custom fails when it leaves one unset. */
-export const TYPE_ROLES: readonly TypeRole[] = [
-  { name: '--display', job: 'headings, labels and the wordmark' },
-  { name: '--body', job: 'running text and controls' },
-  { name: '--mono', job: 'codes: PINs, ids, `code`, `kbd` and `samp`' },
-  { name: '--scripture', job: 'Memory verses and quotes' },
-  { name: '--hand', job: 'a child\'s handwriting in Owlery letters and notes' },
-];
+export const TYPE_ROLES: readonly TypeRole[] = ['--display', '--body', '--mono', '--scripture', '--hand'].map((name) => ({ name }));
 
 const s = (kind: LookSettingKind, onGround: boolean, ...names: string[]): LookSetting[] => names.map((name) => ({ name, kind, onGround }));
 
