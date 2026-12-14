@@ -126,7 +126,7 @@ Anything that paints its own background over the ground, such as a panel, sheet 
 _Avoid_: card (a card is a Remembrall study card), box, tile
 
 **Scrim**:
-A borderless band of near-solid ground colour laid behind text so the ground's pattern does not show through it. A scrim is part of the ground, not a surface.
+A flat fill of near-solid ground colour laid behind text so the ground's pattern does not show through it: a band behind a line, or a whole region such as a side menu or a phone bar. A scrim is part of the ground, not a surface, so text on it uses the light-on-ground colours.
 _Avoid_: overlay, backdrop
 
 ### The durable record
