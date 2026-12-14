@@ -180,6 +180,7 @@ export const DEFAULT_SKIN = {
   wallStatusAsks: '{n} asks waiting',
   wallStatusAsksOne: '1 ask waiting',
   wallStatusAsksNone: 'Nothing waiting',
+  wallHomeCalm: 'All set',
   wallStatusFaces: '{n} of {m} faces set',
   wallStatusFacesNone: 'No faces set yet',
   wallStatusCountdowns: '{n} showing · next: {name}, {days} days',

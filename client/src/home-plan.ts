@@ -16,6 +16,8 @@ import type {
 } from './api.ts';
 import type { IconName } from './icons.tsx';
 import { word, Word } from './skin.ts';
+import { fillWords, type WallSettingView, type WallStatus } from '../../shared/wall-settings.ts';
+import type { SkinKey } from '../../shared/skin.ts';
 
 /**
  * THE DAY PLAN — what the home page says, worked out with no React in sight.
@@ -76,6 +78,8 @@ export type DayInput = {
    * rather than claim a narration is owed that may already be done.
    */
   school?: SchoolState | null;
+  /** The wall settings summary the Keeper may see; `null`/absent while unread, so the row waits. */
+  wall?: readonly WallSettingView[] | null;
   now: Date;
 };
 
@@ -281,6 +285,7 @@ function keeperLines(
   role: Person['role'],
   widgets: HomeWidgets,
   now: Date,
+  wall?: readonly WallSettingView[] | null,
 ): HomeItem[] {
   if (role !== 'admin') return [];
   const out: HomeItem[] = [];
@@ -348,19 +353,40 @@ function keeperLines(
       cta: 'Open Gringotts',
     });
   }
-  const asksWaiting = widgets.tasks?.koin_asks_waiting ?? 0;
-  if (asksWaiting > 0) {
+  const status = wall && wall.length > 0 ? mostUrgentWallStatus(wall) : null;
+  if (status) {
     out.push({
       key: 'keeper-wall',
       icon: 'door',
       title: word('navWall'),
-      meta: `${asksWaiting} ${asksWaiting === 1 ? 'ask' : 'asks'} waiting in ${word('theShop')}`,
-      href: '/wall-settings/coin/asks',
+      meta: fillWords(word(status.key), status.values),
+      href: WALL_HUB,
       slot: 'any',
-      cta: 'Answer asks',
+      cta: 'Open the wall settings',
     });
   }
   return out;
+}
+
+/** The hub, never one setting: the row says the most urgent thing, the hub says the rest. */
+export const WALL_HUB = '/wall-settings';
+
+const ASKS_KEYS: ReadonlySet<SkinKey> = new Set<SkinKey>(['wallStatusAsks', 'wallStatusAsksOne']);
+/** A status that says the setting has not been set yet. */
+const UNSET_KEYS: ReadonlySet<SkinKey> = new Set<SkinKey>([
+  'wallStatusFacesNone', 'wallStatusCountdownsNone', 'wallStatusDinnerNone', 'wallStatusNoteBlank',
+]);
+
+/**
+ * The one status the keeper row shows: a warning first, then waiting asks, then the first
+ * unset setting (in hub order), otherwise the calm line.
+ */
+export function mostUrgentWallStatus(wall: readonly WallSettingView[]): WallStatus {
+  const statuses = wall.map((setting) => setting.status);
+  return statuses.find((status) => status.tone === 'warning')
+    ?? statuses.find((status) => ASKS_KEYS.has(status.key))
+    ?? statuses.find((status) => UNSET_KEYS.has(status.key))
+    ?? { key: 'wallHomeCalm', values: {}, tone: 'normal' };
 }
 
 const HOME_USD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -407,7 +433,7 @@ export function planDay(input: DayInput): DayPlan {
     today: pending.slice(1),
     invitations: [],
     done,
-    keepers: keeperLines(input.role, widgets, input.now),
+    keepers: keeperLines(input.role, widgets, input.now, input.wall),
     toGo: pending.length,
   };
 }

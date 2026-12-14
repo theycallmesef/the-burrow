@@ -28,6 +28,8 @@ import { MusicHomeCard } from './Music.tsx';
 import { TasksTodayCard } from './Tasks.tsx';
 import { PensieveHomeRow } from './PensieveHome.tsx';
 import { ZoneHome } from './ZoneMode.tsx';
+import { readWallSettings } from './wall-settings/wall-settings-api.ts';
+import type { WallSettingView } from '../../../shared/wall-settings.ts';
 import { footprint, kept, keptPage, recordFootprint } from '../kept.ts';
 
 type Props = { me: Person; go: (href: string) => void };
@@ -41,6 +43,7 @@ export function Home({ me, go }: Props) {
   const [zoneCountdown, setZoneCountdown] = useState<'morning' | 'evening' | 'anytime' | null>(null);
   const [withheld, setWithheld] = useState<ReadonlySet<string>>(() => keptPage(() => api.home())?.withheld ?? NONE);
   const [homeFailed, setHomeFailed] = useState(false);
+  const [wall, setWall] = useState<WallSettingView[] | null>(null);
   const now = new Date();
 
   useEffect(() => {
@@ -56,6 +59,7 @@ export function Home({ me, go }: Props) {
       if (isRefusal(error)) { setWidgets(null); setWithheld(NONE); } else setHomeFailed(true);
     });
     api.people().then(keep(setPeople)).catch((error) => { if (current && isRefusal(error)) setPeople([]); });
+    if (me.role === 'admin') readWallSettings().then(keep(setWall)).catch(() => { if (current) setWall(null); });
     return () => { current = false; };
   }, [me.id, me.role]);
   const held = { calendar: withheld.has('widgets.calendar'), failed: homeFailed };
@@ -64,7 +68,7 @@ export function Home({ me, go }: Props) {
   const young = isYoungReader({ role: me.role, birthday: mine?.birthday }, now);
   const birthday = birthdayLine(people, me.id, now);
   const plan = widgets
-    ? planDay({ role: me.role, userId: me.id, widgets, bread: null, school: undefined, now })
+    ? planDay({ role: me.role, userId: me.id, widgets, bread: null, school: undefined, wall, now })
     : null;
 
   return (
