@@ -2,7 +2,7 @@
    list that opens under it, never the iOS picker (Alex, 2026-11-02). Tokens
    only. The button and the list paint their own cream, so both take the card
    ink scale (--ink*). The label paints nothing and inherits the ink of where it
-   sits: the ground on the GC page, a cream sheet in a dialog. No colour here is
+   sits: the ground on a page, a cream sheet in a dialog. No colour here is
    transitioned. */
 .bdd { position: relative; display: grid; gap: var(--sp-2); min-width: 0; }
 .bdd-label { font-size: 14px; }

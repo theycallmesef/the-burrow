@@ -292,14 +292,6 @@ svg.i {
 /* A heading that is a whole sentence reads in the body face (UX-RULES rule 1).
    Two classes of specificity so it wins over a heading's own display rule. */
 .sentence-heading.sentence-heading { font-family: var(--body); }
-.page-subtitle {
-  margin: var(--sp-2) 0 0;
-  color: var(--on-bg-2);
-  font-size: var(--type-caption);
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
 .page-rule {
   height: 5px;
   max-width: 78%;
@@ -1373,11 +1365,6 @@ svg.perch-owl { width: 26px; height: 26px; color: var(--on-accent); }
   .shell > .main > :not(.map-screen, .kt-feed, .pvisually-hidden) > :is([class$="-stack"], [class*="-stack "]) {
     padding-inline: 0;
   }
-  /* Prayer's Family/GC switch spans the gutter like the Pray today button
-     above it (it subtracted its own 32 px of gutter), and the GC reading
-     column takes the token as at desk, which reads 0 inside the root. */
-  .shell .gc-switch { width: auto; }
-  .shell .gc-shell > .gc-screen { padding-inline: var(--page-gutter); }
 
   /* ONE HEAD (P2). The shared masthead is the page head on the phone as at
      desk. DeskMasthead keeps .desk-only for the desk selectors that read it
@@ -2280,35 +2267,8 @@ body > .tasks-family-modal > .tasks-overlay {
   max-width: 520px;
   margin: 18px auto 0;
 }
-.pquiet-cta {
-  margin-top: 9px;
-  margin-bottom: var(--section-gap);
-  background-color: transparent;
-  border: var(--border) solid var(--on-bg-3);
-  color: var(--on-bg-2);
-}
 .prayer-page .masthead + .pad { padding-top: var(--section-gap); padding-bottom: var(--section-gap); }
 .pcard .psubject .pfor { margin: 0; }
-.pquiet {
-  margin: 0;
-  padding: 14px 8px 2px;
-  color: var(--on-bg-3);
-  font-size: 12.5px;
-  text-align: center;
-}
-.pback {
-  padding: 9px 12px;
-  margin-bottom: 12px;
-  cursor: pointer;
-  background-color: transparent;
-  border: 1px solid var(--on-bg-3);
-  border-radius: var(--radius-sm);
-  color: var(--on-bg-2);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-}
 
 .pcompose {
   padding: 18px;
@@ -2846,8 +2806,7 @@ body > .tasks-family-modal > .tasks-overlay {
      ones take a 1 px gold rule like every other quiet button, not 2 px.
    - I PRAYED (B-16) is set at the shared button size, 13 px, not 11. */
 @media (max-width: 1099px) {
-  :is(.prayer-page, .gc-shell) .cta { min-height: 44px; padding: var(--sp-3) var(--sp-4); line-height: 1.3; }
-  .pquiet-cta { border: 1px solid var(--line); }
+  .prayer-page .cta { min-height: 44px; padding: var(--sp-3) var(--sp-4); line-height: 1.3; }
   .pmark { font-size: 13px; letter-spacing: .12em; }
 }
 
@@ -3685,36 +3644,9 @@ body > .tasks-family-modal > .tasks-overlay {
   padding-inline: var(--page-gutter);
   padding-bottom: 24px;
 }
-.quill-ground-copy,
-.quill-notice {
-  margin: 0;
-  color: var(--on-bg-2);
-  text-align: center;
-}
-.quill-notice { color: var(--on-accent); }
 .quill-assignments {
   display: grid;
   gap: 8px;
-}
-.quill-assignments button {
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 9px 12px;
-  cursor: pointer;
-  background-color: transparent;
-  border: 1px solid var(--on-bg-3);
-  border-radius: var(--radius-sm);
-  color: var(--on-bg-2);
-  font-family: var(--display);
-  text-align: left;
-}
-.quill-assignments button[aria-pressed='true'] {
-  background-color: var(--surface);
-  border-color: var(--line);
-  color: var(--ink);
 }
 .quill-assignments small {
   color: inherit;
@@ -3823,14 +3755,9 @@ body > .tasks-family-modal > .tasks-overlay {
 }
 .quill-panel-row > span:first-child { font-size: 31px; }
 .quill-field textarea:focus-visible,
-.quill-rep:focus-visible,
-.quill-assignments button:focus-visible {
+.quill-rep:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-.quill-assignments button:focus-visible { outline-color: var(--on-accent); }
-.quill-assignments button[aria-pressed='true']:focus-visible {
-  outline-color: var(--accent);
 }
 
 /* ── the keeper's desk ─────────────────────────────────────────────────────
@@ -5144,7 +5071,6 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 .map-problem {
   max-width: 38ch;
   margin: 0;
-  color: var(--on-accent);
 }
 
 .map-screen {
@@ -6776,152 +6702,6 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   text-align: center;
 }
 
-/* GC Prayer: the existing illuminated palette, with a single reading column. */
-.gc-shell { max-width: 1120px; }
-.gc-screen { padding: 0 var(--sp-5) var(--sp-7); color: var(--on-bg); }
-.gc-switch { display: flex; width: min(calc(100% - 32px), 340px); margin: 0 auto var(--sp-6); padding: var(--sp-1); border: 1px solid var(--on-bg-3); border-radius: var(--radius); background: var(--bg-2); }
-.gc-switch button { flex: 1; min-height: 44px; background: transparent; color: var(--on-bg-2); border: 0; border-radius: var(--radius); padding: var(--sp-2) var(--sp-4); font: inherit; }
-.gc-switch button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
-.gc-screen button, .gc-dialog button, .gc-screen select, .gc-dialog select { min-height: 44px; cursor: pointer; font-family: var(--body); }
-.gc-screen button, .gc-dialog button { border-radius: var(--radius); overflow-wrap: anywhere; }
-.gc-screen button:disabled, .gc-dialog button:disabled { cursor: not-allowed; }
-.gc-screen button:focus-visible, .gc-screen select:focus-visible, .gc-switch button:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 3px; }
-.gc-paper button:focus-visible, .gc-dialog button:focus-visible, .gc-dialog textarea:focus-visible, .gc-dialog select:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
-.gc-screen h2, .gc-screen h3, .gc-dialog h2, .gc-dialog h3 { font-family: var(--display); font-weight: 400; overflow-wrap: anywhere; }
-.gc-eyebrow { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
-.gc-section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin-bottom: var(--sp-4); }
-.gc-section-head h2 { font-size: 30px; margin: 0; }
-.gc-section-head .gc-eyebrow { margin: 0 0 2px; color: var(--on-bg-2); }
-.gc-source { font-size: 13px; color: var(--on-bg-2); display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
-.gc-ground-button { background: transparent; border: 1px solid var(--on-bg-3); color: var(--on-bg); padding: var(--sp-2) var(--sp-3); font-size: 14px; }
-.gc-ground-button:hover { border-color: var(--line); color: var(--on-accent); }
-.gc-ground-button:disabled, .gc-ground-button[aria-disabled="true"] { color: var(--on-bg-2); border-style: dashed; }
-.gc-tabs { display: flex; gap: var(--sp-5); border-bottom: 1px solid var(--on-bg-3); margin: 0 0 var(--sp-5); }
-.gc-tabs button { background: transparent; color: var(--on-bg-2); border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: var(--sp-2) var(--sp-1) var(--sp-3); font-size: 17px; }
-.gc-tabs button[aria-pressed="true"] { color: var(--on-bg); border-bottom-color: var(--line); }
-.gc-tabs button:hover { color: var(--on-accent); }
-.gc-status { border: 1px solid var(--line-soft); padding: var(--sp-4); margin: 0 0 var(--sp-4); background: var(--surface-2); color: var(--ink); border-radius: var(--radius); }
-.gc-status strong { display: block; font-weight: 600; }
-.gc-status p { font-size: 15px; margin: var(--sp-1) 0 0; color: var(--ink-2); }
-.gc-status button:focus-visible { outline-color: var(--accent-2); }
-.gc-review-notice { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); background: var(--bg-2); border: 1px solid var(--on-bg-3); color: var(--on-bg); padding: var(--sp-3) var(--sp-4); margin: 0 0 var(--sp-5); border-radius: var(--radius); }
-.gc-review-notice p { margin: 0; font-size: 15px; }
-.gc-review-notice small { display: block; color: var(--on-bg-2); font-size: 13px; }
-.gc-layout { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
-.gc-praises-layout { grid-template-columns: minmax(0, 1fr); }
-.gc-group-rail { min-width: 0; }
-.gc-group-rail h3 { color: var(--on-bg-2); margin: 0 var(--sp-3) var(--sp-2); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
-.gc-group-list { display: grid; gap: var(--sp-1); }
-.gc-group-list button { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); background: transparent; border: 1px solid transparent; color: var(--on-bg-2); text-align: left; padding: var(--sp-2) var(--sp-3); font-size: 16px; }
-.gc-group-list button[aria-pressed="true"] { border-color: var(--on-bg-3); color: var(--on-bg); background: var(--bg-2); }
-.gc-group-list button:hover { border-color: var(--line); }
-.gc-change-dot { flex: none; color: var(--on-accent); font-size: 13px; }
-.gc-mobile-groups { display: none; }
-.gc-dialog textarea { box-sizing: border-box; width: 100%; color: var(--ink); background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 9px var(--sp-3); font: inherit; }
-.gc-list-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
-.gc-list-toolbar h3 { font-size: 21px; margin: 0; }
-.gc-filter { display: flex; gap: var(--sp-2); align-items: center; min-height: 44px; cursor: pointer; font-size: 14px; color: var(--on-bg-2); }
-.gc-filter input { width: 19px; height: 19px; accent-color: var(--accent-2); }
-.gc-filter:has(input:focus-visible) { outline: 3px solid var(--on-accent); outline-offset: 2px; }
-.gc-stack { display: grid; gap: var(--sp-4); }
-.gc-paper { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
-.gc-request { padding: var(--sp-5); min-width: 0; }
-.gc-card-head { display: flex; align-items: start; justify-content: space-between; gap: var(--sp-3); margin: 0 0 var(--sp-4); }
-.gc-card-head h3 { margin: 0; font-size: 22px; line-height: 1.25; }
-.gc-source-date { font-size: 13px; line-height: 1.55; color: var(--ink-2); margin: var(--sp-1) 0 0; }
-.gc-badge { display: inline-block; flex: none; border: 1px solid var(--accent); border-radius: var(--radius-sm); color: var(--accent-ink); padding: 3px var(--sp-2); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
-.gc-request-text { font-size: 17px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 var(--sp-4); }
-.gc-metrics { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-1) var(--sp-4); font-size: 13px; line-height: 1.55; color: var(--ink-2); margin-bottom: var(--sp-3); }
-.gc-metrics p { margin: 0; }
-.gc-card-foot { border-top: 1px solid var(--line-soft); padding-top: var(--sp-3); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
-.gc-paper-button { border: 1px solid var(--line-soft); color: var(--ink-2); background: transparent; padding: var(--sp-2) var(--sp-3); font-size: 14px; line-height: 1.55; }
-.gc-paper-button:hover { background: var(--surface-2); border-color: var(--gold-ink); }
-.gc-paper-button.gc-primary { border-color: var(--accent); color: var(--accent-ink); font-size: 13px; letter-spacing: .06em; }
-.gc-paper-button.gc-primary[aria-pressed="true"], .gc-paper-button.gc-filled { background: var(--accent-2); border-color: var(--accent-2); color: var(--surface); }
-.gc-paper-button:disabled { background: var(--surface-2); color: var(--ink-2); border-color: var(--line-soft); border-style: dashed; }
-.gc-card-note { color: var(--ink-2); font-size: 13px; margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border-left: 2px solid var(--gold-ink); }
-.gc-quiet { text-align: center; font-size: 14px; color: var(--on-bg-2); margin: var(--sp-5) 0 0; }
-.gc-archive-explainer { margin: 0 0 var(--sp-4); text-align: left; }
-.gc-empty { border: 1px solid var(--on-bg-3); padding: var(--sp-7) var(--sp-5); text-align: center; border-radius: var(--radius); }
-.gc-empty h3 { font-size: 24px; margin: 0 0 var(--sp-2); }
-.gc-empty p { color: var(--on-bg-2); font-size: 16px; max-width: 440px; margin: 0 auto var(--sp-4); }
-.gc-dialog { position: fixed; inset: 0; box-sizing: border-box; width: min(600px, calc(100% - 32px)); max-height: 88dvh; margin: auto; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-radius: var(--radius); padding: var(--sp-5); box-shadow: var(--shadow); font: 17px/1.55 var(--body); }
-.gc-dialog::backdrop { background: var(--bg-2); opacity: .82; }
-.gc-dialog.gc-match-dialog { width: min(860px, calc(100% - 32px)); }
-.gc-dialog-top { display: flex; justify-content: space-between; align-items: start; gap: var(--sp-4); margin-bottom: var(--sp-5); }
-.gc-dialog-top h2 { font-size: 28px; line-height: 1.2; margin: 0; }
-.gc-dialog-top .gc-eyebrow { color: var(--ink-2); margin: 0 0 var(--sp-2); }
-.gc-dialog-top button { flex: none; }
-.gc-dialog > .gc-source-date { margin-bottom: var(--sp-4); }
-.gc-sheet-source { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-4); }
-.gc-notes { border-top: 1px solid var(--line-soft); padding-top: var(--sp-5); margin-top: var(--sp-5); }
-.gc-notes h3 { font-size: 22px; margin: 0 0 var(--sp-2); }
-.gc-note { padding: var(--sp-4) 0; border-bottom: 1px solid var(--line-soft); }
-.gc-note p { margin: var(--sp-2) 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.55; }
-.gc-note-byline { display: flex; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; color: var(--ink-2); font-size: 13px; }
-.gc-note-byline strong { color: var(--ink); font-weight: 600; font-size: 16px; }
-.gc-note-tools { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
-.gc-note-form { display: grid; gap: var(--sp-2); margin-top: var(--sp-5); }
-.gc-note-form button { justify-self: start; }
-.gc-dialog textarea { min-height: 120px; resize: vertical; line-height: 1.55; }
-.gc-hint { font-size: 13px; color: var(--ink-2); margin: var(--sp-2) 0; }
-.gc-notice { background: var(--surface-2); color: var(--ink-2); border-left: 2px solid var(--gold-ink); padding: var(--sp-3); margin: var(--sp-4) 0; font-size: 15px; }
-.gc-notice p { margin-top: 0; }
-.gc-compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); margin-top: var(--sp-5); }
-.gc-compare section { min-width: 0; padding: var(--sp-4); background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: var(--radius); }
-.gc-compare .gc-eyebrow { color: var(--ink-2); margin: 0 0 var(--sp-2); }
-.gc-compare h3 { margin: 0; font-size: 22px; }
-.gc-compare .gc-source-date { margin-bottom: var(--sp-4); }
-.gc-choices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); margin-top: var(--sp-5); }
-.gc-choices p { color: var(--ink-2); font-size: 14px; margin: var(--sp-2) 0; }
-.gc-defer { margin-top: var(--sp-4); }
-.gc-candidate-select { display: grid; gap: var(--sp-2); }
-.gc-pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-5); font-size: 14px; }
-@media (max-width: 760px) {
-  .gc-layout { grid-template-columns: minmax(0, 1fr); }
-  .gc-group-rail { display: none; }
-  .gc-mobile-groups { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-4); font-size: 14px; color: var(--on-bg-2); }
-  .gc-compare, .gc-choices { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
-}
-@media (max-width: 480px) {
-  .gc-screen { padding-right: var(--sp-4); padding-left: var(--sp-4); }
-  .gc-request { padding: 20px var(--sp-4) var(--sp-4); }
-  .gc-section-head { align-items: start; }
-  .gc-section-head h2 { font-size: 27px; }
-  .gc-source { width: 100%; justify-content: space-between; }
-  .gc-card-head h3 { font-size: 21px; }
-  .gc-dialog { padding: var(--sp-4); }
-  .gc-dialog-top h2 { font-size: 26px; }
-  .gc-review-notice { align-items: start; }
-}
-
-/* GC Prayer at desk width (desk pass, 2026-10-31). The GC tab keeps the Family
-   tab's 16 px inset, so switching tabs moves no edge; the families-and-groups
-   rail stays in view beside the requests as the page scrolls; its headings
-   take the shared scale (h2 20 px, h3 17 px); and "I prayed" wears the
-   Family cards' one look (spaced capitals in a red outline). */
-/* At every width since the phone pass (2026-11-01, B-07; the desk's value):
-   Pray today keeps the Family tab's section gap above and below it. The
-   desk-only head is still the DOM sibling before the pad on the phone; a
-   single unwrapped masthead (B-07's markup hand-off) is matched too. */
-.gc-shell > :is(.desk-only, .masthead) + .pad { padding-top: var(--section-gap); padding-bottom: var(--section-gap); }
-@media (min-width: 1100px) {
-  .gc-shell > .gc-screen { padding-left: var(--page-gutter); padding-right: var(--page-gutter); }
-  .gc-group-rail { position: sticky; top: var(--sp-5); }
-  .gc-section-head h2 { font-size: 20px; }
-  .gc-list-toolbar h3,
-  .gc-card-head h3 { font-size: 17px; }
-  .gc-paper-button.gc-primary {
-    padding: 9px 14px;
-    border-radius: var(--radius-sm);
-    font-family: var(--display);
-    font-size: 11px;
-    letter-spacing: .2em;
-    line-height: normal;
-    text-transform: uppercase;
-  }
-  .gc-paper-button.gc-primary[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
-}
 
 /* ---------------- Phone pass (2026-11-01), lane 2c ----------------
    The Owlery, Family, the Map's chrome and the Keeper's Desk below 1100 px,
@@ -7059,53 +6839,6 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   /* E-02: "Where it applies" takes its own full row like "Who may cast",
      never the glyph's 64 px column. */
   .ad-page .ad-map-spell-zone { grid-column: 1 / -1; }
-}
-
-/* GC Prayer on the phone (phone pass, 2026-11-01).
-   - Headings take the desk pass's shared scale (B-08): h2 20 px, h3 17 px;
-     the eyebrow is the shared 11 px spaced label.
-   - One quiet button on the ground (B-10): 13 px .12em capitals on a 1 px
-     gold rule, 44 px, the small corner; "Review" keeps its word on one line
-     (B-02: it shrank to 64 px and broke as "Revie/w").
-   - The two notices over the list are the shared card (B-18): 2 px gold
-     rule, cream, 16 px in. The review notice paints cream now, so its words
-     and its button move to the --ink scale.
-   - "I prayed" wears the Family cards' one look at the phone's size. */
-@media (max-width: 1099px) {
-  .gc-section-head h2 { font-size: 20px; }
-  .gc-list-toolbar h3,
-  .gc-card-head h3 { font-size: 17px; }
-  .gc-eyebrow { font-size: 11px; letter-spacing: var(--track); }
-  .gc-screen .gc-ground-button {
-    min-height: 44px;
-    padding: 0 var(--sp-4);
-    border-color: var(--line);
-    border-radius: var(--radius-sm);
-    font: 13px/1.3 var(--display);
-    letter-spacing: .12em;
-    text-transform: uppercase;
-  }
-  .gc-review-notice > button { flex: none; }
-  .gc-status,
-  .gc-review-notice {
-    padding: var(--card-padding);
-    background-color: var(--surface);
-    border: var(--border) solid var(--line);
-    color: var(--ink);
-  }
-  .gc-review-notice small { color: var(--ink-2); }
-  .gc-screen .gc-review-notice .gc-ground-button { background-color: var(--surface-3); color: var(--ink-2); }
-  .gc-screen .gc-review-notice .gc-ground-button:focus-visible { outline-color: var(--accent-2); }
-  .gc-paper-button.gc-primary {
-    padding: 9px 14px;
-    border-radius: var(--radius-sm);
-    font-family: var(--display);
-    font-size: 13px;
-    letter-spacing: .12em;
-    line-height: normal;
-    text-transform: uppercase;
-  }
-  .gc-paper-button.gc-primary[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
 }
 
 /* The Keeper desk's season switch: four words do not fit four across on a
