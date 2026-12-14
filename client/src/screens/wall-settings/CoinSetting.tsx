@@ -4,9 +4,10 @@
  * address, /wall-settings/coin/<tab>; the bare /wall-settings/coin opens Asks, the first tab,
  * which wears the count of asks waiting (99+ past ninety-nine).
  */
+import type { ReactElement } from 'react';
 import { fillWords } from '../../../../shared/wall-settings.ts';
 import { word, Word } from '../../skin.ts';
-import { WALL_SETTINGS_PATH } from './paths.ts';
+import { WALL_SETTINGS_PATH, parseWallSettingsAddress } from './paths.ts';
 import type { WallSettingsSectionProps } from './sections.ts';
 import { AsksSection } from './koin/AsksSection.tsx';
 import { EarnersSection } from './koin/EarnersSection.tsx';
@@ -21,19 +22,20 @@ export const COIN_TABS = ['asks', 'give', 'pay', 'shop', 'earners'] as const;
 export type CoinTab = (typeof COIN_TABS)[number];
 
 /** The words on a tab, read at render (the skin arrives after this file loads). */
-export const tabWords = (tab: CoinTab): string => ({
-  asks: word('wallKoinAsks'),
-  give: word('wallKoinGive'),
-  pay: word('wallKoinPay'),
-  shop: Word('theShop'),
-  earners: fillWords(word('wallKoinEarners'), { coin: word('coin') }),
-})[tab];
+const TAB_WORDS: Record<CoinTab, () => string> = {
+  asks: () => word('wallKoinAsks'),
+  give: () => word('wallKoinGive'),
+  pay: () => word('wallKoinPay'),
+  shop: () => Word('theShop'),
+  earners: () => fillWords(word('wallKoinEarners'), { coin: word('coin') }),
+};
+export const tabWords = (tab: CoinTab): string => TAB_WORDS[tab]();
 
 export const coinTabPath = (tab: CoinTab): string => `${WALL_SETTINGS_PATH}/coin/${tab}`;
 
 /** The tab an address opens: the one after /coin/, or Asks for the bare address. */
 export function coinTabOf(path: string | undefined): CoinTab {
-  const tab = (path ?? '').split('/')[3];
+  const tab = parseWallSettingsAddress(path ?? '')?.tab;
   return (COIN_TABS as readonly string[]).includes(tab ?? '') ? (tab as CoinTab) : 'asks';
 }
 
@@ -62,20 +64,24 @@ export function CoinTabs({ tab, waiting, go }: { tab: CoinTab; waiting: number; 
   );
 }
 
+const PANELS: Record<Exclude<CoinTab, 'asks'>, (props: WallSettingsSectionProps) => ReactElement> = {
+  give: GiveSection, pay: PaySection, shop: ShopSection, earners: EarnersSection,
+};
+
+function Panel({ tab, ...rest }: WallSettingsSectionProps & { tab: Exclude<CoinTab, 'asks'> }) {
+  const Body = PANELS[tab];
+  return <Body {...rest} />;
+}
+
 export function CoinSetting({ me, go, path }: WallSettingsSectionProps) {
   const tab = coinTabOf(path);
   // One read of the parents' page serves the badge and the Asks tab, so answering an ask moves the count.
   const koin = useKoinFamily();
-  const props = { me, go };
   return (
     <div className="card coin-surface">
       <CoinTabs tab={tab} waiting={koin.family?.asks.waiting.length ?? 0} go={go} />
       <div id="coin-panel" role="tabpanel" aria-labelledby={`coin-tab-${tab}`} className="coin-panel">
-        {tab === 'asks' ? <AsksSection {...props} koin={koin} />
-          : tab === 'give' ? <GiveSection {...props} />
-          : tab === 'pay' ? <PaySection {...props} />
-          : tab === 'shop' ? <ShopSection {...props} />
-          : <EarnersSection {...props} />}
+        {tab === 'asks' ? <AsksSection me={me} go={go} path={path} koin={koin} /> : <Panel tab={tab} me={me} go={go} path={path} />}
       </div>
     </div>
   );

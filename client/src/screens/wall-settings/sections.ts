@@ -9,7 +9,7 @@
  * both addresses are what any unknown address is today.
  */
 import type { ComponentType } from 'react';
-import { WALL_SETTINGS_PATH } from './paths.ts';
+import { WALL_SETTINGS_PATH, parseWallSettingsAddress } from './paths.ts';
 import type { Person } from '../../api.ts';
 import * as faces from './FacesSection.tsx';
 import * as countdowns from './CountdownsSection.tsx';
@@ -60,9 +60,10 @@ export function wallSettingsPage(
 ): 'hub' | string | null {
   if (!visible || visible.length === 0) return null;
   if (path === WALL_SETTINGS_PATH) return 'hub';
-  if (!path.startsWith(`${WALL_SETTINGS_PATH}/`)) return null;
-  const [id, tab, ...extra] = path.slice(WALL_SETTINGS_PATH.length + 1).split('/');
+  const address = parseWallSettingsAddress(path);
+  if (!address) return null;
+  const { id, tab, extra } = address;
   const section = sections.find((entry) => entry.id === id);
-  if (!section || !section.ready || !visible.includes(section.setting) || extra.length) return null;
+  if (!section || !section.ready || !visible.includes(section.setting) || extra) return null;
   return tab === undefined || section.tabs?.includes(tab) ? id : null;
 }
