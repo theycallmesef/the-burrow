@@ -141,9 +141,10 @@ export function groundStops(css: string, values: Values, ground: Rgb, own: boole
           style: (rule: { value: { selectors: unknown; declarations: { declarations: { property: string; value: unknown }[] } } }) => {
             const decls = rule.value.declarations.declarations;
             // Selectors are matched as lightningcss's serialised JSON, so the hook is its attribute selector's name.
-            if (!paintsFlatGround(decls) && !isHook(rule.value.selectors)) return;
+            const hook = isHook(rule.value.selectors);
+            if (!paintsFlatGround(decls) && !hook) return;
             if (!own && selectorsMention(rule.value.selectors, '"data-theme"')) return;
-            const wall = !isHook(rule.value.selectors) && namesTheWall(rule.value.selectors);
+            const wall = !hook && namesTheWall(rule.value.selectors);
             for (const d of decls) {
               if (d.property === 'unparsed') {
                 const id = (d.value as { propertyId?: { property?: string } }).propertyId?.property;
@@ -203,16 +204,18 @@ function textIssues(id: string, at: string, setting: LookSetting, values: Values
 export function groundIssues(id: string, at: string, values: Values, groundCss: { client: string; own: string }, settings: readonly LookSetting[] = LOOK_SETTINGS): string[] {
   const bgText = values.get('--bg');
   const bg = bgText === undefined ? null : parseColor(resolveVars(bgText, values) ?? '');
+  // Each ground has its own peak, named in the sentences by `kind` ("wall ground peak", "ground peak").
   const grounds = [
-    { name: '--ground-peak', label: 'ground peak', sentence: 'ground peak', pattern: 'ground pattern', css: 'ground CSS', wall: false },
-    { name: '--wall-ground-peak', label: 'wall ground peak', sentence: 'wall ground peak', pattern: 'wall ground pattern', css: 'wall ground CSS', wall: true },
+    { name: '--ground-peak', kind: '', wall: false },
+    { name: '--wall-ground-peak', kind: 'wall ', wall: true },
   ] as const;
   const missing = grounds.filter((g) => values.get(g.name) === undefined);
-  if (missing.length) return missing.map((g) => `${at}: the look "${id}" declares no ${g.sentence} (${g.name}): the brightest colour its ${g.pattern} paints.`);
+  if (missing.length) return missing.map((g) => `${at}: the look "${id}" declares no ${g.kind}ground peak (${g.name}): the brightest colour its ${g.kind}ground pattern paints.`);
   if (!bg || bg.alpha !== 1) return [`${at}: the look "${id}" has a --bg the checker cannot read as an opaque colour.`];
-  const peaks = grounds.map((g) => ({ ...g, rgb: parseColor(resolveVars(values.get(g.name)!, values) ?? '') }));
-  const unreadable = peaks.filter((p) => !p.rgb || p.rgb.alpha !== 1);
+  const read = grounds.map((g) => ({ ...g, color: parseColor(resolveVars(values.get(g.name)!, values) ?? '') }));
+  const unreadable = read.filter((p) => !p.color || p.color.alpha !== 1);
   if (unreadable.length) return unreadable.map((p) => `${at}: the look "${id}" has a ${p.name} the checker cannot read as an opaque colour.`);
+  const peaks = read.map((p) => ({ ...p, rgb: p.color!.rgb }));
   const issues: string[] = [];
   const fromClient = groundStops(groundCss.client, values, bg.rgb, false);
   const fromOwn = groundStops(groundCss.own, values, bg.rgb, true);
@@ -222,11 +225,11 @@ export function groundIssues(id: string, at: string, values: Values, groundCss: 
   for (const p of peaks) {
     const mine = stops.filter((s) => s.wall === p.wall);
     const brightest = mine.reduce<Stop | null>((best, s) => (best === null || luminance(s.color) > luminance(best.color) ? s : best), null);
-    if (brightest && luminance(brightest.color) > luminance(p.rgb!.rgb) + 1e-4) {
-      issues.push(`${at}: the look "${id}" declares a ${p.sentence} of ${hex(p.rgb!.rgb)}, darker than a stop its ${p.css} paints (${hex(brightest.color)}).`);
+    if (brightest && luminance(brightest.color) > luminance(p.rgb) + 1e-4) {
+      issues.push(`${at}: the look "${id}" declares a ${p.kind}ground peak of ${hex(p.rgb)}, darker than a stop its ${p.kind}ground CSS paints (${hex(brightest.color)}).`);
     }
   }
-  const textPeaks = peaks.map((p) => ({ label: p.label, rgb: p.rgb!.rgb }));
+  const textPeaks = peaks.map((p) => ({ label: `${p.kind}ground peak`, rgb: p.rgb }));
   for (const setting of settings.filter((s) => s.onGround)) issues.push(...textIssues(id, at, setting, values, bg.rgb, textPeaks));
   return issues;
 }

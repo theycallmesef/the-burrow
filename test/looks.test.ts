@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp, everydayOf, houseSeason, stampTheme, staticFile } from '../server/app.ts';
 import { activeLook, chooseLook, LOOKS_DIR, loadLooks, lookIssues, setLooksDir } from '../server/looks.ts';
-import { cssFiles, groundIssues } from '../server/look-ground.ts';
+import { cssFiles, groundIssues, namesTheWall } from '../server/look-ground.ts';
 import { readSkin } from '../server/seed.ts';
 import type { BurrowModule } from '../server/module.ts';
 import { guideSettingIssues, KNOWN_GROUND_ISSUES, verifyLooks } from '../tools/verify-custom.ts';
@@ -419,7 +419,7 @@ describe('the ground checks', () => {
   const issues = () => lookIssues(dir, { publicDir, tokensPath, clientCssDir: join(dir, '..', 'no-client-css') });
   const withBlock = (override: Record<string, string>, drop: string[] = [], extra = '') =>
     pack('g', { 'look.json': MANIFEST, 'tokens.css': `:root[data-theme="g"] {${tokenBlock(override, drop)}\n}\n${extra}` });
-  const stars = (colour: string) => `:root[data-theme="g"] .app { background-color: var(--bg); background-image: radial-gradient(circle at 10% 10%, ${colour} 0 1px, transparent 2px); }\n`;
+  const stars = (colour: string, selector = '.app') => `:root[data-theme="g"] ${selector} { background-color: var(--bg); background-image: radial-gradient(circle at 10% 10%, ${colour} 0 1px, transparent 2px); }\n`;
 
   beforeEach(() => {
     pack('base', { 'look.json': MANIFEST });
@@ -442,9 +442,8 @@ describe('the ground checks', () => {
   });
 
   test('a wall-only ground rule is held to the wall peak, a ground-hook rule to the portal peak', () => {
-    const wall = (selector: string, colour: string) => `:root[data-theme="g"] ${selector} { background-color: var(--bg); background-image: radial-gradient(circle, ${colour} 0 1px, transparent 2px); }\n`;
     for (const selector of ['.wall', '.app.panel', '.wall-front', '.app.panel.wall, .wall-front']) {
-      withBlock({}, [], wall(selector, '#808080'));
+      withBlock({}, [], stars('#808080', selector));
       expect(issues().join('\n')).toContain('declares a wall ground peak of #303030, darker than a stop its wall ground CSS paints (#808080)');
       expect(issues().join('\n')).not.toContain('declares a ground peak');
     }
@@ -454,7 +453,7 @@ describe('the ground checks', () => {
   });
 
   test('a bright wall star does not break a quiet portal peak', () => {
-    withBlock({ '--wall-ground-peak': '#606060' }, [], `:root[data-theme="g"] .app.panel.wall { background-color: var(--bg); background-image: radial-gradient(circle, #606060 0 1px, transparent 2px); }\n:root[data-theme="g"] [data-ground] { background-image: radial-gradient(circle, rgba(255,255,255,.1) 0 1px, transparent 2px); }\n`);
+    withBlock({ '--wall-ground-peak': '#606060' }, [], `${stars('#606060', '.app.panel.wall')}:root[data-theme="g"] [data-ground] { background-image: radial-gradient(circle, rgba(255,255,255,.1) 0 1px, transparent 2px); }\n`);
     expect(issues()).toEqual([]);
   });
 
@@ -464,8 +463,35 @@ describe('the ground checks', () => {
     expect(issues().join('\n')).not.toContain('wall ground peak');
   });
 
+  test('which selectors name the wall', () => {
+    const sel = (css: string) => {
+      const m = css.match(/^(.*?)\s*\{/)![1]!;
+      return m.split(',').map((one) => one.trim().split(/[\s.]+/).filter(Boolean).map((name) => ({ type: 'class', name })));
+    };
+    expect(namesTheWall(sel('.panel {'))).toBe(true);
+    expect(namesTheWall(sel('.wall-front, .wall {'))).toBe(true);
+    expect(namesTheWall(sel('.app {'))).toBe(false);
+    expect(namesTheWall(sel('.wall, .app {'))).toBe(false);
+    expect(namesTheWall(sel('.wallpaper {'))).toBe(false);
+    expect(namesTheWall([])).toBe(false);
+  });
+
+  test('a wall rule in the client CSS is held to the wall peak', () => {
+    const clientDir = join(dir, '..', 'client-wall-fixture');
+    mkdirSync(clientDir, { recursive: true });
+    try {
+      withBlock({});
+      writeFileSync(join(clientDir, 'wall.css'), '.app.panel { background-color: var(--bg); background-image: radial-gradient(#ffffff, transparent); }\n');
+      const all = lookIssues(dir, { publicDir, tokensPath, clientCssDir: clientDir }).join('\n');
+      expect(all).toContain('declares a wall ground peak of #303030, darker than a stop its wall ground CSS paints (#ffffff)');
+      expect(all).not.toContain('declares a ground peak');
+    } finally {
+      rmSync(clientDir, { recursive: true, force: true });
+    }
+  });
+
   test('text that fails only the wall peak is caught', () => {
-    withBlock({ '--on-bg-2': '#a0a0a0', '--wall-ground-peak': '#707070' }, [], `:root[data-theme="g"] .wall { background-color: var(--bg); background-image: radial-gradient(circle, #707070 0 1px, transparent 2px); }\n`);
+    withBlock({ '--on-bg-2': '#a0a0a0', '--wall-ground-peak': '#707070' }, [], stars('#707070', '.wall'));
     const all = issues();
     expect(all.some((m) => m.includes('--on-bg-2') && m.includes('on the wall ground peak #707070'))).toBe(true);
     expect(all.some((m) => m.includes('--on-bg-2') && m.includes('flat ground'))).toBe(false);

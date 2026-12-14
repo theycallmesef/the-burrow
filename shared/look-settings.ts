@@ -73,4 +73,7 @@ export function guideBlockOf(guide: string): string | null {
 }
 
 /** The names alone, in list order. */
+/** The two ground peaks: the portal's and the kitchen wall's. Each has its own check sentence (server/look-ground.ts). */
+export const GROUND_PEAK_NAMES: readonly string[] = ['--ground-peak', '--wall-ground-peak'];
+
 export const LOOK_SETTING_NAMES: readonly string[] = LOOK_SETTINGS.map((setting) => setting.name);
