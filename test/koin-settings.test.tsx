@@ -10,6 +10,7 @@ import { PayView } from '../client/src/screens/wall-settings/koin/PaySection.tsx
 import { EarnersView } from '../client/src/screens/wall-settings/koin/EarnersSection.tsx';
 import { GiveView, type GiveDraft } from '../client/src/screens/wall-settings/koin/GiveSection.tsx';
 import { entryWords, handCheck, koinWords, payWords, stepPay, tasksOf, type KoinFamily } from '../client/src/screens/wall-settings/koin/koin-client.ts';
+import { CoinTabs, coinTabOf, type CoinTab } from '../client/src/screens/wall-settings/CoinSetting.tsx';
 import { WALL_SETTINGS_PATH, WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
 
 const FAMILY: KoinFamily = {
@@ -104,15 +105,44 @@ describe('the pages', () => {
     expect(take).toContain('Cora has 16. Taking can&#x27;t put her below zero.');
   });
 
-  // Restated for release G4 (2026-11-22): the shop and the asks are on now.
-  test('the five Koin pages are on, for whoever may see the coin setting', () => {
-    // Lane G's own sections, exactly; the other lanes' sections are pinned by test/wall-beats-places.test.ts.
-    expect(WALL_SETTINGS_SECTIONS.filter((s) => s.lane === 'G').map((s) => s.id)).toEqual(['asks', 'give', 'pay', 'shop', 'earners']);
-    expect(WALL_SETTINGS_SECTIONS.filter((s) => s.lane === 'G' && s.ready).map((s) => s.id)).toEqual(['asks', 'give', 'pay', 'shop', 'earners']);
-    for (const id of ['asks', 'give', 'pay', 'shop', 'earners']) expect(wallSettingsPage(`/wall-settings/${id}`, ['coin'])).toBe(id);
-    expect(wallSettingsPage('/wall-settings/give', [])).toBeNull();
-    expect(wallSettingsPage('/wall-settings/give', ['faces'])).toBeNull();
+  // Restated for #52: the five pages are the tabs of the one coin setting.
+  test('the five Koin pages are tabs of the one coin setting, each with its own address', () => {
+    expect(WALL_SETTINGS_SECTIONS.filter((s) => s.setting === 'coin').map((s) => s.id)).toEqual(['coin']);
+    expect(WALL_SETTINGS_SECTIONS.find((s) => s.id === 'coin')!.tabs).toEqual(['asks', 'give', 'pay', 'shop', 'earners']);
+    expect(wallSettingsPage('/wall-settings/coin', ['coin'])).toBe('coin');
+    for (const tab of ['asks', 'give', 'pay', 'shop', 'earners']) expect(wallSettingsPage(`/wall-settings/coin/${tab}`, ['coin'])).toBe('coin');
+    expect(wallSettingsPage('/wall-settings/coin/give', [])).toBeNull();
+    expect(wallSettingsPage('/wall-settings/coin/give', ['faces'])).toBeNull();
+    expect(wallSettingsPage('/wall-settings/coin/nope', ['coin'])).toBeNull();
+    expect(wallSettingsPage('/wall-settings/coin/give/x', ['coin'])).toBeNull();
+    expect(wallSettingsPage('/wall-settings/faces/asks', ['faces'])).toBeNull();
+    // The old per-page addresses are unknown addresses; no redirect.
+    for (const id of ['asks', 'give', 'pay', 'shop', 'earners']) expect(wallSettingsPage(`/wall-settings/${id}`, ['coin'])).toBeNull();
     expect(readFileSync(join(import.meta.dir, '../client/src/screens/wall-settings/koin/KoinParts.tsx'), 'utf8')).not.toContain('WALL_SETTINGS_PATH');
+  });
+
+  test('the tabs: five, Asks first with its waiting count, the open one selected, each linking to its address', () => {
+    const html = (tab: CoinTab, waiting: number) => render(createElement(CoinTabs, { tab, waiting, go: noop }));
+    const out = html('give', 3);
+    const order = ['asks', 'give', 'pay', 'shop', 'earners'].map((t) => out.indexOf(`data-tab="${t}"`));
+    expect([...order].sort((x, y) => x - y)).toEqual(order);
+    expect(order.every((at) => at >= 0)).toBe(true);
+    for (const t of ['asks', 'give', 'pay', 'shop', 'earners']) expect(out).toContain(`href="/wall-settings/coin/${t}"`);
+    expect(out.match(/aria-selected="true"/g)).toHaveLength(1);
+    expect(out).toMatch(/id="coin-tab-give"[^>]*aria-selected="true"|aria-selected="true"[^>]*id="coin-tab-give"/);
+    expect(out).toContain('<span class="coin-count">3</span>');
+    expect(html('asks', 120)).toContain('99+');
+    expect(html('asks', 0)).not.toContain('coin-count');
+    expect(coinTabOf('/wall-settings/coin')).toBe('asks');
+    expect(coinTabOf('/wall-settings/coin/pay')).toBe('pay');
+  });
+
+  test('a tab link goes to its address through the app, not a page load', () => {
+    const went: string[] = [];
+    const tree = CoinTabs({ tab: 'asks', waiting: 0, go: (href) => went.push(href) }) as any;
+    const links = [tree.props.children].flat() as any[];
+    links[2].props.onClick({ preventDefault() {} });
+    expect(went).toEqual(['/wall-settings/coin/pay']);
   });
 
   test('the pages call only the parents\' phone routes', () => {

@@ -97,10 +97,10 @@ export function WallSettingsHub({ settings, keeper, go }: { settings: readonly W
 }
 
 /** One setting's page: the section with this id inside the shared shell, titled and status-lined by its setting. */
-export function SettingPage({ id, settings, me, go }: { id: string; settings: readonly WallSettingView[]; me: Person; go: (href: string) => void }) {
+export function SettingPage({ id, settings, me, go, path }: { id: string; settings: readonly WallSettingView[]; me: Person; go: (href: string) => void; path?: string }) {
   const open = WALL_SETTINGS_SECTIONS.find((section) => section.id === id)!;
   const setting = settings.find((entry) => entry.id === open.setting)!;
-  return <SettingShell setting={setting} go={go}><open.Section me={me} go={go} /></SettingShell>;
+  return <SettingShell setting={setting} go={go}><open.Section me={me} go={go} path={path} /></SettingShell>;
 }
 
 /**
@@ -124,5 +124,5 @@ export function WallSettings({ me, path, go, unknown }: { me: Person; path: stri
   const page = wallSettingsPage(path, settings?.map((setting) => setting.id));
   if (page === null || !settings) return <>{unknown}</>;
   if (page === 'hub') return <WallSettingsHub settings={settings} keeper={me.role !== 'admin'} go={go} />;
-  return <SettingPage id={page} settings={settings} me={me} go={go} />;
+  return <SettingPage id={page} settings={settings} me={me} go={go} path={path} />;
 }

@@ -45,8 +45,8 @@ export function AsksView({ asks, saving, message, onAnswer }: { asks: KoinFamily
   );
 }
 
-export function AsksSection({ go }: WallSettingsSectionProps) {
-  const { family, problem, reload } = useKoinFamily();
+export function AsksSection({ koin }: WallSettingsSectionProps & { koin: ReturnType<typeof useKoinFamily> }) {
+  const { family, problem, reload } = koin;
   const [saving, setSaving] = useState<number | null>(null), [message, setMessage] = useState('');
   const onAnswer = async (seq: number, yes: boolean) => {
     const ask = family?.asks.waiting.find((a) => a.seq === seq);

@@ -1,22 +1,82 @@
 /**
- * The coin setting's page (#49 for #23), for now: Asks, the most time-sensitive coin job, with
- * links to the other coin pages the hub's single coin row used to list. The five become tabs of
- * one page in #52, which removes this and the old addresses.
+ * The coin setting (#52 for #23; approved mockup design/mockups/wall-settings.html, `coinPage`):
+ * the five coin pages as the tabs of one page inside the shared shell. Each tab has its own
+ * address, /wall-settings/coin/<tab>; the bare /wall-settings/coin opens Asks, the first tab,
+ * which wears the count of asks waiting (99+ past ninety-nine).
  */
-import { WALL_SETTINGS_PATH, WALL_SETTINGS_SECTIONS, type WallSettingsSectionProps } from './sections.ts';
+import { fillWords } from '../../../../shared/wall-settings.ts';
+import { word, Word } from '../../skin.ts';
+import { WALL_SETTINGS_PATH } from './paths.ts';
+import type { WallSettingsSectionProps } from './sections.ts';
 import { AsksSection } from './koin/AsksSection.tsx';
+import { EarnersSection } from './koin/EarnersSection.tsx';
+import { GiveSection } from './koin/GiveSection.tsx';
+import { PaySection } from './koin/PaySection.tsx';
+import { ShopSection } from './koin/ShopSection.tsx';
+import { useKoinFamily } from './koin/KoinParts.tsx';
 
 export const READY: boolean = true;
 
-export function CoinSetting(props: WallSettingsSectionProps) {
-  // Read at render: sections.ts imports this file, so the list is not there as this file loads.
-  const more = WALL_SETTINGS_SECTIONS.filter((section) => section.setting === 'coin' && section.id !== 'coin' && section.id !== 'asks');
+export const COIN_TABS = ['asks', 'give', 'pay', 'shop', 'earners'] as const;
+export type CoinTab = (typeof COIN_TABS)[number];
+
+/** The words on a tab, read at render (the skin arrives after this file loads). */
+export const tabWords = (tab: CoinTab): string => ({
+  asks: word('wallKoinAsks'),
+  give: word('wallKoinGive'),
+  pay: word('wallKoinPay'),
+  shop: Word('theShop'),
+  earners: fillWords(word('wallKoinEarners'), { coin: word('coin') }),
+})[tab];
+
+export const coinTabPath = (tab: CoinTab): string => `${WALL_SETTINGS_PATH}/coin/${tab}`;
+
+/** The tab an address opens: the one after /coin/, or Asks for the bare address. */
+export function coinTabOf(path: string | undefined): CoinTab {
+  const tab = (path ?? '').split('/')[3];
+  return (COIN_TABS as readonly string[]).includes(tab ?? '') ? (tab as CoinTab) : 'asks';
+}
+
+export const waitingBadge = (n: number): string => (n > 99 ? '99+' : String(n));
+
+export function CoinTabs({ tab, waiting, go }: { tab: CoinTab; waiting: number; go: (href: string) => void }) {
   return (
-    <>
-      <AsksSection {...props} />
-      <nav className="wall-settings-more">
-        {more.map((section) => <a key={section.id} href={`${WALL_SETTINGS_PATH}/${section.id}`}>{section.label}</a>)}
-      </nav>
-    </>
+    <div className="coin-tabs" role="tablist" aria-label={word('coin')}>
+      {COIN_TABS.map((id) => (
+        <a
+          key={id}
+          className="coin-tab"
+          role="tab"
+          id={`coin-tab-${id}`}
+          aria-selected={id === tab}
+          aria-controls="coin-panel"
+          href={coinTabPath(id)}
+          data-tab={id}
+          onClick={(event) => { event.preventDefault(); go(coinTabPath(id)); }}
+        >
+          {tabWords(id)}
+          {id === 'asks' && waiting > 0 ? <><span className="coin-count">{waitingBadge(waiting)}</span><span className="coin-sr"> {word('wallKoinTabWaiting')}</span></> : null}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+export function CoinSetting({ me, go, path }: WallSettingsSectionProps) {
+  const tab = coinTabOf(path);
+  // One read of the parents' page serves the badge and the Asks tab, so answering an ask moves the count.
+  const koin = useKoinFamily();
+  const props = { me, go };
+  return (
+    <div className="card coin-surface">
+      <CoinTabs tab={tab} waiting={koin.family?.asks.waiting.length ?? 0} go={go} />
+      <div id="coin-panel" role="tabpanel" aria-labelledby={`coin-tab-${tab}`} className="coin-panel">
+        {tab === 'asks' ? <AsksSection {...props} koin={koin} />
+          : tab === 'give' ? <GiveSection {...props} />
+          : tab === 'pay' ? <PaySection {...props} />
+          : tab === 'shop' ? <ShopSection {...props} />
+          : <EarnersSection {...props} />}
+      </div>
+    </div>
   );
 }

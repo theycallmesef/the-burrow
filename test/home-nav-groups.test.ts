@@ -49,7 +49,7 @@ describe('ISC-18 the desk sidebar, grouped', () => {
     expect(MEMBER_NAV.some(({ href }) => href === '/wall-settings')).toBe(false);
     expect(navIcon('/wall-settings')).toBe('tv');
     expect(navHrefIsActive('/wall-settings', '/wall-settings')).toBe(true);
-    expect(navHrefIsActive('/wall-settings', '/wall-settings/asks')).toBe(true);
+    expect(navHrefIsActive('/wall-settings', '/wall-settings/coin/asks')).toBe(true);
   });
 
   test('an empty group is dropped rather than drawn as a bare heading', () => {
