@@ -68,6 +68,8 @@ Five type roles name the faces a look can set. Each is a font stack in the block
 
 You may leave any of them out. A role your block leaves unset uses the default look's face (`base`, in `design/tokens.css`), so you set only the ones that change. Only `base` must set all five; `verify-custom` fails when it leaves one unset, or when this guide stops naming one.
 
+**Pairing rule.** Give a look one display face and one body face that share a mood. Display is only for names and labels of a few words; a heading that is a whole sentence uses the body face (the `.sentence-heading` class). Scripture may be a third face, never the display face, and must read well at 20 px. Hand is only for letter words; mono only for codes. Your token block may use a role in its own selectors for a look-specific touch, but client code never names a face. See [UX rules](UX-RULES.md).
+
 ### `art/`: the artwork
 
 A file's path under `art/` is the URL it answers: `art/map/parchment.webp` answers `/map/parchment.webp` and replaces the default parchment. Either replace a file that already exists in `client/public/`, or add one of your own under `art/look/`, then point at it from your `tokens.css` (`url('/look/fonts/display.woff2')`). Allowed types: `.svg .png .jpg .jpeg .webp .woff2 .ico`.

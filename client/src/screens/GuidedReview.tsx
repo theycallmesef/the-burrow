@@ -99,7 +99,7 @@ export function GuidedPractice({ view, allowance, opening = false, busy, error, 
       {opening ? <p className="guided-status" role="status">Opening your practice…</p> : stopped ? <>
         <article className="guided-card">
           <p className="guided-reference">A small step, taken</p>
-          <h2 className="guided-summary-heading" tabIndex={-1} ref={heading}>A good place to stop.</h2>
+          <h2 className="guided-summary-heading sentence-heading" tabIndex={-1} ref={heading}>A good place to stop.</h2>
           <p className="guided-summary-copy">{view.stop?.reason === 'ten minutes done' ? `About ${minutes} is a good place to pause.`
             : view.stop?.reason === 'nothing ready' ? "Everything that's ready today is done. More opens tomorrow."
               : view.finished ? 'You can stop while the work still feels manageable.' : 'Nothing is ready for more practice right now.'}</p>

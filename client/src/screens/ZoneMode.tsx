@@ -442,7 +442,7 @@ export function ZoneGirlView({ me, session, serverNow, today, problem = '', savi
           <div className="sparks" aria-hidden="true">{SPARKS.map(([x, y], i) => <span key={i} className="spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.2).toFixed(1)}s` }} />)}</div>
           <Seal />
           <p className="k">All zones done</p>
-          <h2>You finished your zones!</h2>
+          <h2 className="sentence-heading">You finished your zones!</h2>
           <p>{mine?.finished_at ? `${zoneTime(mine.finished_at)} · ` : ''}{session.house.voice === 'ok' ? 'Pat told the house.' : 'Well done.'}</p>
           <details className="zg-mine"><summary>Your {rows.length} zone{rows.length === 1 ? '' : 's'} ✓</summary>
             {rows.map(item => <ZoneRow key={`${item.id}:${item.part}`} item={item} saving={saving(item)} onMark={onMark} />)}

@@ -272,7 +272,7 @@ export function ProfileActivity({ activity }: { activity: ActivityPerson }) {
 
   return (
     <section className="card fc-profile-card fc-activity" aria-labelledby="fc-activity">
-      <h2 id="fc-activity">What I’ve been up to</h2>
+      <h2 id="fc-activity" className="sentence-heading">What I’ve been up to</h2>
       {lines.length ? <ul className="fc-activity-list">{lines.map((line) => <li key={line}>{line}</li>)}</ul> : (
         <p className="fc-empty">Nothing to count here this week.</p>
       )}
