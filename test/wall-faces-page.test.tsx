@@ -70,15 +70,13 @@ describe('the parents\' Faces page (ISC-11, ISC-12)', () => {
       await h.ui.flush();
       const html = renderToStaticMarkup(h.ui.render());
       expect(h.sent).toEqual(['page']);
-      expect(html).toContain('<h1>Faces</h1>');
+      expect(html).toContain('aria-label="Faces"');
+      expect(html).not.toContain('<h1');
       expect(html).toMatch(/data-face-person="u-hal">.*<img src="\/api\/m\/pensieve\/person\/1{8}-[^"]+\/face" alt=""\/>.*<b>Hal<\/b><span>Photo<\/span>.*Change/s);
       expect(html).toMatch(/data-face-person="u-cora">.*<b aria-hidden="true">C<\/b>.*<b>Cora<\/b><span>Letter<\/span>.*Choose/s);
       expect(html).toContain('value="Cora, Corky"');
       expect(html.match(/<label for="wsf-names-[^"]+">Goes by<\/label>/g)).toHaveLength(2);
       expect(html).toContain('Their first name. Add nicknames with commas.');
-      // The back button goes to the hub.
-      element(h.ui.render(), (c) => c.props?.label === 'Back to the kitchen wall')!.props.onBack();
-      expect(h.went).toEqual(['/wall-settings']);
     } finally {
       h.restore();
       h.ui.close();

@@ -3,9 +3,8 @@
    control is said in words and drawn with a heavier border, never by colour alone. */
 .koin-page { display: grid; gap: var(--section-gap); padding: 0 var(--page-gutter); }
 .koin-head { display: flex; align-items: center; gap: 12px; }
-.koin-head .page-title { margin: 0; }
+.koin-title { margin: 0; font: 400 22px var(--display); }
 .koin-sub { margin: 0; color: var(--on-bg-2); }
-.koin-back { min-height: 48px; min-width: 64px; }
 
 .koin-girls { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .koin-girl { display: grid; justify-items: center; gap: 2px; min-height: 96px; padding: 8px 4px; border: 2px solid var(--line); border-radius: var(--radius); }

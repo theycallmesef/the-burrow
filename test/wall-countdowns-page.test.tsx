@@ -66,14 +66,13 @@ describe('a parent picks on a phone (ISC-35)', () => {
       await h.ui.flush();
       const html = renderToStaticMarkup(h.ui.render());
       expect(h.sent).toEqual(['page']);
-      expect(html).toContain('<h1>Countdowns</h1>');
+      expect(html).toContain('aria-label="Countdowns"');
+      expect(html).not.toContain('<h1');
       expect(html).toMatch(/data-countdown-row="cd_0+a".*<i>NOV<\/i><b>26<\/b>.*<b>Lake trip<\/b><span class="wsc-left">4 days<\/span><span>added by Ada<\/span>.*>Remove<\/button>/s);
       expect(html).toMatch(/<b>Dell&#x27;s birthday<\/b><span class="wsc-left">17 days<\/span><span>comes by itself<\/span>.*>Hide<\/button>/s);
       expect(html).toMatch(/<b>Ice skating<\/b>.*<span>said to Pat<\/span>/s);
       expect(html).toMatch(/data-hidden="true".*<span>comes by itself · hidden from the wall<\/span>.*>Show<\/button>/s);
       expect(html).toContain('Birthdays show the days left, never an age.');
-      element(h.ui.render(), (c) => c.props?.label === 'Back to the kitchen wall')!.props.onBack();
-      expect(h.went).toEqual(['/wall-settings']);
     } finally {
       h.restore();
       h.ui.close();

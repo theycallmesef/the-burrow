@@ -214,10 +214,6 @@ export function CountdownsSection({ go }: WallSettingsSectionProps) {
 
   return (
     <section className="wsc" aria-label="Countdowns">
-      <div className="wsc-bar">
-        <BackButton label="Back to the kitchen wall" onBack={() => go('/wall-settings')} />
-        <div className="wsc-title"><h1>Countdowns</h1><p>nearest shows on the wall</p></div>
-      </div>
       {!page ? (
         <p className="wsc-status" role="status">{failed ?? 'Opening the countdowns…'}</p>
       ) : (

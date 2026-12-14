@@ -6,16 +6,14 @@
  */
 import { word } from '../../../skin.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
-// The hub's address, written here rather than imported: sections.ts imports these pages, so importing it back would be a ring.
-const WALL_SETTINGS_PATH = '/wall-settings';
 import { koinWords, readKoinFamily, type KoinFamily, type KoinGirl } from './koin-client.ts';
 import './koin-settings.css';
 
-export function KoinHead({ title, sub, go }: { title: string; sub: string; go: (href: string) => void }) {
+/** A coin page's own heading under the shared shell: no bar, no back button (the shell has the way back). */
+export function KoinHead({ title, sub }: { title: string; sub: string }) {
   return (
     <header className="koin-head">
-      <button type="button" className="btn btn-quiet koin-back" onClick={() => go(WALL_SETTINGS_PATH)}>Back</button>
-      <div><h1 className="page-title">{title}</h1><p className="koin-sub">{sub}</p></div>
+      <div><h2 className="koin-title">{title}</h2><p className="koin-sub">{sub}</p></div>
     </header>
   );
 }

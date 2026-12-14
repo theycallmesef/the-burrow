@@ -45,7 +45,7 @@ export function EarnersSection({ go }: WallSettingsSectionProps) {
   };
   return (
     <section className="koin-page" aria-label={`Who earns ${word('coin')}`}>
-      <KoinHead title={`Who earns ${word('coin')}`} sub="the kids a parent switches on" go={go} />
+      <KoinHead title={`Who earns ${word('coin')}`} sub="the kids a parent switches on" />
       {family ? <EarnersView family={family} saving={saving} message={message} onEarns={(girl, earns) => void onEarns(girl, earns)} /> : <KoinWaiting problem={problem} message={message} opening="Opening who earns…" />}
     </section>
   );

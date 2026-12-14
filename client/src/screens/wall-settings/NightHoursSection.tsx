@@ -118,11 +118,7 @@ function TimeRow({ end, words, time, busy, onStep }: { end: 'from' | 'to'; words
 /** The page as drawn from its state; NightHoursSection below holds the state and talks to the Burrow. */
 export function NightHoursView({ page, problem, busy, onStep, onBack }: NightHoursViewProps) {
   return (
-    <section className="wall-settings night-page" aria-label="Night hours">
-      <div className="night-bar">
-        <button type="button" className="night-back" onClick={onBack}>Back</button>
-        <div className="night-title"><h1>Night hours</h1><p>the same every night</p></div>
-      </div>
+    <section className="night-page" aria-label="Night hours">
       {problem ? <p className="night-problem" role="alert">{problem}</p> : null}
       {!page ? (problem ? null : <p className="night-loading">Reading the night hours…</p>) : (
         <>

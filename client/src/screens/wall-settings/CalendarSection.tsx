@@ -44,7 +44,6 @@ export function CalendarSection(_props: WallSettingsSectionProps) {
   };
   return (
     <section className="card wall-settings-calendar" aria-label="Adding events at the wall">
-      <h1 className="page-title">Adding events at the wall</h1>
       <p>Anyone with a family PIN can add an event to the family's Google calendar from the kitchen wall. It never writes to the work calendar.</p>
       {view ? (
         <>

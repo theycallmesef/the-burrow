@@ -178,8 +178,8 @@ describe('when it is up', () => {
     expect(wallSettingsPage('/wall-settings/night', ['night'])).toBe('night');
     expect(wallSettingsPage('/wall-settings/night', [])).toBeNull();
     const page = renderToStaticMarkup(createElement(night.NightHoursView, { page: { rest: { from: '21:00', to: '06:00' }, set: false }, problem: '', busy: false, onStep: () => {}, onBack: () => {} }));
-    for (const words of ['Night hours', 'Rests from', '9:00 PM', 'Wakes at', '6:00 AM', 'The newspaper never opens at night.', 'Timers, Pat and the board still work.', '9 hours']) expect(text(page)).toContain(words);
-    expect(page.match(/<button/g)?.length).toBe(5);
+    for (const words of ['Rests from', '9:00 PM', 'Wakes at', '6:00 AM', 'The newspaper never opens at night.', 'Timers, Pat and the board still work.', '9 hours']) expect(text(page)).toContain(words);
+    expect(page.match(/<button/g)?.length).toBe(4);
   });
 
   test('voice counts: Pat\'s turn ending starts the five minutes over', () => {

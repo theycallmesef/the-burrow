@@ -241,3 +241,50 @@ describe('the drawing', () => {
     } finally { setSkin(null); }
   });
 });
+
+// Seam 2 (#51): the one shell every setting page wears.
+import { SettingShell } from '../client/src/screens/wall-settings/SettingShell.tsx';
+
+describe('the setting shell', () => {
+  const shell = (setting: WallSettingView, go = () => {}) =>
+    renderToStaticMarkup(createElement(SettingShell, { setting, go, children: createElement('p', { className: 'the-body' }, 'body') }));
+
+  test('each setting gets back link, title, live status, then its body', () => {
+    for (const setting of PARENT) {
+      const html = shell(setting);
+      const parts = ['wall-shell-back', 'wall-shell-title', 'wall-shell-status', 'the-body'].map((c) => html.indexOf(c));
+      expect(parts.every((at) => at >= 0)).toBe(true);
+      expect([...parts].sort((a, b) => a - b)).toEqual(parts);
+      expect(html).toContain(DEFAULT_SKIN.wallBack);
+      expect(html).toContain(`data-setting="${setting.id}"`);
+    }
+  });
+
+  test('the status is the hub row\'s line, and a warning carries its class', () => {
+    expect(shell(COIN)).toContain('3 asks waiting');
+    expect(shell(EVENTS)).toContain('wall-shell-warn');
+    expect(shell(FACES)).not.toContain('wall-shell-warn');
+  });
+
+  test('the words come from the skin', () => {
+    setSkin({ wallBack: 'Ship settings', coinName: 'Credits' });
+    try {
+      const html = shell(COIN);
+      expect(html).toContain('Ship settings');
+      expect(html).toContain('Credits');
+    } finally {
+      setSkin(null);
+    }
+  });
+
+  test('no page keeps its own bar or back button', () => {
+    const { readFileSync } = require('node:fs') as typeof import('node:fs');
+    const dir = 'client/src/screens/wall-settings';
+    const files = ['CalendarSection.tsx', 'DinnerSection.tsx', 'NightHoursSection.tsx', 'NoteSection.tsx', 'FacesSection.tsx', 'CountdownsSection.tsx', 'koin/KoinParts.tsx'];
+    for (const file of files) {
+      const text = readFileSync(`${dir}/${file}`, 'utf8');
+      // A page's own sub-views (a person's face, a new countdown) keep a way back to their list; the page itself does not.
+      expect(text).not.toMatch(/dinner-bar|dinner-back|night-bar|night-back|ws-note-bar|ws-note-back|koin-back|Adding events at the wall<\/h1>|<h1>(Faces|Countdowns)</);
+    }
+  });
+});

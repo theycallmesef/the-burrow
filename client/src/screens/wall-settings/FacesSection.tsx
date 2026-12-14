@@ -211,10 +211,6 @@ export function FacesSection({ go }: WallSettingsSectionProps) {
 
   return (
     <section className="wsf" aria-label="Faces">
-      <div className="wsf-bar">
-        <BackButton label="Back to the kitchen wall" onBack={() => go('/wall-settings')} />
-        <div className="wsf-title"><h1>Faces</h1><p>on every event and list</p></div>
-      </div>
       {!page ? (
         <p className="wsf-status" role="status">{failed ?? 'Opening the faces…'}</p>
       ) : (

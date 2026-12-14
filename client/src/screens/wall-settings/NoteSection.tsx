@@ -106,14 +106,6 @@ export function NoteSection({ go }: WallSettingsSectionProps) {
 
   return (
     <section className="ws-note" aria-label="The note">
-      <header className="ws-note-bar">
-        <button type="button" className="btn btn-quiet ws-note-back" onClick={() => go(HUB)}>Back</button>
-        <div>
-          <h1>The note</h1>
-          <p>the family&rsquo;s note on the kitchen wall</p>
-        </div>
-      </header>
-
       {read === null && !problem ? <p className="ws-note-words">Reading the note.</p> : null}
       {problem ? <p className="ws-note-words" role="alert">{problem}</p> : null}
       {done ? <p className="ws-note-words" role="status">{done}</p> : null}

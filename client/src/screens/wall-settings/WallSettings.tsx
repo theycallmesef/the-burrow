@@ -15,6 +15,7 @@ import type { IconName } from '../../icons.tsx';
 import { word } from '../../skin.ts';
 import { Masthead, Row, Wordmark, type RowItem } from '../../ui.tsx';
 import { WALL_SETTINGS_PATH, WALL_SETTINGS_SECTIONS, wallSettingsPage } from './sections.ts';
+import { SettingShell } from './SettingShell.tsx';
 import { GROUP_KEYS, WallDrawing, jumpTo, lightedBy } from './WallDrawing.tsx';
 import { readWallSettings } from './wall-settings-api.ts';
 import './hub.css';
@@ -117,5 +118,6 @@ export function WallSettings({ me, path, go, unknown }: { me: Person; path: stri
   if (page === null || !settings) return <>{unknown}</>;
   if (page === 'hub') return <WallSettingsHub settings={settings} keeper={me.role !== 'admin'} go={go} />;
   const open = WALL_SETTINGS_SECTIONS.find((section) => section.id === page)!;
-  return <open.Section me={me} go={go} />;
+  const setting = settings.find((entry) => entry.id === open.setting)!;
+  return <SettingShell setting={setting} go={go}><open.Section me={me} go={go} /></SettingShell>;
 }

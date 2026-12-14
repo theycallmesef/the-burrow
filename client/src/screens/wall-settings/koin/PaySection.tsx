@@ -70,7 +70,7 @@ export function PaySection({ go }: WallSettingsSectionProps) {
   const shown = picked ?? family?.people[0]?.id ?? null;
   return (
     <section className="koin-page" aria-label="What jobs pay">
-      <KoinHead title="What jobs pay" sub={`in whole ${word('coin')}`} go={go} />
+      <KoinHead title="What jobs pay" sub={`in whole ${word('coin')}`} />
       {family ? (
         <PayView family={family} picked={shown} saving={saving} message={message} actions={{
           onPick: setPicked,

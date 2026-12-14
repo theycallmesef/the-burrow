@@ -81,14 +81,7 @@ export type DinnerSectionViewProps = {
 export function DinnerSectionView(props: DinnerSectionViewProps) {
   const { page, problem, editing, draft, busy } = props;
   return (
-    <section className="wall-settings dinner-page" aria-label="Dinner">
-      <div className="dinner-bar">
-        <button type="button" className="dinner-back" onClick={props.onBack}>Back</button>
-        <div className="dinner-title">
-          <h1>Dinner</h1>
-          <p>one line a day</p>
-        </div>
-      </div>
+    <section className="dinner-page" aria-label="Dinner">
       {problem ? <p className="dinner-problem" role="alert">{problem}</p> : null}
       {!page ? (
         problem ? null : <p className="dinner-loading">Reading the days ahead…</p>

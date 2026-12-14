@@ -112,7 +112,7 @@ describe('the pages', () => {
     for (const id of ['asks', 'give', 'pay', 'shop', 'earners']) expect(wallSettingsPage(`/wall-settings/${id}`, ['coin'])).toBe(id);
     expect(wallSettingsPage('/wall-settings/give', [])).toBeNull();
     expect(wallSettingsPage('/wall-settings/give', ['faces'])).toBeNull();
-    expect(readFileSync(join(import.meta.dir, '../client/src/screens/wall-settings/koin/KoinParts.tsx'), 'utf8')).toContain(`const WALL_SETTINGS_PATH = '${WALL_SETTINGS_PATH}';`);
+    expect(readFileSync(join(import.meta.dir, '../client/src/screens/wall-settings/koin/KoinParts.tsx'), 'utf8')).not.toContain('WALL_SETTINGS_PATH');
   });
 
   test('the pages call only the parents\' phone routes', () => {

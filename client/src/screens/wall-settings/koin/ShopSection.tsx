@@ -105,7 +105,7 @@ export function ShopSection({ go }: WallSettingsSectionProps) {
   };
   return (
     <section className="koin-page" aria-label={Word('theShop')}>
-      <KoinHead title={Word('theShop')} sub={family ? `${family.shop.length} ${family.shop.length === 1 ? 'thing' : 'things'} to ask for` : 'the price list the kids see'} go={go} />
+      <KoinHead title={Word('theShop')} sub={family ? `${family.shop.length} ${family.shop.length === 1 ? 'thing' : 'things'} to ask for` : 'the price list the kids see'} />
       {family ? <ShopView shop={family.shop} draft={draft} saving={saving} message={message} actions={actions} /> : <KoinWaiting problem={problem} message={message} opening={`Opening ${word('theShop')}…`} />}
     </section>
   );

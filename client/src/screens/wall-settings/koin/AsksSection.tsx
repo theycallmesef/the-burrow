@@ -58,7 +58,7 @@ export function AsksSection({ go }: WallSettingsSectionProps) {
   const waiting = family?.asks.waiting.length ?? 0;
   return (
     <section className="koin-page" aria-label="Asks">
-      <KoinHead title="Asks" sub={family ? (waiting ? `${waiting} waiting for you` : 'nothing waiting') : 'what the kids asked for'} go={go} />
+      <KoinHead title="Asks" sub={family ? (waiting ? `${waiting} waiting for you` : 'nothing waiting') : 'what the kids asked for'} />
       {family ? <AsksView asks={family.asks} saving={saving} message={message} onAnswer={(seq, yes) => void onAnswer(seq, yes)} /> : <KoinWaiting problem={problem} message={message} opening="Opening the asks…" />}
     </section>
   );

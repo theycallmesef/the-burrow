@@ -125,6 +125,8 @@ export const DEFAULT_SKIN = {
   // ── wall settings: the hub's words (#23). Group headings are named by block; the Tasks block's heading is the `tasks` word. ──
   wallSettingsSubline: 'Settings for the wall',
   wallSettingsKeeperSubline: 'Settings you keep',
+  /** The back link at the top of every setting page. */
+  wallBack: 'Wall settings',
   wallSettingsUnreachable: '{house} could not be reached. Try again.',
   wallGroupHeader: 'Header',
   wallGroupToday: 'Today',

@@ -97,7 +97,7 @@ export function GiveSection({ go }: WallSettingsSectionProps) {
   };
   return (
     <section className="koin-page" aria-label={`Give or take ${word('coin')}`}>
-      <KoinHead title="Give or take" sub={`${word('coin')} by hand`} go={go} />
+      <KoinHead title="Give or take" sub={`${word('coin')} by hand`} />
       {family ? <GiveView family={family} draft={draft} saving={saving} message={message} actions={{ onDraft, onSend: () => void onSend() }} /> : <KoinWaiting problem={problem} message={message} opening={`Opening the kids’ ${word('coin')}…`} />}
     </section>
   );
