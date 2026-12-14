@@ -18,7 +18,7 @@
   /* ground */
   --bg:         #232a30;   /* gunmetal */
   --bg-2:       #171c20;
-  --ground-peak: #41484e;   /* the portal ground: the fallback lattice over gunmetal (its glow dots) */
+  --ground-peak: #3e4449;   /* the portal ground: the brightest quiet star, white at .12 over gunmetal (the ceiling --on-bg-3 sets for 4.5:1) */
   --wall-ground-peak: #dedfe0;   /* a bright star over gunmetal */
 
   /* card surfaces: sand and cream */
@@ -60,7 +60,7 @@
   --on-cal-work:   #f2a45c;
   --on-cal-today:  #f2a45c;
 
-  --glow:       rgba(185,192,200,.20);
+  --glow:       rgba(185,192,200,.16);   /* the portal top light; over gunmetal it stays inside --ground-peak */
   --glow-2:     rgba(163,54,28,.20);
   --backdrop:   rgba(35,42,48,.78);
   --shadow:     5px 5px 0 rgba(8,10,12,.55);
@@ -125,6 +125,25 @@
 
 /* the helper droid: drawn beside a finished day and an empty list (client/src/wall/mascot/Mascot.tsx). The words carry the meaning; the droid is only company. */
 :root[data-theme="starwars"] .look-mascot { display: block; background: url('/look/droid.svg') center / contain no-repeat; }
+
+/* The portal's ground hook: a quiet starfield, stars only, in two scales (about 1 px and 1.4 px).
+   No grid, no nebula, no motion. Tile sizes are distinct primes like the wall's, so coprime and the pattern does not visibly repeat.
+   The brightest star is white at .12, the --ground-peak (#3e4449: the checker reads alpha in 1/255 steps).
+   The .app top light stays (--glow, kept inside the peak). */
+:root[data-theme="starwars"] [data-ground] {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255,255,255,.12) 0 .5px, transparent 1px),
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,.09) 0 .5px, transparent 1px),
+    radial-gradient(circle at 40% 85%, rgba(255,255,255,.10) 0 .7px, transparent 1.2px),
+    radial-gradient(circle at 85% 12%, rgba(255,255,255,.07) 0 .5px, transparent 1px),
+    radial-gradient(circle at 25% 55%, rgba(255,255,255,.08) 0 .7px, transparent 1.2px);
+  background-size: 173px 191px, 241px 223px, 307px 281px, 359px 331px, 127px 139px;
+  background-position: 0 0, 40px 60px, 90px 20px, 20px 110px, 60px 30px;
+  background-repeat: repeat;
+}
+
+/* --glow above is the portal's quiet top light. The wall keeps the brighter glow it always had (grid, halos, rings). */
+:root[data-theme="starwars"] .app.panel.wall { --glow: rgba(185,192,200,.20); }
 
 /* The wall's ground: a starfield, a two-scale schematic grid (64 px minor, 256 px major) and faint
    nebula hazes, all CSS. Layers paint top to bottom; nothing here moves a pixel of layout.

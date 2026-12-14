@@ -613,11 +613,10 @@ export const KNOWN_GROUND_ISSUES: readonly string[] = [
   // the same --on-bg-3 over the base wall's peak (it was one entry over the base ground before the wall had its own peak)
   'design/tokens.css: the look "base" has --on-bg-3 at 3.79:1 on the wall ground peak #264f4d, under 4.5:1.',
   // #22 (readability on the background): bright stars are Mandalorian Covert's wall ground peak, and no on-ground
-  // text holds 4.5:1 over one; its portal lattice peak also sits over --on-bg-3. Listed in the order the checker reports them.
+  // text holds 4.5:1 over one (--on-bg-3 included). Listed in the order the checker reports them.
   ...[
     ['--on-bg', WALL, '1.09'],
     ['--on-bg-2', WALL, '1.13'],
-    ['--on-bg-3', 'ground peak #41484e', '4.24'],
     ['--on-bg-3', WALL, '1.64'],
     ['--on-accent', WALL, '1.54'],
     ['--on-ok', WALL, '1.34'],

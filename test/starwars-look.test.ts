@@ -65,6 +65,15 @@ describe('the starwars look pack', () => {
     expect(same).toEqual([]);
   });
 
+  test('the portal ground is a quiet starfield (no grid, no nebula), and the wall keeps its own brighter --glow', () => {
+    const css = readFileSync(join(PACK, 'tokens.css'), 'utf8');
+    const hook = css.match(/:root\[data-theme="starwars"\] \[data-ground\] \{([^}]*)\}/)?.[1] ?? '';
+    expect(hook).toContain('radial-gradient');
+    expect(hook).not.toMatch(/linear-gradient|ellipse/);
+    expect(hook).not.toMatch(/animation|transition/);
+    expect(css).toMatch(/:root\[data-theme="starwars"\] \.app\.panel\.wall \{ --glow: rgba\(185,192,200,\.20\); \}/);
+  });
+
   test('verse words read the pack\'s --scripture: a shipped serif that is not its display face, and no surface stamp', () => {
     const tokens = themeTokens('starwars', tokensCss());
     const scripture = tokens.get('--scripture');
