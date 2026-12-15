@@ -307,6 +307,7 @@ svg.i {
   text-transform: uppercase;
 }
 .card .eyebrow { color: var(--ink-2); }
+.card .notice { color: var(--ink); }
 .chip {
   display: inline-flex;
   align-items: center;
@@ -1554,7 +1555,7 @@ body > .tasks-family-modal > .tasks-overlay {
 .rm-order-switch[aria-pressed="true"] {
   border-color: var(--accent-2);
   background: var(--accent-2);
-  color: var(--on-bg);
+  color: var(--surface);
   border-style: double;
   border-width: 3px;
   font-weight: 600;
