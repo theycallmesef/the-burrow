@@ -10,6 +10,7 @@
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     gap: 0;
+    /* 0px side padding (here and on the items): five 12 px labels must fit 320 px. */
     padding: 8px 0px calc(10px + env(safe-area-inset-bottom));
     background-color: var(--bg-2);
     border-top: 1px solid var(--line);
@@ -29,7 +30,7 @@
     background-color: transparent;
     border: 0;
     border-radius: var(--radius-sm);
-    color: var(--on-bg-3);
+    color: var(--on-bg-2); /* the only label for its place, so not the faintest */
     font-family: var(--display);
     text-align: center;
     text-decoration: none;

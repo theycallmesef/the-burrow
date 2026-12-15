@@ -34,7 +34,7 @@
   --page-gutter: 16px;
   --card-padding: 16px;
   --section-gap: 16px;
-  --type-caption: 11px; /* letter-spaced capitals only */
+  --type-caption: 12px; /* letter-spaced capitals only */
   --type-meta: 12px;    /* sentence-case supporting text */
   --tap-target: 44px;
   /* Desk width (≥1100 px): the menu column, and the one page frame every

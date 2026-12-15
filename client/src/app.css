@@ -302,7 +302,7 @@ svg.i {
 .eyebrow {
   margin: 0 0 var(--sp-2);
   color: var(--on-bg);
-  font: 400 12px/1.4 var(--display);
+  font: 400 var(--type-caption)/1.4 var(--display);
   letter-spacing: .2em;
   text-transform: uppercase;
 }
@@ -1176,7 +1176,7 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   flex: none;
   margin: 0 var(--side-inset);
   padding: 0;
-  color: var(--on-bg-2);
+  color: var(--on-bg);
   font-size: 12px;
   letter-spacing: .34em;
   text-align: left;
@@ -1413,7 +1413,7 @@ svg.perch-owl { width: 26px; height: 26px; color: var(--on-accent); }
 .signout {
   min-height: 44px;
   background: none; border: none; padding: 0; cursor: pointer;
-  color: var(--on-bg-3); font-family: var(--display);
+  color: var(--on-bg-2); font-family: var(--display);
   font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
 }
 .signout:hover { color: var(--on-accent); }
@@ -6728,7 +6728,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   .ow-trinkets > .ow-trinket-next { grid-column: 1 / -1; }
 
   /* ── Family ── */
-  /* A-14: the way back is the shared .back: 13 px display type in its quiet
+  /* A-14: the way back is the shared .back: 14 px display type in its quiet
      keyline, as on the decks page. */
   .fc-back {
     display: inline-flex;
