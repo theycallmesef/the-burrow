@@ -229,7 +229,7 @@ textarea.ak-input { min-height: 96px; padding: var(--sp-2) var(--sp-3); line-hei
 .pe-head { padding-top: var(--sp-4); }
 .pe-head h1 { margin: 0; color: var(--on-bg); font-size: 28px; line-height: 1.2; }
 .pe-crumbs { margin: 0 0 var(--sp-1); color: var(--on-bg-2); font: 400 var(--type-caption)/1.5 var(--display); letter-spacing: .2em; text-transform: uppercase; overflow-wrap: anywhere; }
-.pe-crumbs a { color: var(--on-bg); display: inline-flex; align-items: center; min-height: var(--tap-target); }
+.pe-crumbs a { color: var(--on-bg-2); display: inline-flex; align-items: center; min-height: var(--tap-target); }
 .pe-lede { margin: var(--sp-1) 0 0; color: var(--on-bg-2); font-size: 15px; line-height: 1.45; max-width: 62ch; }
 
 /* the pasted verse */
@@ -255,8 +255,8 @@ textarea.ak-input { min-height: 96px; padding: var(--sp-2) var(--sp-3); line-hei
 .pe-tag-ground { color: var(--on-bg); border-color: var(--on-bg-2); font-size: var(--type-caption); } /* tracked caps: 12 px is the floor */
 .pe-tag-ground.draft { color: var(--on-accent); border-color: var(--on-accent); border-style: dashed; }
 .pe-tag-ground.ok { color: var(--on-ok); border-color: var(--on-ok); }
-.pe-pilenote { margin: 0; color: var(--on-bg-2); font-size: 14px; line-height: 1.45; }
-.pe-gone { margin: 0; color: var(--on-bg-2); font-size: 14px; font-style: italic; }
+.pe-pilenote { margin: 0; color: var(--on-bg-2); font-size: var(--type-ground-meta); line-height: 1.45; }
+.pe-gone { margin: 0; color: var(--on-bg-2); font-size: var(--type-ground-meta); font-style: italic; }
 
 /* each group of the pile is a cream card that opens and closes */
 .pe-group { padding: 0; overflow: hidden; }
