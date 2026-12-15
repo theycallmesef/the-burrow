@@ -1772,7 +1772,7 @@ body > .tasks-family-modal > .tasks-overlay {
   padding: 0;
   cursor: pointer;
   background-color: transparent;
-  border: 1px solid var(--on-bg-3);
+  border: 1px solid var(--on-bg-2);
   border-radius: 50%;
   color: var(--on-bg);
   display: grid;
@@ -1888,6 +1888,7 @@ body > .tasks-family-modal > .tasks-overlay {
 .quietly:disabled { opacity: .35; cursor: default; }
 .quietly[aria-pressed='true'] { border-color: var(--on-accent); color: var(--on-accent); }
 
+/* the only status line after an action, so full strength (UX rule 2) */
 .whisper { font-size: var(--type-ground-meta); color: var(--on-bg); font-style: italic; }
 
 /* ---------------- statistics: all of this lives inside .card ---------------- */
