@@ -64,7 +64,7 @@
   align-items: center;
   gap: var(--sp-2);
   margin: 10px 0 0;
-  color: var(--on-bg-2);
+  color: var(--on-bg); /* a content line, not a secondary one */
   font-size: 16px;
   font-style: italic;
 }
@@ -477,7 +477,7 @@ button.home-hrow:focus-visible {
     font-size: 14px;
     white-space: nowrap;
   }
-  .home-right .mu-home h2 { font-size: 11px; letter-spacing: var(--track); }
+  .home-right .mu-home h2 { font-size: var(--type-caption); letter-spacing: var(--track); }
   .home-right .tasks-phone .card,
   .home-right .mu-home { border-width: 1px; }
   /* The Tasks block lost its phone padding at desk (tasks.css), which had been
