@@ -4,7 +4,7 @@
 .koin-page { display: grid; gap: var(--section-gap); padding: 0 var(--page-gutter); }
 .koin-head { display: flex; align-items: center; gap: 12px; }
 .koin-title { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; } /* the tab above already names the page (#52); the heading stays for screen readers */
-.koin-sub { margin: 0; color: var(--on-bg-2); }
+.koin-sub { margin: 0; color: var(--ink-2); }
 
 .koin-girls { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .koin-girl { display: grid; justify-items: center; gap: 2px; min-height: 96px; padding: 8px 4px; border: 2px solid var(--line); border-radius: var(--radius); }
@@ -36,8 +36,8 @@
 .koin-after, .koin-why, .koin-note, .koin-empty, .koin-message { margin: 0; }
 .koin-why { font-weight: 700; }
 .koin-history ul { margin: 8px 0 0; padding-left: 20px; }
-/* A line straight on the page's ground takes the ground's ink; inside a card it keeps the card's. */
-.koin-page > .koin-message, .koin-page > .koin-empty, .koin-page > [role="status"] { color: var(--on-bg); }
+/* The page sits in a card (#52), so a line straight in it takes the card's ink. */
+.koin-page > .koin-message, .koin-page > .koin-empty, .koin-page > [role="status"] { color: var(--ink); }
 
 /* ---------- the shop's price list and the asks (release G4; beats-9-parents screens 2, 5 and 6) ---------- */
 .koin-picture-box { flex: none; width: 64px; height: 64px; border-radius: 50%; }

@@ -47,7 +47,7 @@
 .dinner-text b { font-size: 23px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
 .dinner-none { font-size: 22px; font-style: italic; color: var(--ink-2); }
 .dinner-tonight {
-  justify-self: start; padding: 1px 8px; border-radius: 6px; background: var(--accent); color: var(--on-accent);
+  justify-self: start; padding: 1px 8px; border-radius: 6px; background: var(--accent); color: var(--surface);
   font-size: 20px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
 }
 .dinner-pat { display: flex; align-items: center; gap: 6px; font-size: 20px; color: var(--ink-2); }
@@ -68,5 +68,5 @@
   border: 2px solid var(--gold); background: var(--surface-2); color: var(--ink); font: inherit; font-size: 21px;
   max-width: 100%; overflow-wrap: anywhere;
 }
-.dinner-done { background: var(--accent); color: var(--on-accent); border-color: var(--line); font-weight: 700; }
+.dinner-done { background: var(--accent); color: var(--surface); border-color: var(--line); font-weight: 700; }
 .dinner-chip:disabled, .dinner-open:disabled { opacity: .6; }

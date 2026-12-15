@@ -15,5 +15,5 @@
 .map-music-results span { color: var(--ink-2); }
 .map-music-dialog .map-music-tv { display: flex; align-items: center; }
 .map-music-tv input { width: 1.4rem; }
-.map-music-dialog .map-music-submit { width: 100%; background: var(--accent); color: var(--on-bg); }
+.map-music-dialog .map-music-submit { width: 100%; background: var(--accent); color: var(--surface); }
 .map-music-destinations { color: var(--ink-2); }

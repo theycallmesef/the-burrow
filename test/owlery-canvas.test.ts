@@ -110,7 +110,7 @@ describe('owlery carried stamps', () => {
     expect(main).toContain("import './owlery-canvas.css';");
     expect(canvasCss).toContain(".ow-chip[aria-pressed='true']");
     expect(canvasCss).toContain('.ow-stamp-ghost');
-    expect(canvasCss).toContain('color: var(--on-bg);');
+    expect(canvasCss).toContain('color: var(--surface);');
   });
 });
 

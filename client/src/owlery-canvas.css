@@ -150,7 +150,7 @@
 .ow-chip[aria-pressed='true'] {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: var(--on-bg);
+  color: var(--surface);
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
 }
 
