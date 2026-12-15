@@ -636,9 +636,9 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   cursor: pointer;
   background-color: transparent;
   border: 0;
-  color: var(--on-bg-2);
+  color: var(--on-bg);
   font-family: var(--display);
-  font-size: 11px;
+  font-size: var(--type-caption);
   letter-spacing: .14em;
   text-transform: uppercase;
 }
@@ -648,7 +648,8 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 }
 .fc-ground-note {
   margin: 8px 16px;
-  color: var(--on-bg-2);
+  color: var(--on-bg);
+  font-size: 16px;
   text-align: center;
 }
 .fc-profile-stack {
@@ -723,11 +724,7 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 .fc-prayer-group li { color: var(--ink); }
 .fc-empty {
   margin: 0;
-  color: var(--ink-2);
-  padding: var(--sp-2) var(--sp-3);
-  background-color: var(--surface-2);
-  border: 1px dashed var(--line-soft);
-  border-radius: var(--radius-sm);
+  color: var(--ink-2); /* plain text: an empty list draws no box inside its card (rule 3) */
 }
 .fc-letters { display: grid; gap: 12px; }
 .fc-letter {
@@ -820,17 +817,16 @@ details[open] > :is(.disclosure, .tk-summary)::after,
    Desk and Training card h2: 19 px display serif, no tracking). */
 .fc-profile-card h2 { font-size: 19px; letter-spacing: normal; }
 
-/* D-19: one letter frame. Every letter (drawing, words, stamps or any mix)
-   sits in one bordered sheet; its words and stamps are type inside it, never
-   a second box. */
+/* D-19: one letter row. Every letter (drawing, words, stamps or any mix)
+   is a divided row (.fc-letter's rule) of its card; its words and stamps are
+   type inside it, never a second box. */
 .fc-letter-preview {
   display: grid;
   gap: var(--sp-2);
-  padding: 10px 12px;
-  background-color: var(--surface-2);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
 }
+/* The drawing's own box keeps its geometry but draws no keyline: the letter is a
+   divided row of its card, so a third box would nest (rule 3). */
+.fc-letter-preview .fc-letter-art .fc-letter-body { border-color: transparent; }
 .fc-letter-preview .fc-letter-copy { padding: 0; background-color: transparent; border: 0; border-radius: 0; }
 .fc-letter-art + .fc-letter-copy { margin-top: 0; }
 .fc-letter-copy > .fc-letter-stamps:first-child { margin-top: 0; }
@@ -6737,7 +6733,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
     padding: var(--sp-2) var(--sp-3);
     border: 1px solid var(--on-bg-3);
     border-radius: var(--radius-sm);
-    font: 13px/1.4 var(--display);
+    font: 14px/1.4 var(--display);
     letter-spacing: normal;
     text-transform: none;
   }
