@@ -106,7 +106,7 @@ code, kbd, samp { font-family: var(--mono); }
 .wordmark .drop { color: var(--gold); }
 
 .subline {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .26em;
   text-transform: uppercase;
   color: var(--on-bg-3);
@@ -120,10 +120,10 @@ code, kbd, samp { font-family: var(--mono); }
 
 .label {
   font-family: var(--display);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .26em;
   text-transform: uppercase;
-  color: var(--on-bg-3);
+  color: var(--on-bg);
   margin: 0 0 8px;
 }
 
@@ -301,8 +301,8 @@ svg.i {
 }
 .eyebrow {
   margin: 0 0 var(--sp-2);
-  color: var(--on-bg-3);
-  font: 400 var(--type-caption)/1.4 var(--display);
+  color: var(--on-bg);
+  font: 400 12px/1.4 var(--display);
   letter-spacing: .2em;
   text-transform: uppercase;
 }
@@ -404,7 +404,7 @@ svg.i {
   color: var(--on-bg-2);
   border: 1px solid var(--on-bg-3);
   border-radius: var(--radius-sm);
-  font: 13px/1.4 var(--display);
+  font: 14px/1.4 var(--display);
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
@@ -892,7 +892,7 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   border: var(--border) solid var(--line-soft); border-radius: var(--radius);
 }
 
-.notice { color: var(--on-accent); text-align: center; font-size: 12.5px; margin-top: 14px; min-height: 18px; }
+.notice { color: var(--on-accent); text-align: center; font-size: 14px; margin-top: 14px; min-height: 20px; }
 
 /* ---------------- the ambient wall panel ---------------- */
 
@@ -1199,8 +1199,8 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 .side .navgroup { display: grid; gap: 2px; margin-top: var(--sp-4); }
 .side .navgroup-title {
   margin: 0 var(--side-inset) 4px;
-  color: var(--on-bg-3);
-  font-size: 11px;
+  color: var(--on-bg);
+  font-size: 12px;
   letter-spacing: .22em;
   text-transform: uppercase;
 }
@@ -1414,7 +1414,7 @@ svg.perch-owl { width: 26px; height: 26px; color: var(--on-accent); }
   min-height: 44px;
   background: none; border: none; padding: 0; cursor: pointer;
   color: var(--on-bg-3); font-family: var(--display);
-  font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+  font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
 }
 .signout:hover { color: var(--on-accent); }
 
