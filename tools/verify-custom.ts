@@ -601,30 +601,12 @@ export function guideSettingIssues(guide: string): string[] {
   return TYPE_ROLES.filter((role) => !new RegExp(`^- \`${role.name}\`: `, 'm').test(guide)).map((role) => `docs/ADD-A-LOOK.md: the type role ${role.name} is not listed under Type roles`);
 }
 
-const WALL = 'wall ground peak #dedfe0';
-
 /**
  * Ground failures the looks in the repo have today, each owned by a ticket that fixes it (the list only
  * shrinks): `verifyLooks` lets exactly these through, fails on any other, and fails on one that no longer happens.
+ * It is empty: every on-ground colour in every look passes against the flat ground, the scrim fill and both peaks.
  */
-export const KNOWN_GROUND_ISSUES: readonly string[] = [
-  // #22 (readability on the background): the base look's gold glow lifts the portal ground peak under --on-bg-3
-  'design/tokens.css: the look "base" has --on-bg-3 at 3.62:1 on the ground peak #365235, under 4.5:1.',
-  // the same --on-bg-3 over the base wall's peak (it was one entry over the base ground before the wall had its own peak)
-  'design/tokens.css: the look "base" has --on-bg-3 at 3.79:1 on the wall ground peak #264f4d, under 4.5:1.',
-  // #22 (readability on the background): bright stars are Mandalorian Covert's wall ground peak, and no on-ground
-  // text holds 4.5:1 over one (--on-bg-3 included). Listed in the order the checker reports them.
-  ...[
-    ['--on-bg', WALL, '1.09'],
-    ['--on-bg-2', WALL, '1.13'],
-    ['--on-bg-3', WALL, '1.64'],
-    ['--on-accent', WALL, '1.54'],
-    ['--on-ok', WALL, '1.34'],
-    ['--on-cal-family', WALL, '1.48'],
-    ['--on-cal-work', WALL, '1.54'],
-    ['--on-cal-today', WALL, '1.54'],
-  ].map(([name, peak, ratio]) => `looks/starwars/tokens.css: the look "starwars" has ${name} at ${ratio}:1 on the ${peak}, under 4.5:1.`),
-];
+export const KNOWN_GROUND_ISSUES: readonly string[] = [];
 
 export function verifyLooks(dir: string = LOOKS_DIR, known: readonly string[] = KNOWN_GROUND_ISSUES): VerifyIssue[] {
   const guide = guideSettingIssues(readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8'));

@@ -19,7 +19,7 @@
   --bg:         #232a30;   /* gunmetal */
   --bg-2:       #171c20;
   --ground-peak: #3e4449;   /* the portal ground: the brightest quiet star, white at .12 over gunmetal (the ceiling --on-bg-3 sets for 4.5:1) */
-  --wall-ground-peak: #dedfe0;   /* a bright star over gunmetal */
+  --wall-ground-peak: #53595e;   /* the brightest star: white at .22 over gunmetal (the ceiling the --on-* colours pass at 4.5:1) */
 
   /* card surfaces: sand and cream */
   --surface:    #f1e8d2;
@@ -37,10 +37,10 @@
 
   /* ink ON THE GROUND */
   --on-bg:      #f1e8d2;
-  --on-bg-2:    #cdd3d9;
-  --on-bg-3:    #a9b0b8;
-  --on-accent:  #f2a45c;   /* Mando orange, legible on the ground */
-  --on-ok:      #8fd0a8;
+  --on-bg-2:    #dfddd5;
+  --on-bg-3:    #d2d0c7;
+  --on-accent:  #f1c89a;   /* Mando orange, pale enough for the wall's brightest star */
+  --on-ok:      #b4d9b8;
 
   /* accents */
   --accent:     #a3361c;   /* rust Mando red: actions, counts, CTA */
@@ -56,9 +56,9 @@
   --cal-family:    #1f5384;
   --cal-work:      #8a2c15;
   --cal-today:     #8a2c15;
-  --on-cal-family: #8cbdf0;
-  --on-cal-work:   #f2a45c;
-  --on-cal-today:  #f2a45c;
+  --on-cal-family: #bed2e1;
+  --on-cal-work:   #f1c89a;
+  --on-cal-today:  #f1c89a;
 
   --glow:       rgba(185,192,200,.16);   /* the portal top light; over gunmetal it stays inside --ground-peak */
   --glow-2:     rgba(163,54,28,.20);
@@ -145,7 +145,7 @@
 /* --glow above is the portal's quiet top light. The wall keeps the brighter glow it always had (grid, halos, rings). */
 :root[data-theme="starwars"] .app.panel.wall { --glow: rgba(185,192,200,.20); }
 
-/* The wall's ground: a starfield, a two-scale schematic grid (64 px minor, 256 px major) and faint
+/* The wall's ground: a starfield (its brightest star is white at .22, the --wall-ground-peak), a two-scale schematic grid (64 px minor, 256 px major) and faint
    nebula hazes, all CSS. Layers paint top to bottom; nothing here moves a pixel of layout.
    The Holonet layer (the front page) lies over the board on the same ground. */
 :root[data-theme="starwars"] .app.panel.wall,
@@ -153,11 +153,11 @@
   background-color: var(--bg);
   background-image:
     /* stars: three scales of speck */
-    radial-gradient(circle at 12% 18%, rgba(255,255,255,.85) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 70% 60%, rgba(255,255,255,.65) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 40% 85%, rgba(220,232,255,.7) 0 1.4px, transparent 2px),
-    radial-gradient(circle at 85% 12%, rgba(255,236,210,.55) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 25% 55%, rgba(255,255,255,.4) 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 12% 18%, rgba(255,255,255,.22) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,.17) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 40% 85%, rgba(220,232,255,.19) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 85% 12%, rgba(255,236,210,.14) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 25% 55%, rgba(255,255,255,.1) 0 .8px, transparent 1.4px),
     /* schematic grid: major lines over minor */
     linear-gradient(var(--glow) 0 1px, transparent 1px),
     linear-gradient(90deg, var(--glow) 0 1px, transparent 1px),

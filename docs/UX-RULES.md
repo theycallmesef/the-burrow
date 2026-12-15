@@ -28,11 +28,11 @@ Other rules live in one place and are linked, not copied:
    A heading that is a whole sentence (it has a verb or ends in punctuation, like "Good evening, Alex." or "All done for today.") is set in the body face, not display: add the shared `.sentence-heading` class. Headings default to display. This is checked in review, not by a census.
 
    **Pairing rule** (also in [ADD-A-LOOK](ADD-A-LOOK.md#type-roles)): one display face and one body face that share a mood. Display only for names and labels of a few words. Scripture may be a third face, never the display face, and must read well at 20 px. Hand only for letter words; mono only for codes. A look's token block may use a role in its own selectors for a look-specific touch, but client code never names a face. The wall asks for the same roles (`--display` for caps labels, `--body` for sentences and buttons); the base look's token block answers them there with a Pi-safe serif stack.
-2. **Nothing small on the ground.** Text under 20 px, or in muted ink, takes one of three fixes, and no fourth:
-   1. move it onto a surface;
-   2. put a scrim behind it;
-   3. make it at least 20 px in full-strength on-ground ink.
-3. **No surface inside a surface.** Inside a surface, tinted bands and divided rows are allowed. A second full frame is not. Controls (buttons, inputs) are exempt.
+2. **Nothing small or faint on the ground.** On the portal, text on the ground uses a peak-checked on-ground colour (an `--on-*` setting, see [Ground peak](#ground-peak)) at 14 px or more; tracked caps labels may be 12 px. Muted on-ground colours (`--on-bg-2`, `--on-bg-3`) are for secondary lines only. The wall keeps 20 px. A flat ground-colour fill (side menu, phone bar, save bar, full-screen viewer) is a [scrim](../GLOSSARY.md#looks). When text falls short, fix it in this order, and no other:
+   1. a label grows, at full strength;
+   2. section content moves onto its surface;
+   3. a scrim, only where the text must stay over the ground.
+3. **No surface inside a surface.** Inside a surface, tinted bands and divided rows are allowed. A box inside a surface that has its own fill *and* its own border is a second surface, shadow or not; a tinted band has a fill and no border. Controls (buttons, inputs), tags and avatars are exempt.
 4. **Corners nest.** Inner radius = outer radius − border − padding, never less than half the outer radius.
 5. **Every control answers back.** Hover, focus ring, pressed, loading (same width, a second press ignored), then success, or a reason with a retry. A disabled control says why. A selected choice never relies on colour alone.
 6. **Phone inputs are at least 16 px**, so iOS does not zoom the page.
@@ -49,8 +49,8 @@ Text on the ground can land on the ground's pattern (stars, a lattice, flecks), 
 - The portal and the kitchen wall paint different grounds, so each look declares two peaks, each an opaque colour in its token block: `--ground-peak` (the brightest colour the portal's ground paints) and `--wall-ground-peak` (the wall's). A quiet portal can pass while the wall keeps its sparkle.
 - The checker classifies each ground rule. If **every** selector in the rule names the wall (a class `.wall`, `.panel`, or one beginning `wall-`), it is the wall's ground and is held to `--wall-ground-peak`. Any other ground rule, including the ground hook, is the portal's and is held to `--ground-peak`; a rule mixing wall and non-wall selectors counts as the portal's. Rules in client CSS and in a look's token block are classified the same way.
 - The loader proves each declaration against the look's ground CSS (read with lightningcss). Every colour stop of every ground rule of that ground, laid over `--bg`, may be no brighter than its peak. A ground rule is a rule with a gradient `background-image` on `background-color: var(--bg)`, plus the portal's ground hook, `[data-ground]`. Rules the look's tokens.css writes count, and so do the client's own unthemed ones. A stop the checker cannot read is reported, never skipped. A pattern painted over any other background colour (say `--bg-2`) is not a ground rule to the checker, so keep patterns on `--bg`.
-- Every on-ground text colour (the `--on-*` settings) must reach **4.5:1** against `--bg` and against each peak. A setting marked `largeTextOnly` in `shared/look-settings.ts` needs **3:1**.
-- `bun run verify-custom` reports each failure by name. Failures the repo's looks have today are listed in `KNOWN_GROUND_ISSUES` (`tools/verify-custom.ts`) against #21 and #22 (the wall entries, and the base `--on-bg-3` entry, are #22's; each names the peak it fails); the list only shrinks, and a listed failure that stops happening must be removed.
+- Every on-ground text colour (the `--on-*` settings) must reach **4.5:1** against `--bg`, against `--bg-2` (the flat fill a [scrim](../GLOSSARY.md#looks) paints) and against each peak. A setting marked `largeTextOnly` in `shared/look-settings.ts` needs **3:1**.
+- `bun run verify-custom` reports each failure by name. Failures the repo's looks have today are listed in `KNOWN_GROUND_ISSUES` (`tools/verify-custom.ts`); it is empty now. The list only shrinks, and a listed failure that stops happening must be removed.
 
 Basis: Figure-Ground (2), Contrast / WCAG 1.4.3.
 

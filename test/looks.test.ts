@@ -374,9 +374,10 @@ describe('the typed list of look settings', () => {
 });
 
 describe('the packs in the repo', () => {
-  test('every one passes the checker but the ground failures listed for #21/#22, and the default pack is among them', () => {
+  test('every one passes the checker, with the known ground issues list empty, and the default pack is among them', () => {
     setLooksDir();
-    expect(lookIssues(LOOKS_DIR)).toEqual([...KNOWN_GROUND_ISSUES]);
+    expect(KNOWN_GROUND_ISSUES).toEqual([]);
+    expect(lookIssues(LOOKS_DIR)).toEqual([]);
     expect(verifyLooks()).toEqual([]);
     expect(loadLooks(LOOKS_DIR).get('base')?.theme).toBe('base');
     expect(activeLook({}).id).toBe('base');
@@ -536,12 +537,27 @@ describe('the ground checks', () => {
   });
 
   test('a setting marked large-text-only needs 3:1 only', () => {
-    const values = new Map([['--bg', '#101010'], ['--ground-peak', '#303030'], ['--wall-ground-peak', '#303030'], ['--on-bg', '#808080']]);
+    const values = new Map([['--bg', '#101010'], ['--bg-2', '#0a0a0a'], ['--ground-peak', '#303030'], ['--wall-ground-peak', '#303030'], ['--on-bg', '#808080']]);
     const css = { client: '', own: '' };
     const small = { name: '--on-bg', kind: 'ground', onGround: true } as const;
     expect(groundIssues('g', 'f', values, css, [small]).join()).toContain('under 4.5:1');
     expect(groundIssues('g', 'f', values, css, [{ ...small, largeTextOnly: true }])).toEqual([]);
     expect(groundIssues('g', 'f', new Map([...values, ['--on-bg', '#5a5a5a']]), css, [{ ...small, largeTextOnly: true }]).join()).toContain('under 3:1');
+  });
+
+  test('on-ground text under 4.5:1 on the scrim fill (--bg-2) is named; a large-text-only one needs 3:1', () => {
+    const values = new Map([['--bg', '#101010'], ['--bg-2', '#303030'], ['--ground-peak', '#141414'], ['--wall-ground-peak', '#141414'], ['--on-bg', '#808080']]);
+    const css = { client: '', own: '' };
+    const small = { name: '--on-bg', kind: 'ground', onGround: true } as const;
+    const found = groundIssues('g', 'f', values, css, [small]);
+    expect(found).toEqual(['f: the look "g" has --on-bg at 3.34:1 on the scrim fill #303030, under 4.5:1.']);
+    expect(groundIssues('g', 'f', values, css, [{ ...small, largeTextOnly: true }])).toEqual([]);
+    expect(groundIssues('g', 'f', new Map([...values, ['--bg-2', '#707070']]), css, [{ ...small, largeTextOnly: true }]).join()).toContain('on the scrim fill #707070, under 3:1');
+  });
+
+  test('a look with no readable --bg-2 is named', () => {
+    withBlock({ '--bg-2': 'nonsense' });
+    expect(issues().join('\n')).toContain('--bg-2');
   });
 
   test('the client\'s own ground rules count, except those another theme scopes', () => {

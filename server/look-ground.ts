@@ -3,7 +3,8 @@
  *
  * A look's ground is its `--bg` plus a pattern painted over it (stars, a lattice, flecks). Text straight
  * on the ground can land on the pattern's brightest spot, so a look declares that spot as `--ground-peak`
- * and every on-ground text colour is tested against the flat ground and against the peak.
+ * and every on-ground text colour is tested against the flat ground, against the scrim fill (`--bg-2`, the
+ * flat fill a scrim paints over the ground) and against each peak.
  *
  * The declaration is proved against the look's real ground CSS, read with lightningcss: every colour stop
  * of every ground rule (a rule with a gradient `background-image` on `background-color: var(--bg)`, or the
@@ -186,14 +187,14 @@ export function readCss(files: readonly string[]): string {
 
 const hex = ([r, g, b]: Rgb) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 
-/** One on-ground text setting tested against the flat ground and each peak. */
-function textIssues(id: string, at: string, setting: LookSetting, values: Values, flat: Rgb, peaks: { label: string; rgb: Rgb }[]): string[] {
+/** One on-ground text setting tested against the flat ground, the scrim fill (`--bg-2`) and each peak. */
+function textIssues(id: string, at: string, setting: LookSetting, values: Values, flat: Rgb, scrim: Rgb, peaks: { label: string; rgb: Rgb }[]): string[] {
   const text = values.get(setting.name);
   const color = text === undefined ? null : parseColor(resolveVars(text, values) ?? '');
   if (!color) return [`${at}: the look "${id}" has an ${setting.name} the checker cannot read as a colour.`];
   const need = setting.largeTextOnly ? 3 : 4.5;
   const issues: string[] = [];
-  for (const { label, rgb: ground } of [{ label: 'flat ground', rgb: flat }, ...peaks]) {
+  for (const { label, rgb: ground } of [{ label: 'flat ground', rgb: flat }, { label: 'scrim fill', rgb: scrim }, ...peaks]) {
     const ratio = contrast(over(color, ground), ground);
     if (ratio < need) issues.push(`${at}: the look "${id}" has ${setting.name} at ${ratio.toFixed(2)}:1 on the ${label} ${hex(ground)}, under ${need}:1.`);
   }
@@ -237,15 +238,18 @@ function peakIssues(id: string, at: string, peaks: readonly Peak[], stops: reado
 export function groundIssues(id: string, at: string, values: Values, groundCss: { client: string; own: string }, settings: readonly LookSetting[] = LOOK_SETTINGS): string[] {
   const bgText = values.get('--bg');
   const bg = bgText === undefined ? null : parseColor(resolveVars(bgText, values) ?? '');
+  const scrimText = values.get('--bg-2');
+  const scrim = scrimText === undefined ? null : parseColor(resolveVars(scrimText, values) ?? '');
   const read = readPeaks(id, at, values);
   if ('issues' in read) return read.issues;
   if (!bg || bg.alpha !== 1) return [`${at}: the look "${id}" has a --bg the checker cannot read as an opaque colour.`];
+  if (!scrim || scrim.alpha !== 1) return [`${at}: the look "${id}" has a --bg-2 (the scrim fill) the checker cannot read as an opaque colour.`];
   const fromClient = groundStops(groundCss.client, values, bg.rgb, false);
   const fromOwn = groundStops(groundCss.own, values, bg.rgb, true);
   const unread = [...new Set([...fromClient.unread, ...fromOwn.unread])];
   const issues = unread.map((what) => `${at}: the look "${id}" has a ground stop the checker cannot read (${what}).`);
   issues.push(...peakIssues(id, at, read.peaks, [...fromClient.stops, ...fromOwn.stops]));
   const textPeaks = read.peaks.map((p) => ({ label: `${p.kind}ground peak`, rgb: p.rgb }));
-  for (const setting of settings.filter((s) => s.onGround)) issues.push(...textIssues(id, at, setting, values, bg.rgb, textPeaks));
+  for (const setting of settings.filter((s) => s.onGround)) issues.push(...textIssues(id, at, setting, values, bg.rgb, scrim.rgb, textPeaks));
   return issues;
 }
