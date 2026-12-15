@@ -69,7 +69,7 @@
 .zbtn:disabled { cursor: progress; opacity: .7; }
 .zm .zbtn:focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 3px; }
 @container (max-width: 270px) { .zm-controls .zbtn svg.i { display: none; } }
-.zm-confirm { margin-top: var(--sp-4); padding: var(--sp-3); border: 2px solid var(--accent-ink); border-radius: var(--radius-sm); background-color: var(--surface); }
+.zm-confirm { margin-top: var(--sp-4); padding: var(--sp-3); border-radius: var(--radius-sm); background-color: var(--surface-2); } /* a tinted band (rule 3) */
 .zm-confirm p { margin: 0 0 var(--sp-3); color: var(--ink); font-size: 16px; line-height: 1.35; }
 .zm-confirm p small { display: block; margin-top: 4px; color: var(--ink-2); font-size: 14px; }
 .zm-confirm .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
@@ -117,7 +117,7 @@
 .zg-fill { position: absolute; inset: 0 auto 0 0; background-color: var(--on-accent); background-image: repeating-linear-gradient(45deg, var(--wax-lo) 0 3px, transparent 3px 8px); }
 .zg-flag { position: absolute; top: 2px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
 .zg-flag i { display: block; width: 2px; height: 32px; background-color: var(--on-bg); }
-.zg-flag span { margin-top: 2px; color: var(--on-bg-2); font-size: 12px; white-space: nowrap; }
+.zg-flag span { margin-top: 2px; color: var(--on-bg-2); font-size: var(--type-ground-meta); white-space: nowrap; }
 .zg-flag.passed span { color: var(--on-bg); }
 .zg-flag.passed span::before { content: '✓ '; }
 /* the marker paints cream: --ink */
@@ -152,9 +152,9 @@
 .zg-mine summary { min-height: 44px; display: flex; align-items: center; justify-content: center; color: var(--ink-2); font-size: 13px; letter-spacing: var(--track); text-transform: uppercase; cursor: pointer; }
 /* the house: faces on the ground (--on-*) */
 .zg-sec { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-5) 0 var(--sp-3); }
-.zg-sec h2 { margin: 0; color: var(--on-bg-2); font-size: 11px; font-weight: 400; letter-spacing: var(--track); text-transform: uppercase; white-space: nowrap; }
+.zg-sec h2 { margin: 0; color: var(--on-bg); font-size: var(--type-caption); font-weight: 400; letter-spacing: var(--track); text-transform: uppercase; white-space: nowrap; }
 .zg-sec::after { content: ''; flex: 1; height: 1px; background-color: var(--line); opacity: .45; }
-.zg-sec .n { order: 2; color: var(--on-bg-2); font-size: 12px; white-space: nowrap; }
+.zg-sec .n { order: 2; color: var(--on-bg-2); font-size: var(--type-ground-meta); white-space: nowrap; }
 .zg-faces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
 @container (max-width: 330px) { .zg-faces { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--sp-3); } }
 .zg-face { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
@@ -162,9 +162,9 @@
 .zg-face.done .zg-av { border: 2.5px solid var(--on-accent); }
 .home .zg-face.done .zg-av .seal { position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; }
 .zg-face.me .zg-av { outline: 2px solid var(--on-bg); outline-offset: 2px; }
-.zg-fn { color: var(--on-bg); font-size: 13px; overflow-wrap: anywhere; }
-.zg-fs { color: var(--on-bg-2); font-size: 12px; white-space: nowrap; }
-.zg-face.done .zg-fs { color: var(--on-bg); font-weight: 700; }
+.zg-fn { color: var(--on-bg); font-size: var(--type-ground-meta); overflow-wrap: anywhere; }
+.zg-fs { color: var(--on-bg); font-size: var(--type-ground-meta); white-space: nowrap; }
+.zg-face.done .zg-fs { font-weight: 700; } /* the only status text, so full strength; done adds weight */
 .zg-toast { margin: var(--sp-3) 0 0; color: var(--on-bg); font-size: 15px; text-align: center; }
 .zg-toast:empty { display: none; }
 
@@ -319,7 +319,7 @@
 .zw-back { position: relative; margin: var(--sp-5) 0 0; color: var(--on-bg-2); font-size: 22px; }
 
 /* the house lock (F6, C45): said in words and a lock symbol, never colour alone */
-.zm-lock { margin-top: var(--sp-4); padding: var(--sp-3); border: 3px double var(--accent-ink); border-radius: var(--radius-sm); background-color: var(--surface); color: var(--ink); }
+.zm-lock { margin-top: var(--sp-4); padding: var(--sp-3); border-radius: var(--radius-sm); background-color: var(--surface-2); color: var(--ink); } /* a tinted band, not a second surface (rule 3) */
 .zm-lock-line { margin: 0; color: var(--ink); font-family: var(--display); font-size: 18px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .zm-lock-open { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
 .zm-lock-open li { display: flex; align-items: center; gap: var(--sp-2); min-height: 40px; min-width: 0; color: var(--ink); font-size: 15px; line-height: 1.3; }
@@ -327,7 +327,7 @@
 .zm-lock-open .t { flex: 1; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
 .zm-lock-open .t b { font-weight: 700; }
 .zm-lock .zm-unlock { width: 100%; margin-top: var(--sp-3); }
-.zm-lock .zm-confirm { margin-top: var(--sp-3); }
+.zm-lock .zm-confirm { margin-top: var(--sp-3); background-color: var(--surface-3); } /* a deeper tint inside the band */
 .zm-lock + .zm-sub { margin-top: var(--sp-2); }
 .zm .zm-lock + .zm-start { margin-top: var(--sp-4); }
 .zw-lockline b { color: var(--on-bg); font-weight: 700; }

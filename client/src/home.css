@@ -33,9 +33,9 @@
 
 .home-wordmark {
   margin: 0;
-  color: var(--on-bg-2);
+  color: var(--on-bg);
   font-family: var(--display);
-  font-size: 12px;
+  font-size: var(--type-caption);
   letter-spacing: .34em;
   text-transform: uppercase;
 }
@@ -43,8 +43,8 @@
 
 .home-date {
   margin: 0 0 6px;
-  color: var(--on-bg-3);
-  font-size: 11px;
+  color: var(--on-bg-2);
+  font-size: var(--type-caption);
   letter-spacing: var(--track);
   text-transform: uppercase;
 }
@@ -64,7 +64,7 @@
   align-items: center;
   gap: var(--sp-2);
   margin: 10px 0 0;
-  color: var(--on-bg-2);
+  color: var(--on-bg); /* a content line, not a secondary one */
   font-size: 16px;
   font-style: italic;
 }
@@ -80,8 +80,8 @@
 }
 .home-sec h2 {
   margin: 0;
-  color: var(--on-bg-2);
-  font-size: 11px;
+  color: var(--on-bg);
+  font-size: var(--type-caption);
   font-weight: 400;
   letter-spacing: var(--track);
   text-transform: uppercase;
@@ -96,8 +96,8 @@
 }
 .home-count {
   order: 2;
-  color: var(--on-bg-3);
-  font-size: 12px;
+  color: var(--on-bg-2);
+  font-size: var(--type-ground-meta);
   white-space: nowrap;
 }
 
@@ -265,7 +265,7 @@ button.home-hrow:focus-visible {
   padding: 10px 4px;
   cursor: pointer;
   touch-action: manipulation;
-  color: var(--on-bg-2);
+  color: var(--on-bg); /* the fold's only label */
   font-size: 14px;
   list-style: none;
 }
@@ -464,8 +464,8 @@ button.home-hrow:focus-visible {
     opacity: .45;
   }
   .home-right .tasks-bar .page-title {
-    color: var(--on-bg-2);
-    font-size: 11px;
+    color: var(--on-bg);
+    font-size: var(--type-caption);
     line-height: normal;
     letter-spacing: var(--track);
     text-transform: uppercase;
@@ -473,11 +473,11 @@ button.home-hrow:focus-visible {
   }
   .home-right .tasks-sub {
     order: 2;
-    color: var(--on-bg-3);
-    font-size: 12px;
+    color: var(--on-bg-2);
+    font-size: var(--type-ground-meta);
     white-space: nowrap;
   }
-  .home-right .mu-home h2 { font-size: 11px; letter-spacing: var(--track); }
+  .home-right .mu-home h2 { font-size: var(--type-caption); letter-spacing: var(--track); }
   .home-right .tasks-phone .card,
   .home-right .mu-home { border-width: 1px; }
   /* The Tasks block lost its phone padding at desk (tasks.css), which had been
