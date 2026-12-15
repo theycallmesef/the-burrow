@@ -187,6 +187,9 @@ export function readCss(files: readonly string[]): string {
 
 const hex = ([r, g, b]: Rgb) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 
+/** A ground text can land on, labelled for the sentences: the flat ground, the scrim fill or a peak. */
+type TextGround = { label: string; rgb: Rgb };
+
 /** A custom property read as a colour, or null when it is missing or not one the checker reads. */
 function readColor(values: Values, name: string): { rgb: Rgb; alpha: number } | null {
   const text = values.get(name);
@@ -194,7 +197,7 @@ function readColor(values: Values, name: string): { rgb: Rgb; alpha: number } | 
 }
 
 /** One on-ground text setting tested against the flat ground, the scrim fill (`--bg-2`) and each peak. */
-function textIssues(id: string, at: string, setting: LookSetting, values: Values, grounds: readonly { label: string; rgb: Rgb }[]): string[] {
+function textIssues(id: string, at: string, setting: LookSetting, values: Values, grounds: readonly TextGround[]): string[] {
   const color = readColor(values, setting.name);
   if (!color) return [`${at}: the look "${id}" has an ${setting.name} the checker cannot read as a colour.`];
   const need = setting.largeTextOnly ? 3 : 4.5;
@@ -252,7 +255,7 @@ export function groundIssues(id: string, at: string, values: Values, groundCss: 
   const unread = [...new Set([...fromClient.unread, ...fromOwn.unread])];
   const issues = unread.map((what) => `${at}: the look "${id}" has a ground stop the checker cannot read (${what}).`);
   issues.push(...peakIssues(id, at, read.peaks, [...fromClient.stops, ...fromOwn.stops]));
-  const grounds = [{ label: 'flat ground', rgb: bg.rgb }, { label: 'scrim fill', rgb: scrimFill.rgb }, ...read.peaks.map((p) => ({ label: `${p.kind}ground peak`, rgb: p.rgb }))];
+  const grounds: TextGround[] = [{ label: 'flat ground', rgb: bg.rgb }, { label: 'scrim fill', rgb: scrimFill.rgb }, ...read.peaks.map((p) => ({ label: `${p.kind}ground peak`, rgb: p.rgb }))];
   for (const setting of settings.filter((s) => s.onGround)) issues.push(...textIssues(id, at, setting, values, grounds));
   return issues;
 }
