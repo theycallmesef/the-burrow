@@ -170,7 +170,7 @@
   --on-bg:      #f8f0de;
   --on-bg-2:    #dcc99a;
   --on-bg-3:    #ccba8b;
-  --on-accent:  #e8b93f;   /* accent legible on the ground */
+  --on-accent:  #e8b93f;   /* accent legible on the ground; never text on an accent fill (use --surface) */
   --on-ok:      #8fd0a8;   /* success legible on the ground */
 
   /* accents */
