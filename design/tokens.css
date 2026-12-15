@@ -36,6 +36,7 @@
   --section-gap: 16px;
   --type-caption: 12px; /* letter-spaced capitals only */
   --type-meta: 12px;    /* sentence-case supporting text */
+  --type-ground-meta: 14px; /* sentence-case supporting text painted on the ground (UX rule 2) */
   --tap-target: 44px;
   /* Desk width (≥1100 px): the menu column, and the one page frame every
      ordinary page's column shares (the width Family Cards and the Owlery

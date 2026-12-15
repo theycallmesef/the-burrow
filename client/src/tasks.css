@@ -364,7 +364,7 @@
   .home-right .tasks-bar { flex-wrap: nowrap; align-items: center; gap: var(--sp-3); }
   .home-right .tasks-bar::after { content: ''; order: 1; flex: 1; height: 1px; background-color: var(--line); opacity: .45; }
   .home-right .tasks-bar .page-title { color: var(--on-bg); font-size: var(--type-caption); line-height: normal; letter-spacing: var(--track); text-transform: uppercase; white-space: nowrap; }
-  .home-right .tasks-sub { order: 2; color: var(--on-bg-2); font-size: 14px; white-space: nowrap; }
+  .home-right .tasks-sub { order: 2; color: var(--on-bg-2); font-size: var(--type-ground-meta); white-space: nowrap; }
   .home-right .tasks-phone .card { border-width: 1px; }
   .home-right .tasks-phone { margin-bottom: var(--sp-3); }
   /* On the phone Today's two columns stack, so the Tasks label opens its own

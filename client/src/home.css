@@ -97,7 +97,7 @@
 .home-count {
   order: 2;
   color: var(--on-bg-2);
-  font-size: 14px;
+  font-size: var(--type-ground-meta);
   white-space: nowrap;
 }
 
@@ -474,7 +474,7 @@ button.home-hrow:focus-visible {
   .home-right .tasks-sub {
     order: 2;
     color: var(--on-bg-2);
-    font-size: 14px;
+    font-size: var(--type-ground-meta);
     white-space: nowrap;
   }
   .home-right .mu-home h2 { font-size: var(--type-caption); letter-spacing: var(--track); }
