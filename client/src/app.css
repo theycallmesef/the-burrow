@@ -106,7 +106,7 @@ code, kbd, samp { font-family: var(--mono); }
 .wordmark .drop { color: var(--gold); }
 
 .subline {
-  font-size: 12px;
+  font-size: var(--type-caption);
   letter-spacing: .26em;
   text-transform: uppercase;
   color: var(--on-bg-3);
@@ -120,7 +120,7 @@ code, kbd, samp { font-family: var(--mono); }
 
 .label {
   font-family: var(--display);
-  font-size: 12px;
+  font-size: var(--type-caption);
   letter-spacing: .26em;
   text-transform: uppercase;
   color: var(--on-bg);
@@ -1200,7 +1200,7 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 .side .navgroup-title {
   margin: 0 var(--side-inset) 4px;
   color: var(--on-bg);
-  font-size: 12px;
+  font-size: var(--type-caption);
   letter-spacing: .22em;
   text-transform: uppercase;
 }
@@ -1414,7 +1414,7 @@ svg.perch-owl { width: 26px; height: 26px; color: var(--on-accent); }
   min-height: 44px;
   background: none; border: none; padding: 0; cursor: pointer;
   color: var(--on-bg-2); font-family: var(--display);
-  font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
+  font-size: var(--type-caption); letter-spacing: .2em; text-transform: uppercase;
 }
 .signout:hover { color: var(--on-accent); }
 
