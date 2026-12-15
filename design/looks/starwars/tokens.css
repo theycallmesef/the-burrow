@@ -145,7 +145,7 @@
 /* --glow above is the portal's quiet top light. The wall keeps the brighter glow it always had (grid, halos, rings). */
 :root[data-theme="starwars"] .app.panel.wall { --glow: rgba(185,192,200,.20); }
 
-/* The wall's ground: a starfield (its brightest star is white at .22, the --wall-ground-peak), a two-scale schematic grid (64 px minor, 256 px major) and faint
+/* The wall's ground: a starfield (the brightest star sets --wall-ground-peak), a two-scale schematic grid (64 px minor, 256 px major) and faint
    nebula hazes, all CSS. Layers paint top to bottom; nothing here moves a pixel of layout.
    The Holonet layer (the front page) lies over the board on the same ground. */
 :root[data-theme="starwars"] .app.panel.wall,

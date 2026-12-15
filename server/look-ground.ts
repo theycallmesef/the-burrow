@@ -188,13 +188,13 @@ export function readCss(files: readonly string[]): string {
 const hex = ([r, g, b]: Rgb) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 
 /** One on-ground text setting tested against the flat ground, the scrim fill (`--bg-2`) and each peak. */
-function textIssues(id: string, at: string, setting: LookSetting, values: Values, flat: Rgb, scrim: Rgb, peaks: { label: string; rgb: Rgb }[]): string[] {
+function textIssues(id: string, at: string, setting: LookSetting, values: Values, grounds: readonly { label: string; rgb: Rgb }[]): string[] {
   const text = values.get(setting.name);
   const color = text === undefined ? null : parseColor(resolveVars(text, values) ?? '');
   if (!color) return [`${at}: the look "${id}" has an ${setting.name} the checker cannot read as a colour.`];
   const need = setting.largeTextOnly ? 3 : 4.5;
   const issues: string[] = [];
-  for (const { label, rgb: ground } of [{ label: 'flat ground', rgb: flat }, { label: 'scrim fill', rgb: scrim }, ...peaks]) {
+  for (const { label, rgb: ground } of grounds) {
     const ratio = contrast(over(color, ground), ground);
     if (ratio < need) issues.push(`${at}: the look "${id}" has ${setting.name} at ${ratio.toFixed(2)}:1 on the ${label} ${hex(ground)}, under ${need}:1.`);
   }
@@ -236,10 +236,12 @@ function peakIssues(id: string, at: string, peaks: readonly Peak[], stops: reado
  * `groundCss` its ground CSS (a stylesheet's text); `at` is the file the sentences name.
  */
 export function groundIssues(id: string, at: string, values: Values, groundCss: { client: string; own: string }, settings: readonly LookSetting[] = LOOK_SETTINGS): string[] {
-  const bgText = values.get('--bg');
-  const bg = bgText === undefined ? null : parseColor(resolveVars(bgText, values) ?? '');
-  const scrimText = values.get('--bg-2');
-  const scrim = scrimText === undefined ? null : parseColor(resolveVars(scrimText, values) ?? '');
+  const readColor = (name: string) => {
+    const text = values.get(name);
+    return text === undefined ? null : parseColor(resolveVars(text, values) ?? '');
+  };
+  const bg = readColor('--bg');
+  const scrim = readColor('--bg-2');
   const read = readPeaks(id, at, values);
   if ('issues' in read) return read.issues;
   if (!bg || bg.alpha !== 1) return [`${at}: the look "${id}" has a --bg the checker cannot read as an opaque colour.`];
@@ -249,7 +251,7 @@ export function groundIssues(id: string, at: string, values: Values, groundCss: 
   const unread = [...new Set([...fromClient.unread, ...fromOwn.unread])];
   const issues = unread.map((what) => `${at}: the look "${id}" has a ground stop the checker cannot read (${what}).`);
   issues.push(...peakIssues(id, at, read.peaks, [...fromClient.stops, ...fromOwn.stops]));
-  const textPeaks = read.peaks.map((p) => ({ label: `${p.kind}ground peak`, rgb: p.rgb }));
-  for (const setting of settings.filter((s) => s.onGround)) issues.push(...textIssues(id, at, setting, values, bg.rgb, scrim.rgb, textPeaks));
+  const grounds = [{ label: 'flat ground', rgb: bg.rgb }, { label: 'scrim fill', rgb: scrim.rgb }, ...read.peaks.map((p) => ({ label: `${p.kind}ground peak`, rgb: p.rgb }))];
+  for (const setting of settings.filter((s) => s.onGround)) issues.push(...textIssues(id, at, setting, values, grounds));
   return issues;
 }
