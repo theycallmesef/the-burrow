@@ -6,17 +6,17 @@
 .mu-top{display:flex;gap:10px;align-items:center;padding:16px 0 4px}
 .mu-top>div{flex:1;min-width:0}
 .mu-avatar{border:2px solid var(--line);border-radius:50%;width:38px;height:38px;display:grid;place-items:center;background:var(--surface);color:var(--ink)}
-.mu-feedback{min-height:24px;font-size:13px;color:var(--on-bg-2);margin:8px 0}
+.mu-feedback{min-height:24px;font-size:var(--type-ground-meta);color:var(--on-bg-2);margin:8px 0}
 .mu-music h2{font:400 12px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--on-accent);margin:24px 0 12px}
 .mu-music p{font-size:14px;line-height:1.5}.mu-search{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 8px 0 12px;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);color:var(--ink);box-shadow:var(--shadow)}
 .mu-search input{flex:1;min-width:0;border:0;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;height:44px}
 .mu-search input::placeholder{color:var(--ink-2)}.mu-search button{color:var(--ink-2);border:0;background:var(--surface);font-size:12px}
-.mu-filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.mu-filters button{border:1px solid var(--on-bg-2);background:var(--bg);color:var(--on-bg);padding:8px;border-radius:99px;font-size:13px}
+.mu-filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.mu-filters button{border:1px solid var(--on-bg-2);background:var(--bg);color:var(--on-bg);padding:8px;border-radius:99px;font-size:var(--type-ground-meta)}
 .mu-filters button[aria-pressed=true]{background:var(--surface);color:var(--ink);border:2px solid var(--line);text-decoration:underline;text-underline-offset:4px}
 .mu-tiles{display:flex;gap:12px;overflow:auto;max-width:100%;padding:0 0 10px;scroll-snap-type:x proximity}
 .mu-tile{flex:0 0 124px;width:124px;text-align:left;background:none;border:0;color:var(--on-bg);padding:0;scroll-snap-align:start}
 .mu-tile .mu-art{width:124px;height:124px;border:1px solid var(--line);box-shadow:var(--shadow)}
-.mu-tile b,.mu-tile small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:7px;font-weight:400;font-size:14px}.mu-tile small{font-size:12px;color:var(--on-bg-2);margin-top:3px}
+.mu-tile b,.mu-tile small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:7px;font-weight:400;font-size:14px}.mu-tile small{font-size:var(--type-ground-meta);color:var(--on-bg-2);margin-top:3px}
 .mu-art{width:44px;height:44px;border-radius:var(--radius-sm);flex:0 0 auto;overflow:hidden;background:linear-gradient(150deg,var(--accent-2),var(--bg-2));color:var(--on-bg);display:grid;place-items:center;font:20px var(--display)}
 .mu-art img{width:100%;height:100%;object-fit:cover}.mu-art-large{width:100%;height:auto;aspect-ratio:1;font-size:64px;box-shadow:var(--shadow);border:1px solid var(--line)}
 .mu-list{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);color:var(--ink);margin-bottom:12px}
@@ -67,10 +67,10 @@
 .mu-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.mu-actions button{border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);background:var(--surface);padding:10px 12px;font-size:14px}.mu-actions button[aria-pressed=true]{text-decoration:underline}.mu-actions .mu-primary{background:var(--accent);color:var(--surface);border-color:var(--accent)}
 .mu-collection{display:flex;gap:16px;align-items:flex-end;margin:16px 0}.mu-collection .mu-art{width:45%;flex:0 0 45%}.mu-collection>div:not(.mu-art){min-width:0}.mu-collection h2{font-size:28px;letter-spacing:0;text-transform:none;color:var(--on-bg);margin:8px 0;overflow-wrap:anywhere}.mu-collection p{color:var(--on-bg-2)}
 .mu-now-art{width:min(100%,224px);margin:8px auto 20px}.mu-now-title{text-align:left;position:relative}.mu-now-title h2{font-size:26px;letter-spacing:0;text-transform:none;color:var(--on-bg);margin:18px 0 4px;overflow-wrap:anywhere}.mu-now-title p{color:var(--on-bg-2);margin:4px 0}.mu-now-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}.mu-saved{border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font:11px var(--display)!important;padding:0 12px}
-.mu-seek{display:block;font-size:12px;margin-top:20px;color:var(--on-bg-2)}.mu-seek input{display:block;width:100%;min-height:44px;accent-color:var(--on-accent)}.mu-times{display:flex;justify-content:space-between;font-size:12px;color:var(--on-bg-2)}
+.mu-seek{display:block;font-size:var(--type-ground-meta);margin-top:20px;color:var(--on-bg-2)}.mu-seek input{display:block;width:100%;min-height:44px;accent-color:var(--on-accent)}.mu-times{display:flex;justify-content:space-between;font-size:var(--type-ground-meta);color:var(--on-bg-2)}
 .mu-transport{display:flex;align-items:center;justify-content:center;gap:34px;margin:12px 0}.mu-transport>button:not(.mu-play){background:none;border:0;color:var(--on-bg);font-size:24px;padding:0;max-width:64px}
-.mu-toggles{display:flex;gap:8px;margin-top:10px}.mu-toggles button{flex:1;background:transparent;border:1.5px dashed var(--on-bg-3);border-radius:var(--radius-sm);color:var(--on-bg-2);padding:0 10px;font:11px var(--display);text-transform:uppercase;letter-spacing:.06em}.mu-toggles button>b{border:1px solid var(--on-bg-3);border-radius:2px;padding:1px 5px;font-size:10px;margin-left:5px}.mu-toggles button[aria-pressed=true]{background:var(--surface);border:1.5px solid var(--line);color:var(--ink)}.mu-toggles button[aria-pressed=true]>b{background:var(--accent-2);border-color:var(--accent-2);color:var(--surface)}
-.mu-now-volume{display:flex;align-items:center;gap:12px;margin:10px 0 18px}.mu-now-volume .mu-volume{flex:1;min-width:0;margin:0;color:var(--on-bg-2)}.mu-now-volume .mu-volume input{accent-color:var(--on-accent)}
+.mu-toggles{display:flex;gap:8px;margin-top:10px}.mu-toggles button{flex:1;background:transparent;border:1.5px dashed var(--on-bg-2);border-radius:var(--radius-sm);color:var(--on-bg);padding:0 10px;font:var(--type-caption) var(--display);text-transform:uppercase;letter-spacing:.06em}.mu-toggles button>b{border:1px solid var(--on-bg-2);border-radius:2px;padding:1px 5px;font-size:var(--type-caption);margin-left:5px}.mu-toggles button[aria-pressed=true]{background:var(--surface);border:1.5px solid var(--line);color:var(--ink)}.mu-toggles button[aria-pressed=true]>b{background:var(--accent-2);border-color:var(--accent-2);color:var(--surface)}
+.mu-now-volume{display:flex;align-items:center;gap:12px;margin:10px 0 18px}.mu-now-volume .mu-volume{flex:1;min-width:0;margin:0;color:var(--on-bg-2);font-size:var(--type-ground-meta)}.mu-now-volume .mu-volume input{accent-color:var(--on-accent)}
 .mu-up-next{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);color:var(--ink);padding:0 12px;margin:12px 0}.mu-up-next h2{color:var(--ink-2);margin:12px 0;font-size:11px}.mu-up-next p{color:var(--ink-2);font-size:12px}.mu-up-next .mu-queue-row{padding:8px 0}.mu-up-next .mu-text b{font-size:15px}
 .mu-queue-row{display:flex;gap:12px;align-items:center;padding:12px;border-bottom:1px solid var(--line-soft)}.mu-queue-row b{font-weight:400;overflow-wrap:anywhere;min-width:0}
 .mu-home{padding:16px;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin:0 0 18px;min-width:0;font-family:var(--body)}
@@ -113,12 +113,12 @@
 @media(max-width:1099px){
   /* The way back is the shared .back (C-07, C-21), its ‹ at the Calendar
      arrows' 22 px. */
-  .mu-top .mu-icon{display:inline-grid;place-items:center;border:1px solid var(--on-bg-3);border-radius:var(--radius-sm);background:transparent;color:var(--on-bg-2);font:22px/1 var(--display)}
-  /* Section labels are the shared label: 11 px spaced capitals in the
+  .mu-top .mu-icon{display:inline-grid;place-items:center;border:1px solid var(--on-bg-2);border-radius:var(--radius-sm);background:transparent;color:var(--on-bg);font:22px/1 var(--display)}
+  /* Section labels are the shared label: 12 px spaced capitals in the
      ground's label ink (C-17). Today's Music card label is the shared card
      label and the card wears the 1 px sheet border, as home.css does at desk
      (A-05, A-10); its title splits evenly, never "ready" alone (A-20). */
-  .mu-music>section:not(.mu-up-next)>h2{font:400 11px var(--display);letter-spacing:var(--track);color:var(--on-bg-3)}
+  .mu-music>section:not(.mu-up-next)>h2{font:400 var(--type-caption) var(--display);letter-spacing:var(--track);color:var(--on-accent)}
   .home-right .mu-home h2{font-size:11px;letter-spacing:var(--track)}
   .home-right .mu-home{border-width:1px}
   .mu-home h3{text-wrap:balance}
@@ -136,7 +136,7 @@
   .mu-state,.mu-room-text .mu-state{font-size:11px;letter-spacing:.1em;padding:3px 6px}
   .mu-room-row .mu-room-song,.mu-room-action,.mu-done,.mu-everywhere button,.mu-room-group header button,.mu-group-tools button,.mu-everywhere small,.mu-group-pick,.mu-volume-compact,.mu-sheet-head p,.mu-saved,.mu-room-group header>b{font-size:12px!important}
   .mu-room-action{max-width:96px}
-  .mu-toggles button>b{font-size:11px}
+  .mu-toggles button>b{font-size:var(--type-caption)}
   /* The Keeper's Desk Music area is a cream card like every other area, its
      title in the card-title face, every speaker select on one left edge in
      the desk's tan field (E-06): the desk pass's card, with a name column
