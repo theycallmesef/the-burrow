@@ -868,7 +868,10 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   .training-target-form { grid-template-columns: minmax(0, 1fr) 8.5rem; }
 }
 
-.ad-map > .meta { color: var(--on-bg-2); }
+/* Plain meta lines that sit on the ground, not on a card, take a ground ink
+   (the base .meta is card ink, --ink-2 at 12 px). */
+.ad-page .meta:not(.card .meta),
+.ad-map > .meta { color: var(--on-bg-2); font-size: var(--type-ground-meta); }
 
 /* ---------------- sign in ---------------- */
 
@@ -2957,10 +2960,10 @@ body > .tasks-family-modal > .tasks-overlay {
   align-items: center;
   gap: 13px;
   padding: 12px 14px;
-  border: 1px dashed var(--on-bg-3);
+  border: 1px dashed var(--on-bg-2);
   border-radius: var(--radius);
-  color: var(--on-bg-2);
-  font-size: 13.5px;
+  color: var(--on-bg);
+  font-size: var(--type-ground-meta);
   line-height: 1.45;
 }
 .ow-flight .ow-fly {
@@ -2974,7 +2977,7 @@ body > .tasks-family-modal > .tasks-overlay {
   padding: 26px 14px;
 }
 .ow-outbound-flight .ow-fly { width: 84px; }
-.ow-flight span { display: block; color: var(--on-bg-3); font-size: 12px; }
+.ow-flight span { display: block; color: var(--on-bg-2); font-size: var(--type-ground-meta); }
 @keyframes ow-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
@@ -3148,8 +3151,8 @@ body > .tasks-family-modal > .tasks-overlay {
 }
 .ow-chest-button {
   background-color: transparent;
-  color: var(--on-bg-2);
-  border: var(--border) solid var(--on-bg-3);
+  color: var(--on-bg);
+  border: var(--border) solid var(--on-bg-2);
   box-shadow: none;
 }
 .ow-secondary-actions {
@@ -3186,8 +3189,8 @@ body > .tasks-family-modal > .tasks-overlay {
 .ow-quiet {
   margin: 0;
   padding: 4px 8px 2px;
-  color: var(--on-bg-3);
-  font-size: 12.5px;
+  color: var(--on-bg-2);
+  font-size: var(--type-ground-meta);
   line-height: 1.45;
   text-align: center;
 }
@@ -3195,16 +3198,16 @@ body > .tasks-family-modal > .tasks-overlay {
   padding: 9px 12px;
   cursor: pointer;
   background-color: transparent;
-  border: 1px solid var(--on-bg-3);
+  border: 1px solid var(--on-bg-2);
   border-radius: var(--radius-sm);
-  color: var(--on-bg-2);
+  color: var(--on-bg);
   font-family: var(--display);
-  font-size: 11px;
+  font-size: var(--type-caption);
   letter-spacing: .18em;
   text-transform: uppercase;
 }
 .ow-load-error { padding: 0 20px; text-align: center; }
-.ow-error { color: var(--on-accent); font-size: 12px; }
+.ow-error { color: var(--on-accent); font-size: var(--type-ground-meta); }
 
 .ow-claim {
   padding: 18px;
@@ -3528,11 +3531,11 @@ body > .tasks-family-modal > .tasks-overlay {
   padding: 8px 12px;
   cursor: pointer;
   background-color: transparent;
-  border: 1px solid var(--on-bg-3);
+  border: 1px solid var(--on-bg-2);
   border-radius: var(--radius-sm);
-  color: var(--on-bg-2);
+  color: var(--on-bg);
   font-family: var(--display);
-  font-size: 11px;
+  font-size: var(--type-caption);
   letter-spacing: .14em;
   text-transform: uppercase;
 }
@@ -3775,7 +3778,7 @@ body > .tasks-family-modal > .tasks-overlay {
   gap: 8px;
   margin: 6px auto 20px;
   padding-bottom: var(--sp-2);
-  border-bottom: 1px solid var(--on-bg-3);
+  border-bottom: 1px solid var(--on-bg-2);
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
 }
@@ -3786,23 +3789,23 @@ body > .tasks-family-modal > .tasks-overlay {
   padding: 10px 9px;
   cursor: pointer;
   background-color: transparent;
-  border: 1px solid var(--on-bg-3);
+  border: 1px solid var(--on-bg-2);
   border-radius: var(--radius-sm);
-  color: var(--on-bg-2);
+  color: var(--on-bg);
   font-family: var(--display);
   text-align: left;
 }
 .ad-area span {
   display: block;
-  font-size: 12px;
+  font-size: var(--type-ground-meta);
   letter-spacing: .04em;
   white-space: nowrap;
 }
 .ad-area small {
   display: block;
   margin-top: 4px;
-  color: var(--on-bg-3);
-  font-size: 11px;
+  color: var(--on-bg-2);
+  font-size: var(--type-caption);
   letter-spacing: .12em;
   text-transform: uppercase;
   min-height: 2.6em;
@@ -3832,7 +3835,7 @@ body > .tasks-family-modal > .tasks-overlay {
 }
 .ad-section-head .label {
   margin-bottom: 4px;
-  color: var(--on-bg-3);
+  color: var(--on-bg);
 }
 .ad-section-head h1 {
   margin: 0;
@@ -3864,7 +3867,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 .ad-notice {
   margin: 0;
   color: var(--on-accent);
-  font-size: 13px;
+  font-size: var(--type-ground-meta);
   text-align: center;
 }
 .ad-card .ad-notice { color: var(--gold-ink); }
@@ -6177,11 +6180,11 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   padding: 9px 12px;
   cursor: pointer;
   background-color: transparent;
-  border: 1px solid var(--on-bg-3);
+  border: 1px solid var(--on-bg-2);
   border-radius: var(--radius-sm);
-  color: var(--on-bg-2);
+  color: var(--on-bg);
   font-family: var(--display);
-  font-size: 12px;
+  font-size: var(--type-ground-meta);
   letter-spacing: .08em;
 }
 .ad-map-floor-picker button[aria-pressed='true'] {
@@ -6769,7 +6772,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   .ad-page .ad-guest-head { padding-inline: 0; }
   /* E-07: every area head reads the same: its small label in the one label
      ink, its intro line at 13 px like Family activity's. */
-  .ad-page .ad-section .ad-section-head .label { color: var(--on-bg-3); }
+  .ad-page .ad-section .ad-section-head .label { color: var(--on-bg); }
   .ad-page :is(.training-keeper-intro, .bread-keeper-intro) { font-size: 13px; line-height: 1.5; }
   /* E-04: the area switcher shows part of its third tile, so the areas past
      the edge are evident. */

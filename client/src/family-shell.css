@@ -506,7 +506,7 @@
   max-width: 68ch;
   margin: 0 0 var(--sp-4);
   color: var(--on-bg-2);
-  font-size: 13px;
+  font-size: var(--type-ground-meta);
   line-height: 1.5;
 }
 
@@ -518,6 +518,7 @@
 
 .ad-activity-people > .meta {
   color: var(--on-bg-2);
+  font-size: var(--type-ground-meta);
 }
 
 .ad-activity-person {

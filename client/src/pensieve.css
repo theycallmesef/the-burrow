@@ -211,19 +211,19 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.pv-hint { margin: var(--sp-2) 2px 0; color: var(--on-bg-2); font-size: 12px; line-height: 1.4; }
+.pv-hint { margin: var(--sp-2) 2px 0; color: var(--on-bg-2); font-size: var(--type-ground-meta); line-height: 1.4; }
 
 .pv-sec { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-6) 0 var(--sp-3); }
 .pv-sec h2 {
   margin: 0;
-  color: var(--on-bg-2);
-  font: 400 11px/1.4 var(--body);
+  color: var(--on-bg);
+  font: 400 var(--type-caption)/1.4 var(--body);
   letter-spacing: var(--track);
   text-transform: uppercase;
   white-space: nowrap;
 }
 .pv-sec::after { content: ''; flex: 1; min-width: var(--sp-4); height: 1px; background-color: var(--line); opacity: .45; }
-.pv-n { order: 2; min-width: 0; color: var(--on-bg-3); font-size: 12px; text-align: right; overflow-wrap: anywhere; }
+.pv-n { order: 2; min-width: 0; color: var(--on-bg-2); font-size: var(--type-ground-meta); text-align: right; overflow-wrap: anywhere; }
 
 .pv-sheet {
   overflow: clip;
@@ -234,7 +234,7 @@
   box-shadow: var(--shadow);
 }
 .pv-line { margin: 0; padding: var(--card-padding); color: var(--ink-2); font-size: 15px; line-height: 1.45; text-align: center; text-wrap: balance; }
-.pv-stale { margin: 0 2px var(--sp-3); color: var(--on-bg-2); font-size: 13px; line-height: 1.4; }
+.pv-stale { margin: 0 2px var(--sp-3); color: var(--on-bg); font-size: var(--type-ground-meta); line-height: 1.4; }
 
 /* album pages: one chapter per year */
 .pv-chapters { display: grid; gap: var(--sp-4); }
@@ -358,7 +358,7 @@
 .pv-rail button[aria-pressed='true'] { color: var(--accent-ink); border: 2px solid var(--accent-ink); font-weight: 700; }
 .pv-rail button[aria-pressed='true']::before { content: '● '; }
 
-.pv-asof { margin: var(--sp-5) 2px 0; color: var(--on-bg-2); font-size: 12px; line-height: 1.4; text-align: center; }
+.pv-asof { margin: var(--sp-5) 2px 0; color: var(--on-bg-2); font-size: var(--type-ground-meta); line-height: 1.4; text-align: center; }
 
 /* a search, or one person's photos */
 .pv-q { display: flex; align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); }

@@ -1657,7 +1657,7 @@ describe('owlery client surface contract', () => {
       /\.ow-send\s*\{[^}]*border:[^;}]*var\(--accent\)[^}]*box-shadow:\s*var\(--shadow\)/s,
     );
     expect(css).toMatch(
-      /\.ow-chest-button\s*\{[^}]*background-color:\s*transparent[^}]*color:\s*var\(--on-bg-2\)[^}]*border[^;}]*var\(--on-bg-3\)/s,
+      /\.ow-chest-button\s*\{[^}]*background-color:\s*transparent[^}]*color:\s*var\(--on-bg\)[^}]*border[^;}]*var\(--on-bg-2\)/s,
     );
     expect(css).toMatch(
       /\.ow-claim\s*\{[^}]*background-color:\s*var\(--surface\)[^}]*background-image:\s*none/s,

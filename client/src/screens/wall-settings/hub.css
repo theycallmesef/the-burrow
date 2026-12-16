@@ -61,6 +61,6 @@
 .wall-shell-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .wall-shell-back:hover { text-decoration: underline; }
 .wall-shell-title { margin: 4px 0 0; font: 400 26px var(--display); letter-spacing: var(--track); text-transform: uppercase; color: var(--on-bg); overflow-wrap: anywhere; }
-.wall-shell-status { margin: 6px 0 0; font-size: 20px; color: var(--on-bg-2); }
+.wall-shell-status { margin: 6px 0 0; font-size: 20px; color: var(--on-bg); }
 .wall-shell-warn { color: var(--on-accent); font-weight: 700; }
 .wall-shell-warn::before { content: "\26A0\FE0E  "; }
