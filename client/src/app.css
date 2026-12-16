@@ -2992,7 +2992,7 @@ body > .tasks-family-modal > .tasks-overlay {
   padding: 26px 14px;
 }
 .ow-outbound-flight .ow-fly { width: 84px; }
-.ow-flight span { display: block; color: var(--on-bg-2); font-size: var(--type-ground-meta); }
+.ow-flight div span { display: block; color: var(--on-bg-2); font-size: var(--type-ground-meta); }
 @keyframes ow-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }

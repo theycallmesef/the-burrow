@@ -78,6 +78,8 @@ You may leave any of them out. A role your block leaves unset uses the default l
 
 A file's path under `art/` is the URL it answers: `art/map/parchment.webp` answers `/map/parchment.webp` and replaces the default parchment. Either replace a file that already exists in `client/public/`, or add one of your own under `art/look/`, then point at it from your `tokens.css` (`url('/look/fonts/display.woff2')`). Allowed types: `.svg .png .jpg .jpeg .webp .woff2 .ico`.
 
+**The Owlery's messenger.** The four portraits a person picks from and the messenger in flight are `/owlery/messenger/portrait-1.svg` … `portrait-4.svg` and `flying.svg`. Replace any of them with a file at the same path under `art/`; one you leave out stays the default owl. Each is drawn as a mask in the text colour, so ship one-colour line art (`stroke="currentColor"`) with a `viewBox` of `0 0 64 64` (portraits) or `0 0 88 44` (flying); only its shape shows, never its colours. The `starwars` look ships a full set.
+
 ### `badges.json` and `art/look/badges/`: avatar badges
 
 A person's glyph in the family roster may be `badge:<id>` instead of an emoji; the screen draws that badge from the active look. Add `art/look/badges/<id>.svg` (an `<svg>` with a `viewBox`; no scripts, handlers, images or external references) and a label for it in `badges.json`:

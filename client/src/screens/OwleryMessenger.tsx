@@ -26,12 +26,19 @@ export const MESSENGER_ROOT = '/owlery/messenger';
 /** The portrait numbers the database accepts. */
 export const MESSENGER_PORTRAITS = [1, 2, 3, 4] as const;
 
+type MessengerPicture = Owl['portrait'] | 'flying';
+
+/** One picture's file name under MESSENGER_ROOT, without `.svg`. */
+function messengerFile(picture: MessengerPicture): string {
+  return picture === 'flying' ? 'flying' : `portrait-${picture}`;
+}
+
 /** The file names under MESSENGER_ROOT, without `.svg`: one per portrait plus the flying messenger. */
-export const MESSENGER_FILES: readonly string[] = [...MESSENGER_PORTRAITS.map((portrait) => `portrait-${portrait}`), 'flying'];
+export const MESSENGER_FILES: readonly string[] = [...MESSENGER_PORTRAITS, 'flying' as const].map(messengerFile);
 
 /** The served path of one messenger picture. */
-export function messengerArt(picture: Owl['portrait'] | 'flying'): string {
-  return `${MESSENGER_ROOT}/${picture === 'flying' ? 'flying' : `portrait-${picture}`}.svg`;
+export function messengerArt(picture: MessengerPicture): string {
+  return `${MESSENGER_ROOT}/${messengerFile(picture)}.svg`;
 }
 
 function maskStyle(src: string): CSSProperties {
@@ -44,7 +51,6 @@ export function MessengerPortrait({ portrait }: { portrait: Owl['portrait'] }) {
   return (
     <span
       className="ow-art ow-portrait"
-      data-portrait={portrait}
       style={maskStyle(messengerArt(portrait))}
       aria-hidden="true"
     />

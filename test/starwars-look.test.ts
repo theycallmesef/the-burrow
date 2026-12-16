@@ -155,6 +155,7 @@ describe('the starwars look pack', () => {
       const droid = readFileSync(join(PACK, 'art', path), 'utf8');
       expect(droid, path).toMatch(/^<svg [^>]*viewBox="0 0 (64 64|88 44)"/);
       expect(droid, path).toContain('currentColor');
+      expect(droid, path).not.toMatch(/<script|on\w+=|href=/i);
       expect(droid, path).not.toBe(readFileSync(join(import.meta.dir, '..', 'client', 'public', path), 'utf8'));
     }
   });
