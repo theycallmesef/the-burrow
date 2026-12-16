@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Droid messenger and picker tick mockup (#99, for #24)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../looks/starwars/tokens.css">
+<style>
+/* Pack fonts by file path (the pack serves them at /look/fonts). */
+@font-face{font-family:'Orbitron';font-weight:400 900;src:url('../looks/starwars/art/look/fonts/orbitron.woff2') format('woff2')}
+@font-face{font-family:'Exo 2';font-weight:400 700;src:url('../looks/starwars/art/look/fonts/exo2.woff2') format('woff2')}
+@font-face{font-family:'Share Tech Mono';src:url('../looks/starwars/art/look/fonts/sharetechmono.woff2') format('woff2')}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--on-bg); font-family: var(--body); font-size: 16px; line-height: 1.4; overflow-x: clip; }
+button { font: inherit; color: inherit; }
+
+/* ================= gallery (outer page only) ================= */
+body.gallery { padding: 16px; }
+.g-bar { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 12px 16px; margin-bottom: 16px; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.g-bar h1 { font: 400 18px var(--display); margin: 0 12px 0 0; letter-spacing: .08em; text-transform: uppercase; }
+.g-bar fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 4px; align-items: center; }
+.g-bar legend { float: left; margin-right: 8px; font-size: 14px; color: var(--ink-2); }
+.g-bar button { min-height: 44px; padding: 0 14px; background: var(--surface-2); border: var(--border) solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
+.g-bar button[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 700; }
+.g-row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.g-cell h2 { font: 400 14px var(--display); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 8px; color: var(--on-bg); }
+.g-cell iframe { border: var(--border) solid var(--line); background: var(--bg); display: block; }
+.g-scale { width: 960px; height: 540px; overflow: clip; border: var(--border) solid var(--line); }
+.g-scale iframe { border: 0; transform: scale(.5); transform-origin: 0 0; }
+.g-notes { margin-top: 24px; padding: 16px; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius); max-width: 1180px; }
+.g-notes h2 { font: 400 16px var(--display); text-transform: uppercase; letter-spacing: .08em; margin: 16px 0 8px; }
+.g-notes h2:first-child { margin-top: 0; }
+.g-notes td, .g-notes th { text-align: left; padding: 6px 12px 6px 0; vertical-align: top; font-size: 15px; border-top: 1px solid var(--line-soft); }
+.g-notes table { border-collapse: collapse; }
+.g-art { display: flex; flex-wrap: wrap; gap: 24px; align-items: end; color: var(--gold-ink); }
+.g-art figure { margin: 0; text-align: center; }
+.g-art figcaption { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+.g-art svg { display: block; margin: 0 auto; }
+
+/* ================= the app's atoms (client/src/app.css, copied) ================= */
+.masthead { text-align: center; padding: 22px 16px 12px; }
+.wordmark { font-family: var(--display); font-size: 22px; letter-spacing: var(--track); text-transform: uppercase; font-weight: 400; margin: 0; color: var(--on-bg); }
+.subline { font-size: var(--type-caption); letter-spacing: .26em; text-transform: uppercase; color: var(--on-bg-3); margin: 6px 0 0; }
+.rule { position: relative; height: 5px; margin: 12px auto 0; max-width: 78%; }
+.rule::before, .rule::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; }
+.rule::before { top: 0; background: var(--on-bg-3); opacity: .45; }
+.rule::after { bottom: 0; background: var(--gold); opacity: .6; }
+.label { font-family: var(--display); font-size: var(--type-caption); letter-spacing: .26em; text-transform: uppercase; color: var(--on-bg); margin: 0 0 8px; }
+.card { position: relative; padding: var(--card-padding); background-color: var(--surface); background-image: linear-gradient(180deg, var(--surface), var(--surface-2)); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
+.card .label { color: var(--ink-2); }
+.pad { padding: 0 var(--page-gutter) 20px; }
+.meta { font-size: 12px; color: var(--ink-2); }
+.cta { display: block; width: 100%; min-height: 44px; min-width: 44px; text-align: center; cursor: pointer; font-family: var(--display); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; padding: 14px; border: 0; border-radius: var(--radius-sm); background-color: var(--accent); color: var(--surface); }
+.cta:disabled { opacity: 1; cursor: default; background-color: var(--disabled-bg); color: var(--disabled-ink); border: 1px dashed var(--disabled-line); font-weight: 400; }
+.field { width: 100%; padding: 14px; margin-top: 14px; font-family: var(--body); font-size: 16px; background-color: var(--surface); color: var(--ink); border: var(--border) solid var(--line-soft); border-radius: var(--radius); }
+.touch { max-width: 520px; margin: 0 auto; }
+.wide { max-width: 1040px; margin: 0 auto; }
+
+/* ================= the Owlery (client/src/app.css, copied) ================= */
+.ow-mailbox { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+.ow-column { display: grid; gap: 12px; align-content: start; }
+.ow-owlrow { display: flex; align-items: center; gap: 13px; padding: 11px 14px; background-color: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
+.ow-owlrow > div { min-width: 0; }
+.ow-ring { position: relative; width: 56px; height: 56px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; background-color: var(--surface-2); border: 2px solid var(--line); border-radius: 50%; box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--line-soft); color: var(--gold-ink); }
+.ow-ring svg { width: 40px; height: 40px; }
+.ow-ring[data-care~="hungry"] { color: var(--accent-ink); }
+.ow-ring[data-care~="ruffled"] svg { transform: rotate(-6deg); }
+.ow-care-badge { position: absolute; right: -5px; bottom: -4px; display: grid; min-width: 18px; min-height: 18px; padding: 2px; place-items: center; background-color: var(--surface); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; line-height: 1; }
+.ow-name { overflow-wrap: anywhere; color: var(--ink); font-family: var(--display); font-size: 18px; }
+.ow-status { font-size: 12px; color: var(--ink-2); }
+.ow-status b { color: var(--gold-ink); font-weight: 400; }
+.ow-care { display: grid; min-width: 0; gap: 10px; color: var(--ink-2); overflow-wrap: anywhere; }
+.ow-care-status { margin: 0; color: var(--ink-2); font-family: var(--display); font-size: 16px; line-height: 1.35; }
+.ow-care-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ow-care-actions .cta { min-width: 0; min-height: 44px; }
+.ow-care-note, .ow-care-jar, .ow-care-first, .ow-care-flights { margin: 0; color: var(--ink-2); font-size: 12px; line-height: 1.45; }
+.ow-care-shelf { min-width: 0; }
+.ow-trinkets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ow-trinkets li { display: flex; flex: 1 1 148px; align-items: center; min-width: 44px; min-height: 44px; max-width: 100%; gap: 8px; padding: 7px 9px; border: 1px solid var(--line-soft); color: var(--ink-2); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+.ow-trinket-label { color: var(--ink); font-size: 19px; font-weight: 700; }
+.ow-trinkets small { display: block; color: var(--ink-2); font-size: 12px; font-weight: 400; }
+.ow-trinket-next { opacity: .55; border-style: dashed; }
+.ow-flight { display: flex; align-items: center; gap: 13px; padding: 12px 14px; border: 1px dashed var(--on-bg-2); border-radius: var(--radius); color: var(--on-bg); font-size: var(--type-ground-meta); line-height: 1.45; }
+.ow-fly { height: auto; }
+.ow-flight .ow-fly { width: 62px; flex: 0 0 auto; color: var(--on-accent); animation: ow-bob 2.8s ease-in-out infinite; }
+.ow-outbound-flight { justify-content: center; padding: 26px 14px; }
+.ow-outbound-flight .ow-fly { width: 84px; }
+.ow-flight span { display: block; color: var(--on-bg-2); font-size: var(--type-ground-meta); }
+@keyframes ow-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .ow-flight .ow-fly, .ow-panel-flight .ow-fly { animation: none; } }
+.ow-post { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background-color: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
+.ow-from { flex: 1 1 auto; min-width: 0; }
+.ow-when { color: var(--ink-2); font-size: 12px; }
+.ow-wax { width: 36px; height: 36px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 34% 28%, var(--wax-hi), transparent 42%), radial-gradient(circle at 70% 80%, var(--wax-lo), transparent 58%), var(--accent); border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%; box-shadow: 0 2px 3px var(--wax-lo), inset 0 0 0 2px var(--wax-lo); color: var(--surface); font-family: var(--display); font-size: 15px; }
+.ow-seal-button { flex: 0 0 auto; padding: 7px 12px; cursor: pointer; background-color: transparent; border: 1px solid var(--accent); border-radius: var(--radius-sm); color: var(--accent-ink); font-family: var(--display); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.ow-seal-button:focus-visible, .ow-pick:focus-visible, .ow-claim-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ow-inbox-empty { text-align: center; }
+.ow-inbox-empty .meta { margin: 0; text-align: center; }
+.ow-quiet { margin: 0; padding: 4px 8px 2px; color: var(--on-bg-2); font-size: var(--type-ground-meta); line-height: 1.45; text-align: center; }
+.ow-claim { padding: 18px; background-color: var(--surface); background-image: none; color: var(--ink); }
+.ow-claim .label { color: var(--ink-2); }
+.ow-claim .field { margin-top: 0; padding: 11px 12px; background-color: var(--surface-2); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); font-size: 15px; }
+.ow-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ow-fieldset .label { padding: 0; }
+.ow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.ow-pick { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 11px 4px 9px; cursor: pointer; background-color: transparent; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); }
+.ow-pick[aria-pressed='true'] { padding: 10px 3px 8px; background-color: var(--surface-2); border: 2px solid var(--accent); }
+.ow-name-label { display: block; margin-top: 20px; }
+.ow-hint { margin: 9px 0 0; color: var(--ink-2); font-size: 12px; line-height: 1.45; }
+.ow-claim-button { margin-top: 18px; }
+@media (min-width: 900px) { .ow-mailbox { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) {
+  .ow-mailbox { display: block; columns: 2; column-gap: 16px; }
+  .ow-mailbox > .ow-column:first-child { display: contents; }
+  .ow-mailbox > .ow-column:first-child > *, .ow-mailbox > .ow-column:last-child { break-inside: avoid; margin: 0 0 12px; }
+  .ow-owlrow { padding: var(--card-padding); }
+}
+
+/* ================= NEW (#24): the tick on the chosen portrait =================
+   UX rule 5: the choice is shown by a shape, not colour alone. The accent border
+   and tint stay as the second cue; aria-pressed still carries the state.
+   Badge: accent fill, the check drawn in --surface (7.31:1 base, 5.55:1 Mandalorian
+   Covert), a --surface ring so it reads on the pressed tint. It sits on the
+   corner, absolutely placed, so the button keeps its size. */
+.ow-pick { position: relative; }
+.ow-tick { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; display: grid; place-items: center; background-color: var(--accent); border: 2px solid var(--surface); border-radius: 50%; color: var(--surface); pointer-events: none; }
+.ow-tick svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ================= the wall's post panel (client/src/app.css, copied) ================= */
+.wall-stage { width: 1920px; height: 1080px; padding: 44px; overflow: clip; display: grid; grid-template-columns: 860px; align-content: center; justify-content: center; }
+.ow-panel-post { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line-soft); color: var(--on-bg-2); }
+.ow-panel-post > .label { margin-bottom: 18px; color: var(--on-bg-3); text-align: center; }
+.ow-panel-flights { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ow-panel-flight { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px dashed var(--on-bg-3); border-radius: var(--radius); color: var(--on-bg-2); font-size: 24px; }
+.ow-panel-flight .ow-fly { width: 70px; flex: 0 0 auto; color: var(--on-accent); animation: ow-bob 2.8s ease-in-out infinite; }
+.ow-panel-quiet { margin: 14px 0 0; color: var(--on-bg-3); font-size: 20px; line-height: 1.3; text-align: center; }
+</style></head>
+<body>
+<script>
+/* ---------------- art ----------------
+   Owls: today's drawing, copied from OwlPortrait and FlyingOwl (client/src/screens/Owlery.tsx).
+   Droids: byte-identical copies of design/mockups/owlery-droid/*.svg, the files that carry into
+   the portraits ticket. currentColor line art, the owls' convention, so the ring's care states
+   (hungry recolours, ruffled tilts) and the look's tokens still apply. */
+const SVG_ATTRS = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const OWL_PORTRAIT = {
+  1: '<path d="M16 34 q0 -22 16 -22 q16 0 16 22 q0 20 -16 20 q-16 0 -16 -20 z"/><path d="M32 19 q9 -2 11 7 q2 10 -11 17 q-13 -7 -11 -17 q2 -9 11 -7 z"/><circle cx="26" cy="30" r="1.7" fill="currentColor" stroke="none"/><circle cx="38" cy="30" r="1.7" fill="currentColor" stroke="none"/><path d="M32 33 l-1.8 3.4 h3.6 z"/><path d="M27 50 q2.5 2.4 5 0 M32 50 q2.5 2.4 5 0"/>',
+  2: '<path d="M15 35 q0 -23 17 -23 q17 0 17 23 q0 19 -17 19 q-17 0 -17 -19 z"/><circle cx="25" cy="29" r="6.5"/><circle cx="39" cy="29" r="6.5"/><circle cx="25" cy="29" r="1.6" fill="currentColor" stroke="none"/><circle cx="39" cy="29" r="1.6" fill="currentColor" stroke="none"/><path d="M32 33 l-2.6 4.4 h5.2 z"/><path d="M24 45 q3 3 6 0 M34 45 q3 3 6 0"/><path d="M27 54 v4 M37 54 v4"/>',
+  3: '<path d="M17 35 q-2 -21 15 -23 q17 2 15 23 q2 17 -15 19 q-17 -2 -15 -19 z"/><path d="M21 15 l-4 -8 9 5 z M43 15 l4 -8 -9 5 z"/><path d="M19 25 l10 -3 M45 25 l-10 -3"/><circle cx="25" cy="31" r="5.5"/><circle cx="39" cy="31" r="5.5"/><circle cx="25" cy="31" r="1.5" fill="currentColor" stroke="none"/><circle cx="39" cy="31" r="1.5" fill="currentColor" stroke="none"/><path d="M32 34 l-2.4 4 h4.8 z"/><path d="M25 45 q3 3 6 0 M33 45 q3 3 6 0"/>',
+  4: '<path d="M15 35 q0 -23 17 -23 q17 0 17 23 q0 19 -17 19 q-17 0 -17 -19 z"/><path d="M21 29 q3.5 3.5 7 0 M36 29 q3.5 3.5 7 0"/><path d="M32 33 l-2.4 4.2 h4.8 z"/><path d="M23 44 q3 3 6 0 M33 44 q3 3 6 0"/><path d="M27 54 v4 M37 54 v4"/>',
+};
+const OWL_FLYING = '<ellipse cx="46" cy="23" rx="13" ry="7.5"/><circle cx="62" cy="16" r="6.2"/><path d="M58 11 l-1.5 -4.5 4 2 z M65 10.5 l3 -3.8 .5 4.4 z"/><circle cx="63" cy="15" r="2.1"/><circle cx="63" cy="15" r="1" fill="currentColor" stroke="none"/><path d="M68.5 17.5 l4 1.2 -4 1.6"/><path d="M44 17 q-8 -13 -24 -11 q11 5 16 13"/><path d="M40 29 q-9 7 -19 7 q9 2 17 -2"/><rect x="50" y="30" width="11" height="8" rx="1"/><path d="M50 30 l5.5 4 5.5 -4"/>';
+/* DROID_FILES: generated from design/mockups/owlery-droid/ (see the notes); do not hand-edit. */
+const DROID_FILES = {
+  "flying": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" viewBox="0 0 88 44" width="88" height="44" stroke-width="2"><ellipse cx="50" cy="19" rx="14" ry="9"/><circle cx="58" cy="18" r="4"/><circle cx="58" cy="18" r="1.4" fill="currentColor" stroke="none"/><path d="M44 10.5 l-5 -6"/><circle cx="38" cy="3.5" r="1.4"/><path d="M36.5 15 h-4 v8 h4"/><path d="M27 12 h-11 M25 19 h-15 M27 26 h-9"/><path d="M50 28 v3"/><rect x="44" y="31" width="12" height="8" rx="1"/><path d="M47 34 h6 M47 36.5 h4"/></svg>',
+  "portrait-1": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64" stroke-width="2.2"><circle cx="32" cy="25" r="13"/><circle cx="32" cy="25" r="6.5"/><circle cx="32" cy="25" r="2" fill="currentColor" stroke="none"/><path d="M41 15 l5 -7"/><circle cx="47" cy="6.5" r="1.8"/><path d="M29 38 v3 M35 38 v3"/><rect x="23" y="41" width="18" height="10" rx="5"/><path d="M26 56 h12 M29 60 h6"/></svg>',
+  "portrait-2": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64" stroke-width="2.2"><rect x="15" y="16" width="34" height="26" rx="5"/><circle cx="25" cy="27" r="5"/><circle cx="39" cy="27" r="5"/><circle cx="25" cy="27" r="1.6" fill="currentColor" stroke="none"/><circle cx="39" cy="27" r="1.6" fill="currentColor" stroke="none"/><path d="M27 36 v2 M32 36 v2 M37 36 v2"/><path d="M22 16 l-3 -7 M42 16 l3 -7"/><circle cx="18.5" cy="7.5" r="1.8"/><circle cx="45.5" cy="7.5" r="1.8"/><path d="M24 42 v4 h16 v-4"/><path d="M20 50 h24 l-3 8 h-18 z"/></svg>',
+  "portrait-3": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64" stroke-width="2.2"><circle cx="32" cy="30" r="16"/><path d="M16.5 34 q15.5 6 31 0"/><rect x="23" y="22" width="18" height="6" rx="3"/><circle cx="36" cy="25" r="1.5" fill="currentColor" stroke="none"/><path d="M16 26 l-6 -3 v12 l6 -3 M48 26 l6 -3 v12 l-6 -3"/><path d="M27 46 l2 5 h6 l2 -5"/><path d="M30 55 v3 M34 55 v3"/></svg>',
+  "portrait-4": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64" stroke-width="2.2"><ellipse cx="32" cy="27" rx="12" ry="16"/><path d="M21 23 h22"/><path d="M21 29 h22"/><circle cx="27" cy="26" r="1.5" fill="currentColor" stroke="none"/><circle cx="37" cy="26" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="26" r="4"/><circle cx="48" cy="26" r="4"/><circle cx="16" cy="26" r="1.2" fill="currentColor" stroke="none"/><circle cx="48" cy="26" r="1.2" fill="currentColor" stroke="none"/><path d="M29 36 h6 M30 39 h4"/><path d="M28 43 v4 M36 43 v4"/><path d="M22 47 h20 l-2 10 h-16 z"/></svg>',
+};
+
+const ART = {
+  base: {
+    portrait: n => `<svg viewBox="0 0 64 64" ${SVG_ATTRS} stroke-width="2.2">${OWL_PORTRAIT[n]}</svg>`,
+    flying: () => `<svg class="ow-fly" viewBox="0 0 88 44" ${SVG_ATTRS} stroke-width="2">${OWL_FLYING}</svg>`,
+  },
+  starwars: {
+    portrait: n => DROID_FILES[`portrait-${n}`],
+    flying: () => DROID_FILES.flying.replace('<svg ', '<svg class="ow-fly" '),
+  },
+};
+const TICK = '<span class="ow-tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span>';
+
+/* ---------------- words: default lines today, droid lines proposed ---------------- */
+const WORDS = {
+  base: {
+    theOwlery: 'The Owlery', owl: 'owl', Owl: 'Owl', anOwl: 'an owl', AnOwl: 'An owl', letter: 'letter', letters: 'letters',
+    chooseYour: 'Choose your owl', namePrompt: 'And her name?', nameHint: 'She will carry every letter you ever send. Choose well.',
+    claim: 'She’s mine ❧', claimQuiet: 'You can visit her whenever you like. She likes that.',
+    away: (to) => ['Away', ` — flying your letter to ${to}.`], home: ['Home.', ' Ready to fly.'],
+    resting: n => `${n} is resting`, hungryRuffled: n => `${n} came home hungry and ruffled`, hungry: n => `${n} came home hungry`, ruffled: n => `${n} is ruffled`, content: n => `${n} is content`,
+    feed: 'Feed', feeding: 'Feeding…', feedLabel: n => `Give ${n} a treat`, preen: 'Preen', preening: 'Preening…', preenLabel: n => `Preen ${n}`,
+    anyway: n => `${n} would love one anyway`, badgeHungry: '🍖', badgeRuffled: '🪮',
+    jar: '🫙 The treat jar is full — it always is.', shelf: 'Trinket shelf', shelfOf: n => `${n}'s trinket shelf`,
+    firstTrinket: 'Her first trinket comes at 5 letters.', flown: (n, c) => `${n} has flown ${c} letters`,
+    trinkets: [['🎀', 'a ribbon', 5], ['🪶', 'a feather', 10], ['🔔', 'a little bell', 25], ['✨', 'a golden feather', 50]],
+    homeWhen: 'She’ll be home when the letter is delivered.', nextOne: 'You can send your next one then.',
+    inbound: 'An owl is winging its way to you…', inboundSub: 'You’ll know whose when it lands.',
+    sealed: 'Sealed letters', landed: (t, c) => `landed ${t} · carried by ${c}`, open: 'Break the seal',
+    wallFlight: to => `An owl is winging its way to ${to}…`, wallQuiet: 'Sealed letters stay sealed. The wall only ever knows that an owl flew.',
+  },
+  starwars: {
+    theOwlery: 'Comms', owl: 'droid', Owl: 'Droid', anOwl: 'a droid', AnOwl: 'A droid', letter: 'holo-message', letters: 'holo-messages',
+    chooseYour: 'Choose your droid', namePrompt: 'And its name?', nameHint: 'It will carry every holo-message you ever send. Choose well.',
+    claim: 'It’s mine ✦', claimQuiet: 'You can visit it whenever you like. It beeps when you do.',
+    away: (to) => ['Away', ` — zipping your holo-message to ${to}.`], home: ['Home.', ' Charged and ready.'],
+    resting: n => `${n} is powered down`, hungryRuffled: n => `${n} rolled home low on charge and dusty`, hungry: n => `${n} rolled home low on charge`, ruffled: n => `${n} is dusty`, content: n => `${n} is humming happily`,
+    feed: 'Recharge', feeding: 'Recharging…', feedLabel: n => `Recharge ${n}`, preen: 'Polish', preening: 'Polishing…', preenLabel: n => `Polish ${n}`,
+    anyway: n => `${n} would love a top-up anyway`, badgeHungry: '🔋', badgeRuffled: '🧽',
+    jar: '🔌 The charging dock is always on.', shelf: 'Parts bin', shelfOf: n => `${n}'s parts bin`,
+    firstTrinket: 'Its first part comes at 5 holo-messages.', flown: (n, c) => `${n} has carried ${c} holo-messages`,
+    trinkets: [['⭐', 'a sticker', 5], ['🔩', 'a spare bolt', 10], ['📡', 'a little antenna', 25], ['✨', 'a golden circuit', 50]],
+    homeWhen: 'It’ll roll home when the holo-message is delivered.', nextOne: 'You can send your next one then.',
+    inbound: 'A droid is zipping its way to you…', inboundSub: 'You’ll know whose when it pings in.',
+    sealed: 'Encrypted holo-messages', landed: (t, c) => `pinged in ${t} · carried by ${c}`, open: 'Decrypt',
+    wallFlight: to => `A droid is zipping its way to ${to}…`, wallQuiet: 'Encrypted holo-messages stay encrypted. The wall only ever knows that a droid zipped by.',
+  },
+};
+
+/* ---------------- states (UX rule 7: full, empty, stress) ---------------- */
+const STATES = {
+  full: {
+    pick: 2, typed: { base: 'Juniper', starwars: 'Bolt' },
+    name: { base: 'Juniper', starwars: 'Bolt' }, portrait: 2,
+    away: null, care: { hungry: true, ruffled: true }, earned: 2, flights: 12,
+    inbound: true, sealedFrom: [['Ben', 'twelve in the morning'], ['Cleo', 'four in the afternoon']],
+    carriers: { base: ['Pip', 'Hazel'], starwars: ['Widget', 'Sprocket'] },
+    wallTo: ['Ada', 'Ben'],
+  },
+  empty: {
+    pick: null, typed: { base: '', starwars: '' },
+    name: { base: 'Juniper', starwars: 'Bolt' }, portrait: 1,
+    away: null, care: { resting: true }, earned: 0, flights: 0,
+    inbound: false, sealedFrom: [], carriers: { base: [], starwars: [] },
+    wallTo: ['Ada'],
+  },
+  stress: {
+    pick: 4, typed: { base: 'Sir Reginald Featherstonehaugh-Smythe III', starwars: 'Unit KX-Bartholomew-Fitzwilliam the Third' },
+    name: { base: 'Sir Reginald Featherstonehaugh-Smythe III', starwars: 'Unit KX-Bartholomew-Fitzwilliam the Third' }, portrait: 4,
+    away: 'Wilhelmina Featherstonehaugh', care: {}, earned: 4, flights: 99999,
+    inbound: true, sealedFrom: [['Bartholomew-Fitzwilliam', 'eleven at night']], carriers: { base: ['Montgomery the Magnificent'], starwars: ['Professor Gizmo-Sprocket'] },
+    wallTo: ['Bartholomew-Fitzwilliam', 'Wilhelmina Featherstonehaugh'],
+  },
+};
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = n => n.toLocaleString('en-US');
+
+/* ---------------- screens ---------------- */
+function mast(title, sub) {
+  return `<div class="masthead"><p class="wordmark">${esc(title)}</p>${sub ? `<p class="subline">${esc(sub)}</p>` : ''}<div class="rule"></div></div>`;
+}
+function picker(look, s) {
+  const W = WORDS[look], A = ART[look];
+  const picks = [1, 2, 3, 4].map(n => `<button class="ow-pick" type="button" data-pick="${n}" aria-label="${W.Owl} portrait ${n}" aria-pressed="${s.pick === n}"><span class="ow-ring">${A.portrait(n)}</span>${s.pick === n ? TICK : ''}</button>`).join('');
+  const typed = s.typed[look];
+  return `<main class="touch">${mast(W.theOwlery, 'first visit')}<div class="pad">
+    <form class="card ow-claim" onsubmit="return false"><fieldset class="ow-fieldset"><legend class="label">${W.chooseYour}</legend><div class="ow-grid">${picks}</div></fieldset>
+    <label class="label ow-name-label" for="owl-name">${W.namePrompt}</label><input id="owl-name" class="field" value="${esc(typed)}" maxlength="40" autocomplete="off">
+    <p class="ow-hint">${W.nameHint}</p>
+    <button class="cta ow-claim-button" type="submit" ${typed.trim() && s.pick ? '' : 'disabled'}>${W.claim}</button></form>
+    <p class="ow-quiet">${W.claimQuiet}</p></div></main>`;
+}
+function careCorner(W, s, name) {
+  const c = s.care;
+  const status = c.resting ? W.resting(name) : c.hungry && c.ruffled ? W.hungryRuffled(name) : c.hungry ? W.hungry(name) : c.ruffled ? W.ruffled(name) : W.content(name);
+  const small = !c.resting && !c.hungry && !c.ruffled ? W.anyway(name) : null;
+  const earned = W.trinkets.slice(0, s.earned);
+  const next = W.trinkets[s.earned];
+  const shelf = earned.length ? `<ul class="ow-trinkets" aria-label="${esc(W.shelfOf(name))}">${earned.map(([g, l, at]) => `<li><span aria-hidden="true">${g}</span><span class="ow-trinket-label">${l}<small>at ${at} ${W.letters}</small></span></li>`).join('')}${next ? `<li class="ow-trinket-next"><span aria-hidden="true">${next[0]}</span><span class="ow-trinket-label">${next[1]} · ${next[2] - s.flights} more ${next[2] - s.flights === 1 ? W.letter : W.letters}</span></li>` : ''}</ul>`
+    : `<p class="ow-care-first">${W.firstTrinket}</p>`;
+  return `<section class="ow-care card" aria-label="${esc(name)}'s corner"><p class="ow-care-status">${esc(status)}</p>
+    <div class="ow-care-actions"><button class="cta" type="button" aria-label="${esc(W.feedLabel(name))}">${W.feed}</button><button class="cta" type="button" aria-label="${esc(W.preenLabel(name))}">${W.preen}</button></div>
+    ${small ? `<p class="ow-care-note">${esc(small)}</p>` : ''}<p class="ow-care-jar">${W.jar}</p>
+    <div class="ow-care-shelf"><p class="label">${W.shelf}</p>${shelf}</div>
+    <p class="ow-care-flights">${esc(W.flown(name, fmt(s.flights)))}</p></section>`;
+}
+function mailbox(look, s) {
+  const W = WORDS[look], A = ART[look], name = s.name[look];
+  const ring = s.care.resting ? '' : [s.care.hungry && 'hungry', s.care.ruffled && 'ruffled'].filter(Boolean).join(' ');
+  const badge = !s.care.resting && (s.care.hungry || s.care.ruffled) ? `<span class="ow-care-badge" aria-hidden="true">${s.care.hungry ? W.badgeHungry : ''}${s.care.ruffled ? W.badgeRuffled : ''}</span>` : '';
+  const [b, rest] = s.away ? W.away(s.away) : W.home;
+  const sealed = s.sealedFrom.map(([from, t], i) => `<article class="ow-post"><div class="ow-wax">${from.charAt(0)}</div><div class="ow-from"><div class="ow-name">From ${esc(from)}</div><div class="ow-when">${esc(W.landed(t, s.carriers[look][i]))}</div></div><button class="ow-seal-button" type="button">${W.open}</button></article>`).join('');
+  return `<main class="touch wide">${mast(W.theOwlery, 'Wed 16 Dec')}<div class="pad ow-mailbox"><div class="ow-column">
+    <section class="ow-owlrow" aria-label="${esc(name)}'s status"><span class="ow-ring" data-care="${ring}">${A.portrait(s.portrait)}${badge}</span>
+      <div><div class="ow-name">${esc(name)}</div><div class="ow-status"><b>${b}</b>${esc(rest)}</div></div></section>
+    ${careCorner(W, s, name)}
+    ${s.away ? `<section class="ow-flight ow-outbound-flight" aria-label="${W.Owl} on its way">${A.flying()}</section><p class="ow-quiet">${W.homeWhen}<br>${W.nextOne}</p>` : ''}
+    ${s.inbound ? `<section class="ow-flight">${A.flying()}<div>${W.inbound}<span>${W.inboundSub}</span></div></section>` : ''}
+    <section class="${sealed ? '' : 'card ow-inbox-empty'}"><p class="label">${W.sealed}</p>${sealed ? `<div class="ow-column">${sealed}</div>` : '<p class="meta">—</p>'}</section>
+  </div><div class="ow-column"><section class="card"><p class="label">Write</p><p class="meta">(The post desk, unchanged by this ticket.)</p></section></div></div></main>`;
+}
+function wall(look, s) {
+  const W = WORDS[look], A = ART[look];
+  return `<div class="wall-stage"><section class="ow-panel-post" aria-label="The post"><p class="label">The post</p>
+    <div class="ow-panel-flights">${s.wallTo.map(to => `<div class="ow-panel-flight">${A.flying()}<span>${esc(W.wallFlight(to))}</span></div>`).join('')}</div>
+    <p class="ow-panel-quiet">${W.wallQuiet}</p></section></div>`;
+}
+
+/* ---------------- frame vs gallery ---------------- */
+const q = new URLSearchParams(location.search);
+function frame() {
+  const look = q.get('look') || 'base', view = q.get('view') || 'picker', state = q.get('state') || 'full';
+  document.documentElement.dataset.theme = look;
+  document.title = `${look} ${view} ${state}`;
+  const s = structuredClone(STATES[state]);
+  const draw = () => {
+    document.body.innerHTML = view === 'picker' ? picker(look, s) : view === 'mailbox' ? mailbox(look, s) : wall(look, s);
+    document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { s.pick = Number(b.dataset.pick); draw(); document.querySelector(`[data-pick="${s.pick}"]`).focus(); });
+  };
+  draw();
+}
+function gallery() {
+  document.body.className = 'gallery';
+  const st = { view: q.get('gview') || 'picker', state: q.get('gstate') || 'full' };
+  const opts = (key, list) => `<fieldset><legend>${key}</legend>${list.map(([v, n]) => `<button aria-pressed="${st[key] === v}" data-k="${key}" data-v="${v}">${n}</button>`).join('')}</fieldset>`;
+  const src = l => `?look=${l}&view=${st.view}&state=${st.state}`;
+  const cells = st.view === 'wall'
+    ? [['base', 'The Burrow'], ['starwars', 'Mandalorian Covert']].map(([l, n]) => `<div class="g-cell"><h2>${n} · 1920×1080 at half size</h2><div class="g-scale"><iframe title="${n} wall" width="1920" height="1080" src="${src(l)}"></iframe></div></div>`).join('')
+    : [['base', 'The Burrow', 390, 844], ['base', 'The Burrow', 1280, 800], ['starwars', 'Mandalorian Covert', 390, 844], ['starwars', 'Mandalorian Covert', 1280, 800]]
+      .map(([l, n, w, h]) => `<div class="g-cell"><h2>${n} · ${w}×${h}</h2><iframe title="${n} ${w}x${h}" width="${w}" height="${h}" src="${src(l)}"></iframe></div>`).join('');
+  const art = [1, 2, 3, 4].map(n => `<figure>${ART.starwars.portrait(n).replace('width="64" height="64"', 'width="40" height="40"')}<figcaption>portrait-${n} · 40 px</figcaption></figure>`).join('')
+    + `<figure>${DROID_FILES.flying.replace('width="88" height="44"', 'width="62" height="31"')}<figcaption>flying · 62 px</figcaption></figure>`
+    + `<figure>${DROID_FILES.flying.replace('width="88" height="44"', 'width="84" height="42"')}<figcaption>flying · 84 px</figcaption></figure>`
+    + `<figure>${DROID_FILES.flying.replace('width="88" height="44"', 'width="70" height="35"')}<figcaption>flying · 70 px (wall)</figcaption></figure>`;
+  const rows = [
+    ['Picker legend', 'Choose your owl', 'Choose your droid'],
+    ['Naming prompt', 'And her name?', 'And its name?'],
+    ['Naming hint', 'She will carry every letter you ever send. Choose well.', 'It will carry every holo-message you ever send. Choose well.'],
+    ['Claim button', 'She’s mine ❧', 'It’s mine ✦'],
+    ['Under the form', 'You can visit her whenever you like. She likes that.', 'You can visit it whenever you like. It beeps when you do.'],
+    ['Status, away', 'Away — flying your letter to {name}.', 'Away — zipping your holo-message to {name}.'],
+    ['Status, home', 'Home. Ready to fly.', 'Home. Charged and ready.'],
+    ['Care: resting', '{name} is resting', '{name} is powered down'],
+    ['Care: both', '{name} came home hungry and ruffled', '{name} rolled home low on charge and dusty'],
+    ['Care: hungry', '{name} came home hungry', '{name} rolled home low on charge'],
+    ['Care: ruffled', '{name} is ruffled', '{name} is dusty'],
+    ['Care: content', '{name} is content', '{name} is humming happily'],
+    ['Care: content, small line', '{name} would love one anyway', '{name} would love a top-up anyway'],
+    ['Buttons (busy)', 'Feed (Feeding…) · Preen (Preening…)', 'Recharge (Recharging…) · Polish (Polishing…)'],
+    ['Button names (screen reader)', 'Give {name} a treat · Preen {name}', 'Recharge {name} · Polish {name}'],
+    ['Ring badges', '🍖 hungry · 🪮 ruffled', '🔋 low on charge · 🧽 dusty'],
+    ['Treat jar', '🫙 The treat jar is full — it always is.', '🔌 The charging dock is always on.'],
+    ['Shelf name', 'Trinket shelf · {name}’s trinket shelf', 'Parts bin · {name}’s parts bin'],
+    ['Trinkets (5, 10, 25, 50)', '🎀 a ribbon · 🪶 a feather · 🔔 a little bell · ✨ a golden feather', '⭐ a sticker · 🔩 a spare bolt · 📡 a little antenna · ✨ a golden circuit'],
+    ['No trinket yet', 'Her first trinket comes at 5 letters.', 'Its first part comes at 5 holo-messages.'],
+    ['Count', '{name} has flown {n} letters', '{name} has carried {n} holo-messages'],
+    ['Away, under the flight', 'She’ll be home when the letter is delivered.', 'It’ll roll home when the holo-message is delivered.'],
+    ['Inbound', 'An owl is winging its way to you… / You’ll know whose when it lands.', 'A droid is zipping its way to you… / You’ll know whose when it pings in.'],
+    ['Sealed list', 'Sealed letters · landed {t} · Break the seal', 'Encrypted holo-messages · pinged in {t} · Decrypt'],
+    ['Wall flight', 'An owl is winging its way to {name}…', 'A droid is zipping its way to {name}…'],
+    ['Wall quiet line', 'Sealed letters stay sealed. The wall only ever knows that an owl flew.', 'Encrypted holo-messages stay encrypted. The wall only ever knows that a droid zipped by.'],
+  ].map(([w, a, b]) => `<tr><td>${w}</td><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+  document.body.innerHTML = `<div class="g-bar"><h1>Messenger mockup · #99</h1>
+    ${opts('view', [['picker', 'First visit (picker)'], ['mailbox', 'Mailbox and care corner'], ['wall', 'Wall post panel']])}
+    ${opts('state', [['full', 'Full'], ['empty', 'Empty'], ['stress', 'Stress']])}</div>
+    <div class="g-row">${cells}</div>
+    <div class="g-notes">
+    <h2>The droid art (Mandalorian Covert), at the app’s sizes</h2>
+    <div class="g-art">${art}</div>
+    <p>Five files in <code>design/mockups/owlery-droid/</code>: <code>portrait-1..4.svg</code> (64×64 box, drawn at 40 px in the 56 px ring) and <code>flying.svg</code> (88×44 box; 62 px inbound, 84 px outbound, 70 px on the wall). Original line art, no Lucasfilm marks: a lamp-head with one lens, a box-head with two antennae, a finned scout orb, a dish-eared tall-head; the flying droid trails speed lines and carries a data card where the owl carries a letter. Drawn like the owls: one stroke, <code>currentColor</code>, no fills, so the look’s tokens colour them and the ring’s care states (hungry recolours, ruffled tilts) still work. On approval the portraits ticket moves these files to the look’s art at the default paths; this page inlines byte-identical copies because <code>file://</code> pages can’t mask or <code>&lt;use&gt;</code> an outside file.</p>
+    <h2>The tick</h2>
+    <p>A check mark in a 24 px badge on the chosen portrait’s top-right corner (UX rule 5: shape, not colour alone). The accent border and tint stay as the second cue, and <code>aria-pressed</code> is unchanged, so a screen reader hears the same thing. Check in <code>--surface</code> on <code>--accent</code>: <b>7.31:1</b> (The Burrow, #f8f0de on #8e2b2b) and <b>5.55:1</b> (Mandalorian Covert, #f1e8d2 on #a3361c), both over 4.5:1. A 2 px <code>--surface</code> ring separates the badge from the pressed tint. It is placed absolutely, so the button keeps its size. Tap a portrait in any frame to move it.</p>
+    <h2>Wording: default line → droid line (for approval)</h2>
+    <p>The Burrow’s column is today’s text, byte for byte. Neutral lines (Write, Draw, Stamp, “The post”, “You can send your next one then.”) stay as they are.</p>
+    <table><tr><th>Where</th><th>The Burrow (today)</th><th>Mandalorian Covert (proposed)</th></tr>${rows}</table>
+    <h2>States</h2>
+    <p>Full: portrait 2 chosen, both care flags, two trinkets and the next one, one inbound flight, two sealed letters. Empty: nothing chosen (claim disabled), resting, no trinkets, no letters. Stress: 40-character names, away (outbound flight), content (the small line), every trinket, 99,999 carried.</p>
+    </div>`;
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { q.set('g' + b.dataset.k, b.dataset.v); location.search = q.toString(); });
+}
+if (q.has('look')) frame(); else gallery();
+</script>
+</body></html>
