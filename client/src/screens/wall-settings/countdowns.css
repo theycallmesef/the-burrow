@@ -20,9 +20,9 @@
 .wsc-title { flex: 1; min-width: 0; }
 .wsc-title h1 { margin: 0; font-size: 32px; font-weight: 600; line-height: 1.05; color: var(--on-bg); }
 .wsc-title p { margin: 3px 0 0; font-size: 20px; color: var(--on-bg-2); }
-.wsc-status, .wsc-foot, .wsc-said { margin: 0 4px; font-size: 20px; line-height: 1.3; color: var(--on-bg-2); }
+.wsc-foot, .wsc-said { margin: 0 4px; font-size: 20px; line-height: 1.3; color: var(--on-bg-2); }
 /* The status is the page's only status line, so it is not a muted line. */
-.wsc-status { color: var(--on-bg); }
+.wsc-status { margin: 0 4px; font-size: 20px; line-height: 1.3; color: var(--on-bg); }
 
 .wsc-card {
   border-radius: 12px; padding: 8px 16px; background: var(--surface); color: var(--ink);
