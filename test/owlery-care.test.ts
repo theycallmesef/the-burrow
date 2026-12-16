@@ -343,7 +343,8 @@ describe("her owl's corner", () => {
     expect(owlerySource).toContain('🫙 The treat jar is full — it always is.');
     expect(owlerySource).toContain("Her first trinket comes at 5 ${word('letters')}.");
     expect(owlerySource).not.toContain('<use ');
-    expect(owlerySource.match(/<svg\b/g) ?? []).toHaveLength(6);
+    // The messenger's portraits and flying picture are look art now (OwleryMessenger.tsx, client/public/owlery/messenger/).
+    expect(owlerySource.match(/<svg\b/g) ?? []).toHaveLength(4);
     expect(cornerSource).toContain(
       '{notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}',
     );

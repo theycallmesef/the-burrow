@@ -1591,13 +1591,14 @@ describe('owlery client surface contract', () => {
     expect(source).not.toContain(
       'No one can see when you read a letter — not even the one who sent it.',
     );
-    for (const copiedPath of [
-      'M16 34 q0 -22 16 -22',
-      'M15 35 q0 -23 17 -23',
-      'M17 35 q-2 -21 15 -23',
-      'M21 29 q3.5 3.5 7 0',
-    ]) {
-      expect(source).toContain(copiedPath);
+    // The approved owls are the default look's messenger art now, one file per portrait.
+    for (const [portrait, copiedPath] of [
+      [1, 'M16 34 q0 -22 16 -22'],
+      [2, 'M15 35 q0 -23 17 -23'],
+      [3, 'M17 35 q-2 -21 15 -23'],
+      [4, 'M21 29 q3.5 3.5 7 0'],
+    ] as const) {
+      expect(readFileSync(`client/public/owlery/messenger/portrait-${portrait}.svg`, 'utf8')).toContain(copiedPath);
     }
     expect(source).not.toContain('<use ');
     expect(source).toContain('disabled={mailbox.owl_away}');

@@ -13,7 +13,8 @@ import { word, Word } from '../../skin.ts';
 import { CalendarPanelSection } from '../../screens/CalendarToday.tsx';
 import { PensieveWallSection, usePensieveTurn, wallSlides } from '../../screens/PensieveWall.tsx';
 import { BreadPanelSection, GroceryPanelSection, QuillPanelRows, runPanelGroceryAdd } from '../../screens/Panel.tsx';
-import { FlyingOwl, LayeredLetter, postDay } from '../../screens/Owlery.tsx';
+import { LayeredLetter, postDay } from '../../screens/Owlery.tsx';
+import { FlyingMessenger } from '../../screens/OwleryMessenger.tsx';
 import { patFeedWanted, type WallPanel } from '../contract.ts';
 import { todayBlock, type TodayView } from '../home/today.ts';
 import { WallFit } from './WallFit.tsx';
@@ -62,7 +63,7 @@ export function WallPost({ post }: { post: OwleryPanelBlock | null | undefined }
         <div className="ow-panel-flights">
           {post.flights.map((flight, index) => (
             <div className="ow-panel-flight" key={`${flight.to}-${index}`}>
-              <FlyingOwl />
+              <FlyingMessenger />
               <span>{`${Word('anOwl')} is winging its way to `}{flight.to}…</span>
             </div>
           ))}

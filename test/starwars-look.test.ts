@@ -7,6 +7,7 @@ import { FrontPageView } from '../client/src/wall/front/FrontPageView.tsx';
 import { WallFacesProvider } from '../client/src/wall/people/faces.tsx';
 import { fillEdition, fillIssue } from '../client/src/wall/front/front.ts';
 import { setSkin } from '../client/src/skin.ts';
+import { MESSENGER_FILES, MESSENGER_ROOT } from '../client/src/screens/OwleryMessenger.tsx';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
 import { DEFAULT_SKIN, resolveSkin, SKIN_KEYS } from '../shared/skin.ts';
 import { themeTokens, tokensCss } from './fixtures/christmas-looks.ts';
@@ -143,6 +144,20 @@ describe('the starwars look pack', () => {
     expect(ground).toContain('64px 64px');
     expect(ground).toContain('256px 256px');
     expect(ground).toContain('radial-gradient(ellipse');
+  });
+
+  test('the pack ships all five messenger pictures at the default paths, as droid line art', () => {
+    for (const file of MESSENGER_FILES) {
+      const path = `${MESSENGER_ROOT}/${file}.svg`;
+      // Same path as the default owl in client/public, so the server answers the droid ahead of it.
+      expect(existsSync(join(import.meta.dir, '..', 'client', 'public', path)), `client/public${path}`).toBe(true);
+      expect(look().art.has(path), path).toBe(true);
+      const droid = readFileSync(join(PACK, 'art', path), 'utf8');
+      expect(droid, path).toMatch(/^<svg [^>]*viewBox="0 0 (64 64|88 44)"/);
+      expect(droid, path).toContain('currentColor');
+      expect(droid, path).not.toMatch(/<script|on\w+=|href=/i);
+      expect(droid, path).not.toBe(readFileSync(join(import.meta.dir, '..', 'client', 'public', path), 'utf8'));
+    }
   });
 
   test('the credit chip and the brand marks come from the pack, as SVG by their bytes', () => {
