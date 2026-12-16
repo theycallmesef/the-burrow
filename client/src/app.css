@@ -1621,6 +1621,7 @@ body > .tasks-family-modal > .tasks-overlay {
 .attach { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 .attach .pill { cursor: pointer; }
 .attach .file { position: relative; overflow: hidden; }
+/* 16px: the iPhone no-zoom floor, kept on the hidden input so no field falls under it. */
 .attach .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
 .attach .thumb { display: flex; align-items: center; gap: 8px; }
 .attach .thumb img {
@@ -6826,9 +6827,6 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
       linear-gradient(to left, var(--surface-3), transparent) right center / 20px 100% no-repeat scroll,
       var(--surface-2);
   }
-  /* G07: the Map area's room selects are 16 px, the iPhone's no-zoom floor,
-     like every other field. */
-  .ad-page .ad-map-room select { font-size: 16px; }
   /* E-09: a spell's parts align by their tops (the labels on one line), the
      glyph field is the name field's 44 px, and the spellbook's rows sit on the
      card's own edge, not in a box inside the card. map-batch.css loads after
