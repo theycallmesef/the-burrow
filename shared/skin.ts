@@ -76,13 +76,21 @@ export const DEFAULT_SKIN = {
   /** The first visit: the quiet line under the card. */
   owleryVisit: 'You can visit her whenever you like. She likes that.',
   // ── the Owlery's server refusals, read at request time. {name} is the messenger's name. ──
+  /** A portrait number outside the four. */
   owleryRefusePortrait: 'choose one of the four owls',
+  /** A claim or rename with no name at all. */
   owleryRefuseNoName: 'give her a name',
+  /** A name too long or blank. */
   owleryRefuseNameLength: 'an owl name must be between 1 and 40 characters',
+  /** Claiming a second messenger. */
   owleryRefuseClaimed: 'this person already has an owl',
+  /** Sending with no letter at all. */
   owleryRefuseNoCargo: 'say what the owl should carry',
+  /** Sending before claiming a messenger. */
   owleryRefuseNoOwl: 'choose your owl first',
+  /** Sending while the messenger is still out; {name} is the messenger's, {letter} the `letter` word. */
   owleryRefuseAway: "{name} is still away — she can carry the next {letter} when she's home",
+  /** A Keeper editing a messenger that does not exist (a 404). */
   owleryRefuseNoSuchOwl: 'no such owl',
   /** Feeding or preening before there is a messenger. */
   owleryRefuseCare: 'claim an owl first',

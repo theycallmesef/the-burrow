@@ -1957,7 +1957,7 @@ describe("the first visit and the refusals speak the look's words (#102)", () =>
   const firstVisit = () =>
     renderToStaticMarkup(
       createElement(FirstVisitView, {
-        me: { id: userId('Nora'), name: 'Nora' } as Parameters<typeof FirstVisitView>[0]['me'],
+        me: { name: 'Nora' },
         portrait: 2,
         onPortrait: () => {},
         owlName: '',

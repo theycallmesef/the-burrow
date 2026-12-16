@@ -10,7 +10,7 @@ import type { SkinKey } from '../../../shared/skin.ts';
 type RefusalKey = Extract<SkinKey, `owleryRefuse${string}`>;
 
 /** A refusal line from the skin, with `{letter}` and any given placeholders filled in. */
-export function refusalWords(key: RefusalKey, values: Readonly<Record<string, string>> = {}): string {
+function refusalWords(key: RefusalKey, values: Readonly<Record<string, string>> = {}): string {
   const skin = readSkin();
   return fillWords(skin[key], { letter: skin.letter, ...values });
 }
