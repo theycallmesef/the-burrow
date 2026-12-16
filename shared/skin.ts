@@ -275,13 +275,26 @@ export const GUARDED_WORDS = [
  * Phrases (Burrow- and owl-specific copy) written straight into client code: a
  * look cannot reword (the look-phrases census, owner #24, counts them). Same
  * whole-word match as GUARDED_WORDS, but case-insensitive: list each phrase once, lowercase.
- * Seeded with the Comms first-visit lines.
+ * Seeded with the Comms first-visit lines, then the Owlery's own words. Left out
+ * on purpose: "ruffled" and "hungry" alone (also the owl's care-state ids,
+ * `'hungry ruffled'`), so the copy around them is listed instead.
  */
 export const LOOK_PHRASES = [
   'her name',
   'she will carry',
   "she's mine",
   'visit her',
+  // The Owlery
+  'has her ways',
+  'break the seal',
+  'the parchment',
+  'keepsake chest',
+  'winging',
+  'ready to fly',
+  'preen',
+  'is ruffled',
+  'and ruffled',
+  'treat jar',
 ] as const;
 
 /** The navigation label key for each module id (and the shell's own doors). */
