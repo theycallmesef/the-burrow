@@ -2854,9 +2854,23 @@ body > .tasks-family-modal > .tasks-overlay {
     inset 0 0 0 4px var(--line-soft);
   color: var(--gold-ink);
 }
-.ow-ring svg { width: 40px; height: 40px; }
+/* The messenger's pictures are look art (OwleryMessenger.tsx): a one-colour SVG drawn as a mask over
+   currentColor, so the tokens and the ring's care states colour it as they did the inline owls. */
+.ow-art {
+  display: block;
+  flex: 0 0 auto;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
+.ow-fly { aspect-ratio: 2 / 1; }
+.ow-ring .ow-portrait { width: 40px; height: 40px; }
 .ow-ring[data-care~="hungry"] { color: var(--accent-ink); }
-.ow-ring[data-care~="ruffled"] svg { transform: rotate(-6deg); }
+.ow-ring[data-care~="ruffled"] .ow-portrait { transform: rotate(-6deg); }
 .ow-care-badge {
   position: absolute;
   right: -5px;
@@ -3243,6 +3257,31 @@ body > .tasks-family-modal > .tasks-overlay {
   padding: 10px 3px 8px;
   background-color: var(--surface-2);
   border: 2px solid var(--accent);
+}
+/* The chosen portrait's tick: a second cue beside the border and tint (UX rule 5). */
+.ow-pick { position: relative; }
+.ow-tick {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background-color: var(--accent);
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-pill);
+  color: var(--surface);
+  pointer-events: none;
+}
+.ow-tick svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .ow-name-label { display: block; margin-top: 20px; }
 .ow-hint { margin: 9px 0 0; color: var(--ink-2); font-size: 12px; line-height: 1.45; }
