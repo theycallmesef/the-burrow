@@ -1883,7 +1883,7 @@ body > .tasks-family-modal > .tasks-overlay {
   border-radius: 999px;
   color: var(--on-bg);
   /* Tap target. A seven-year-old's finger is not a mouse pointer. */
-  min-height: 36px;
+  min-height: 44px;
 }
 .quietly:disabled { opacity: .35; cursor: default; }
 .quietly[aria-pressed='true'] { border-color: var(--on-accent); color: var(--on-accent); }
@@ -4712,7 +4712,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   line-height: 1.45;
 }
 .il-ground-action {
-  min-height: 40px;
+  min-height: 44px;
   padding: 9px 13px;
   cursor: pointer;
   background-color: transparent;
