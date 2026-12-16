@@ -6,6 +6,7 @@ import { DEFAULT_SKIN } from '../shared/skin.ts';
 import { findSkinLiterals } from '../tools/skin-literals.ts';
 import {
   findLoadTimeSkinReads,
+  lookFallbackLines,
   verifySkinLiterals,
   verifySkins,
   verifyAgentsDoc,
@@ -14,7 +15,6 @@ import {
   verifyCssFile,
   verifyFamilyJson,
   verifyMapRooms,
-  lookFallbackLines,
   verifyLooks,
   verifyMediaClean,
   verifyTableExistsQueries,

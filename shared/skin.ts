@@ -293,7 +293,8 @@ export const LOOK_PHRASES = [
   'ready to fly',
   'preen',
   'is ruffled',
-  'and ruffled',
+  'came home hungry',
+  'still sealed',
   'treat jar',
 ] as const;
 

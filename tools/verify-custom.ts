@@ -624,7 +624,7 @@ export function lookFallbackLines(dir: string = LOOKS_DIR): string[] {
   const lines: string[] = [];
   for (const [id, look] of [...loadLooks(dir)].sort(([a], [b]) => a.localeCompare(b))) {
     if (id === DEFAULT_LOOK_ID) continue;
-    const fallback = SKIN_KEYS.filter((key) => look.skin[key] === undefined);
+    const fallback = missingSkinKeys(look.skin);
     lines.push(
       fallback.length === 0
         ? `look ${id}: every skin key has its own word`
