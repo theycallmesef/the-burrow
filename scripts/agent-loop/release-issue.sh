@@ -5,6 +5,7 @@
 # Env: AGENT_REPO (default theycallmesef/the-burrow).
 # Exit 0 released (idempotent on a missing claim) · 2 bad usage · other non-zero: origin or gh failed.
 set -eu
+. "$(cd "$(dirname "$0")" && pwd)/git-net.sh"
 repo="${AGENT_REPO:-theycallmesef/the-burrow}"
 
 usage() { echo "usage: release-issue.sh <issue number> [reason] [--needs-human]" >&2; exit 2; }

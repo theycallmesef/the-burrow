@@ -10,6 +10,7 @@
 # Docs: docs/agent-loop.md
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
+. "$here/git-net.sh"
 repo="${AGENT_REPO:-theycallmesef/the-burrow}"
 base=main
 kind="${1:-both}"

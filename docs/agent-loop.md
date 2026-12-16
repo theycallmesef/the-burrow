@@ -56,6 +56,8 @@ Env: `AGENT_REPO` (default `theycallmesef/the-burrow`), `AGENT_STALE_SECS` (2160
 
 Exit 4 is not an issue failure: no `needs-human`. Preflight failures touch nothing.
 
+Every script sources `git-net.sh`, which bounds git's network calls (ssh `ConnectTimeout` + keepalives, https low-speed abort). A dead connection fails in about a minute and stops the loop with exit 4. Without this limit, the connection would hang forever.
+
 ## What a run does
 
 1. Preflight: tools on `PATH`, `gh api repos/<repo>`, `git fetch origin main`, labels exist.
