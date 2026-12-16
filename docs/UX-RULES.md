@@ -61,6 +61,7 @@ A counted list of today's violations that can only go down. `bun run verify-cust
 - a count **above** its baseline fails: no change may add a violation;
 - a count **below** its baseline warns "lower the baseline to N" (the PR that fixes violations lowers it, so the ratchet can't drift back up);
 - a census with no baseline, or a baseline naming an unknown census, fails.
+- a change that widens what a census counts (a phrase added to `LOOK_PHRASES`) raises its baseline to the new real count in the same change; that is a recount, not a new violation.
 
 CSS censuses are measured with a real parser (lightningcss), so comments and tokens never count. Censuses live in `tools/census.ts`; add one by adding an entry and its baseline.
 
@@ -71,5 +72,5 @@ CSS censuses are measured with a real parser (lightningcss), so comments and tok
 | `raw-shadow` | `box-shadow` values that are not a look setting or `none` (rule 9); fixed when a file is touched | none |
 | `art-outside-looks` | `url(` references to a file, not a data URI or fragment: art a look cannot replace | [#28](https://github.com/theycallmesef/the-burrow/issues/28) |
 | `small-portal-inputs` | `font-size` under 16 px on a portal `input`, `select` or `textarea` selector, read from parsed selectors; wall selectors (`.panel`, `.wall`, `client/src/wall/`) are exempt (rule 6) | [#96](https://github.com/theycallmesef/the-burrow/issues/96) |
-| `look-phrases` | Phrases (`LOOK_PHRASES` in `shared/skin.ts`, seeded with the Comms first-visit lines) written in a client string or JSX text: copy a look cannot reword; comments and skin keys do not count | [#24](https://github.com/theycallmesef/the-burrow/issues/24) |
+| `look-phrases` | Phrases (`LOOK_PHRASES` in `shared/skin.ts`, seeded with the Comms first-visit lines and the Owlery's own phrases) written in a client string or JSX text: copy a look cannot reword; comments and skin keys do not count | [#24](https://github.com/theycallmesef/the-burrow/issues/24) |
 | `wall-settings-typed-words` | Words a Wall settings page types itself: JSX text with letters, and a plain `aria-label`, `placeholder`, `title` or `alt` string, in `client/src/screens/wall-settings/`; a skin read does not count | [#23](https://github.com/theycallmesef/the-burrow/issues/23) |

@@ -145,6 +145,20 @@ describe('look-phrases census', () => {
   test('a skin lookup and a comment do not', () => {
     expect(countLookPhrases("const a = word('her name'); // she's mine\n/* visit her */")).toBe(0);
   });
+  test("an Owlery phrase in a string, a template piece or JSX text counts", () => {
+    expect(countLookPhrases("const a = 'Break the seal';")).toBe(1);
+    expect(countLookPhrases('const a = `The parchment is full — ${x}`;')).toBe(1);
+    expect(countLookPhrases('const a = <p>It settles into your <b>keepsake chest</b>.</p>;')).toBe(1);
+    expect(countLookPhrases('const a = <p>The treat jar is full</p>;')).toBe(1);
+    expect(countLookPhrases("const a = <b>{busy ? 'Preening…' : 'Preen'}</b>;")).toBe(2);
+    expect(countLookPhrases('const a = `your ${w} could not be preened`;')).toBe(1);
+  });
+  test('the same Owlery phrase in a comment or a skin key does not', () => {
+    expect(countLookPhrases("const a = word('keepsake chest'); // break the seal\n/* the treat jar */")).toBe(0);
+  });
+  test("the owl's care-state ids are not Owlery copy", () => {
+    expect(countLookPhrases("type S = 'hungry' | 'ruffled' | 'hungry ruffled'; const p = '/api/m/owlery/owl/preen';")).toBe(0);
+  });
 });
 
 describe('census baseline', () => {

@@ -40,9 +40,9 @@ import { ROOMS } from '../server/modules/map/rooms.ts';
 import { MAP_PLAN } from '../server/modules/map/plan.ts';
 import { normalizeFamilyRole } from '../server/seed.ts';
 import ts from 'typescript';
-import { missingSkinKeys, SKINS } from '../shared/skin.ts';
+import { missingSkinKeys, SKIN_KEYS, SKINS } from '../shared/skin.ts';
 import { findSkinLiterals, scriptKindOf, SKIN_READERS } from './skin-literals.ts';
-import { lookIssues, LOOKS_DIR } from '../server/looks.ts';
+import { DEFAULT_LOOK_ID, loadLooks, lookIssues, LOOKS_DIR } from '../server/looks.ts';
 import { guideBlockOf, lookSettingsGuide, TYPE_ROLES } from '../shared/look-settings.ts';
 import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 import { runCensus } from './census.ts';
@@ -616,6 +616,25 @@ export function verifyLooks(dir: string = LOOKS_DIR, known: readonly string[] = 
 }
 
 /**
+ * One information line per look other than the default: how many skin keys, and which, the look
+ * leaves to the default look's word. Falling back is allowed, so this never fails; it shows a
+ * look author (and the words tickets of #24) what is still left to reword.
+ */
+export function lookFallbackLines(dir: string = LOOKS_DIR): string[] {
+  const lines: string[] = [];
+  for (const [id, look] of [...loadLooks(dir)].sort(([a], [b]) => a.localeCompare(b))) {
+    if (id === DEFAULT_LOOK_ID) continue;
+    const fallback = missingSkinKeys(look.skin);
+    lines.push(
+      fallback.length === 0
+        ? `look ${id}: every skin key has its own word`
+        : `look ${id}: ${fallback.length} of ${SKIN_KEYS.length} skin keys use the default look's word: ${fallback.join(', ')}`,
+    );
+  }
+  return lines;
+}
+
+/**
  * The calls in a node that run when it runs: a nested function's calls wait
  * for that function, unless `intoFunctions` asks for every call it can make.
  */
@@ -763,6 +782,7 @@ if (import.meta.main) {
     issues.push(...verifyAgentsDoc(REPO_ROOT));
     issues.push(...verifySkins());
     issues.push(...verifyLooks());
+    for (const line of lookFallbackLines()) console.log(line);
     issues.push(...verifySkinLiterals(REPO_ROOT));
     issues.push(...verifyTableExistsQueries(REPO_ROOT));
     const census = runCensus(REPO_ROOT);

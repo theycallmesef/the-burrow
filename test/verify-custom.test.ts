@@ -4,8 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULT_SKIN } from '../shared/skin.ts';
 import { findSkinLiterals } from '../tools/skin-literals.ts';
+import { DEFAULT_LOOK_ID, loadLooks } from '../server/looks.ts';
 import {
   findLoadTimeSkinReads,
+  lookFallbackLines,
   verifySkinLiterals,
   verifySkins,
   verifyAgentsDoc,
@@ -206,6 +208,36 @@ describe('verify-custom checks the look packs', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('verify-custom reports the words a look leaves to the default (#100)', () => {
+  test('a look missing a key gets the information line and no failure', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'burrow-verify-fallback-'));
+    try {
+      for (const id of ['base', 'odd', 'whole']) mkdirSync(join(dir, id));
+      writeFileSync(join(dir, 'base', 'look.json'), '{"title":"The Burrow"}');
+      writeFileSync(join(dir, 'odd', 'look.json'), '{"title":"Odd"}');
+      const { theOwlery: _a, owlery: _b, ...partial } = DEFAULT_SKIN;
+      writeFileSync(join(dir, 'odd', 'skin.json'), JSON.stringify(partial));
+      writeFileSync(join(dir, 'whole', 'look.json'), '{"title":"Whole"}');
+      writeFileSync(join(dir, 'whole', 'skin.json'), JSON.stringify(DEFAULT_SKIN));
+      expect(verifyLooks(dir)).toEqual([]);
+      const lines = lookFallbackLines(dir);
+      expect(lines).toHaveLength(2);
+      expect(lines[0]).toStartWith('look odd: 2 of ');
+      expect(lines[0]).toContain("use the default look's word");
+      expect(lines[0]).toContain('theOwlery');
+      expect(lines[0]).toContain('owlery');
+      expect(lines[1]).toBe('look whole: every skin key has its own word');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('the default look gets no line; every other look in the repo gets one', () => {
+    const ids = [...loadLooks().keys()].filter((id) => id !== DEFAULT_LOOK_ID).sort((a, b) => a.localeCompare(b));
+    expect(lookFallbackLines().map((l) => l.slice('look '.length, l.indexOf(':')))).toEqual(ids);
   });
 });
 
