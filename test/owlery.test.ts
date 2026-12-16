@@ -14,6 +14,7 @@ import type { Letter } from '../client/src/api.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
 import { DEFAULT_SKIN, LOOK_PHRASES, resolveSkin } from '../shared/skin.ts';
+import { fillWords } from '../shared/wall-settings.ts';
 import {
   addInkPoint,
   beginInkGesture,
@@ -2023,6 +2024,27 @@ describe("the first visit and the refusals speak the look's words (#102)", () =>
     }
   });
 
+  test("the away refusal fills the messenger's name and the look's letter word", () => {
+    const saved = process.env.BURROW_THEME;
+    try {
+      process.env.BURROW_THEME = 'starwars';
+      const db = freshDb();
+      seedUsers(db);
+      const maya = userId('Maya');
+      const at = new Date('2026-07-27T12:00:00.000Z');
+      claimOwl(db, maya, 1, 'Athena', at);
+      sendLetter(db, maya, { audience: userId('Leo'), body_text: 'first flight' }, at, 120);
+      const away = fillWords(starwars().owleryRefuseAway, { name: 'Athena', letter: starwars().letter });
+      expect(away).toContain(starwars().letter);
+      expect(() =>
+        sendLetter(db, maya, { audience: userId('Nora'), body_text: 'too soon' }, new Date('2026-07-27T12:01:00.000Z'), 120),
+      ).toThrow(away);
+    } finally {
+      if (saved === undefined) delete process.env.BURROW_THEME;
+      else process.env.BURROW_THEME = saved;
+    }
+  });
+
   test('every owl-worded Owlery refusal is a skin word, and the default words are today’s', () => {
     expect(DEFAULT_SKIN.owleryRefusePortrait).toBe('choose one of the four owls');
     expect(DEFAULT_SKIN.owleryRefuseNoName).toBe('give her a name');
@@ -2037,7 +2059,10 @@ describe("the first visit and the refusals speak the look's words (#102)", () =>
       .map((f) => readFileSync(join(import.meta.dir, '..', 'server', 'modules', 'owlery', f), 'utf8'))
       .join('\n');
     // The flight bound is a code invariant (no request sets it), not a refusal a screen shows.
-    const shown = [...server.matchAll(/(?:badRequest|notFound)\(\s*(['"`])([^'"`]*)\1/g)].map((m) => m[2]!).filter((m) => !m.includes('owl flight'));
+    // Each quote style on its own, so an apostrophe inside a template literal does not hide it.
+    const shown = [...server.matchAll(/(?:badRequest|notFound)\(\s*(?:'([^']*)'|"([^"]*)"|`([^`]*)`)/g)]
+      .map((m) => (m[1] ?? m[2] ?? m[3])!)
+      .filter((m) => !m.includes('owl flight'));
     expect(shown.filter((m) => /\b(owls?|her|she)\b/.test(m))).toEqual([]);
   });
 });
