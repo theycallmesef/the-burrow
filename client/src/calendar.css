@@ -81,7 +81,7 @@
 .cal-legend-label {
   color: var(--on-bg);
   font-family: var(--display);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .cal-legend-row[data-feed="family"] .cal-legend-label { color: var(--on-cal-family); }
@@ -89,7 +89,7 @@
 
 .cal-legend-note {
   color: var(--on-bg-2);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 /* Scoped to this screen. `.cal-quiet` is also emitted by CalendarDayBody on the
@@ -231,7 +231,7 @@
   min-width: 0;
   padding: 0 0 var(--sp-1);
   overflow: hidden;
-  color: var(--on-bg-2);
+  color: var(--on-bg);
   font-family: var(--display);
   font-size: 12px;
   letter-spacing: .06em;
@@ -592,7 +592,7 @@
 .cal-keeper-foot {
   margin: 0 0 var(--sp-4);
   color: var(--on-bg-2);
-  font-size: 13px;
+  font-size: var(--type-ground-meta);
   line-height: 1.5;
 }
 
@@ -601,7 +601,7 @@
 .cal-keeper-empty code {
   color: var(--on-bg-2);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--type-ground-meta);
   overflow-wrap: anywhere;
 }
 

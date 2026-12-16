@@ -5060,7 +5060,8 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   min-height: 62dvh;
   display: grid;
   place-items: center;
-  color: var(--on-bg-2);
+  color: var(--on-bg);
+  font-size: 16px;
   font-family: var(--display);
   font-style: italic;
   letter-spacing: .06em;
