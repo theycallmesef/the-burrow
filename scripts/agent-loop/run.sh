@@ -10,7 +10,7 @@
 # Docs: docs/agent-loop.md
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
-. "$here/git-net.sh"
+. "$here/net.sh"
 repo="${AGENT_REPO:-theycallmesef/the-burrow}"
 base=main
 kind="${1:-both}"
@@ -125,7 +125,8 @@ $tail_log
 
 # --- Preflight ------------------------------------------------------------
 for tool in claude git jq gh timeout podman; do
-  command -v "$tool" >/dev/null 2>&1 || die_infra "needs $tool on PATH"
+  # Without net.sh's gh function, which `command -v` would accept in place of the binary.
+  (unset -f gh; command -v "$tool" >/dev/null 2>&1) || die_infra "needs $tool on PATH"
 done
 gh api "repos/$repo" >/dev/null 2>&1 || die_infra "cannot reach repos/$repo with gh"
 git fetch -q origin "$base" || die_infra "cannot fetch origin/$base"

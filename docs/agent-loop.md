@@ -47,7 +47,7 @@ Hand-claimed PRs should say `Closes #n` so the stale reaper sees them.
 | `status.sh` (or `loop.sh --status`) | Read-only: is a loop running on this host, each `claimed` issue with its `claim/<n>` run id, age and PR, orphan claim branches, `needs-human` issues |
 | `loop.sh [--kind K] [--max N] [--once-empty]` | Repeat `run.sh`. `--max N` stops after N issues worked (default 10); `--once-empty` exits on an empty queue; stops after 3 failures in a row. One per host (`flock`) |
 
-Env: `AGENT_REPO` (default `theycallmesef/the-burrow`), `AGENT_STALE_SECS` (21600), `AGENT_STAGE_SECS` (per-stage budget, 3600; stage 1 gets 2×), `AGENT_RESUME_MAX` (3, 0 = never resume), `AGENT_LOOP_SLEEP_SECS` (600).
+Env: `AGENT_REPO` (default `theycallmesef/the-burrow`), `AGENT_STALE_SECS` (21600), `AGENT_STAGE_SECS` (per-stage budget, 3600; stage 1 gets 2×), `AGENT_RESUME_MAX` (3, 0 = never resume), `AGENT_LOOP_SLEEP_SECS` (600), `AGENT_GH_SECS` (90, per `gh` call).
 
 | Script | Exit codes |
 | --- | --- |
@@ -56,7 +56,7 @@ Env: `AGENT_REPO` (default `theycallmesef/the-burrow`), `AGENT_STALE_SECS` (2160
 
 Exit 4 is not an issue failure: no `needs-human`. Preflight failures touch nothing.
 
-Every script sources `git-net.sh`, which bounds git's network calls (ssh `ConnectTimeout` + keepalives, https low-speed abort). A dead connection fails in about a minute and stops the loop with exit 4. Without this limit, the connection would hang forever.
+Every script sources `net.sh`, which bounds network calls: git over ssh (`ConnectTimeout` + keepalives) and https (low-speed abort), and each `gh` call (`AGENT_GH_SECS`, default 90). A dead connection fails in about a minute and stops the loop with exit 4. Without these limits, the connection would hang forever.
 
 ## What a run does
 
