@@ -127,14 +127,23 @@ body.gallery { padding: 16px; }
 .ow-tick { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; display: grid; place-items: center; background-color: var(--accent); border: 2px solid var(--surface); border-radius: 50%; color: var(--surface); pointer-events: none; }
 .ow-tick svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ================= the wall's post panel (client/src/app.css, copied) ================= */
-.wall-stage { width: 1920px; height: 1080px; padding: 44px; overflow: clip; display: grid; grid-template-columns: 860px; align-content: center; justify-content: center; }
-.ow-panel-post { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line-soft); color: var(--on-bg-2); }
-.ow-panel-post > .label { margin-bottom: 18px; color: var(--on-bg-3); text-align: center; }
-.ow-panel-flights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* ================= the wall's post panel, as the day view draws it =================
+   WallPost sits in the third (.85fr) column of .wall-day, inside a .wall-pane, under .app.panel.wall
+   (client/src/wall/views/WallDay.tsx, client/src/wall/wall-views.css). Pane width: (1920 - 2×44 margin
+   - 2×28 gap) × .85/3.05 ≈ 495 px. The .panel and .wall-pane overrides are folded in: one column of
+   flights (app.css `.panel .ow-panel-flights`), 24 px flight text, 19 px label, 24 px quiet line
+   (wall-views.css `.wall-view .wall-pane .ow-panel-quiet`). The section's top rule is dropped as the
+   first block in its pane. */
+.wall-stage { width: 1920px; height: 1080px; padding: 30px 44px 40px; overflow: clip; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .85fr); gap: 28px; }
+.wall-pane { min-width: 0; min-height: 0; overflow: clip; padding: 26px 32px; border: 2px solid var(--line); border-radius: 14px; background-color: var(--bg-2); box-shadow: var(--shadow); color: var(--on-bg); }
+.wall-pane-ghost { opacity: .35; }
+.ow-panel-post { color: var(--on-bg-2); }
+.ow-panel-post > .label { font-size: 19px; line-height: 1.3; letter-spacing: .12em; margin-bottom: 18px; color: var(--on-bg-3); text-align: center; }
+.ow-panel-flights { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ow-panel-flight { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px dashed var(--on-bg-3); border-radius: var(--radius); color: var(--on-bg-2); font-size: 24px; }
+.ow-panel-flight span { min-width: 0; overflow-wrap: anywhere; }
 .ow-panel-flight .ow-fly { width: 70px; flex: 0 0 auto; color: var(--on-accent); animation: ow-bob 2.8s ease-in-out infinite; }
-.ow-panel-quiet { margin: 14px 0 0; color: var(--on-bg-3); font-size: 20px; line-height: 1.3; text-align: center; }
+.ow-panel-quiet { margin: 14px 0 0; color: var(--on-bg-3); font-size: 24px; line-height: 1.3; text-align: center; }
 </style></head>
 <body>
 <script>
@@ -233,6 +242,9 @@ const STATES = {
     wallTo: ['Bartholomew-Fitzwilliam', 'Wilhelmina Featherstonehaugh'],
   },
 };
+/* The two single care flags, so the droid art meets the ring's recolour (hungry) and tilt (ruffled) on their own. */
+STATES.hungry = { ...STATES.full, care: { hungry: true } };
+STATES.ruffled = { ...STATES.full, care: { ruffled: true } };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = n => n.toLocaleString('en-US');
 
@@ -277,20 +289,21 @@ function mailbox(look, s) {
     ${careCorner(W, s, name)}
     ${s.away ? `<section class="ow-flight ow-outbound-flight" aria-label="${W.Owl} in flight">${A.flying()}</section><p class="ow-quiet">${W.homeWhen}<br>${W.nextOne}</p>` : ''}
     ${s.inbound ? `<section class="ow-flight">${A.flying()}<div>${W.inbound}<span>${W.inboundSub}</span></div></section>` : ''}
-    <section class="${sealed ? '' : 'card ow-inbox-empty'}"><p class="label">${W.sealed}</p>${sealed ? `<div class="ow-column">${sealed}</div>` : '<p class="meta">—</p>'}</section>
+    <section${sealed ? '' : ' class="card ow-inbox-empty"'}><p class="label">${W.sealed}</p>${sealed ? `<div class="ow-column">${sealed}</div>` : '<p class="meta">—</p>'}</section>
   </div><div class="ow-column"><section class="card"><p class="label">Write</p><p class="meta">(The post desk, unchanged by this ticket.)</p></section></div></div></main>`;
 }
 function wall(look, s) {
   const W = WORDS[look], A = ART[look];
-  return `<div class="wall-stage"><section class="ow-panel-post" aria-label="The post"><p class="label">The post</p>
+  return `<div class="wall-stage"><div class="wall-pane wall-pane-ghost" aria-hidden="true"></div><div class="wall-pane wall-pane-ghost" aria-hidden="true"></div>
+    <div class="wall-pane"><section class="ow-panel-post" aria-label="The post"><p class="label">The post</p>
     <div class="ow-panel-flights">${s.wallTo.map(to => `<div class="ow-panel-flight">${A.flying()}<span>${esc(W.wallFlight(to))}</span></div>`).join('')}</div>
-    <p class="ow-panel-quiet">${W.wallQuiet}</p></section></div>`;
+    <p class="ow-panel-quiet">${W.wallQuiet}</p></section></div></div>`;
 }
 
 /* ---------------- frame vs gallery ---------------- */
 const q = new URLSearchParams(location.search);
 function frame() {
-  const look = q.get('look') || 'base', view = q.get('view') || 'picker', state = q.get('state') || 'full';
+  const look = Object.hasOwn(WORDS, q.get('look')) ? q.get('look') : 'base', view = q.get('view') || 'picker', state = Object.hasOwn(STATES, q.get('state')) ? q.get('state') : 'full';
   document.documentElement.dataset.theme = look;
   document.title = `${look} ${view} ${state}`;
   const s = structuredClone(STATES[state]);
@@ -302,7 +315,8 @@ function frame() {
 }
 function gallery() {
   document.body.className = 'gallery';
-  const st = { view: q.get('gview') || 'picker', state: q.get('gstate') || 'full' };
+  const pick = (v, list, d) => list.includes(v) ? v : d;   /* only known values reach the markup */
+  const st = { view: pick(q.get('gview'), ['picker', 'mailbox', 'wall'], 'picker'), state: pick(q.get('gstate'), Object.keys(STATES), 'full') };
   const opts = (key, list) => `<fieldset><legend>${key}</legend>${list.map(([v, n]) => `<button aria-pressed="${st[key] === v}" data-k="${key}" data-v="${v}">${n}</button>`).join('')}</fieldset>`;
   const src = l => `?look=${l}&view=${st.view}&state=${st.state}`;
   const cells = st.view === 'wall'
@@ -343,7 +357,7 @@ function gallery() {
   ].map(([w, a, b]) => `<tr><td>${w}</td><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
   document.body.innerHTML = `<div class="g-bar"><h1>Messenger mockup · #99</h1>
     ${opts('view', [['picker', 'First visit (picker)'], ['mailbox', 'Mailbox and care corner'], ['wall', 'Wall post panel']])}
-    ${opts('state', [['full', 'Full'], ['empty', 'Empty'], ['stress', 'Stress']])}</div>
+    ${opts('state', [['full', 'Full'], ['empty', 'Empty'], ['stress', 'Stress'], ['hungry', 'Hungry only'], ['ruffled', 'Ruffled only']])}</div>
     <div class="g-row">${cells}</div>
     <div class="g-notes">
     <h2>The droid art (Mandalorian Covert), at the app’s sizes</h2>
@@ -355,7 +369,7 @@ function gallery() {
     <p>The Burrow’s column is today’s text, byte for byte. Neutral lines (Write, Draw, Stamp, “The post”, “You can send your next one then.”) stay as they are.</p>
     <table><tr><th>Where</th><th>The Burrow (today)</th><th>Mandalorian Covert (proposed)</th></tr>${rows}</table>
     <h2>States</h2>
-    <p>Full: portrait 2 chosen, both care flags, two trinkets and the next one, one inbound flight, two sealed letters. Empty: the first visit as it opens (portrait 2 chosen, no name yet, claim disabled), resting, no trinkets, no letters. Stress: 40-character names, away (outbound flight), content (the small line), every trinket, 99999 carried (printed raw, as the app does).</p>
+    <p>Full: portrait 2 chosen, both care flags, two trinkets and the next one, one inbound flight, two sealed letters. Empty: the first visit as it opens (portrait 2 chosen, no name yet, claim disabled), resting, no trinkets, no letters. Stress: 40-character names, away (outbound flight), content (the small line), every trinket, 99999 carried (printed raw, as the app does). Hungry only and Ruffled only: Full with one care flag, so the ring’s recolour and tilt each show on the droid art alone. The wall view draws the post where the day view puts it: in the third pane, one flight per row.</p>
     </div>`;
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { q.set('g' + b.dataset.k, b.dataset.v); location.search = q.toString(); });
 }
