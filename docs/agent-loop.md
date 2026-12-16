@@ -45,18 +45,18 @@ Hand-claimed PRs should say `Closes #n` so the stale reaper sees them.
 | `release-issue.sh <n> [reason] [--needs-human]` | Delete `claim/<n>`, drop `claimed`, add `ready-for-agent` (+ `needs-human`), comment. Idempotent |
 | `run.sh [bug\|feature\|both]` | One iteration: preflight, reap stale claims, pick, claim, worktree, 3 stages, verify, label |
 | `status.sh` (or `loop.sh --status`) | Read-only: is a loop running on this host, each `claimed` issue with its `claim/<n>` run id, age and PR, orphan claim branches, `needs-human` issues |
-| `loop.sh [--kind K] [--max N] [--once-empty]` | Repeat `run.sh`. `--max N` stops after N issues worked (default 10); `--once-empty` exits on an empty queue; stops after 3 failures in a row. One per host (`flock`) |
+| `loop.sh [--kind K] [--max N] [--once-empty]` | Repeat `run.sh`. `--max N` stops after N issues worked (default 10); `--once-empty` exits on an empty queue; stops after 3 failures in a row; retries an infra failure (exit 4) after 60s then 120s, stops on the third in a row. One per host (`flock`) |
 
-Env: `AGENT_REPO` (default `theycallmesef/the-burrow`), `AGENT_STALE_SECS` (21600), `AGENT_STAGE_SECS` (per-stage budget, 3600; stage 1 gets 2×), `AGENT_RESUME_MAX` (3, 0 = never resume), `AGENT_LOOP_SLEEP_SECS` (600), `AGENT_GH_SECS` (90, per `gh` call).
+Env: `AGENT_REPO` (default `theycallmesef/the-burrow`), `AGENT_STALE_SECS` (21600), `AGENT_STAGE_SECS` (per-stage budget, 3600; stage 1 gets 2×), `AGENT_RESUME_MAX` (3, 0 = never resume), `AGENT_LOOP_SLEEP_SECS` (600), `AGENT_GH_SECS` (90, per `gh` call), `AGENT_INFRA_RETRY_SECS` (60, first wait after an infra failure; doubles).
 
 | Script | Exit codes |
 | --- | --- |
 | `run.sh` | 0 shipped · 1 issue failed (released, `needs-human`) · 2 bad args/env · 3 nothing ready · 4 infra failure · 130 interrupted |
-| `loop.sh` | 0 `--max` / `--once-empty` · 1 three failures in a row · 2 bad args, no `flock`/`pkill` · 130 interrupted · else `run.sh`'s code (2, 4 stop instead of retrying) |
+| `loop.sh` | 0 `--max` / `--once-empty` · 1 three failures in a row · 2 bad args, no `flock`/`pkill` · 4 three infra failures in a row · 130 interrupted · else `run.sh`'s code (2 stops instead of retrying) |
 
 Exit 4 is not an issue failure: no `needs-human`. Preflight failures touch nothing.
 
-Every script sources `net.sh`, which bounds network calls: git over ssh (`ConnectTimeout` + keepalives) and https (low-speed abort), and each `gh` call (`AGENT_GH_SECS`, default 90). A dead connection fails in about a minute and stops the loop with exit 4. Without these limits, the connection would hang forever.
+Every script sources `net.sh`, which bounds network calls: git over ssh (`ConnectTimeout` + keepalives) and https (low-speed abort), and each `gh` call (`AGENT_GH_SECS`, default 90). A dead connection fails in about a minute instead of hanging forever; `loop.sh` then waits and retries (see `AGENT_INFRA_RETRY_SECS`). An infra failure after the claim leaves the issue `claimed` until the stale reaper (`AGENT_STALE_SECS`) frees it.
 
 ## What a run does
 
