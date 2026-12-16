@@ -27,7 +27,7 @@ export const MESSENGER_ROOT = '/owlery/messenger';
 export const MESSENGER_PORTRAITS = [1, 2, 3, 4] as const;
 
 /** The file names under MESSENGER_ROOT, without `.svg`: one per portrait plus the flying messenger. */
-export const MESSENGER_FILES = ['portrait-1', 'portrait-2', 'portrait-3', 'portrait-4', 'flying'] as const;
+export const MESSENGER_FILES: readonly string[] = [...MESSENGER_PORTRAITS.map((portrait) => `portrait-${portrait}`), 'flying'];
 
 /** The served path of one messenger picture. */
 export function messengerArt(picture: Owl['portrait'] | 'flying'): string {

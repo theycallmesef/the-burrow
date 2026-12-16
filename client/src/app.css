@@ -3243,6 +3243,7 @@ body > .tasks-family-modal > .tasks-overlay {
 .ow-fieldset .label { padding: 0; }
 .ow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
 .ow-pick {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3259,7 +3260,6 @@ body > .tasks-family-modal > .tasks-overlay {
   border: 2px solid var(--accent);
 }
 /* The chosen portrait's tick: a second cue beside the border and tint (UX rule 5). */
-.ow-pick { position: relative; }
 .ow-tick {
   position: absolute;
   top: -8px;
