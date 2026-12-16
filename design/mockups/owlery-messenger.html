@@ -149,7 +149,7 @@ body.gallery { padding: 16px; }
 <script>
 /* ---------------- art ----------------
    Owls: today's drawing, copied from OwlPortrait and FlyingOwl (client/src/screens/Owlery.tsx).
-   Droids: byte-identical copies of design/mockups/owlery-droid/*.svg, the files that carry into
+   Droids: copies of design/mockups/owlery-droid/*.svg (identical but for the file's final newline), the files that carry into
    the portraits ticket. currentColor line art, the owls' convention, so the ring's care states
    (hungry recolours, ruffled tilts) and the look's tokens still apply. */
 const SVG_ATTRS = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
@@ -362,7 +362,7 @@ function gallery() {
     <div class="g-notes">
     <h2>The droid art (Mandalorian Covert), at the app’s sizes</h2>
     <div class="g-art">${art}</div>
-    <p>Five files in <code>design/mockups/owlery-droid/</code>: <code>portrait-1..4.svg</code> (64×64 box, drawn at 40 px in the 56 px ring) and <code>flying.svg</code> (88×44 box; 62 px inbound, 84 px outbound, 70 px on the wall). Original line art, no Lucasfilm marks: a lamp-head with one lens, a box-head with two antennae, a finned scout orb, a dish-eared tall-head; the flying droid trails speed lines and carries a data card where the owl carries a letter. Drawn like the owls: one stroke, <code>currentColor</code>, no fills, so the look’s tokens colour them and the ring’s care states (hungry recolours, ruffled tilts) still work. On approval the portraits ticket moves these files to the look’s art at the default paths; this page inlines byte-identical copies because <code>file://</code> pages can’t mask or <code>&lt;use&gt;</code> an outside file.</p>
+    <p>Five files in <code>design/mockups/owlery-droid/</code>: <code>portrait-1..4.svg</code> (64×64 box, drawn at 40 px in the 56 px ring) and <code>flying.svg</code> (88×44 box; 62 px inbound, 84 px outbound, 70 px on the wall). Original line art, no Lucasfilm marks: a lamp-head with one lens, a box-head with two antennae, a finned scout orb, a dish-eared tall-head; the flying droid trails speed lines and carries a data card where the owl carries a letter. Drawn like the owls: one stroke, <code>currentColor</code>, no fills, so the look’s tokens colour them and the ring’s care states (hungry recolours, ruffled tilts) still work. On approval the portraits ticket moves these files to the look’s art at the default paths; this page inlines identical copies (less each file’s final newline) because <code>file://</code> pages can’t mask or <code>&lt;use&gt;</code> an outside file.</p>
     <h2>The tick</h2>
     <p>A check mark in a 24 px badge on the chosen portrait’s top-right corner (UX rule 5: shape, not colour alone). The accent border and tint stay as the second cue, and <code>aria-pressed</code> is unchanged, so a screen reader hears the same thing. Check in <code>--surface</code> on <code>--accent</code>: <b>7.31:1</b> (The Burrow, #f8f0de on #8e2b2b) and <b>5.55:1</b> (Mandalorian Covert, #f1e8d2 on #a3361c), both over 4.5:1. A 2 px <code>--surface</code> ring separates the badge from the pressed tint. It is placed absolutely, so the button keeps its size. Tap a portrait in any frame to move it.</p>
     <h2>Wording: default line → droid line (for approval)</h2>
