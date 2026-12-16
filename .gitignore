@@ -64,3 +64,6 @@ data/family.local.json
 
 # Claude Code harness scratch (agent worktrees live here) — never tracked
 .claude/
+
+# agent loop run logs
+.scratch/

@@ -144,3 +144,9 @@ bun test
 # 5. Verify durable export and restore-drill parity across all SQLite tables:
 bun run seed && bun run export && bun run restore-drill && bun run roundtrip
 ```
+
+---
+
+## 7. Agent Work Loop
+
+Agents can work `ready-for-agent` issues on the fork unattended: `scripts/agent-loop/loop.sh [--kind bug|feature|both] [--max N] [--once-empty]`. To work issue #n by hand, claim it first (`scripts/agent-loop/claim-issue.sh <n>`; hand back with `release-issue.sh <n> "reason"`) or the loop may pick it up. PR says `Closes #n`. Labels, exit codes, logs: `docs/agent-loop.md`.
