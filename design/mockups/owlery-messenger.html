@@ -131,7 +131,7 @@ body.gallery { padding: 16px; }
 .wall-stage { width: 1920px; height: 1080px; padding: 44px; overflow: clip; display: grid; grid-template-columns: 860px; align-content: center; justify-content: center; }
 .ow-panel-post { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line-soft); color: var(--on-bg-2); }
 .ow-panel-post > .label { margin-bottom: 18px; color: var(--on-bg-3); text-align: center; }
-.ow-panel-flights { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ow-panel-flights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .ow-panel-flight { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px dashed var(--on-bg-3); border-radius: var(--radius); color: var(--on-bg-2); font-size: 24px; }
 .ow-panel-flight .ow-fly { width: 70px; flex: 0 0 auto; color: var(--on-accent); animation: ow-bob 2.8s ease-in-out infinite; }
 .ow-panel-quiet { margin: 14px 0 0; color: var(--on-bg-3); font-size: 20px; line-height: 1.3; text-align: center; }
@@ -151,7 +151,7 @@ const OWL_PORTRAIT = {
   4: '<path d="M15 35 q0 -23 17 -23 q17 0 17 23 q0 19 -17 19 q-17 0 -17 -19 z"/><path d="M21 29 q3.5 3.5 7 0 M36 29 q3.5 3.5 7 0"/><path d="M32 33 l-2.4 4.2 h4.8 z"/><path d="M23 44 q3 3 6 0 M33 44 q3 3 6 0"/><path d="M27 54 v4 M37 54 v4"/>',
 };
 const OWL_FLYING = '<ellipse cx="46" cy="23" rx="13" ry="7.5"/><circle cx="62" cy="16" r="6.2"/><path d="M58 11 l-1.5 -4.5 4 2 z M65 10.5 l3 -3.8 .5 4.4 z"/><circle cx="63" cy="15" r="2.1"/><circle cx="63" cy="15" r="1" fill="currentColor" stroke="none"/><path d="M68.5 17.5 l4 1.2 -4 1.6"/><path d="M44 17 q-8 -13 -24 -11 q11 5 16 13"/><path d="M40 29 q-9 7 -19 7 q9 2 17 -2"/><rect x="50" y="30" width="11" height="8" rx="1"/><path d="M50 30 l5.5 4 5.5 -4"/>';
-/* DROID_FILES: generated from design/mockups/owlery-droid/ (see the notes); do not hand-edit. */
+/* DROID_FILES: pasted from design/mockups/owlery-droid/*.svg, byte for byte (no trailing newline); edit the files, then re-paste. */
 const DROID_FILES = {
   "flying": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" viewBox="0 0 88 44" width="88" height="44" stroke-width="2"><ellipse cx="50" cy="19" rx="14" ry="9"/><circle cx="58" cy="18" r="4"/><circle cx="58" cy="18" r="1.4" fill="currentColor" stroke="none"/><path d="M44 10.5 l-5 -6"/><circle cx="38" cy="3.5" r="1.4"/><path d="M36.5 15 h-4 v8 h4"/><path d="M27 12 h-11 M25 19 h-15 M27 26 h-9"/><path d="M50 28 v3"/><rect x="44" y="31" width="12" height="8" rx="1"/><path d="M47 34 h6 M47 36.5 h4"/></svg>',
   "portrait-1": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64" stroke-width="2.2"><circle cx="32" cy="25" r="13"/><circle cx="32" cy="25" r="6.5"/><circle cx="32" cy="25" r="2" fill="currentColor" stroke="none"/><path d="M41 15 l5 -7"/><circle cx="47" cy="6.5" r="1.8"/><path d="M29 38 v3 M35 38 v3"/><rect x="23" y="41" width="18" height="10" rx="5"/><path d="M26 56 h12 M29 60 h6"/></svg>',
@@ -177,7 +177,7 @@ const WORDS = {
   base: {
     theOwlery: 'The Owlery', owl: 'owl', Owl: 'Owl', anOwl: 'an owl', AnOwl: 'An owl', letter: 'letter', letters: 'letters',
     chooseYour: 'Choose your owl', namePrompt: 'And her name?', nameHint: 'She will carry every letter you ever send. Choose well.',
-    claim: 'She’s mine ❧', claimQuiet: 'You can visit her whenever you like. She likes that.',
+    claim: 'She\'s mine ❧', claimQuiet: 'You can visit her whenever you like. She likes that.',
     away: (to) => ['Away', ` — flying your letter to ${to}.`], home: ['Home.', ' Ready to fly.'],
     resting: n => `${n} is resting`, hungryRuffled: n => `${n} came home hungry and ruffled`, hungry: n => `${n} came home hungry`, ruffled: n => `${n} is ruffled`, content: n => `${n} is content`,
     feed: 'Feed', feeding: 'Feeding…', feedLabel: n => `Give ${n} a treat`, preen: 'Preen', preening: 'Preening…', preenLabel: n => `Preen ${n}`,
@@ -185,15 +185,15 @@ const WORDS = {
     jar: '🫙 The treat jar is full — it always is.', shelf: 'Trinket shelf', shelfOf: n => `${n}'s trinket shelf`,
     firstTrinket: 'Her first trinket comes at 5 letters.', flown: (n, c) => `${n} has flown ${c} letters`,
     trinkets: [['🎀', 'a ribbon', 5], ['🪶', 'a feather', 10], ['🔔', 'a little bell', 25], ['✨', 'a golden feather', 50]],
-    homeWhen: 'She’ll be home when the letter is delivered.', nextOne: 'You can send your next one then.',
-    inbound: 'An owl is winging its way to you…', inboundSub: 'You’ll know whose when it lands.',
+    homeWhen: 'She\'ll be home when the letter is delivered.', nextOne: 'You can send your next one then.',
+    inbound: 'An owl is winging its way to you…', inboundSub: 'You\'ll know whose when it lands.',
     sealed: 'Sealed letters', landed: (t, c) => `landed ${t} · carried by ${c}`, open: 'Break the seal',
     wallFlight: to => `An owl is winging its way to ${to}…`, wallQuiet: 'Sealed letters stay sealed. The wall only ever knows that an owl flew.',
   },
   starwars: {
     theOwlery: 'Comms', owl: 'droid', Owl: 'Droid', anOwl: 'a droid', AnOwl: 'A droid', letter: 'holo-message', letters: 'holo-messages',
     chooseYour: 'Choose your droid', namePrompt: 'And its name?', nameHint: 'It will carry every holo-message you ever send. Choose well.',
-    claim: 'It’s mine ✦', claimQuiet: 'You can visit it whenever you like. It beeps when you do.',
+    claim: 'It\'s mine ✦', claimQuiet: 'You can visit it whenever you like. It beeps when you do.',
     away: (to) => ['Away', ` — zipping your holo-message to ${to}.`], home: ['Home.', ' Charged and ready.'],
     resting: n => `${n} is powered down`, hungryRuffled: n => `${n} rolled home low on charge and dusty`, hungry: n => `${n} rolled home low on charge`, ruffled: n => `${n} is dusty`, content: n => `${n} is humming happily`,
     feed: 'Recharge', feeding: 'Recharging…', feedLabel: n => `Recharge ${n}`, preen: 'Polish', preening: 'Polishing…', preenLabel: n => `Polish ${n}`,
@@ -201,8 +201,8 @@ const WORDS = {
     jar: '🔌 The charging dock is always on.', shelf: 'Parts bin', shelfOf: n => `${n}'s parts bin`,
     firstTrinket: 'Its first part comes at 5 holo-messages.', flown: (n, c) => `${n} has carried ${c} holo-messages`,
     trinkets: [['⭐', 'a sticker', 5], ['🔩', 'a spare bolt', 10], ['📡', 'a little antenna', 25], ['✨', 'a golden circuit', 50]],
-    homeWhen: 'It’ll roll home when the holo-message is delivered.', nextOne: 'You can send your next one then.',
-    inbound: 'A droid is zipping its way to you…', inboundSub: 'You’ll know whose when it pings in.',
+    homeWhen: 'It\'ll roll home when the holo-message is delivered.', nextOne: 'You can send your next one then.',
+    inbound: 'A droid is zipping its way to you…', inboundSub: 'You\'ll know whose when it pings in.',
     sealed: 'Encrypted holo-messages', landed: (t, c) => `pinged in ${t} · carried by ${c}`, open: 'Decrypt',
     wallFlight: to => `A droid is zipping its way to ${to}…`, wallQuiet: 'Encrypted holo-messages stay encrypted. The wall only ever knows that a droid zipped by.',
   },
@@ -219,7 +219,7 @@ const STATES = {
     wallTo: ['Ada', 'Ben'],
   },
   empty: {
-    pick: null, typed: { base: '', starwars: '' },
+    pick: 2, typed: { base: '', starwars: '' },
     name: { base: 'Juniper', starwars: 'Bolt' }, portrait: 1,
     away: null, care: { resting: true }, earned: 0, flights: 0,
     inbound: false, sealedFrom: [], carriers: { base: [], starwars: [] },
@@ -248,7 +248,7 @@ function picker(look, s) {
     <form class="card ow-claim" onsubmit="return false"><fieldset class="ow-fieldset"><legend class="label">${W.chooseYour}</legend><div class="ow-grid">${picks}</div></fieldset>
     <label class="label ow-name-label" for="owl-name">${W.namePrompt}</label><input id="owl-name" class="field" value="${esc(typed)}" maxlength="40" autocomplete="off">
     <p class="ow-hint">${W.nameHint}</p>
-    <button class="cta ow-claim-button" type="submit" ${typed.trim() && s.pick ? '' : 'disabled'}>${W.claim}</button></form>
+    <button class="cta ow-claim-button" type="submit" ${typed.trim() ? '' : 'disabled'}>${W.claim}</button></form>
     <p class="ow-quiet">${W.claimQuiet}</p></div></main>`;
 }
 function careCorner(W, s, name) {
@@ -263,19 +263,19 @@ function careCorner(W, s, name) {
     <div class="ow-care-actions"><button class="cta" type="button" aria-label="${esc(W.feedLabel(name))}">${W.feed}</button><button class="cta" type="button" aria-label="${esc(W.preenLabel(name))}">${W.preen}</button></div>
     ${small ? `<p class="ow-care-note">${esc(small)}</p>` : ''}<p class="ow-care-jar">${W.jar}</p>
     <div class="ow-care-shelf"><p class="label">${W.shelf}</p>${shelf}</div>
-    <p class="ow-care-flights">${esc(W.flown(name, fmt(s.flights)))}</p></section>`;
+    <p class="ow-care-flights">${esc(W.flown(name, s.flights))}</p></section>`;
 }
 function mailbox(look, s) {
   const W = WORDS[look], A = ART[look], name = s.name[look];
   const ring = s.care.resting ? '' : [s.care.hungry && 'hungry', s.care.ruffled && 'ruffled'].filter(Boolean).join(' ');
-  const badge = !s.care.resting && (s.care.hungry || s.care.ruffled) ? `<span class="ow-care-badge" aria-hidden="true">${s.care.hungry ? W.badgeHungry : ''}${s.care.ruffled ? W.badgeRuffled : ''}</span>` : '';
+  const badge = (s.care.hungry || s.care.ruffled) ? `<span class="ow-care-badge" aria-hidden="true">${s.care.hungry ? W.badgeHungry : ''}${s.care.ruffled ? W.badgeRuffled : ''}</span>` : '';
   const [b, rest] = s.away ? W.away(s.away) : W.home;
   const sealed = s.sealedFrom.map(([from, t], i) => `<article class="ow-post"><div class="ow-wax">${from.charAt(0)}</div><div class="ow-from"><div class="ow-name">From ${esc(from)}</div><div class="ow-when">${esc(W.landed(t, s.carriers[look][i]))}</div></div><button class="ow-seal-button" type="button">${W.open}</button></article>`).join('');
   return `<main class="touch wide">${mast(W.theOwlery, 'Wed 16 Dec')}<div class="pad ow-mailbox"><div class="ow-column">
-    <section class="ow-owlrow" aria-label="${esc(name)}'s status"><span class="ow-ring" data-care="${ring}">${A.portrait(s.portrait)}${badge}</span>
+    <section class="ow-owlrow" aria-label="${esc(name)}'s flight status"><span class="ow-ring" data-care="${ring}">${A.portrait(s.portrait)}${badge}</span>
       <div><div class="ow-name">${esc(name)}</div><div class="ow-status"><b>${b}</b>${esc(rest)}</div></div></section>
     ${careCorner(W, s, name)}
-    ${s.away ? `<section class="ow-flight ow-outbound-flight" aria-label="${W.Owl} on its way">${A.flying()}</section><p class="ow-quiet">${W.homeWhen}<br>${W.nextOne}</p>` : ''}
+    ${s.away ? `<section class="ow-flight ow-outbound-flight" aria-label="${W.Owl} in flight">${A.flying()}</section><p class="ow-quiet">${W.homeWhen}<br>${W.nextOne}</p>` : ''}
     ${s.inbound ? `<section class="ow-flight">${A.flying()}<div>${W.inbound}<span>${W.inboundSub}</span></div></section>` : ''}
     <section class="${sealed ? '' : 'card ow-inbox-empty'}"><p class="label">${W.sealed}</p>${sealed ? `<div class="ow-column">${sealed}</div>` : '<p class="meta">—</p>'}</section>
   </div><div class="ow-column"><section class="card"><p class="label">Write</p><p class="meta">(The post desk, unchanged by this ticket.)</p></section></div></div></main>`;
@@ -317,7 +317,7 @@ function gallery() {
     ['Picker legend', 'Choose your owl', 'Choose your droid'],
     ['Naming prompt', 'And her name?', 'And its name?'],
     ['Naming hint', 'She will carry every letter you ever send. Choose well.', 'It will carry every holo-message you ever send. Choose well.'],
-    ['Claim button', 'She’s mine ❧', 'It’s mine ✦'],
+    ['Claim button', 'She\'s mine ❧', 'It\'s mine ✦'],
     ['Under the form', 'You can visit her whenever you like. She likes that.', 'You can visit it whenever you like. It beeps when you do.'],
     ['Status, away', 'Away — flying your letter to {name}.', 'Away — zipping your holo-message to {name}.'],
     ['Status, home', 'Home. Ready to fly.', 'Home. Charged and ready.'],
@@ -331,12 +331,12 @@ function gallery() {
     ['Button names (screen reader)', 'Give {name} a treat · Preen {name}', 'Recharge {name} · Polish {name}'],
     ['Ring badges', '🍖 hungry · 🪮 ruffled', '🔋 low on charge · 🧽 dusty'],
     ['Treat jar', '🫙 The treat jar is full — it always is.', '🔌 The charging dock is always on.'],
-    ['Shelf name', 'Trinket shelf · {name}’s trinket shelf', 'Parts bin · {name}’s parts bin'],
+    ['Shelf name', 'Trinket shelf · {name}\'s trinket shelf', 'Parts bin · {name}\'s parts bin'],
     ['Trinkets (5, 10, 25, 50)', '🎀 a ribbon · 🪶 a feather · 🔔 a little bell · ✨ a golden feather', '⭐ a sticker · 🔩 a spare bolt · 📡 a little antenna · ✨ a golden circuit'],
     ['No trinket yet', 'Her first trinket comes at 5 letters.', 'Its first part comes at 5 holo-messages.'],
     ['Count', '{name} has flown {n} letters', '{name} has carried {n} holo-messages'],
-    ['Away, under the flight', 'She’ll be home when the letter is delivered.', 'It’ll roll home when the holo-message is delivered.'],
-    ['Inbound', 'An owl is winging its way to you… / You’ll know whose when it lands.', 'A droid is zipping its way to you… / You’ll know whose when it pings in.'],
+    ['Away, under the flight', 'She\'ll be home when the letter is delivered.', 'It\'ll roll home when the holo-message is delivered.'],
+    ['Inbound', 'An owl is winging its way to you… / You\'ll know whose when it lands.', 'A droid is zipping its way to you… / You\'ll know whose when it pings in.'],
     ['Sealed list', 'Sealed letters · landed {t} · Break the seal', 'Encrypted holo-messages · pinged in {t} · Decrypt'],
     ['Wall flight', 'An owl is winging its way to {name}…', 'A droid is zipping its way to {name}…'],
     ['Wall quiet line', 'Sealed letters stay sealed. The wall only ever knows that an owl flew.', 'Encrypted holo-messages stay encrypted. The wall only ever knows that a droid zipped by.'],
@@ -355,7 +355,7 @@ function gallery() {
     <p>The Burrow’s column is today’s text, byte for byte. Neutral lines (Write, Draw, Stamp, “The post”, “You can send your next one then.”) stay as they are.</p>
     <table><tr><th>Where</th><th>The Burrow (today)</th><th>Mandalorian Covert (proposed)</th></tr>${rows}</table>
     <h2>States</h2>
-    <p>Full: portrait 2 chosen, both care flags, two trinkets and the next one, one inbound flight, two sealed letters. Empty: nothing chosen (claim disabled), resting, no trinkets, no letters. Stress: 40-character names, away (outbound flight), content (the small line), every trinket, 99,999 carried.</p>
+    <p>Full: portrait 2 chosen, both care flags, two trinkets and the next one, one inbound flight, two sealed letters. Empty: the first visit as it opens (portrait 2 chosen, no name yet, claim disabled), resting, no trinkets, no letters. Stress: 40-character names, away (outbound flight), content (the small line), every trinket, 99999 carried (printed raw, as the app does).</p>
     </div>`;
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { q.set('g' + b.dataset.k, b.dataset.v); location.search = q.toString(); });
 }
