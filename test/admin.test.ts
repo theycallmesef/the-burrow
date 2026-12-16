@@ -579,6 +579,8 @@ describe("the Keeper's Desk — people and lockouts", () => {
         // Phase 48 (ISA ISC-15, ISC-28): the desk reads and sets both words.
         pronoun: 'her',
         called: null,
+        // Cosmetic title (#7): unset on a fresh person.
+        title: null,
         grants: [],
         locked: false,
       });
