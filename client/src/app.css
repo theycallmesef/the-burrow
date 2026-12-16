@@ -868,11 +868,9 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   .training-target-form { grid-template-columns: minmax(0, 1fr) 8.5rem; }
 }
 
-.ad-map > .meta { color: var(--on-bg-2); }
 /* Plain meta lines that sit on the ground, not on a card, take a ground ink
    (the base .meta is card ink, --ink-2 at 12 px). */
-.ad-work > .meta,
-.ad-section > .meta,
+.ad-page .meta:not(.card .meta),
 .ad-map > .meta { color: var(--on-bg-2); font-size: var(--type-ground-meta); }
 
 /* ---------------- sign in ---------------- */
@@ -6774,7 +6772,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   .ad-page .ad-guest-head { padding-inline: 0; }
   /* E-07: every area head reads the same: its small label in the one label
      ink, its intro line at 13 px like Family activity's. */
-  .ad-page .ad-section .ad-section-head .label { color: var(--on-bg-3); }
+  .ad-page .ad-section .ad-section-head .label { color: var(--on-bg); }
   .ad-page :is(.training-keeper-intro, .bread-keeper-intro) { font-size: 13px; line-height: 1.5; }
   /* E-04: the area switcher shows part of its third tile, so the areas past
      the edge are evident. */

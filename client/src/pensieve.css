@@ -234,7 +234,7 @@
   box-shadow: var(--shadow);
 }
 .pv-line { margin: 0; padding: var(--card-padding); color: var(--ink-2); font-size: 15px; line-height: 1.45; text-align: center; text-wrap: balance; }
-.pv-stale { margin: 0 2px var(--sp-3); color: var(--on-bg-2); font-size: var(--type-ground-meta); line-height: 1.4; }
+.pv-stale { margin: 0 2px var(--sp-3); color: var(--on-bg); font-size: var(--type-ground-meta); line-height: 1.4; }
 
 /* album pages: one chapter per year */
 .pv-chapters { display: grid; gap: var(--sp-4); }
