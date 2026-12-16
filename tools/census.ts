@@ -227,7 +227,7 @@ export const CENSUSES: readonly Census[] = [
   { name: 'raw-radius', owner: 'none (fixed when a file is touched)', measure: perCssFile(countRawRadius) },
   { name: 'raw-shadow', owner: 'none (fixed when a file is touched)', measure: perCssFile(countRawShadow) },
   { name: 'art-outside-looks', owner: '#28', measure: perCssFile(countArtOutsideLooks) },
-  { name: 'small-portal-inputs', owner: '#22', measure: perCssFile(countSmallPortalInputs) },
+  { name: 'small-portal-inputs', owner: '#96', measure: perCssFile(countSmallPortalInputs) },
   {
     name: 'look-phrases',
     owner: '#24',
