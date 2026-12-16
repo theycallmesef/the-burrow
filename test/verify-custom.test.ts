@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULT_SKIN } from '../shared/skin.ts';
 import { findSkinLiterals } from '../tools/skin-literals.ts';
+import { DEFAULT_LOOK_ID, loadLooks } from '../server/looks.ts';
 import {
   findLoadTimeSkinReads,
   lookFallbackLines,
@@ -235,9 +236,8 @@ describe('verify-custom reports the words a look leaves to the default (#100)', 
   });
 
   test('the default look gets no line; every other look in the repo gets one', () => {
-    const lines = lookFallbackLines();
-    expect(lines.some((l) => l.startsWith('look base:'))).toBe(false);
-    expect(lines.some((l) => l.startsWith('look starwars:'))).toBe(true);
+    const ids = [...loadLooks().keys()].filter((id) => id !== DEFAULT_LOOK_ID).sort((a, b) => a.localeCompare(b));
+    expect(lookFallbackLines().map((l) => l.slice('look '.length, l.indexOf(':')))).toEqual(ids);
   });
 });
 

@@ -292,6 +292,8 @@ export const LOOK_PHRASES = [
   'winging',
   'ready to fly',
   'preen',
+  'preening',
+  'preened',
   'is ruffled',
   'came home hungry',
   'still sealed',

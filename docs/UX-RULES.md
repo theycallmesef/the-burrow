@@ -61,6 +61,7 @@ A counted list of today's violations that can only go down. `bun run verify-cust
 - a count **above** its baseline fails: no change may add a violation;
 - a count **below** its baseline warns "lower the baseline to N" (the PR that fixes violations lowers it, so the ratchet can't drift back up);
 - a census with no baseline, or a baseline naming an unknown census, fails.
+- a change that widens what a census counts (a phrase added to `LOOK_PHRASES`) raises its baseline to the new real count in the same change; that is a recount, not a new violation.
 
 CSS censuses are measured with a real parser (lightningcss), so comments and tokens never count. Censuses live in `tools/census.ts`; add one by adding an entry and its baseline.
 

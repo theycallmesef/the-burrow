@@ -93,7 +93,8 @@ The id is lower-case letters, digits and `-`. The label is the badge's accessibl
 Read the [UX rules](UX-RULES.md) first: every look must respect them.
 
 ```bash
-bun run verify-custom   # manifest, skin keys, required settings, art paths, for every pack
+bun run verify-custom   # manifest, skin keys, required settings, art paths, for every pack;
+                        # also prints, per look, the skin keys still using the default look's word
 bun test                # contrast sweeps over your colours
 bun run build && BURROW_THEME=oakhouse bun start
 ```

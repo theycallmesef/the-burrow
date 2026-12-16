@@ -150,6 +150,8 @@ describe('look-phrases census', () => {
     expect(countLookPhrases('const a = `The parchment is full — ${x}`;')).toBe(1);
     expect(countLookPhrases('const a = <p>It settles into your <b>keepsake chest</b>.</p>;')).toBe(1);
     expect(countLookPhrases('const a = <p>The treat jar is full</p>;')).toBe(1);
+    expect(countLookPhrases("const a = <b>{busy ? 'Preening…' : 'Preen'}</b>;")).toBe(2);
+    expect(countLookPhrases('const a = `your ${w} could not be preened`;')).toBe(1);
   });
   test('the same Owlery phrase in a comment or a skin key does not', () => {
     expect(countLookPhrases("const a = word('keepsake chest'); // break the seal\n/* the treat jar */")).toBe(0);
