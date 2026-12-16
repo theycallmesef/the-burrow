@@ -66,6 +66,26 @@ export const DEFAULT_SKIN = {
   owls: 'owls',
   /** One owl with its own article, inline: "an owl flew" (a look's bird may take "a"). */
   anOwl: 'an owl',
+  // ── the Owlery's flavour sentences: one whole line per key, so a look rewrites the line, not a pronoun. {letter} is the `letter` word. ──
+  /** The first visit: the label over the messenger's name. */
+  owleryNameAsk: 'And her name?',
+  /** The first visit: the hint under the name. */
+  owleryNameHint: 'She will carry every {letter} you ever send. Choose well.',
+  /** The first visit: the button that claims the messenger. */
+  owleryClaim: "She's mine ❧",
+  /** The first visit: the quiet line under the card. */
+  owleryVisit: 'You can visit her whenever you like. She likes that.',
+  // ── the Owlery's server refusals, read at request time. {name} is the messenger's name. ──
+  owleryRefusePortrait: 'choose one of the four owls',
+  owleryRefuseNoName: 'give her a name',
+  owleryRefuseNameLength: 'an owl name must be between 1 and 40 characters',
+  owleryRefuseClaimed: 'this person already has an owl',
+  owleryRefuseNoCargo: 'say what the owl should carry',
+  owleryRefuseNoOwl: 'choose your owl first',
+  owleryRefuseAway: "{name} is still away — she can carry the next {letter} when she's home",
+  owleryRefuseNoSuchOwl: 'no such owl',
+  /** Feeding or preening before there is a messenger. */
+  owleryRefuseCare: 'claim an owl first',
   /** The family's notice nook in the portal header, inline. */
   thePerch: 'the Perch',
   theMap: "the Marauder's Map",

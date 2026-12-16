@@ -28,6 +28,7 @@ import { forgetOpened, initialOpened, replaceAddress, useOpened } from '../navig
 import { saysGone } from '../read-failure.ts';
 import { Masthead, PersonGlyph, SHORT_DATE } from '../ui.tsx';
 import { word, Word } from '../skin.ts';
+import { fillWords } from '../../../shared/wall-settings.ts';
 import { Icon } from '../icons.tsx';
 import { FlyingMessenger, MessengerPicker, MessengerPortrait } from './OwleryMessenger.tsx';
 // The ink pad's pure rules live in one file, shared with the family's note on the kitchen wall (wall/note/).
@@ -2244,6 +2245,58 @@ function composeOpen(box: Mailbox | null): boolean {
   return !!box?.owl && !box.owl_away;
 }
 
+/** The first visit: choose a messenger's portrait and name it. Every flavoured line is the look's (#102). */
+export function FirstVisitView({
+  me,
+  portrait,
+  onPortrait,
+  owlName,
+  onName,
+  notice,
+  pending,
+  onSubmit,
+}: {
+  me: Pick<Person, 'name'>;
+  portrait: Owl['portrait'];
+  onPortrait: (portrait: Owl['portrait']) => void;
+  owlName: string;
+  onName: (name: string) => void;
+  notice: string | null;
+  pending: boolean;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+}) {
+  return (
+    <main className="touch" aria-label={`${me.name}'s ${word('owlery')}`}>
+      <h1 className="pvisually-hidden">{Word('theOwlery')}</h1>
+      <Masthead title={Word('theOwlery')} sub="first visit" />
+      <div className="pad">
+        <form className="card ow-claim" onSubmit={onSubmit}>
+          <fieldset className="ow-fieldset">
+            <legend className="label">{`Choose your ${word('owl')}`}</legend>
+            <MessengerPicker selected={portrait} onChoose={onPortrait} />
+          </fieldset>
+
+          <label className="label ow-name-label" htmlFor="owl-name">{word('owleryNameAsk')}</label>
+          <input
+            id="owl-name"
+            className="field"
+            value={owlName}
+            maxLength={40}
+            autoComplete="off"
+            onChange={(event) => onName(event.target.value)}
+          />
+          <p className="ow-hint">{fillWords(word('owleryNameHint'), { letter: word('letter') })}</p>
+          {notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}
+          <button className="cta ow-claim-button" type="submit" disabled={!owlName.trim() || pending}>
+            {word('owleryClaim')}
+          </button>
+        </form>
+        <p className="ow-quiet">{word('owleryVisit')}</p>
+      </div>
+    </main>
+  );
+}
+
 export function Owlery({ me }: { me: Person }) {
   const [reopened] = useState(owleryReopening);
   const [view, setView] = useState<OwleryView>(() => reopened?.view ?? owleryOpening(me.id).view);
@@ -2580,43 +2633,22 @@ export function Owlery({ me }: { me: Person }) {
 
   if (view === 'claim' || mailbox?.owl === null) {
     return (
-      <main className="touch" aria-label={`${me.name}'s ${word('owlery')}`}>
-        <h1 className="pvisually-hidden">{Word('theOwlery')}</h1>
-        <Masthead title={Word('theOwlery')} sub="first visit" />
-        <div className="pad">
-          <form className="card ow-claim" onSubmit={chooseOwl}>
-            <fieldset className="ow-fieldset">
-              <legend className="label">{`Choose your ${word('owl')}`}</legend>
-              <MessengerPicker
-                selected={portrait}
-                onChoose={(option) => {
-                  setPortrait(option);
-                  setNotice(null);
-                }}
-              />
-            </fieldset>
-
-            <label className="label ow-name-label" htmlFor="owl-name">And her name?</label>
-            <input
-              id="owl-name"
-              className="field"
-              value={owlName}
-              maxLength={40}
-              autoComplete="off"
-              onChange={(event) => {
-                setOwlName(event.target.value);
-                setNotice(null);
-              }}
-            />
-            <p className="ow-hint">{`She will carry every ${word('letter')} you ever send. Choose well.`}</p>
-            {notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}
-            <button className="cta ow-claim-button" type="submit" disabled={!owlName.trim() || pending}>
-              She's mine ❧
-            </button>
-          </form>
-          <p className="ow-quiet">You can visit her whenever you like. She likes that.</p>
-        </div>
-      </main>
+      <FirstVisitView
+        me={me}
+        portrait={portrait}
+        onPortrait={(option) => {
+          setPortrait(option);
+          setNotice(null);
+        }}
+        owlName={owlName}
+        onName={(next) => {
+          setOwlName(next);
+          setNotice(null);
+        }}
+        notice={notice}
+        pending={pending}
+        onSubmit={chooseOwl}
+      />
     );
   }
 

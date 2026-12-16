@@ -54,5 +54,20 @@
   "navPensieve": "Holocron",
   "navMap": "Ship Schematics",
   "navKeeper": "Armorer",
-  "dockOwlery": "Comms"
+  "dockOwlery": "Comms",
+
+  "owleryNameAsk": "And its designation?",
+  "owleryNameHint": "It will carry every {letter} you ever send. It beeps when it's proud.",
+  "owleryClaim": "Activate it ✦",
+  "owleryVisit": "Ping it whenever you like. It whirs when you do.",
+
+  "owleryRefusePortrait": "choose one of the four droids",
+  "owleryRefuseNoName": "give it a designation",
+  "owleryRefuseNameLength": "a droid designation must be between 1 and 40 characters",
+  "owleryRefuseClaimed": "this person already has a droid",
+  "owleryRefuseNoCargo": "say what the droid should carry",
+  "owleryRefuseNoOwl": "choose your droid first",
+  "owleryRefuseAway": "{name} is still out on a run — it can carry the next {letter} once it rolls back in",
+  "owleryRefuseNoSuchOwl": "no such droid",
+  "owleryRefuseCare": "activate a droid first"
 }

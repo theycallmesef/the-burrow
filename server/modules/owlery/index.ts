@@ -16,6 +16,7 @@ import { careFor, feedOwl, preenOwl } from './care.ts';
 import { inkPoints } from './ink.ts';
 import { exportNote, NOTE_ROUTES, notePanelApi, noteView, restoreNote } from './note.ts';
 import { notifyOwlFlight } from './sound.ts';
+import { refuse, refuseMissing } from './words.ts';
 
 export type Owl = {
   user_id: string;
@@ -95,16 +96,16 @@ function hasKeys(value: Record<string, unknown>, required: readonly string[]): b
 
 function validPortrait(portrait: unknown): number {
   if (!Number.isInteger(portrait) || (portrait as number) < 1 || (portrait as number) > 4) {
-    throw badRequest('choose one of the four owls');
+    throw refuse('owleryRefusePortrait');
   }
   return portrait as number;
 }
 
 function validOwlName(name: unknown): string {
-  if (typeof name !== 'string') throw badRequest('give her a name');
+  if (typeof name !== 'string') throw refuse('owleryRefuseNoName');
   const trimmed = name.trim();
   if (trimmed.length < 1 || trimmed.length > 40) {
-    throw badRequest('an owl name must be between 1 and 40 characters');
+    throw refuse('owleryRefuseNameLength');
   }
   return trimmed;
 }
@@ -334,7 +335,7 @@ export function claimOwl(
   name: string,
   at = new Date(),
 ): Owl {
-  if (owlFor(db, userId)) throw badRequest('this person already has an owl');
+  if (owlFor(db, userId)) throw refuse('owleryRefuseClaimed');
   // guests: already filters guests: SQL restricts the household roster
   if (!db.query("SELECT 1 FROM users WHERE id = ? AND role <> 'guest'").get(userId)) {
     throw badRequest('choose somebody who lives here');
@@ -412,13 +413,11 @@ export function sendLetter(
   at = new Date(),
   flightSeconds?: number,
 ): string {
-  if (!input || typeof input !== 'object') throw badRequest('say what the owl should carry');
+  if (!input || typeof input !== 'object') throw refuse('owleryRefuseNoCargo');
   const owl = owlFor(db, sender);
-  if (!owl) throw badRequest('choose your owl first');
+  if (!owl) throw refuse('owleryRefuseNoOwl');
   if (owlAway(db, sender, at)) {
-    throw badRequest(
-      `${owl.name} is still away — she can carry the next letter when she's home`,
-    );
+    throw refuse('owleryRefuseAway', { name: owl.name });
   }
 
   const audience = input.audience;
@@ -1110,7 +1109,7 @@ function editOwl(
   patch: { portrait?: unknown; name?: unknown },
 ): { owl: Owl; changed: { portrait: boolean; name: boolean } } {
   const existing = owlFor(db, userId);
-  if (!existing) throw notFound('no such owl');
+  if (!existing) throw refuseMissing('owleryRefuseNoSuchOwl');
   if (patch.portrait === undefined && patch.name === undefined) {
     throw badRequest('say what should change');
   }
