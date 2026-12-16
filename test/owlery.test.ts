@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, setSystemTime, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, describe, expect, setSystemTime, test } from 'bun:test';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,7 +8,13 @@ import { openDb, type DB } from '../server/db.ts';
 import { writeExport } from '../server/export.ts';
 import { sha256, rid } from '../server/lib/ids.ts';
 import { storeMedia } from '../server/media.ts';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import type { Letter } from '../client/src/api.ts';
+import { setSkin } from '../client/src/skin.ts';
+import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
+import { DEFAULT_SKIN, LOOK_PHRASES, resolveSkin } from '../shared/skin.ts';
+import { fillWords } from '../shared/wall-settings.ts';
 import {
   addInkPoint,
   beginInkGesture,
@@ -17,6 +23,7 @@ import {
   chestPeople,
   composePayload,
   composeRecipients,
+  FirstVisitView,
   initialAudience,
   letterLayers,
   normalizeInkPoint,
@@ -1581,10 +1588,10 @@ describe('owlery client surface contract', () => {
       'Opened ',
       'Sent to everyone',
       "Choose your ${word('owl')}",
-      'And her name?',
-      "She will carry every ${word('letter')} you ever send. Choose well.",
-      "She's mine ❧",
-      'You can visit her whenever you like. She likes that.',
+      "word('owleryNameAsk')",
+      "word('owleryNameHint')",
+      "word('owleryClaim')",
+      "word('owleryVisit')",
     ]) {
       expect(source).toContain(copy);
     }
@@ -1943,5 +1950,119 @@ describe('owlery client surface contract', () => {
     expect(css).toMatch(
       /\.ow-chest-card\s*\{[^}]*background-color:\s*var\(--surface\)[^}]*color:\s*var\(--ink\)/s,
     );
+  });
+});
+
+describe("the first visit and the refusals speak the look's words (#102)", () => {
+  const starwars = () => resolveSkin(loadLooks(LOOKS_DIR).get('starwars')!.skin);
+  const firstVisit = () =>
+    renderToStaticMarkup(
+      createElement(FirstVisitView, {
+        me: { name: 'Nora' },
+        portrait: 2,
+        onPortrait: () => {},
+        owlName: '',
+        onName: () => {},
+        notice: null,
+        pending: false,
+        onSubmit: () => {},
+      }),
+    );
+  /** What a person reads: text between tags, plus aria-labels. */
+  const readable = (html: string) =>
+    [
+      ...html.replace(/<[^>]*>/g, '\n').split('\n'),
+      ...[...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]!),
+    ]
+      .map((line) => line.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').trim())
+      .filter(Boolean)
+      .join('\n');
+
+  afterEach(() => setSkin(null));
+
+  test("under the default skin the naming step shows today's lines byte for byte", () => {
+    const text = readable(firstVisit());
+    for (const line of [
+      'And her name?',
+      'She will carry every letter you ever send. Choose well.',
+      "She's mine ❧",
+      'You can visit her whenever you like. She likes that.',
+    ]) {
+      expect(text).toContain(line);
+    }
+  });
+
+  test('under the starwars skin the naming step shows no look phrase and no owl word', () => {
+    setSkin(starwars());
+    const text = readable(firstVisit());
+    expect(text).toContain(starwars().owleryNameAsk);
+    for (const phrase of LOOK_PHRASES) expect(text.toLowerCase()).not.toContain(phrase);
+    expect(text).not.toMatch(/\bowls?\b/i);
+  });
+
+  test("a refusal answers in the active look's words, read at request time", async () => {
+    const saved = process.env.BURROW_THEME;
+    try {
+      delete process.env.BURROW_THEME;
+      const { app, cookies } = household();
+      const claim = () =>
+        call(app, '/owl', { method: 'POST', cookie: cookies.Maya, body: { portrait: 1, name: 'Athena' } });
+      expect((await claim()).status).toBe(200);
+
+      const plain = await claim();
+      expect(plain.status).toBe(400);
+      expect((await plain.json()).message).toBe('this person already has an owl');
+
+      process.env.BURROW_THEME = 'starwars';
+      const themed = await claim();
+      expect(themed.status).toBe(400);
+      expect((await themed.json()).message).toBe(starwars().owleryRefuseClaimed);
+      expect(starwars().owleryRefuseClaimed).not.toMatch(/\bowls?\b/i);
+    } finally {
+      if (saved === undefined) delete process.env.BURROW_THEME;
+      else process.env.BURROW_THEME = saved;
+    }
+  });
+
+  test("the away refusal fills the messenger's name and the look's letter word", () => {
+    const saved = process.env.BURROW_THEME;
+    try {
+      process.env.BURROW_THEME = 'starwars';
+      const db = freshDb();
+      seedUsers(db);
+      const maya = userId('Maya');
+      const at = new Date('2026-07-27T12:00:00.000Z');
+      claimOwl(db, maya, 1, 'Athena', at);
+      sendLetter(db, maya, { audience: userId('Leo'), body_text: 'first flight' }, at, 120);
+      const away = fillWords(starwars().owleryRefuseAway, { name: 'Athena', letter: starwars().letter });
+      expect(away).toContain(starwars().letter);
+      expect(() =>
+        sendLetter(db, maya, { audience: userId('Nora'), body_text: 'too soon' }, new Date('2026-07-27T12:01:00.000Z'), 120),
+      ).toThrow(away);
+    } finally {
+      if (saved === undefined) delete process.env.BURROW_THEME;
+      else process.env.BURROW_THEME = saved;
+    }
+  });
+
+  test('every owl-worded Owlery refusal is a skin word, and the default words are today’s', () => {
+    expect(DEFAULT_SKIN.owleryRefusePortrait).toBe('choose one of the four owls');
+    expect(DEFAULT_SKIN.owleryRefuseNoName).toBe('give her a name');
+    expect(DEFAULT_SKIN.owleryRefuseNameLength).toBe('an owl name must be between 1 and 40 characters');
+    expect(DEFAULT_SKIN.owleryRefuseClaimed).toBe('this person already has an owl');
+    expect(DEFAULT_SKIN.owleryRefuseNoCargo).toBe('say what the owl should carry');
+    expect(DEFAULT_SKIN.owleryRefuseNoOwl).toBe('choose your owl first');
+    expect(DEFAULT_SKIN.owleryRefuseAway).toBe("{name} is still away — she can carry the next {letter} when she's home");
+    expect(DEFAULT_SKIN.owleryRefuseNoSuchOwl).toBe('no such owl');
+    expect(DEFAULT_SKIN.owleryRefuseCare).toBe('claim an owl first');
+    const server = ['index.ts', 'care.ts']
+      .map((f) => readFileSync(join(import.meta.dir, '..', 'server', 'modules', 'owlery', f), 'utf8'))
+      .join('\n');
+    // The flight bound is a code invariant (no request sets it), not a refusal a screen shows.
+    // Each quote style on its own, so an apostrophe inside a template literal does not hide it.
+    const shown = [...server.matchAll(/(?:badRequest|notFound)\(\s*(?:'([^']*)'|"([^"]*)"|`([^`]*)`)/g)]
+      .map((m) => (m[1] ?? m[2] ?? m[3])!)
+      .filter((m) => !m.includes('owl flight'));
+    expect(shown.filter((m) => /\b(owls?|her|she)\b/.test(m))).toEqual([]);
   });
 });

@@ -30,6 +30,17 @@ Every name the screens show is a key in `DEFAULT_SKIN` (`shared/skin.ts`). Give 
 
 A value carries its own article ("the Owlery"), so a look can say "Comms" with none. Read the comments above each key in `shared/skin.ts`: they say where the word appears. Your family config (`data/family.local.json`) and the `BURROW_HOUSE_NAME`, `BURROW_DAILY_TITLE` and `BURROW_COIN_NAME` settings still win over the pack's words. A value may hold `{surname}`: it becomes the `surname` in your family config, or else the last word of its house name ("The Burrow" gives "Burrow"), so `"houseName": "Clan {surname}"` reads "Clan Rouggly". A house name left at the shipped default ("The Burrow") in the family config counts as not set, so your pack's shows; any other name still wins.
 
+#### Flavour sentences
+
+Some lines carry the look's voice in the whole sentence, not one noun: the Owlery's first visit says "And her name?" and "She's mine ❧", and its server refusals say "this person already has an owl". Each such line is **one key** (prefixed by its module, `owlery…`), so you rewrite the whole line in your look's voice rather than patching a pronoun. There are no pronoun keys.
+
+- **Placeholders.** A key's default value shows which placeholders it fills, and the comment above it says what they hold: `{letter}` (your `letter` word), `{name}` (a person's or messenger's name) or `{n}` (a count). A placeholder the default does not use is not filled. Leave one out if your line does not need it: `"owleryNameHint": "It will carry every {letter} you ever send."`.
+- **Glyphs live in the value.** The ❧ in "She's mine ❧" is part of the default value, so drop it or swap it in yours (`"owleryClaim": "Activate it ✦"`).
+- **Server text too.** A refusal the server sends reads the skin on each request, so it speaks your look's words like the screens do.
+- **Portrait art, same path.** A picture that belongs to the voice is a file at the default's path: put yours at the same path under `art/` and it wins; leave it out and the default's shows. The Owlery's four portraits and its flying messenger move to such files under #24 (today they are still drawn in code).
+
+`starwars` writes every Owlery line in a droid's voice; copy its `skin.json` as a worked example. A line you leave out falls back to the default look's, and `verify-custom` lists it.
+
 Keep scripture neutral: name the Remembrall plainly (`starwars` says "Memory verses") with none of your look's words, and in `tokens.css` set `--scripture` to a readable face that is not your display face (verse words read it; the Remembrall's chrome keeps display and body).
 
 ### `tokens.css`: the colours

@@ -1,5 +1,5 @@
 import type { DB } from '../../db.ts';
-import { badRequest } from '../../lib/http.ts';
+import { refuse } from './words.ts';
 
 export type OwlCareState = {
   resting: boolean;
@@ -129,7 +129,7 @@ export function careFor(db: DB, userId: string, at = new Date()): OwlCare | null
 
 function requireOwl(db: DB, userId: string): void {
   if (!db.query('SELECT 1 FROM owlery_owls WHERE user_id = ?').get(userId)) {
-    throw badRequest('claim an owl first');
+    throw refuse('owleryRefuseCare');
   }
 }
 
