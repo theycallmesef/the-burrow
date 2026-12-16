@@ -233,7 +233,7 @@
   overflow: hidden;
   color: var(--on-bg);
   font-family: var(--display);
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: .06em;
   text-align: center;
   text-overflow: ellipsis;

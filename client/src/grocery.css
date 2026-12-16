@@ -38,6 +38,7 @@
   font-size: var(--type-caption);
   font-weight: 600;
   letter-spacing: var(--track);
+  text-transform: uppercase;
 }
 
 .grocery-card {
@@ -290,7 +291,7 @@
 
 /* Phone pass (2026-11-01), lane 2a: Groceries below the desk. */
 @media (max-width: 1099px) {
-  /* The section label is the shared label: 11 px spaced capitals in the
+  /* The section label is the shared label: 12 px spaced capitals in the
      ground's label ink (C-17). */
   .grocery-region-title {
     color: var(--on-accent);

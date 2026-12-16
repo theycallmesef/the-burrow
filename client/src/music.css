@@ -114,7 +114,7 @@
   /* The way back is the shared .back (C-07, C-21), its ‹ at the Calendar
      arrows' 22 px. */
   .mu-top .mu-icon{display:inline-grid;place-items:center;border:1px solid var(--on-bg-2);border-radius:var(--radius-sm);background:transparent;color:var(--on-bg);font:22px/1 var(--display)}
-  /* Section labels are the shared label: 11 px spaced capitals in the
+  /* Section labels are the shared label: 12 px spaced capitals in the
      ground's label ink (C-17). Today's Music card label is the shared card
      label and the card wears the 1 px sheet border, as home.css does at desk
      (A-05, A-10); its title splits evenly, never "ready" alone (A-20). */
