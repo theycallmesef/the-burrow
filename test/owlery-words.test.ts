@@ -35,7 +35,13 @@ const readable = (html: string) =>
     .filter(Boolean)
     .join('\n');
 
+/** No placeholder reached the screen unfilled (a key read through word() instead of owleryWords()). */
+function expectFilled(text: string) {
+  expect(text).not.toMatch(/\{\w+\}/);
+}
+
 function expectNoOwlWords(text: string) {
+  expectFilled(text);
   for (const phrase of LOOK_PHRASES) expect(text.toLowerCase()).not.toContain(phrase);
   expect(text).not.toMatch(/\bowls?\b/i);
   expect(text).not.toMatch(/\b(she|her|feather|feed|preen|treat|winging|flying|flown|landed|sealed)\b/i);
@@ -185,6 +191,7 @@ describe("the mailbox and the care corner speak the look's words (#103)", () => 
     ]) {
       expect(text).toContain(line);
     }
+    expectFilled(text);
     const busy = mailboxStates(DEFAULT_SKIN, true);
     expect(busy).toContain('Feeding…');
     expect(busy).toContain('Preening…');
@@ -218,6 +225,7 @@ describe("a look that renames only the messenger and the letter keeps the defaul
     }
     expect(text).not.toMatch(/\bowls?\b/i);
     expect(text).not.toMatch(/\bletters?\b/i);
+    expectFilled(text);
   });
 
   test("no Owlery line outside the server's refusals writes the messenger noun itself; it takes {owl} or {anOwl}", () => {
@@ -236,6 +244,7 @@ describe("the Family page's messenger lines speak the look's words (#103)", () =
     expect(familyOwl({ resting: false, hungry: true, ruffled: true }, 3).dd).toBe('came home hungry and ruffled · 3 letters flown');
     expect(familyOwl({ resting: false, hungry: false, ruffled: true }, 3).dd).toBe('is ruffled · 3 letters flown');
     expect(familyOwl({ resting: false, hungry: false, ruffled: false }, 3).dd).toBe('is content · 3 letters flown');
+    expectFilled(familyAway());
   });
 
   test('under the starwars skin they carry no owl word', () => {
@@ -269,6 +278,7 @@ describe("the wall's post panel speaks the look's words (#103)", () => {
     expect(text).toContain('An owl is winging its way to Leo…');
     expect(text).toContain('❧ To everyone · from Maya ❧');
     expect(text).toContain('Sealed letters stay sealed. The wall only ever knows that an owl flew.');
+    expectFilled(text);
   });
 
   test("a look that renames only the messenger keeps the default lines around its word", () => {
@@ -276,6 +286,7 @@ describe("the wall's post panel speaks the look's words (#103)", () => {
     const text = wall();
     expect(text).toContain('A falcon is winging its way to Leo…');
     expect(text).toContain('The wall only ever knows that a falcon flew.');
+    expectFilled(text);
   });
 
   test('under the starwars skin it shows no look phrase and no owl word', () => {

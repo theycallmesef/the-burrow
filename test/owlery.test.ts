@@ -1784,6 +1784,9 @@ describe('owlery client surface contract', () => {
     expect(source).toContain('className="ow-pressed ow-compose-stamp ow-positioned-stamp"');
     expect(source).toContain("aria-label={`Remove ${stamp.g} stamp`}");
     expect(source).toContain("owleryWords('owleryAwayBack')");
+    // The care corner's failure notices fill the look's {owl} (#103).
+    expect(source).toContain("owleryWords('owleryFeedFailed')");
+    expect(source).toContain("owleryWords('owleryPreenFailed')");
     expect(source).toContain('You can send your next one then.');
     expect(css).toMatch(
       /\.ow-inkwrap\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0[^}]*z-index:\s*2[^}]*pointer-events:\s*none/s,
