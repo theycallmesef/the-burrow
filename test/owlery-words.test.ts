@@ -9,10 +9,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { Letter, Mailbox, OwlCare, OwleryPanelBlock, Person } from '../client/src/api.ts';
+import type { Letter, Mailbox, OutboxLetter, OwlCare, OwleryPanelBlock, Person } from '../client/src/api.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { familyOwlLine, familySendState } from '../client/src/screens/Family.tsx';
-import { MailboxView, owleryWords } from '../client/src/screens/Owlery.tsx';
+import { ChestView, ComposeView, LetterView, MailboxView, OutboxView, owleryWords } from '../client/src/screens/Owlery.tsx';
 import { WallPost } from '../client/src/wall/views/WallDay.tsx';
 import { openDb } from '../server/db.ts';
 import { rid } from '../server/lib/ids.ts';
@@ -324,5 +324,88 @@ describe('trinket names come from the skin, read when the server answers (#103)'
       if (saved === undefined) delete process.env.BURROW_THEME;
       else process.env.BURROW_THEME = saved;
     }
+  });
+});
+
+// ── #104: compose, reading a letter, the keepsake chest and the sent letters ──
+
+const nora = { id: 'nora', name: 'Nora', glyph: '⭐' } as Person;
+const roster = [nora, { id: 'maya', name: 'Maya', glyph: '🌸' }, { id: 'leo', name: 'Leo', glyph: '🚀' }] as Person[];
+const noop = () => {};
+const html = (element: ReturnType<typeof createElement>) => readable(renderToStaticMarkup(element));
+
+const compose = () =>
+  html(createElement(ComposeView, { me: nora, people: roster, mailbox: mailbox({}), replyTo: null, back: noop, sent: async () => {} }));
+const sealedLetter = () =>
+  html(createElement(LetterView, { me: nora, people: roster, letter: letter(), opened: null, back: noop, refreshed: noop, unsealed: noop, sendBack: noop }));
+const openedLetter = () =>
+  html(createElement(LetterView, { me: nora, people: roster, letter: letter(), opened: letter(), back: noop, refreshed: noop, unsealed: noop, sendBack: noop }));
+const chest = () => html(createElement(ChestView, { me: nora, people: roster, back: noop }));
+const sent = (letters: OutboxLetter[] | null) =>
+  html(createElement(OutboxView, { me: nora, people: roster, letters, loading: false, error: null, retry: noop, back: noop }));
+const outbox = (): OutboxLetter[] => [
+  { ...letter({ audience: 'leo' }), status: 'flying' },
+  { ...letter({ audience: 'everyone' }), status: 'flying' },
+  { ...letter({ audience: 'leo' }), status: 'landed', landed: 'today' },
+  { ...letter({ audience: 'everyone' }), status: 'everyone' },
+];
+/** The notices a screen holds in state, past a tap or a failed read: read the way the screens read them. */
+const notices = () =>
+  (['owleryComposeFull', 'owleryComposeSentNotOpen', 'owleryReadSealFailed', 'owleryChestFailed'] as const).map((key) => owleryWords(key)).join('\n');
+const lettersStates = () => [compose(), sealedLetter(), openedLetter(), chest(), sent(outbox()), sent([]), notices()].join('\n');
+
+describe("compose, the read letter, the chest and the sent letters speak the look's words (#104)", () => {
+  test("under the default skin they show today's lines byte for byte", () => {
+    expect(compose()).toContain('Letter parchment');
+    expect(compose()).toContain('Mommy and Daddy can read the post.');
+    expect(compose()).toContain('That is the house rule, said out loud — the owls keep everything else to themselves.');
+    expect(compose()).toContain('Athena takes somewhere between two and ten minutes. She has her ways.');
+    expect(sealedLetter()).toContain('A sealed letter for Nora');
+    expect(sealedLetter()).toContain('Break the seal ❧');
+    expect(sealedLetter()).toContain('It waited, sealed, until you came.');
+    expect(openedLetter()).toContain('Send one back ❧');
+    expect(openedLetter()).toContain('It settles into your keepsake chest on its own.');
+    expect(chest()).toContain("Nora's keepsake chest");
+    expect(chest()).toContain('The keepsake chest');
+    expect(chest()).toContain('Filter the keepsake chest');
+    expect(chest()).toContain('The chest is opening…');
+    expect(chest()).toContain('0 letters. This chest only grows.');
+    const outgoing = sent(outbox());
+    expect(outgoing).toContain('Flying to Leo — Athena has her ways');
+    expect(outgoing).toContain('Flying to everyone…');
+    expect(outgoing).toContain('Landed today — still sealed');
+    expect(outgoing).toContain('Sent to everyone');
+    expect(sent([])).toContain('No letters have flown from your owl yet.');
+    expect(notices().split('\n')).toEqual([
+      'The parchment is full — this letter is ready to fly.',
+      'The letter is flying, but the mailbox did not open yet.',
+      'the seal did not open',
+      'the chest did not open',
+    ]);
+    expectFilled(lettersStates());
+  });
+
+  test('one kept letter reads "1 letter"', () => {
+    expect(owleryWords('owleryChestGrows', { n: 1, letters: 'letter' })).toBe('1 letter. This chest only grows.');
+  });
+
+  test('under the starwars skin they show no look phrase and no owl word', () => {
+    setSkin(starwars());
+    const text = lettersStates();
+    for (const line of ['Decrypt ✦', "Nora's archive", 'This archive only grows.', 'Rolling to Leo — Athena knows the shortcuts', 'Pinged in today — still encrypted', 'the droids keep everything']) {
+      expect(text).toContain(line);
+    }
+    expectNoOwlWords(text);
+  });
+
+  test('a look that renames only the messenger and the letter keeps the default lines around its words', () => {
+    setSkin({ owl: 'falcon', owls: 'falcons', letter: 'scroll', letters: 'scrolls' });
+    const text = lettersStates();
+    for (const line of ['Scroll parchment', 'the falcons keep everything else', 'A sealed scroll for Nora', 'No scrolls have flown from your falcon yet.', 'this scroll is ready to fly']) {
+      expect(text).toContain(line);
+    }
+    expect(text).not.toMatch(/\bowls?\b/i);
+    expect(text).not.toMatch(/\bletters?\b/i);
+    expectFilled(text);
   });
 });

@@ -9,7 +9,7 @@ import { fillEdition, fillIssue } from '../client/src/wall/front/front.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { MESSENGER_FILES, MESSENGER_ROOT } from '../client/src/screens/OwleryMessenger.tsx';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
-import { DEFAULT_SKIN, resolveSkin, SKIN_KEYS } from '../shared/skin.ts';
+import { DEFAULT_SKIN, missingSkinKeys, resolveSkin, SKIN_KEYS } from '../shared/skin.ts';
 import { themeTokens, tokensCss } from './fixtures/christmas-looks.ts';
 
 const PACK = join(LOOKS_DIR, 'starwars');
@@ -64,6 +64,10 @@ describe('the starwars look pack', () => {
     // Words that equal the default are dead weight in the pack; houseName et al. differ too.
     const same = Object.entries(look().skin).filter(([key, value]) => DEFAULT_SKIN[key as keyof typeof DEFAULT_SKIN] === value).map(([key]) => key);
     expect(same).toEqual([]);
+  });
+
+  test('it falls back on no Owlery key: every owlery… line is written in its own voice (#104)', () => {
+    expect(missingSkinKeys(look().skin).filter((key) => key.startsWith('owlery'))).toEqual([]);
   });
 
   test('the portal ground is a quiet starfield (no grid, no nebula), and the wall keeps its own brighter --glow', () => {

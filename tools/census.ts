@@ -230,7 +230,7 @@ export const CENSUSES: readonly Census[] = [
   { name: 'small-portal-inputs', owner: '#96', measure: perCssFile(countSmallPortalInputs) },
   {
     name: 'look-phrases',
-    owner: '#24',
+    owner: 'none (at 0: any hit fails)',
     measure: (clientDir) => sourceFiles(clientDir).reduce((n, f) => n + countLookPhrases(readFileSync(f, 'utf8'), f), 0),
   },
   {

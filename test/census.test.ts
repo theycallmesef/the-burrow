@@ -156,6 +156,13 @@ describe('look-phrases census', () => {
   test('the same Owlery phrase in a comment or a skin key does not', () => {
     expect(countLookPhrases("const a = word('keepsake chest'); // break the seal\n/* the treat jar */")).toBe(0);
   });
+  test('it stands at 0 with no owner, so any new owl-flavoured literal fails verify-custom (#104)', () => {
+    const baseline = JSON.parse(readFileSync(join(ROOT, 'tools', 'census-baseline.json'), 'utf8')) as Record<string, number>;
+    expect(baseline['look-phrases']).toBe(0);
+    expect(CENSUSES.find((c) => c.name === 'look-phrases')!.owner).toMatch(/^none\b/);
+    const report = judgeCensus([{ name: 'look-phrases', owner: 'none', count: countLookPhrases("const a = 'Break the seal ❧';") }], baseline);
+    expect(report.failures.some((f) => f.includes('"look-phrases" is 1, above its baseline 0'))).toBe(true);
+  });
   test("the owl's care-state ids are not Owlery copy", () => {
     expect(countLookPhrases("type S = 'hungry' | 'ruffled' | 'hungry ruffled'; const p = '/api/m/owlery/owl/preen';")).toBe(0);
   });
