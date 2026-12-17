@@ -2431,7 +2431,7 @@ export function MailboxView({
                     ) : null}
                   </ul>
                 ) : (
-                  <p className="ow-care-first">{owleryWords('owleryFirstTrinket')}</p>
+                  <p className="ow-care-first">{owleryWords('owleryFirstTrinket', { n: mailbox.care.trinkets.next?.trinket.at ?? 5 })}</p>
                 )}
               </div>
               <p className="ow-care-flights">
@@ -2705,7 +2705,7 @@ export function Owlery({ me }: { me: Person }) {
       const { care } = await api.feedOwl();
       setMailbox((current) => (current ? { ...current, care } : current));
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : word('owleryFeedFailed'));
+      setNotice(error instanceof Error ? error.message : owleryWords('owleryFeedFailed'));
     } finally {
       setFeeding(false);
     }
@@ -2719,7 +2719,7 @@ export function Owlery({ me }: { me: Person }) {
       const { care } = await api.preenOwl();
       setMailbox((current) => (current ? { ...current, care } : current));
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : word('owleryPreenFailed'));
+      setNotice(error instanceof Error ? error.message : owleryWords('owleryPreenFailed'));
     } finally {
       setPreening(false);
     }

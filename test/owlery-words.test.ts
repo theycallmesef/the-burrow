@@ -12,7 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { Letter, Mailbox, OwlCare, OwleryPanelBlock, Person } from '../client/src/api.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { familyOwlLine, familySendState } from '../client/src/screens/Family.tsx';
-import { MailboxView } from '../client/src/screens/Owlery.tsx';
+import { MailboxView, owleryWords } from '../client/src/screens/Owlery.tsx';
 import { WallPost } from '../client/src/wall/views/WallDay.tsx';
 import { openDb } from '../server/db.ts';
 import { rid } from '../server/lib/ids.ts';
@@ -75,7 +75,7 @@ function mailbox(over: Partial<Mailbox>): Mailbox & { owl: NonNullable<Mailbox['
   } as Mailbox & { owl: NonNullable<Mailbox['owl']> };
 }
 
-const render = (box: ReturnType<typeof mailbox>, busy = false) =>
+const render = (box: ReturnType<typeof mailbox>, busy = false, notice: string | null = null) =>
   readable(
     renderToStaticMarkup(
       createElement(MailboxView, {
@@ -84,7 +84,7 @@ const render = (box: ReturnType<typeof mailbox>, busy = false) =>
         people,
         feeding: busy,
         preening: busy,
-        notice: null,
+        notice,
         outboxCount: 2,
         outboxError: null,
         onFeed: () => {},
@@ -97,7 +97,8 @@ const render = (box: ReturnType<typeof mailbox>, busy = false) =>
     ),
   );
 
-/** Every mailbox state at once, in a skin: away and ruffled-hungry with trinkets; home and content with none. */
+/** Every mailbox state at once, in a skin: away and ruffled-hungry with trinkets; home and content with none;
+ *  each other care status; and the feed and preen failure notices. */
 function mailboxStates(skin: Skin, busy = false): string {
   const away = mailbox({
     owl_away: true,
@@ -109,7 +110,15 @@ function mailboxStates(skin: Skin, busy = false): string {
   });
   const home = mailbox({ care: care({ resting: false, hungry: false, ruffled: false }, 0, skin) });
   const one = mailbox({ care: care({ resting: true, hungry: false, ruffled: false }, 9, skin) });
-  return [render(away, busy), render(home, busy), render(one, busy)].join('\n');
+  const hungry = mailbox({ care: care({ resting: false, hungry: true, ruffled: false }, 3, skin) });
+  const ruffled = mailbox({ care: care({ resting: false, hungry: false, ruffled: true }, 3, skin) });
+  return [
+    render(away, busy),
+    render(home, busy),
+    render(one, busy),
+    render(hungry, busy, owleryWords('owleryFeedFailed')),
+    render(ruffled, busy, owleryWords('owleryPreenFailed')),
+  ].join('\n');
 }
 
 const post: OwleryPanelBlock = {
@@ -169,6 +178,10 @@ describe("the mailbox and the care corner speak the look's words (#103)", () => 
       'a feather · 1 more letter',
       'Her first trinket comes at 5 letters.',
       'Athena has flown 12 letters',
+      'Athena came home hungry',
+      'Athena is ruffled',
+      'the treat did not reach your owl',
+      'your owl could not be preened',
     ]) {
       expect(text).toContain(line);
     }
@@ -188,10 +201,41 @@ describe("the mailbox and the care corner speak the look's words (#103)", () => 
   });
 });
 
+describe("a look that renames only the messenger and the letter keeps the default mailbox lines around its words (#103)", () => {
+  test('every noun in the mailbox and care corner is the look\'s, including the failure notices', () => {
+    setSkin({ owl: 'falcon', anOwl: 'a falcon', letter: 'scroll', letters: 'scrolls' });
+    const text = mailboxStates(DEFAULT_SKIN);
+    for (const line of [
+      'Falcon in flight',
+      'A falcon is winging its way to you…',
+      'Sealed scrolls',
+      '✒ Send a scroll',
+      'the treat did not reach your falcon',
+      'your falcon could not be preened',
+      'Her first trinket comes at 5 scrolls.',
+    ]) {
+      expect(text).toContain(line);
+    }
+    expect(text).not.toMatch(/\bowls?\b/i);
+    expect(text).not.toMatch(/\bletters?\b/i);
+  });
+
+  test("no Owlery line outside the server's refusals writes the messenger noun itself; it takes {owl} or {anOwl}", () => {
+    for (const [key, value] of Object.entries(DEFAULT_SKIN)) {
+      if (!key.startsWith('owlery') || key.startsWith('owleryRefuse')) continue;
+      expect(`${key}: ${value.replace(/\{\w+\}/g, '')}`).not.toMatch(/\bowls?\b/i);
+    }
+  });
+});
+
 describe("the Family page's messenger lines speak the look's words (#103)", () => {
   test("under the default skin they read today's lines", () => {
     expect(familyAway()).toBe('Athena is out carrying a letter — back soon');
     expect(familyOwl({ resting: false, hungry: true, ruffled: false }, 3).dd).toBe('came home hungry · 3 letters flown');
+    expect(familyOwl({ resting: true, hungry: false, ruffled: false }, 3).dd).toBe('is resting · 3 letters flown');
+    expect(familyOwl({ resting: false, hungry: true, ruffled: true }, 3).dd).toBe('came home hungry and ruffled · 3 letters flown');
+    expect(familyOwl({ resting: false, hungry: false, ruffled: true }, 3).dd).toBe('is ruffled · 3 letters flown');
+    expect(familyOwl({ resting: false, hungry: false, ruffled: false }, 3).dd).toBe('is content · 3 letters flown');
   });
 
   test('under the starwars skin they carry no owl word', () => {

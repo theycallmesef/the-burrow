@@ -109,7 +109,7 @@
   "owleryShelfLabel": "{name}'s parts shelf",
   "owleryTrinketAt": "after {n} {letters}",
   "owleryTrinketNext": "{trinket} · {n} more {letters} to go",
-  "owleryFirstTrinket": "Its first part comes after 5 {letters}.",
+  "owleryFirstTrinket": "Its first part comes after {n} {letters}.",
   "owleryCareFlights": "{name} has run {n} {letters}",
   "owleryTrinketRibbon": "a sticker",
   "owleryTrinketRibbonGlyph": "🏷️",

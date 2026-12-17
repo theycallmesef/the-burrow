@@ -149,9 +149,9 @@ export const DEFAULT_SKIN = {
   owleryPreen: 'Preen',
   owleryPreenLabel: 'Preen {name}',
   owleryPreening: 'Preening…',
-  /** The notices when feeding or preening could not reach the server. */
-  owleryFeedFailed: 'the treat did not reach your owl',
-  owleryPreenFailed: 'your owl could not be preened',
+  /** The notices when feeding or preening could not reach the server; {owl} is the look's messenger word. */
+  owleryFeedFailed: 'the treat did not reach your {owl}',
+  owleryPreenFailed: 'your {owl} could not be preened',
   owleryTreatJar: '🫙 The treat jar is full — it always is.',
   /** The trinket shelf's heading and aria-label. */
   owleryShelf: 'Trinket shelf',
@@ -160,8 +160,8 @@ export const DEFAULT_SKIN = {
   owleryTrinketAt: 'at {n} {letters}',
   /** The next trinket: {trinket} is its name, {n} how many more, {letters} the word for that many (one letter, two letters). */
   owleryTrinketNext: '{trinket} · {n} more {letters}',
-  /** Before the first trinket. */
-  owleryFirstTrinket: 'Her first trinket comes at 5 {letters}.',
+  /** Before the first trinket: {n} is the count it comes at. */
+  owleryFirstTrinket: 'Her first trinket comes at {n} {letters}.',
   /** {n} is how many letters the messenger has delivered. */
   owleryCareFlights: '{name} has flown {n} {letters}',
   /** The trinkets the server names, each with its glyph. */
