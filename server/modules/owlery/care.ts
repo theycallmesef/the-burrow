@@ -3,6 +3,7 @@ import { refuse } from './words.ts';
 import { readSkin } from '../../seed.ts';
 import { DEFAULT_SKIN, type Skin, type SkinKey } from '../../../shared/skin.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
+import { careStatusKey } from '../../../shared/owlery-words.ts';
 
 export type OwlCareState = {
   resting: boolean;
@@ -79,16 +80,7 @@ export function trinkets(flights: number, skin: Skin = readSkin()): {
 }
 
 export function careWords(state: OwlCareState, owlName: string, skin: Skin = readSkin()): string {
-  const key: SkinKey = state.resting
-    ? 'owleryCareResting'
-    : state.hungry && state.ruffled
-      ? 'owleryCareHungryRuffled'
-      : state.hungry
-        ? 'owleryCareHungry'
-        : state.ruffled
-          ? 'owleryCareRuffled'
-          : 'owleryCareContent';
-  return fillWords(skin[key], { name: owlName });
+  return fillWords(skin[careStatusKey(state)], { name: owlName });
 }
 
 export function lastFlightHome(db: DB, userId: string, at: Date): string | null {

@@ -29,6 +29,7 @@ import { saysGone } from '../read-failure.ts';
 import { Masthead, PersonGlyph, SHORT_DATE } from '../ui.tsx';
 import { word, Word, type SkinKey } from '../skin.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
+import { careStatusKey } from '../../../shared/owlery-words.ts';
 import { Icon } from '../icons.tsx';
 import { FlyingMessenger, MessengerPicker, MessengerPortrait } from './OwleryMessenger.tsx';
 // The ink pad's pure rules live in one file, shared with the family's note on the kitchen wall (wall/note/).
@@ -82,29 +83,25 @@ export function owlRingState(
   return '';
 }
 
-/** An Owlery flavour line from the skin (#103): `{letter}` and `{letters}` are the look's words, then any given values. */
+/** An Owlery flavour line from the skin (#103): the look's letter and messenger nouns fill in, then any given values. */
 export function owleryWords(key: OwleryKey, values: Readonly<Record<string, string | number>> = {}): string {
-  return fillWords(word(key), { letter: word('letter'), letters: word('letters'), ...values });
+  return fillWords(word(key), {
+    letter: word('letter'),
+    letters: word('letters'),
+    owl: word('owl'),
+    Owl: Word('owl'),
+    anOwl: word('anOwl'),
+    AnOwl: Word('anOwl'),
+    ...values,
+  });
 }
 
 type OwleryKey = Extract<SkinKey, `owlery${string}`>;
 
-export function owlCareStatusKey(care: OwlCareState): OwleryKey {
-  return care.resting
-    ? 'owleryCareResting'
-    : care.hungry && care.ruffled
-      ? 'owleryCareHungryRuffled'
-      : care.hungry
-        ? 'owleryCareHungry'
-        : care.ruffled
-          ? 'owleryCareRuffled'
-          : 'owleryCareContent';
-}
-
 export function owlCornerCopy(care: OwlCareState, owlName: string) {
   const name = { name: owlName };
   return {
-    status: owleryWords(owlCareStatusKey(care), name),
+    status: owleryWords(careStatusKey(care), name),
     feedLabel: owleryWords('owleryFeedLabel', name),
     preenLabel: owleryWords('owleryPreenLabel', name),
     small:
@@ -2445,7 +2442,7 @@ export function MailboxView({
 
           {mailbox.owl_away ? (
             <>
-              <section className="ow-flight ow-outbound-flight" aria-label={word('owleryAwayFlightLabel')}>
+              <section className="ow-flight ow-outbound-flight" aria-label={owleryWords('owleryAwayFlightLabel')}>
                 <FlyingMessenger />
               </section>
               <p className="ow-quiet">

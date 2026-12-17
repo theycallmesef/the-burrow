@@ -94,7 +94,7 @@ export const DEFAULT_SKIN = {
   owleryRefuseNoSuchOwl: 'no such owl',
   /** Feeding or preening before there is a messenger. */
   owleryRefuseCare: 'claim an owl first',
-  // ── the mailbox (#103). {name} is the messenger's (or a person's), {letter}/{letters} the look's words. ──
+  // ── the mailbox (#103). {name} is the messenger's (or a person's); {letter}, {letters}, {owl}, {Owl}, {anOwl} and {AnOwl} are the look's words. ──
   /** The aria-label on the messenger's status row. */
   owleryStatusLabel: "{name}'s flight status",
   /** The bold word while the messenger is out. */
@@ -110,11 +110,11 @@ export const DEFAULT_SKIN = {
   /** The badge on the portrait when the messenger came home needing preening. */
   owleryBadgeRuffled: '🪮',
   /** The aria-label on the flying messenger while it is out. */
-  owleryAwayFlightLabel: 'Owl in flight',
+  owleryAwayFlightLabel: '{Owl} in flight',
   /** Under the flying messenger while it is out. */
   owleryAwayBack: "She'll be home when the {letter} is delivered.",
   /** The notice that a letter is on its way in. */
-  owleryIncoming: 'An owl is winging its way to you…',
+  owleryIncoming: '{AnOwl} is winging its way to you…',
   /** Under the on-its-way notice. */
   owleryIncomingSub: "You'll know whose when it lands.",
   /** The heading over unopened letters. */
@@ -179,9 +179,9 @@ export const DEFAULT_SKIN = {
   /** A Family card's messenger line: {status} is the care status after the name, {n} the count. */
   owleryFamilyFlown: '{status} · {n} {letters} flown',
   /** The wall's post panel: a letter on its way to {name}. */
-  owleryWallFlight: 'An owl is winging its way to {name}…',
+  owleryWallFlight: '{AnOwl} is winging its way to {name}…',
   /** The wall's post panel, at the foot. */
-  owleryWallQuiet: 'Sealed {letters} stay sealed. The wall only ever knows that an owl flew.',
+  owleryWallQuiet: 'Sealed {letters} stay sealed. The wall only ever knows that {anOwl} flew.',
   /** The family's notice nook in the portal header, inline. */
   thePerch: 'the Perch',
   theMap: "the Marauder's Map",

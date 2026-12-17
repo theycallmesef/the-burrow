@@ -227,6 +227,13 @@ describe("the wall's post panel speaks the look's words (#103)", () => {
     expect(text).toContain('Sealed letters stay sealed. The wall only ever knows that an owl flew.');
   });
 
+  test("a look that renames only the messenger keeps the default lines around its word", () => {
+    setSkin({ anOwl: 'a falcon' });
+    const text = wall();
+    expect(text).toContain('A falcon is winging its way to Leo…');
+    expect(text).toContain('The wall only ever knows that a falcon flew.');
+  });
+
   test('under the starwars skin it shows no look phrase and no owl word', () => {
     setSkin(starwars());
     const text = wall();
