@@ -182,6 +182,56 @@ export const DEFAULT_SKIN = {
   owleryWallFlight: '{AnOwl} is winging its way to {name}…',
   /** The wall's post panel, at the foot. */
   owleryWallQuiet: 'Sealed {letters} stay sealed. The wall only ever knows that {anOwl} flew.',
+  // ── compose (#104). {name} is the messenger's; {Letter} the `letter` word capitalised; {owls} the `owls` word. ──
+  /** The notice when the letter has no room left. */
+  owleryComposeFull: 'The parchment is full — this {letter} is ready to fly.',
+  /** The notice when the letter went but the mailbox could not be read after. */
+  owleryComposeSentNotOpen: 'The {letter} is flying, but the mailbox did not open yet.',
+  /** The aria-label on the writing surface. */
+  owleryComposeSurface: '{Letter} parchment',
+  /** The bold line on who can read the post. */
+  owleryComposeWhoReads: 'Mommy and Daddy can read the post.',
+  /** After the bold line. */
+  owleryComposeHouseRule: 'That is the house rule, said out loud — the {owls} keep everything else to themselves.',
+  /** Under the compose card: how long the messenger takes. */
+  owleryComposeTakes: '{name} takes somewhere between two and ten minutes. She has her ways.',
+  // ── reading a letter (#104). {name} is the reader's. ──
+  /** The aria-label on an unopened letter's page. */
+  owleryReadSealedLabel: 'A sealed {letter} for {name}',
+  /** The button on an unopened letter. */
+  owleryReadBreakSeal: 'Break the seal ❧',
+  /** Under an unopened letter. */
+  owleryReadWaited: 'It waited, sealed, until you came.',
+  /** The notice when opening a letter failed. */
+  owleryReadSealFailed: 'the seal did not open',
+  /** The reply button on an opened letter. */
+  owleryReadReply: 'Send one back ❧',
+  /** Under an opened letter. */
+  owleryReadKept: 'It settles into your keepsake chest on its own.',
+  // ── the keepsake chest (#104). {name} is whose chest it is. ──
+  /** The chest page's aria-label. */
+  owleryChestLabel: "{name}'s keepsake chest",
+  /** The chest page's heading. */
+  owleryChestTitle: 'The keepsake chest',
+  /** The aria-label on the row of filters (All, From …, You sent). */
+  owleryChestFilter: 'Filter the keepsake chest',
+  /** While the kept letters are read. */
+  owleryChestOpening: 'The chest is opening…',
+  /** At the foot: {n} kept, {letters} the word for that many (one letter, two letters). */
+  owleryChestGrows: '{n} {letters}. This chest only grows.',
+  /** The notice when the chest could not be read. */
+  owleryChestFailed: 'the chest did not open',
+  // ── sent letters (#104). {name} is who it went to, {carrier} the messenger, {when} the day it arrived. ──
+  /** A sent letter to the whole family, still on its way. */
+  owlerySentFlyingEveryone: 'Flying to everyone…',
+  /** A sent letter still on its way to one person. */
+  owlerySentFlying: 'Flying to {name} — {carrier} has her ways',
+  /** A sent letter that arrived and is unopened; {when} is "today", "yesterday" or "3 days ago". */
+  owlerySentLanded: 'Landed {when} — still sealed',
+  /** A sent letter to the whole family, delivered. */
+  owlerySentEveryone: 'Sent to everyone',
+  /** When nothing has been sent yet. */
+  owlerySentEmpty: 'No {letters} have flown from your {owl} yet.',
   /** The family's notice nook in the portal header, inline. */
   thePerch: 'the Perch',
   theMap: "the Marauder's Map",
@@ -414,6 +464,11 @@ export const LOOK_PHRASES = [
   'came home hungry',
   'still sealed',
   'treat jar',
+  'chest only grows',
+  'is flying, but',
+  'have flown from',
+  'flying to everyone',
+  'sealed, until',
 ] as const;
 
 /** The navigation label key for each module id (and the shell's own doors). */

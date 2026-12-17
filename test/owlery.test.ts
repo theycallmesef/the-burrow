@@ -1581,12 +1581,12 @@ describe('owlery client surface contract', () => {
       "owleryWords('owlerySend')",
       "The button waits with you. That's the whole rate limit.",
       "Sent ${word('letters')} ·",
-      'Flying to everyone…',
-      'has her ways',
-      'Landed ',
-      'still sealed',
+      "owleryWords('owlerySentFlyingEveryone')",
+      "owleryWords('owlerySentFlying'",
+      "owleryWords('owlerySentLanded'",
       'Opened ',
-      'Sent to everyone',
+      "owleryWords('owlerySentEveryone')",
+      "owleryWords('owlerySentEmpty')",
       "Choose your ${word('owl')}",
       "word('owleryNameAsk')",
       "word('owleryNameHint')",
@@ -1619,7 +1619,7 @@ describe('owlery client surface contract', () => {
     expect(source).toContain("aria-label={`Play ${from}'s voice`}");
     expect(source).toContain("owleryWords('owlerySend')");
     expect(source).toContain('A letter');
-    expect(source).toContain('The keepsake chest');
+    expect(source).toContain("owleryWords('owleryChestTitle')");
     expect(source).toContain('← back');
   });
 
@@ -1689,10 +1689,11 @@ describe('owlery client surface contract', () => {
       '✪ Stamp',
       '🎙 Voice',
       '🎙 Your voice rides along ·',
-      'Mommy and Daddy can read the post.',
-      "That is the house rule, said out loud — the ${word('owls')} keep everything else to themselves.",
+      "owleryWords('owleryComposeWhoReads')",
+      "owleryWords('owleryComposeHouseRule')",
       'Give it to',
-      'takes somewhere between two and ten minutes. She has her ways.',
+      "owleryWords('owleryComposeTakes', { name: mailbox.owl.name })",
+      "owleryWords('owleryComposeSurface')",
     ]) {
       expect(source).toContain(copy);
     }
@@ -1763,10 +1764,10 @@ describe('owlery client surface contract', () => {
     expect(source).toContain('letterSentRef.current');
     expect(source).toContain('sentAwaitingMailbox');
     expect(source).toContain('Try the mailbox again');
-    expect(source).toContain("The ${word('letter')} is flying, but the mailbox did not open yet.");
+    expect(source).toContain("owleryWords('owleryComposeSentNotOpen')");
     expect(source).toContain('if (!positionedTextAcceptsGrowth(');
     expect(source).not.toContain('scrollHeight > event.currentTarget.clientHeight');
-    expect(source).toContain("The parchment is full — this ${word('letter')} is ready to fly.");
+    expect(source).toContain("setNotice(owleryWords('owleryComposeFull'))");
     expect(source).toContain('requestingVoice');
     expect(source).toContain('Asking for the microphone…');
     expect(source).toContain('your microphone did not open — please ask a grown-up to check it');
@@ -1863,16 +1864,22 @@ describe('owlery client surface contract', () => {
       'For ',
       'from ',
       'carried by',
-      'Break the seal ❧',
-      'It waited, sealed, until you came.',
+      "owleryWords('owleryReadSealedLabel', { name: me.name })",
+      "owleryWords('owleryReadBreakSeal')",
+      "owleryWords('owleryReadWaited')",
+      "owleryWords('owleryReadSealFailed')",
       'Delivered by',
-      'Send one back ❧',
-      'It settles into your keepsake chest on its own.',
-      'The keepsake chest',
+      "owleryWords('owleryReadReply')",
+      "owleryWords('owleryReadKept')",
+      "owleryWords('owleryChestLabel', { name: me.name })",
+      "owleryWords('owleryChestTitle')",
+      "owleryWords('owleryChestFilter')",
+      "owleryWords('owleryChestOpening')",
+      "owleryWords('owleryChestFailed')",
       'All',
       'From Mommy & Daddy',
       'You sent',
-      'This chest only grows.',
+      "owleryWords('owleryChestGrows'",
     ]) {
       expect(source).toContain(copy);
     }
