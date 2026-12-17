@@ -28,13 +28,19 @@ const REFUSALS: Readonly<Record<HiddenProblem, string>> = {
   column: 'one block in each column stays on the wall',
 };
 
+/** A `{ hidden }` object's set in the wall's order, or why it is refused; the one check the route and the restore share. */
+function checkHidden(value: unknown): { hidden: HideableBlock[] } | { refusal: string } {
+  const hidden = (value as { hidden?: unknown } | null)?.hidden;
+  if (!Array.isArray(hidden) || hidden.some((id) => typeof id !== 'string')) return { refusal: 'hidden must be a list of block ids' };
+  const problem = hiddenProblem(hidden as string[]);
+  return problem ? { refusal: REFUSALS[problem] } : { hidden: orderHidden(hidden as string[]) };
+}
+
 /** Read a request's hidden set: a list of block ids the wall can draw, or a refusal naming why. */
 export function parseHidden(body: unknown): HideableBlock[] {
-  const hidden = (body as { hidden?: unknown } | null)?.hidden;
-  if (!Array.isArray(hidden) || hidden.some((id) => typeof id !== 'string')) throw badRequest('hidden must be a list of block ids');
-  const problem = hiddenProblem(hidden as string[]);
-  if (problem) throw badRequest(REFUSALS[problem]);
-  return orderHidden(hidden as string[]);
+  const checked = checkHidden(body);
+  if ('refusal' in checked) throw badRequest(checked.refusal);
+  return checked.hidden;
 }
 
 /** Replace the hidden set. The caller has checked it (parseHidden) and audits the save. */
@@ -95,10 +101,7 @@ export function exportWall(db: DB): string {
 /** Restore the hidden blocks from an export's wall.json; an export from before #45 has none and every block shows. */
 export function restoreWall(db: DB, text: string | null): void {
   if (text === null) return;
-  const parsed: unknown = JSON.parse(text);
-  const hidden = (parsed as { hidden?: unknown } | null)?.hidden;
-  if (!Array.isArray(hidden) || hidden.some((id) => typeof id !== 'string') || hiddenProblem(hidden as string[])) {
-    throw new Error(`${WALL_EXPORT_FILE}: hidden is not a set of blocks the wall can draw`);
-  }
-  saveHiddenBlocks(db, orderHidden(hidden as string[]));
+  const checked = checkHidden(JSON.parse(text));
+  if ('refusal' in checked) throw new Error(`${WALL_EXPORT_FILE}: ${checked.refusal}`);
+  saveHiddenBlocks(db, checked.hidden);
 }

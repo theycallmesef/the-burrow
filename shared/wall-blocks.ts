@@ -85,7 +85,12 @@ export const BLOCK_NAME_KEYS = {
  */
 export const STAGE_PLACES: readonly string[] = ['note'];
 
-/** True when a setting for this block and place is off the wall with these blocks hidden. */
+/**
+ * True when a setting is off the wall with these blocks hidden: it fills a place inside a hidden
+ * block (the dinner, the faces). A setting with no place (adding events, which lives behind THE
+ * DAY's door) and a place pinned on the stage (the note) stay on the wall, since the doors and
+ * the stage are unchanged.
+ */
 export function offTheWall(block: string, place: string | undefined, hidden: readonly string[]): boolean {
-  return hidden.includes(block) && !(place !== undefined && STAGE_PLACES.includes(place));
+  return place !== undefined && !STAGE_PLACES.includes(place) && hidden.includes(block);
 }

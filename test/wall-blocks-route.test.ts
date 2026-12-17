@@ -101,9 +101,11 @@ describe('the summary', () => {
     const res = await (await h.call('Sam', '/api/wall-settings')).json() as { settings: WallSettingView[]; hidden: string[] };
     expect(res.hidden).toEqual(['today', 'photo']);
     const got = byId(res.settings);
-    for (const id of ['dinner', 'faces', 'calendar']) {
+    for (const id of ['dinner', 'faces']) {
       expect(got[id]!.status).toEqual({ key: 'wallStatusNotOnWall', values: { block: 'Today' }, tone: 'warning' });
     }
+    // Adding events lives behind THE DAY's door, which hiding Today leaves alone.
+    expect(got.calendar!.status.key).not.toBe('wallStatusNotOnWall');
     // The note is pinned on the stage, not in the photo: it stays on the wall.
     expect(got.note!.status.key).not.toBe('wallStatusNotOnWall');
     // Tasks never hides, so its settings keep their own lines.
