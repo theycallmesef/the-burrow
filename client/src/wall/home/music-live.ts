@@ -1,4 +1,5 @@
 import type { WallMusicList, WallMusicResult, WallMusicRoom, WallMusicState } from '../../api.ts';
+import { musicChipsFor, WALL_BLOCKS } from './blocks.ts';
 
 /**
  * The home board's Music block in pass 2 (run ISA burrow-wall-command-center
@@ -26,8 +27,8 @@ export function wallKeepRoom(state: WallMusicState, shown: string | null, paused
   if (room.state === 'Playing') return room.id;
   return room.state === 'Paused' && pausedHere?.room === room.id && now - pausedHere.at < WALL_MUSIC_KEEP_PAUSED_MS ? room.id : null;
 }
-/** How many hearted lists sit on the block itself; the rest are in the sheet. */
-export const WALL_MUSIC_CHIPS = 2;
+/** How many hearted lists sit on the block in its own box (blocks.ts, musicChipsFor); the rest are in the sheet. */
+export const WALL_MUSIC_CHIPS = musicChipsFor(WALL_BLOCKS.music.height);
 /** One tap of − or + on a room's volume. */
 export const WALL_MUSIC_VOLUME_STEP = 0.05;
 /** How many lists one page of the sheet shows: it never scrolls. */
@@ -83,8 +84,8 @@ export function wallNowPlaying(state: WallMusicState, shown: string | null = nul
 }
 
 /** The lists on the block itself, and how many more wait in the sheet. */
-export function wallMusicChips(lists: WallMusicList[]): { chips: WallMusicList[]; more: number } {
-  return { chips: lists.slice(0, WALL_MUSIC_CHIPS), more: Math.max(0, lists.length - WALL_MUSIC_CHIPS) };
+export function wallMusicChips(lists: WallMusicList[], room: number = WALL_MUSIC_CHIPS): { chips: WallMusicList[]; more: number } {
+  return { chips: lists.slice(0, room), more: Math.max(0, lists.length - room) };
 }
 
 /** One tap of − or +, kept between silent and full: the wall has no ceiling below the phone's (ISC-67). */

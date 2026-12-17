@@ -8,7 +8,8 @@ import { TasksBlock } from './TasksBlock.tsx';
 import { PhotoBlock } from './PhotoBlock.tsx';
 import { VerseBlock } from './VerseBlock.tsx';
 import { Dock } from './Dock.tsx';
-import { wallPlacesOn, wallPlacesToday, WallPlacesShown, type WallPlaceId } from './places.ts';
+import { wallPlacesOn, wallPlacesToday, WallBlockBoxes, WallPlacesShown, type WallPlaceId } from './places.ts';
+import { wallBlockBoxes } from './blocks.ts';
 import { NoteSlip } from '../note/NoteSlip.tsx';
 import { DinnerLine } from '../dinner/DinnerLine.tsx';
 import { houseDay } from './header.ts';
@@ -64,6 +65,7 @@ export function HomeBoard({
   const shown = wallPlacesToday(places, blocks?.grocery?.dinner, day, blocks?.map?.weather, now, blocks?.pensieve?.people, blocks?.calendar?.countdowns);
   return (
     <WallPlacesShown.Provider value={shown}>
+    <WallBlockBoxes.Provider value={wallBlockBoxes([], shown)}>
     <div className="wall-home" inert={under}>
       <WallHeader now={now} lost={lost} weather={blocks?.map?.weather} places={shown} />
       <TodayBlock calendar={blocks?.calendar} now={now} />
@@ -75,6 +77,7 @@ export function HomeBoard({
       <VerseBlock verse={blocks?.scriptorium?.verse} bread={blocks?.devotions} />
       <Dock onDoor={onDoor} pat={pat} />
     </div>
+    </WallBlockBoxes.Provider>
     </WallPlacesShown.Provider>
   );
 }

@@ -13,8 +13,8 @@
  * The boxes are the approved mockup's (beats-1-home.html at ?state=fullest,
  * approved on 2026-11-22): the note, six balances, a countdown, the
  * weather, the Timer control and the running timers all at their longest.
- * test/wall-beats-places.test.ts holds them to the stage, to their blocks and
- * to each other, and holds wall-places.css to these numbers.
+ * The blocks' boxes are blocks.ts's; test/wall-blocks-geometry.test.ts holds
+ * every block box to the stage and to each other.
  */
 import { READY as WEATHER } from '../weather/HeaderWeather.tsx';
 import { READY as TIMER } from '../timer-start/TimerControl.tsx';
@@ -25,6 +25,7 @@ import { READY as KOIN } from '../koin/KoinBadge.tsx';
 import { READY as PEOPLE } from '../people/EventPeople.tsx';
 import { facesChosen } from '../people/faces.tsx';
 import { TODAY_BUDGET, TODAY_ROW_PX, type TodayRowKind } from './today.ts';
+import { todayBudgetFor, wallBlockBoxes, wallBlockStyle, WALL_BLOCKS as BLOCKS, type WallBox } from './blocks.ts';
 import { createContext } from 'react';
 import type { CalendarCountdown, GroceryDinner, MapWeather, WallPerson } from '../../api.ts';
 import { comingCountdowns } from '../countdowns/countdowns.ts';
@@ -88,8 +89,7 @@ export function wallPlacesToday(
  */
 export const WallPlacesShown = createContext<readonly WallPlaceId[]>(wallPlacesOn().filter((id) => id !== 'dinner' && id !== 'weather' && id !== 'people' && id !== 'countdown'));
 
-/** A box on the 1920 by 1080 stage, in CSS px; `rotate` in degrees about its centre. */
-export type WallBox = { left: number; top: number; width: number; height: number; rotate?: number };
+export type { WallBox } from './blocks.ts';
 
 /**
  * Each place: the lane that fills it, the block it sits in, and its size. A
@@ -122,22 +122,24 @@ export const WALL_PLACES = {
   rotate?: number;
 }>;
 
-/** The blocks as wall.css draws them today, for the fit claims. */
-export const WALL_BLOCKS = {
-  header: { left: 44, top: 26, width: 1832, height: 104 },
-  today: { left: 44, top: 152, width: 700, height: 400 },
-  music: { left: 44, top: 580, width: 700, height: 260 },
-  tasks: { left: 772, top: 152, width: 540, height: 688 },
-  photo: { left: 1340, top: 152, width: 536, height: 380, rotate: 1.1 },
-  verse: { left: 1340, top: 560, width: 536, height: 280 },
-  dock: { left: 44, top: 868, width: 1832, height: 172 },
-} as const satisfies Record<string, WallBox>;
-
-/** The photo block while the note is pinned beside it (the mockup's narrow, taller tilt). */
-export const PHOTO_BESIDE_NOTE: WallBox = { left: 1584, top: 156, width: 292, height: 376, rotate: 1.6 };
+/** The blocks' boxes live in blocks.ts, once; these names stay here for the places' readers. */
+export { WALL_BLOCKS, PHOTO_BESIDE_NOTE } from './blocks.ts';
 
 /** The Today block's room for rows with the dinner at its foot (TODAY_BUDGET less the dinner place). */
 export const TODAY_BUDGET_WITH_DINNER = TODAY_BUDGET - WALL_PLACES.dinner.height;
+
+/** The Today block's room for rows in this box: its height less its padding and label, and less the dinner when it is at the foot. */
+export function todayBudgetOf(box: WallBox, dinner: boolean): number {
+  return todayBudgetFor(box.height) - (dinner ? WALL_PLACES.dinner.height : 0);
+}
+
+/**
+ * The places that go with a hidden block (#45): a place inside a hidden block is not drawn,
+ * and no place moves to another block. The note, pinned on the stage, never goes.
+ */
+export function placesBesideHidden(places: readonly WallPlaceId[], hidden: readonly string[]): WallPlaceId[] {
+  return places.filter((id) => !hidden.includes(WALL_PLACES[id].in));
+}
 
 /**
  * A Today row's height with faces on it: the faces' box and 15 px above and
@@ -162,3 +164,27 @@ export const TASKS_WITH_KOIN = {
   /** The most rows of three the Koin place is laid out for. */
   rows: 2,
 } as const;
+
+/** How far the dinner place sits above the Today block's foot: it rides the block's foot wherever the block ends. */
+const DINNER_ABOVE_FOOT = BLOCKS.today.top + BLOCKS.today.height - WALL_PLACES.dinner.top;
+
+/**
+ * The stage's custom properties for these hidden blocks and the places that are on:
+ * every block's box (blocks.ts) and the dinner's top on Today's foot. wall.css and
+ * wall-places.css read these; nothing else types the numbers.
+ */
+export function wallStageStyle(hidden: readonly string[], places: readonly WallPlaceId[]): Record<string, string> {
+  const boxes = wallBlockBoxes(hidden, places);
+  const today = boxes.today;
+  return {
+    ...wallBlockStyle(boxes),
+    ...(today ? { '--wall-dinner-top': `${today.top + today.height - DINNER_ABOVE_FOOT}px` } : {}),
+  };
+}
+
+/**
+ * Each block's box on the home board today (blocks.ts): the board provides it, and a block that
+ * sizes what it draws by its box (Today's rows, Music's chips) reads it. Outside the board every
+ * block has its own box.
+ */
+export const WallBlockBoxes = createContext<Readonly<Record<string, WallBox | null>>>(wallBlockBoxes());

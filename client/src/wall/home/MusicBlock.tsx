@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { api, type MapPanelBlock, type WallMusicList } from '../../api.ts';
 import { musicBlock } from './music.ts';
 import { wallKeepRoom, wallMusicChips, wallNowPlaying, wallPlayRooms } from './music-live.ts';
 import { useWallMusic, type WallMusic } from './useWallMusic.ts';
 import { MusicAsk, MusicSheet } from './MusicSheet.tsx';
 import { word } from '../../skin.ts';
+import { musicChipsFor, WALL_BLOCKS } from './blocks.ts';
+import { WallBlockBoxes } from './places.ts';
 
 const BACK = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z" /></svg>;
 const NEXT = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z" /></svg>;
@@ -41,6 +43,8 @@ export function MusicBlock({
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<string[]>([]);
   const view = musicBlock(map, last);
+  // The list chips follow the block's box: a Music grown into the left column shows more of them (#45).
+  const room = musicChipsFor((useContext(WallBlockBoxes).music ?? WALL_BLOCKS.music).height);
   // The room the wall itself paused, and when: the block keeps it until it is played again or a while passes.
   const [pausedHere, setPausedHere] = useState<{ room: string; at: number } | null>(null);
   const np = live.state ? wallNowPlaying(live.state, last, wallKeepRoom(live.state, last, pausedHere, Date.now())) : null;
@@ -87,7 +91,7 @@ export function MusicBlock({
   }
 
   const state = live.state;
-  const { chips, more } = wallMusicChips(state.lists);
+  const { chips, more } = wallMusicChips(state.lists, room);
   const chosenNames = state.rooms.filter((r) => chosen.includes(r.id) && r.playable).map((r) => r.name);
   const where = chosenNames.length ? chosenNames.join(' + ') : state.rooms.find((r) => r.id === state.home)?.name ?? 'the Kitchen';
   const play = (list: WallMusicList) => {

@@ -7,8 +7,8 @@
    .wall-place box exists only then, and the board names the places that
    are on in the stage's data-places. While every lane is off nothing here matches,
    and the board is exactly as wall.css draws it. The numbers are
-   home/places.ts's, and test/wall-beats-places.test.ts holds the two
-   to each other.
+   home/places.ts's; the blocks' own boxes, the photo's beside the note
+   included, are home/blocks.ts's, set on the stage as custom properties.
 
    A place is a fixed box its lane fills. It clips what overflows it,
    with a margin for a pill's keyline and shadow. Tokens only; nothing
@@ -37,7 +37,7 @@
 /* The dinner sits over the Today block's foot, inside its padding; the block's rows end above it. */
 .wall[data-places~="dinner"] .wall-today { padding-bottom: 92px; }
 .wall-home > .wall-place[data-place="dinner"] {
-  position: absolute; left: 76px; top: 460px; width: 636px; height: 66px; display: flex; align-items: center; padding-top: 12px;
+  position: absolute; left: 76px; top: var(--wall-dinner-top); width: 636px; height: 66px; display: flex; align-items: center; padding-top: 12px;
   border-top: 1.5px solid var(--surface-3);
 }
 
@@ -70,7 +70,7 @@
   position: absolute; left: 1342px; top: 182px; width: 228px; height: 270px; transform: rotate(-2.4deg);
   overflow-clip-margin: 24px;
 }
-.wall[data-places~="note"] .wall-photo { left: 1584px; top: 156px; width: 292px; height: 376px; transform: rotate(1.6deg); }
+/* The photo's narrow box beside the note is the stage's --wall-photo-* (home/blocks.ts, wallBlockBoxes). */
 .wall[data-places~="note"] .wall-pic { inset: 14px 14px 88px; }
 .wall[data-places~="note"] .wall-cap { display: block; left: 18px; right: 14px; bottom: 14px; }
 .wall[data-places~="note"] .wall-cap b { display: block; line-height: 1.1; }

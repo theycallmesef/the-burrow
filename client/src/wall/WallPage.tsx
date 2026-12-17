@@ -27,7 +27,7 @@ import { wallMayReload } from './reload-rule.ts';
 import { createWallHold, WallHoldContext } from './hold.ts';
 import { FrontPage, READY as FRONT_PAGE_READY } from './front/FrontPage.tsx';
 import { WallFacesProvider } from './people/faces.tsx';
-import { wallPlacesOn, wallPlacesToday } from './home/places.ts';
+import { wallPlacesOn, wallPlacesToday, wallStageStyle } from './home/places.ts';
 import { VoiceUndoLayer } from './views/add-event/VoiceUndo.tsx';
 import './wall.css';
 
@@ -335,7 +335,7 @@ function WallStage() {
         data-wall-pat={pat.phase}
         data-places={placesOn.length ? placesOn.join(' ') : undefined}
         data-season={season.name}
-        style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
+        style={{ ...wallStageStyle([], placesOn), transform: `translate(-50%, -50%) scale(${scale})` }}
       >
         {view === 'home'
           ? (

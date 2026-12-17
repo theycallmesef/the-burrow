@@ -1,7 +1,8 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
 import type { CalendarDayView } from '../../api.ts';
-import { todayBlock, TODAY_BUDGET, TODAY_ROW_PX } from './today.ts';
-import { TODAY_BUDGET_WITH_DINNER, TODAY_ROW_PX_WITH_PEOPLE, WallPlacesShown, type WallPlaceId } from './places.ts';
+import { todayBlock, TODAY_ROW_PX } from './today.ts';
+import { TODAY_ROW_PX_WITH_PEOPLE, todayBudgetOf, WallBlockBoxes, WallPlacesShown, type WallPlaceId } from './places.ts';
+import { WALL_BLOCKS } from './blocks.ts';
 import { EventPeople } from '../people/EventPeople.tsx';
 import { workOf } from '../people/match.ts';
 
@@ -69,8 +70,10 @@ export function TodayBlock({ calendar, now, places: named }: {
   const places = named ?? shown;
   const people = places.includes('people');
   const dinnerOn = places.includes('dinner');
+  // The block's room for rows follows its box: a Today grown into the left column holds more of the day (#45).
+  const box = useContext(WallBlockBoxes).today ?? WALL_BLOCKS.today;
   const block = calendar
-    ? todayBlock(calendar, now, dinnerOn ? TODAY_BUDGET_WITH_DINNER : TODAY_BUDGET, people ? TODAY_ROW_PX_WITH_PEOPLE : TODAY_ROW_PX)
+    ? todayBlock(calendar, now, todayBudgetOf(box, dinnerOn), people ? TODAY_ROW_PX_WITH_PEOPLE : TODAY_ROW_PX)
     : null;
   useTitleFit(ref, block ? block.rows.map((row) => `${row.id}:${row.kind}:${row.flag ?? ''}:${row.title}`).join('|') : '');
   return (
