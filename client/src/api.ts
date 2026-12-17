@@ -3724,6 +3724,8 @@ export const api = {
       skin?: Partial<Skin>;
       /** The look's avatar badges, id to accessible label. */
       badges?: Record<string, string>;
+      /** The content blocks a parent took off the home board (#45), in the wall's order; the doors still read their data. */
+      hidden?: string[];
       blocks: {
         christmas?: ChristmasPanelBlock;
         scriptorium?: { people: PanelProgress[]; verse: { reference: string; text: string } | null };

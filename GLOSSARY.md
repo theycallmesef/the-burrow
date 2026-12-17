@@ -92,8 +92,12 @@ A smaller fixed box on the kitchen wall, inside or beside a block, that one feat
 _Avoid_: slot, widget
 
 **Wall settings**:
-The page where parents and keepers set what the kitchen wall shows and when, one setting per module that has one. Its front page shows a drawing of the wall with each setting's live state.
+The page where parents and keepers set what the kitchen wall shows and when. It holds each module's settings, and **core** settings that belong to the house rather than a module, which only parents see. Its front page shows a drawing of the wall with each setting's live state.
 _Avoid_: wall admin, wall config
+
+**Blocks on the wall**:
+The core wall setting that takes whole content blocks (Today, Music, Photo, Verse) off the home board. The block sharing a column with a hidden one grows into its space; a column never empties, and the Header, Tasks and Dock always show.
+_Avoid_: hide widgets, layout editor
 
 **Night hours**:
 The hours when the kitchen wall never opens the front page.

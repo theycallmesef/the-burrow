@@ -9,6 +9,8 @@ import { WHOLE_WALL } from '../shared/wall-settings.ts';
 import { ICON_NAMES } from '../client/src/icons.tsx';
 import { WALL_BLOCKS, WALL_PLACES } from '../client/src/wall/home/places.ts';
 import { WALL_SETTINGS_SECTIONS } from '../client/src/screens/wall-settings/sections.ts';
+import { BLOCKS_SETTING, CORE_WALL_SETTINGS, type CoreWallSetting } from '../server/wall-blocks.ts';
+import { BLOCK_NAME_KEYS } from '../shared/wall-blocks.ts';
 
 // Seam 3 (#49): the registry sweep. Every wall setting a registered module declares is whole: its label
 // and every status it can say are skin keys that every look can answer, its icon is drawn, its block is on the
@@ -65,6 +67,9 @@ const STATUS_KEYS: Record<string, string[]> = {
   calendar: ['wallStatusEventsReady', 'wallStatusEventsCheck', 'wallStatusEventsOff'],
   dinner: ['wallStatusDinner', 'wallStatusDinnerNone'],
   note: ['wallStatusNoteBlank', 'wallStatusNoteJust', 'wallStatusNoteMinutes', 'wallStatusNoteHours', 'wallStatusNoteDay', 'wallStatusNoteDays'],
+  // The core setting (#45), and the line any module setting says in place of its own while its block is hidden.
+  blocks: ['wallStatusBlocksAll', 'wallStatusBlocksOne', 'wallStatusBlocksTwo'],
+  '*': ['wallStatusNotOnWall'],
 };
 
 const declared: Declared[] = MODULES.flatMap((module) => (module.wallSettings ?? []).map((setting) => ({ module, setting })));
@@ -93,6 +98,32 @@ describe('the registry of wall settings', () => {
     const statusKeys = new Set(Object.values(STATUS_KEYS).flat());
     const inSkin = SKIN_KEYS.filter((key) => key.startsWith('wallStatus'));
     expect([...statusKeys].sort()).toEqual([...inSkin].sort());
+  });
+
+  // The core kind (#45): a setting the house owns, not a module. It has no keeper scope (parents
+  // only), is about the whole wall, and is listed only once its client page is on.
+  const coreComplaints = (settings: readonly CoreWallSetting[], pages: readonly string[]): string[] => settings.flatMap((setting) => {
+    const out: string[] = [];
+    for (const key of [setting.label, ...(STATUS_KEYS[setting.id] ?? [])]) {
+      if (!(SKIN_KEYS as readonly string[]).includes(key)) out.push(`core/${setting.id}: ${key} is not a skin key`);
+    }
+    if (!(ICON_NAMES as readonly string[]).includes(setting.icon)) out.push(`core/${setting.id}: ${setting.icon} is not a known icon`);
+    if (setting.block !== WHOLE_WALL) out.push(`core/${setting.id}: a core setting is about the whole wall`);
+    if ('scope' in setting) out.push(`core/${setting.id}: a core setting has no keeper scope`);
+    if (!pages.includes(setting.id)) out.push(`core/${setting.id}: no client page is registered`);
+    return out;
+  });
+
+  test('Blocks on the wall is a whole core setting, and every core setting listed has its page', () => {
+    expect(coreComplaints([BLOCKS_SETTING], [BLOCKS_SETTING.id])).toEqual([]);
+    expect(coreComplaints(CORE_WALL_SETTINGS, real.pages)).toEqual([]);
+    expect(coreComplaints([{ ...BLOCKS_SETTING, icon: 'unicorn' }], []).join()).toContain('not a known icon');
+    expect(coreComplaints([BLOCKS_SETTING], []).join()).toContain('no client page');
+    expect(new Set(declared.map(({ setting }) => setting.id)).has(BLOCKS_SETTING.id)).toBe(false);
+  });
+
+  test('every block a status names is a skin key', () => {
+    for (const key of Object.values(BLOCK_NAME_KEYS)) expect(SKIN_KEYS).toContain(key);
   });
 
   test('a status that needs a parent says so, so Home ranks it (no ranking by key name)', () => {

@@ -179,6 +179,11 @@ export const DEFAULT_SKIN = {
   wallLabelNight: 'Night hours',
   wallLabelEvents: 'Adding events at the wall',
   wallLabelNote: 'The note',
+  /** Blocks on the wall (#45): the core setting that takes whole content blocks off the home board. */
+  wallLabelBlocks: 'Blocks on the wall',
+  /** A switch's reason when it cannot move: the block alone in its column ({block}), or the last block in one. */
+  wallBlocksLockOwnColumn: '{block} fills its own column',
+  wallBlocksLockLastInColumn: 'One block in each column stays',
   wallKoinAsks: 'Asks',
   wallKoinGive: 'Give or take',
   wallKoinPay: 'What jobs pay',
@@ -228,6 +233,11 @@ export const DEFAULT_SKIN = {
   wallStatusNoteHours: 'Edited {n} h ago',
   wallStatusNoteDay: 'Edited 1 day ago',
   wallStatusNoteDays: 'Edited {n} days ago',
+  wallStatusBlocksAll: 'All showing',
+  wallStatusBlocksOne: '{block} hidden',
+  wallStatusBlocksTwo: '{block} and {other} hidden',
+  /** A module setting whose block a parent has hidden (#45), in warning colour. */
+  wallStatusNotOnWall: 'Not on the wall · {block} is hidden',
 
   // ── people ──
   /** The accessible name of the neutral mark a person wears when their badge is not in the look. */

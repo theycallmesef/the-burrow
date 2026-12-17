@@ -55,8 +55,8 @@ export type WallSettingView = {
   status: WallStatus;
 };
 
-/** What `GET /api/wall-settings` answers. */
-export type WallSettingsAnswer = { settings: WallSettingView[] };
+/** What `GET /api/wall-settings` answers: the settings, and the blocks a parent took off the wall (#45). */
+export type WallSettingsAnswer = { settings: WallSettingView[]; hidden: string[] };
 
 /** A skin word with its `{placeholders}` filled. */
 export function fillWords(template: string, values: Readonly<Record<string, string | number>>): string {

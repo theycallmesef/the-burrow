@@ -13,6 +13,8 @@
  * column's whole box.
  */
 
+import type { SkinKey } from './skin.ts';
+
 /** The content blocks, in the wall's reading order: left column, middle, right column. */
 export const HIDEABLE_BLOCKS = ['today', 'music', 'tasks', 'photo', 'verse'] as const;
 export type HideableBlock = (typeof HIDEABLE_BLOCKS)[number];
@@ -69,4 +71,21 @@ export function validHiddenSets(): HideableBlock[][] {
   const [left = [], right = []] = WALL_COLUMNS;
   const pairs = left.flatMap((a) => right.map((b) => [a, b]));
   return [[], ...singles, ...pairs].map(orderHidden);
+}
+
+/** Each block's name on a status line and a switch: the block group words the hub already wears (the photo named short). */
+export const BLOCK_NAME_KEYS = {
+  today: 'wallGroupToday', music: 'wallGroupMusic', tasks: 'tasks', photo: 'wallBlockPhoto', verse: 'wallGroupVerse',
+} as const satisfies Record<HideableBlock, SkinKey>;
+
+/**
+ * The places pinned on the stage itself, not inside a block: they stay when their block is
+ * hidden (the note stays pinned when the photo is hidden). The client's `WALL_PLACES` says the
+ * same with `in: 'stage'`; test/wall-blocks-route.test.ts holds the two to each other.
+ */
+export const STAGE_PLACES: readonly string[] = ['note'];
+
+/** True when a setting for this block and place is off the wall with these blocks hidden. */
+export function offTheWall(block: string, place: string | undefined, hidden: readonly string[]): boolean {
+  return hidden.includes(block) && !(place !== undefined && STAGE_PLACES.includes(place));
 }

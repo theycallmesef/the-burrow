@@ -7,7 +7,8 @@ import type { DB } from './db.ts';
 import { openDb, defaultDbPath } from './db.ts';
 import { allMigrations, MODULES, navigation } from './modules/index.ts';
 import { audit, recentAudit } from './audit.ts';
-import { wallSettingsFor } from './wall-settings.ts';
+import { parentSignedIn, wallSettingsFor } from './wall-settings.ts';
+import { hiddenBlocks, parseHidden, saveHiddenBlocks } from './wall-blocks.ts';
 import { activityForUser, handleAdmin } from './admin.ts';
 import { ANSWERED_AS_HEADER } from '../shared/answered-as.ts';
 import {
@@ -394,7 +395,9 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     }
     // The wall belongs to the house, not a guest surface: it wears the house season.
     const season = houseSeason(db, { userId: null, family: true, today });
-    return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), blocks });
+    // The blocks a parent took off the home board (#45). Every block's data still comes: the doors read it.
+    const hidden = hiddenBlocks(db);
+    return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), hidden, blocks });
   }
 
   if (path.startsWith('/api/panel/m/')) {
@@ -521,7 +524,20 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     requireScope(actor, 'core:read');
     const settings = wallSettingsFor(db, actor as Actor, MODULES);
     if (settings.length === 0) throw notFound();
-    return json({ settings });
+    return json({ settings, hidden: hiddenBlocks(db) });
+  }
+
+  // Blocks on the wall (#45): a parent signed in on the portal replaces the whole hidden set. The
+  // set is checked against the wall's columns (shared/wall-blocks.ts), so no request can hide the
+  // frame or Tasks or empty a column. Every save is audited.
+  if (path === '/api/wall-settings/blocks' && req.method === 'PUT') {
+    requireScope(actor, 'core:write');
+    if (!parentSignedIn(actor as Actor)) throw forbidden('only a parent changes the blocks on the wall');
+    const hidden = parseHidden(await body<unknown>());
+    const before = hiddenBlocks(db);
+    saveHiddenBlocks(db, hidden);
+    audit(db, actor, 'wall.blocks', null, { hidden, before });
+    return json({ hidden });
   }
 
   if (path === '/api/perch' && req.method === 'GET') {

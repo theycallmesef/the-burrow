@@ -20,6 +20,7 @@ import { mediaPath, referencedMedia, type MediaRow } from './media.ts';
 import { assertNoAnkiRuntime } from '../tools/lib/anki-export-safety.ts';
 import { carriedAnkiManifest, publishAnkiManifest } from './lib/anki-manifest.ts';
 import { sidecarExportPath } from './lib/export-differences.ts';
+import { exportWall, WALL_EXPORT_FILE } from './wall-blocks.ts';
 
 const EXPORT_DIR = process.env.BURROW_EXPORT ?? join(import.meta.dir, '..', 'export');
 
@@ -64,6 +65,9 @@ export function collectExport(db: DB, mods = MODULES, priorDir?: string): Export
     // person-words:1 says pronoun and called lines are authoritative here.
     content: `# The Burrow\n\nEveryone with a place in The Burrow.\n\n<!-- people-fields:1 -->\n${PERSON_WORDS_MARKER}\n\n${people}`,
   });
+
+  // The house's core wall settings (#45): the blocks a parent took off the kitchen wall.
+  files.push({ path: WALL_EXPORT_FILE, content: exportWall(db) });
 
   for (const m of mods) files.push(...m.exportContent(db, text));
 

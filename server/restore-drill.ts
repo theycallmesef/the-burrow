@@ -14,6 +14,7 @@ import { MEDIA_DIR, restoreMediaFrom } from './media.ts';
 import { precheckExport } from './restore-precheck.ts';
 import { FAMILY_ONLY_MODULES, familyGrants, listGrants, setGrants, type Role } from './auth.ts';
 import { fillParentWords, PERSON_WORDS_MARKER } from './lib/person-words.ts';
+import { restoreWall, WALL_EXPORT_FILE } from './wall-blocks.ts';
 
 /**
  * Rebuild The Burrow from nothing but its export, and prove the numbers match.
@@ -357,6 +358,11 @@ const CALENDAR_WALL_CARRIED: Record<string, readonly string[]> = {
   calendar_wall_setting: ['id', 'allow_adds'],
 };
 
+/** The house's core wall settings (#45): the blocks a parent took off the wall, carried by wall.json. */
+const CORE_WALL_CARRIED: Record<string, readonly string[]> = {
+  wall_hidden_blocks: ['block'],
+};
+
 /** Columns that hold a person's id, compared by her name, since a restore gives everyone a new id. */
 const STUDY_PERSON_COLUMNS = new Set(['user_id', 'by_user', 'added_by', 'set_by', 'created_by', 'updated_by', 'edited_by', 'approved_by', 'switched_by']);
 
@@ -436,6 +442,7 @@ const CARRIED_COLUMNS: Record<string, readonly string[]> = {
   calendar_countdown_hidden: ['kind', 'person_id', 'day', 'hidden_by'],
   // The wall's own events and the adding switch (wall beats F7): every column is in calendar/wall-events.json.
   ...CALENDAR_WALL_CARRIED,
+  ...CORE_WALL_CARRIED,
   ...STUDY_CARRIED,
   ...NOTE_CARRIED,
 };
@@ -804,7 +811,7 @@ function taskRowsOf(db:DB,table:string,columns:string[]):Map<string,Fields> {
 export function contentDifferences(a: DB, b: DB, sides: Sides = LIVE_AND_RESTORED): string[] {
   for (const db of [a, b]) {
     for (const table of new Set([...Object.keys(RESTORE_TIME_COLUMNS), ...Object.keys(NOT_COMPARED_COLUMNS), ...Object.keys(CARRIED_COLUMNS)])) {
-      if ((table in STUDY_CARRIED || table in NOTE_CARRIED || table in CALENDAR_WALL_CARRIED) && !hasTable(db, table)) continue;
+      if ((table in STUDY_CARRIED || table in NOTE_CARRIED || table in CALENDAR_WALL_CARRIED || table in CORE_WALL_CARRIED) && !hasTable(db, table)) continue;
       comparedColumns(db, table);
     }
   }
@@ -847,6 +854,10 @@ export function contentDifferences(a: DB, b: DB, sides: Sides = LIVE_AND_RESTORE
       .flatMap((table) => both(table, (db, columns) => studyRowsOf(db, table, columns))),
     // The wall's own events and the adding switch (wall beats F7), by primary key, people by name.
     ...Object.keys(CALENDAR_WALL_CARRIED)
+      .filter((table) => hasTable(a, table) && hasTable(b, table))
+      .flatMap((table) => both(table, (db, columns) => studyRowsOf(db, table, columns))),
+    // The blocks a parent took off the wall (#45), by block.
+    ...Object.keys(CORE_WALL_CARRIED)
       .filter((table) => hasTable(a, table) && hasTable(b, table))
       .flatMap((table) => both(table, (db, columns) => studyRowsOf(db, table, columns))),
   ];
@@ -973,6 +984,10 @@ export function restore(exportDir: string, targetDbPath: string, mediaDir?: stri
       setGrants(db, did('user', slugify(p.name)), familyGrants(p.grants));
     }
   }
+
+  // The house's core wall settings (#45). An export from before them has no file, and every block shows.
+  const wallFile = join(exportDir, WALL_EXPORT_FILE);
+  restoreWall(db, existsSync(wallFile) ? readFileSync(wallFile, 'utf8') : null);
 
   // Every module in registry order, through its own restore: the drill holds
   // no module's reader (#131). A module with no restore exports nothing (its
