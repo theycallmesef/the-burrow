@@ -201,7 +201,7 @@ describe("the mailbox and the care corner speak the look's words (#103)", () => 
     const sw = starwars();
     setSkin(sw);
     const text = mailboxStates(sw) + '\n' + mailboxStates(sw, true);
-    for (const line of ['Recharge', 'Polish', 'Decrypt', 'a spare bolt', 'The archive · 3', 'Encrypted holo-messages']) {
+    for (const line of ['Recharge', 'Polish', 'Decrypt', 'a spare bolt', 'The archive · 3', 'Encrypted holo-messages', 'pinged today · carried by Athena']) {
       expect(text).toContain(line);
     }
     expectNoOwlWords(text);
