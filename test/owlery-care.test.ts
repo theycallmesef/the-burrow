@@ -340,8 +340,8 @@ describe("her owl's corner", () => {
     expect(owlerySource).toContain('className="ow-care-badge"');
     expect(owlerySource).toContain('className="ow-care card"');
     expect(owlerySource).toContain('className="ow-trinkets"');
-    expect(owlerySource).toContain('🫙 The treat jar is full — it always is.');
-    expect(owlerySource).toContain("Her first trinket comes at 5 ${word('letters')}.");
+    expect(owlerySource).toContain("word('owleryTreatJar')");
+    expect(owlerySource).toContain("owleryWords('owleryFirstTrinket'");
     expect(owlerySource).not.toContain('<use ');
     // The messenger's portraits and flying picture are look art now (OwleryMessenger.tsx, client/public/owlery/messenger/).
     expect(owlerySource.match(/<svg\b/g) ?? []).toHaveLength(4);

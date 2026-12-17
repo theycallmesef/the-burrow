@@ -94,6 +94,94 @@ export const DEFAULT_SKIN = {
   owleryRefuseNoSuchOwl: 'no such owl',
   /** Feeding or preening before there is a messenger. */
   owleryRefuseCare: 'claim an owl first',
+  // ── the mailbox (#103). {name} is the messenger's (or a person's); {letter}, {letters}, {owl}, {Owl}, {anOwl} and {AnOwl} are the look's words. ──
+  /** The aria-label on the messenger's status row. */
+  owleryStatusLabel: "{name}'s flight status",
+  /** The bold word while the messenger is out. */
+  owleryAwayTag: 'Away',
+  /** After the bold word, past " — ": {name} is who the letter is going to. */
+  owleryAwayLine: 'flying your {letter} to {name}.',
+  /** The bold word while the messenger is home. */
+  owleryHomeTag: 'Home.',
+  /** After the bold home word. */
+  owleryHomeLine: 'Ready to fly.',
+  /** The badge on the portrait when the messenger came home needing feeding. */
+  owleryBadgeHungry: '🍖',
+  /** The badge on the portrait when the messenger came home needing preening. */
+  owleryBadgeRuffled: '🪮',
+  /** The aria-label on the flying messenger while it is out. */
+  owleryAwayFlightLabel: '{Owl} in flight',
+  /** Under the flying messenger while it is out. */
+  owleryAwayBack: "She'll be home when the {letter} is delivered.",
+  /** The notice that a letter is on its way in. */
+  owleryIncoming: '{AnOwl} is winging its way to you…',
+  /** Under the on-its-way notice. */
+  owleryIncomingSub: "You'll know whose when it lands.",
+  /** The heading over unopened letters. */
+  owlerySealedHeading: 'Sealed {letters}',
+  /** An unopened letter's row: {when} is when it arrived, {carrier} the messenger that carried it. */
+  owlerySealedRow: 'landed {when} · carried by {carrier}',
+  /** The button that opens an unopened letter. */
+  owleryOpenSeal: 'Break the seal',
+  /** The heading over letters sent to the whole family. */
+  owleryEveryoneHeading: 'To everyone',
+  /** The banner on a letter to the whole family (mailbox and wall); {name} is the sender. */
+  owleryEveryoneSeal: '❧ To everyone · from {name} ❧',
+  /** The mailbox's send button. */
+  owlerySend: '✒ Send a {letter}',
+  /** The mailbox's button to the kept letters; {n} is how many. */
+  owleryChestDoor: 'The keepsake chest · {n}',
+  // ── the care corner (#103). Every status line starts with "{name} " (the Family page shows the rest). ──
+  /** The care corner's aria-label. */
+  owleryCareLabel: "{name}'s corner",
+  owleryCareResting: '{name} is resting',
+  owleryCareHungryRuffled: '{name} came home hungry and ruffled',
+  owleryCareHungry: '{name} came home hungry',
+  owleryCareRuffled: '{name} is ruffled',
+  owleryCareContent: '{name} is content',
+  /** Under a content messenger's status. */
+  owleryCareAnyway: '{name} would love one anyway',
+  /** The feed button, its aria-label and its busy state. */
+  owleryFeed: 'Feed',
+  owleryFeedLabel: 'Give {name} a treat',
+  owleryFeeding: 'Feeding…',
+  /** The preen button, its aria-label and its busy state. */
+  owleryPreen: 'Preen',
+  owleryPreenLabel: 'Preen {name}',
+  owleryPreening: 'Preening…',
+  /** The notices when feeding or preening could not reach the server; {owl} is the look's messenger word. */
+  owleryFeedFailed: 'the treat did not reach your {owl}',
+  owleryPreenFailed: 'your {owl} could not be preened',
+  owleryTreatJar: '🫙 The treat jar is full — it always is.',
+  /** The trinket shelf's heading and aria-label. */
+  owleryShelf: 'Trinket shelf',
+  owleryShelfLabel: "{name}'s trinket shelf",
+  /** Under an earned trinket: {n} is the count it came at. */
+  owleryTrinketAt: 'at {n} {letters}',
+  /** The next trinket: {trinket} is its name, {n} how many more, {letters} the word for that many (one letter, two letters). */
+  owleryTrinketNext: '{trinket} · {n} more {letters}',
+  /** Before the first trinket: {n} is the count it comes at. */
+  owleryFirstTrinket: 'Her first trinket comes at {n} {letters}.',
+  /** {n} is how many letters the messenger has delivered. */
+  owleryCareFlights: '{name} has flown {n} {letters}',
+  /** The trinkets the server names, each with its glyph. */
+  owleryTrinketRibbon: 'a ribbon',
+  owleryTrinketRibbonGlyph: '🎀',
+  owleryTrinketFeather: 'a feather',
+  owleryTrinketFeatherGlyph: '🪶',
+  owleryTrinketBell: 'a little bell',
+  owleryTrinketBellGlyph: '🔔',
+  owleryTrinketGoldenFeather: 'a golden feather',
+  owleryTrinketGoldenFeatherGlyph: '✨',
+  // ── the Family page and the wall's post panel (#103) ──
+  /** A Family card's send button while the messenger is out. */
+  owleryFamilyAway: '{name} is out carrying a {letter} — back soon',
+  /** A Family card's messenger line: {status} is the care status after the name, {n} the count. */
+  owleryFamilyFlown: '{status} · {n} {letters} flown',
+  /** The wall's post panel: a letter on its way to {name}. */
+  owleryWallFlight: '{AnOwl} is winging its way to {name}…',
+  /** The wall's post panel, at the foot. */
+  owleryWallQuiet: 'Sealed {letters} stay sealed. The wall only ever knows that {anOwl} flew.',
   /** The family's notice nook in the portal header, inline. */
   thePerch: 'the Perch',
   theMap: "the Marauder's Map",

@@ -1,5 +1,9 @@
 import type { DB } from '../../db.ts';
 import { refuse } from './words.ts';
+import { readSkin } from '../../seed.ts';
+import { DEFAULT_SKIN, type Skin, type SkinKey } from '../../../shared/skin.ts';
+import { fillWords } from '../../../shared/wall-settings.ts';
+import { careStatusKey } from '../../../shared/owlery-words.ts';
 
 export type OwlCareState = {
   resting: boolean;
@@ -28,12 +32,21 @@ export type OwlCare = OwlCareState &
     trinkets: ReturnType<typeof trinkets>;
   };
 
-export const TRINKET_LADDER: readonly Trinket[] = [
-  { key: 'ribbon', label: 'a ribbon', glyph: '🎀', at: 5 },
-  { key: 'feather', label: 'a feather', glyph: '🪶', at: 10 },
-  { key: 'bell', label: 'a little bell', glyph: '🔔', at: 25 },
-  { key: 'golden-feather', label: 'a golden feather', glyph: '✨', at: 50 },
+/** The rungs; each trinket's name and glyph are the look's words (#103). */
+const TRINKET_RUNGS: readonly { key: string; label: SkinKey; glyph: SkinKey; at: number }[] = [
+  { key: 'ribbon', label: 'owleryTrinketRibbon', glyph: 'owleryTrinketRibbonGlyph', at: 5 },
+  { key: 'feather', label: 'owleryTrinketFeather', glyph: 'owleryTrinketFeatherGlyph', at: 10 },
+  { key: 'bell', label: 'owleryTrinketBell', glyph: 'owleryTrinketBellGlyph', at: 25 },
+  { key: 'golden-feather', label: 'owleryTrinketGoldenFeather', glyph: 'owleryTrinketGoldenFeatherGlyph', at: 50 },
 ];
+
+/** The trinket ladder in a skin's words. */
+export function trinketLadder(skin: Skin): Trinket[] {
+  return TRINKET_RUNGS.map(({ key, label, glyph, at }) => ({ key, label: skin[label], glyph: skin[glyph], at }));
+}
+
+/** The ladder in the default look's words. */
+export const TRINKET_LADDER: readonly Trinket[] = trinketLadder(DEFAULT_SKIN);
 
 export function owlState({
   lastHomeAt,
@@ -52,24 +65,22 @@ export function owlState({
   };
 }
 
-export function trinkets(flights: number): {
+/** The earned trinkets and the next, named in the active look's words (read on each call). */
+export function trinkets(flights: number, skin: Skin = readSkin()): {
   earned: Trinket[];
   next: { trinket: Trinket; needs: number } | null;
 } {
-  const earned = TRINKET_LADDER.filter((trinket) => trinket.at <= flights);
-  const next = TRINKET_LADDER.find((trinket) => trinket.at > flights);
+  const ladder = trinketLadder(skin);
+  const earned = ladder.filter((trinket) => trinket.at <= flights);
+  const next = ladder.find((trinket) => trinket.at > flights);
   return {
     earned,
     next: next ? { trinket: next, needs: next.at - flights } : null,
   };
 }
 
-export function careWords(state: OwlCareState, owlName: string): string {
-  if (state.resting) return `${owlName} is resting`;
-  if (state.hungry && state.ruffled) return `${owlName} came home hungry and ruffled`;
-  if (state.hungry) return `${owlName} came home hungry`;
-  if (state.ruffled) return `${owlName} is ruffled`;
-  return `${owlName} is content`;
+export function careWords(state: OwlCareState, owlName: string, skin: Skin = readSkin()): string {
+  return fillWords(skin[careStatusKey(state)], { name: owlName });
 }
 
 export function lastFlightHome(db: DB, userId: string, at: Date): string | null {

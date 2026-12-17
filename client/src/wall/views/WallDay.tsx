@@ -13,7 +13,7 @@ import { word, Word } from '../../skin.ts';
 import { CalendarPanelSection } from '../../screens/CalendarToday.tsx';
 import { PensieveWallSection, usePensieveTurn, wallSlides } from '../../screens/PensieveWall.tsx';
 import { BreadPanelSection, GroceryPanelSection, QuillPanelRows, runPanelGroceryAdd } from '../../screens/Panel.tsx';
-import { LayeredLetter, postDay } from '../../screens/Owlery.tsx';
+import { LayeredLetter, owleryWords, postDay } from '../../screens/Owlery.tsx';
 import { FlyingMessenger } from '../../screens/OwleryMessenger.tsx';
 import { patFeedWanted, type WallPanel } from '../contract.ts';
 import { todayBlock, type TodayView } from '../home/today.ts';
@@ -64,7 +64,7 @@ export function WallPost({ post }: { post: OwleryPanelBlock | null | undefined }
           {post.flights.map((flight, index) => (
             <div className="ow-panel-flight" key={`${flight.to}-${index}`}>
               <FlyingMessenger />
-              <span>{`${Word('anOwl')} is winging its way to `}{flight.to}…</span>
+              <span>{owleryWords('owleryWallFlight', { name: flight.to })}</span>
             </div>
           ))}
         </div>
@@ -73,7 +73,7 @@ export function WallPost({ post }: { post: OwleryPanelBlock | null | undefined }
         <div className="ow-panel-broadcasts">
           {post.broadcasts.map((broadcast, index) => (
             <article className="card ow-bcast ow-panel-broadcast" data-wall-whole="" key={`${broadcast.sender}-${broadcast.day}-${index}`}>
-              <div className="ow-bcast-seal">❧ To everyone · from {broadcast.sender} ❧</div>
+              <div className="ow-bcast-seal">{owleryWords('owleryEveryoneSeal', { name: broadcast.sender })}</div>
               {/* The panel's payload carries no voice and the wall plays none (ISC-164, ISC-174), so `voice: null`
                   is what the wall truly holds. A letter must have words, a drawing or a voice (owlery_letters'
                   CHECK), so one with neither words nor a drawing is a voice letter, and the wall says so. */}
@@ -84,7 +84,7 @@ export function WallPost({ post }: { post: OwleryPanelBlock | null | undefined }
           ))}
         </div>
       ) : null}
-      <p className="ow-panel-quiet">{`Sealed ${word('letters')} stay sealed. The wall only ever knows that ${word('anOwl')} flew.`}</p>
+      <p className="ow-panel-quiet">{owleryWords('owleryWallQuiet')}</p>
     </section>
   );
 }
