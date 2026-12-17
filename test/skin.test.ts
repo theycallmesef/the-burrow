@@ -254,9 +254,13 @@ describe('screens render the skin', () => {
     const athena = { user_id: 'u1', portrait: 1 as const, name: 'Athena', care: { resting: true, hungry: false, ruffled: false, flights: 2 } };
     expect(owleryCarrierName(null)).toBe('an owl');
     expect(familyOwlLine(athena).dd).toBe('is resting · 2 letters flown');
-    setSkin(TEST_SKIN);
-    expect(owleryCarrierName(null)).toBe('Test anOwl');
+    // A look that renames only the letter keeps the default line around its word.
+    setSkin({ letters: 'Test letters' });
     expect(familyOwlLine(athena).dd).toBe('is resting · 2 Test letters flown');
+    // The line itself is the look's (#103): the whole care status and the Family line are skin words.
+    setSkin({ ...TEST_SKIN, owleryCareResting: '{name} Test resting', owleryFamilyFlown: '{status} · {n} {letters} Test' });
+    expect(owleryCarrierName(null)).toBe('Test anOwl');
+    expect(familyOwlLine(athena).dd).toBe('Test resting · 2 Test letters Test');
   });
 
   test('a profile\'s week of activity names the map, the letters and the house in the skin\'s words', () => {

@@ -1569,16 +1569,16 @@ describe('owlery client surface contract', () => {
       expect(source).toContain(binding);
     }
     for (const copy of [
-      'Home.',
-      'Ready to fly.',
-      'Away',
-      "— flying your ${word('letter')} to",
-      "${Word('anOwl')} is winging its way to you…",
-      "You'll know whose when it lands.",
-      "Sealed ${word('letters')}",
-      'Break the seal',
-      'To everyone',
-      "✒ Send a ${word('letter')}",
+      "word('owleryHomeTag')",
+      "owleryWords('owleryHomeLine')",
+      "word('owleryAwayTag')",
+      "owleryWords('owleryAwayLine'",
+      "owleryWords('owleryIncoming')",
+      "owleryWords('owleryIncomingSub')",
+      "owleryWords('owlerySealedHeading')",
+      "owleryWords('owleryOpenSeal')",
+      "owleryWords('owleryEveryoneHeading')",
+      "owleryWords('owlerySend')",
       "The button waits with you. That's the whole rate limit.",
       "Sent ${word('letters')} ·",
       'Flying to everyone…',
@@ -1617,7 +1617,7 @@ describe('owlery client surface contract', () => {
     expect(source).toContain('`/api/media/${layers.voice.media_id}`');
     expect(source).toContain('className="ow-voiceblock"');
     expect(source).toContain("aria-label={`Play ${from}'s voice`}");
-    expect(source).toContain("Send a ${word('letter')}");
+    expect(source).toContain("owleryWords('owlerySend')");
     expect(source).toContain('A letter');
     expect(source).toContain('The keepsake chest');
     expect(source).toContain('← back');
@@ -1783,7 +1783,7 @@ describe('owlery client surface contract', () => {
     expect(source).not.toContain('!sentAwaitingMailbox ? 0 : -1');
     expect(source).toContain('className="ow-pressed ow-compose-stamp ow-positioned-stamp"');
     expect(source).toContain("aria-label={`Remove ${stamp.g} stamp`}");
-    expect(source).toContain("She'll be home when the ${word('letter')} is delivered.");
+    expect(source).toContain("owleryWords('owleryAwayBack')");
     expect(source).toContain('You can send your next one then.');
     expect(css).toMatch(
       /\.ow-inkwrap\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0[^}]*z-index:\s*2[^}]*pointer-events:\s*none/s,
@@ -1913,10 +1913,10 @@ describe('owlery client surface contract', () => {
 
     expect(panel).toContain('<WallPost key="post" post={blocks.owlery} />,');
     expect(panel).toContain('The post');
-    expect(panel).toContain("{`${Word('anOwl')} is winging its way to `}{flight.to}…");
+    expect(panel).toContain("owleryWords('owleryWallFlight', { name: flight.to })");
     expect(panel).toContain('post.broadcasts.map');
     expect(panel).toContain('<LayeredLetter');
-    expect(panel).toContain("Sealed ${word('letters')} stay sealed. The wall only ever knows that ${word('anOwl')} flew.");
+    expect(panel).toContain("owleryWords('owleryWallQuiet')");
     // Its approved position: one tap from the home board, behind THE DAY; since 2026-11-22 the home board also
     // carries the family's note from this block (run ISA wall-kit F6, mockup beats-1-home).
     expect(contract).toContain("owlery: ['home', 'day'],");

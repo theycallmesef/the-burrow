@@ -27,7 +27,7 @@ import { kept } from '../kept.ts';
 import { forgetOpened, initialOpened, replaceAddress, useOpened } from '../navigation.ts';
 import { saysGone } from '../read-failure.ts';
 import { Masthead, PersonGlyph, SHORT_DATE } from '../ui.tsx';
-import { word, Word } from '../skin.ts';
+import { word, Word, type SkinKey } from '../skin.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { Icon } from '../icons.tsx';
 import { FlyingMessenger, MessengerPicker, MessengerPortrait } from './OwleryMessenger.tsx';
@@ -82,24 +82,34 @@ export function owlRingState(
   return '';
 }
 
-export function owlCornerCopy(care: OwlCareState, owlName: string) {
-  const status = care.resting
-    ? `${owlName} is resting`
-    : care.hungry && care.ruffled
-      ? `${owlName} came home hungry and ruffled`
-      : care.hungry
-        ? `${owlName} came home hungry`
-        : care.ruffled
-          ? `${owlName} is ruffled`
-          : `${owlName} is content`;
+/** An Owlery flavour line from the skin (#103): `{letter}` and `{letters}` are the look's words, then any given values. */
+export function owleryWords(key: OwleryKey, values: Readonly<Record<string, string | number>> = {}): string {
+  return fillWords(word(key), { letter: word('letter'), letters: word('letters'), ...values });
+}
 
+type OwleryKey = Extract<SkinKey, `owlery${string}`>;
+
+export function owlCareStatusKey(care: OwlCareState): OwleryKey {
+  return care.resting
+    ? 'owleryCareResting'
+    : care.hungry && care.ruffled
+      ? 'owleryCareHungryRuffled'
+      : care.hungry
+        ? 'owleryCareHungry'
+        : care.ruffled
+          ? 'owleryCareRuffled'
+          : 'owleryCareContent';
+}
+
+export function owlCornerCopy(care: OwlCareState, owlName: string) {
+  const name = { name: owlName };
   return {
-    status,
-    feedLabel: `Give ${owlName} a treat`,
-    preenLabel: `Preen ${owlName}`,
+    status: owleryWords(owlCareStatusKey(care), name),
+    feedLabel: owleryWords('owleryFeedLabel', name),
+    preenLabel: owleryWords('owleryPreenLabel', name),
     small:
       !care.resting && !care.hungry && !care.ruffled
-        ? `${owlName} would love one anyway`
+        ? owleryWords('owleryCareAnyway', name)
         : null,
   };
 }
@@ -2297,6 +2307,266 @@ export function FirstVisitView({
   );
 }
 
+/** The mailbox: the messenger's status and corner, the post on its way, sealed letters and letters to everyone (#103). */
+export function MailboxView({
+  me,
+  mailbox,
+  people,
+  feeding,
+  preening,
+  notice,
+  outboxCount,
+  outboxError,
+  onFeed,
+  onPreen,
+  onOpenSealed,
+  onSend,
+  onChest,
+  onOutbox,
+}: {
+  me: Pick<Person, 'name'>;
+  mailbox: Mailbox & { owl: Owl };
+  people: readonly Person[];
+  feeding: boolean;
+  preening: boolean;
+  notice: string | null;
+  outboxCount: number | null;
+  outboxError: string | null;
+  onFeed: () => void;
+  onPreen: () => void;
+  onOpenSealed: (letter: Letter) => void;
+  onSend: () => void;
+  onChest: () => void;
+  onOutbox: () => void;
+}) {
+  const roster = new Map(people.map((person) => [person.id, person]));
+  const senderName = (letter: Letter) => owlerySenderName(letter.sender, roster);
+  const owlName = { name: mailbox.owl.name };
+  const cornerCopy = mailbox.care
+    ? owlCornerCopy(mailbox.care, mailbox.owl.name)
+    : null;
+
+  return (
+    <main className="touch wide" aria-label={`${me.name}'s ${word('owlery')}`}>
+      <h1 className="pvisually-hidden">{Word('theOwlery')}</h1>
+      <Masthead title={Word('theOwlery')} sub={SHORT_DATE(new Date())} />
+      <div className="pad ow-mailbox">
+        <div className="ow-column">
+          <section className="ow-owlrow" aria-label={owleryWords('owleryStatusLabel', owlName)}>
+            <span className="ow-ring" data-care={owlRingState(mailbox.care)}>
+              <MessengerPortrait portrait={mailbox.owl.portrait} />
+              {mailbox.care?.hungry || mailbox.care?.ruffled ? (
+                <span className="ow-care-badge" aria-hidden="true">
+                  {mailbox.care.hungry ? word('owleryBadgeHungry') : null}
+                  {mailbox.care.ruffled ? word('owleryBadgeRuffled') : null}
+                </span>
+              ) : null}
+            </span>
+            <div>
+              <div className="ow-name">{mailbox.owl.name}</div>
+              <div className="ow-status">
+                {mailbox.owl_away ? (
+                  <><b>{word('owleryAwayTag')}</b>{` — ${owleryWords('owleryAwayLine', { name: mailbox.flying_to ?? '' })}`}</>
+                ) : (
+                  <><b>{word('owleryHomeTag')}</b>{` ${owleryWords('owleryHomeLine')}`}</>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {mailbox.care && cornerCopy ? (
+            <section className="ow-care card" aria-label={owleryWords('owleryCareLabel', owlName)}>
+              <p className="ow-care-status" aria-live="polite" aria-atomic="true">
+                {cornerCopy.status}
+              </p>
+              <div className="ow-care-actions">
+                <button
+                  className="cta"
+                  type="button"
+                  aria-label={cornerCopy.feedLabel}
+                  aria-busy={feeding}
+                  disabled={feeding}
+                  onClick={onFeed}
+                >
+                  {feeding ? word('owleryFeeding') : word('owleryFeed')}
+                </button>
+                <button
+                  className="cta"
+                  type="button"
+                  aria-label={cornerCopy.preenLabel}
+                  aria-busy={preening}
+                  disabled={preening}
+                  onClick={onPreen}
+                >
+                  {preening ? word('owleryPreening') : word('owleryPreen')}
+                </button>
+              </div>
+              {notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}
+              {cornerCopy.small ? <p className="ow-care-note">{cornerCopy.small}</p> : null}
+              <p className="ow-care-jar">{word('owleryTreatJar')}</p>
+              <div className="ow-care-shelf">
+                <p className="label">{word('owleryShelf')}</p>
+                {mailbox.care.trinkets.earned.length > 0 ? (
+                  <ul
+                    className="ow-trinkets"
+                    aria-label={owleryWords('owleryShelfLabel', owlName)}
+                  >
+                    {mailbox.care.trinkets.earned.map((trinket) => (
+                      <li key={trinket.key}>
+                        <span aria-hidden="true">{trinket.glyph}</span>
+                        <span className="ow-trinket-label">
+                          {trinket.label}
+                          <small>{owleryWords('owleryTrinketAt', { n: trinket.at })}</small>
+                        </span>
+                      </li>
+                    ))}
+                    {mailbox.care.trinkets.next ? (
+                      <li className="ow-trinket-next">
+                        <span aria-hidden="true">{mailbox.care.trinkets.next.trinket.glyph}</span>
+                        <span className="ow-trinket-label">
+                          {owleryWords('owleryTrinketNext', {
+                            trinket: mailbox.care.trinkets.next.trinket.label,
+                            n: mailbox.care.trinkets.next.needs,
+                            letters: mailbox.care.trinkets.next.needs === 1 ? word('letter') : word('letters'),
+                          })}
+                        </span>
+                      </li>
+                    ) : null}
+                  </ul>
+                ) : (
+                  <p className="ow-care-first">{owleryWords('owleryFirstTrinket')}</p>
+                )}
+              </div>
+              <p className="ow-care-flights">
+                {owleryWords('owleryCareFlights', { ...owlName, n: mailbox.care.flights })}
+              </p>
+            </section>
+          ) : null}
+
+          {mailbox.owl_away ? (
+            <>
+              <section className="ow-flight ow-outbound-flight" aria-label={word('owleryAwayFlightLabel')}>
+                <FlyingMessenger />
+              </section>
+              <p className="ow-quiet">
+                {owleryWords('owleryAwayBack')}<br />
+                You can send your next one then.
+              </p>
+            </>
+          ) : null}
+
+          {mailbox.flights_in > 0 ? (
+            <section className="ow-flight">
+              <FlyingMessenger />
+              <div>
+                {owleryWords('owleryIncoming')}
+                <span>{owleryWords('owleryIncomingSub')}</span>
+              </div>
+            </section>
+          ) : null}
+
+          <section className={mailbox.sealed.length === 0 ? 'card ow-inbox-empty' : undefined}>
+            <p className="label">{owleryWords('owlerySealedHeading')}</p>
+            {mailbox.sealed.length === 0 ? <p className="meta">—</p> : null}
+            <div className="ow-column">
+              {mailbox.sealed.map((letter) => {
+                const from = senderName(letter);
+                return (
+                  <article className="ow-post" key={letter.id}>
+                    <div className="ow-wax">{from.charAt(0).toUpperCase()}</div>
+                    <div className="ow-from">
+                      <div className="ow-name">From {from}</div>
+                      <div className="ow-when">
+                        {owleryWords('owlerySealedRow', { when: letter.landed, carrier: owleryCarrierName(letter.carried_by) })}
+                      </div>
+                    </div>
+                    <button
+                      className="ow-seal-button"
+                      type="button"
+                      onClick={() => onOpenSealed(letter)}
+                    >
+                      {owleryWords('owleryOpenSeal')}
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        <div className="ow-column">
+          {mailbox.broadcasts.length > 0 ? (
+            <section>
+              <p className="label">{owleryWords('owleryEveryoneHeading')}</p>
+              <div className="ow-column">
+                {mailbox.broadcasts.map((letter) => {
+                  const from = senderName(letter);
+                  const layers = letterLayers(letter);
+                  const hasParchment =
+                    layers.text !== null ||
+                    layers.inkLines.length > 0 ||
+                    layers.stamps.length > 0 ||
+                    (letter.objects?.objects.length ?? 0) > 0;
+                  return (
+                    <article className="card ow-bcast" key={letter.id}>
+                      <div className="ow-bcast-seal">{owleryWords('owleryEveryoneSeal', { name: from })}</div>
+                      {hasParchment ? (
+                        <LayeredLetter letter={letter} from={from} />
+                      ) : null}
+                      {layers.voice ? (
+                        <div className="ow-voiceblock">
+                          <span className="ow-voicepill">
+                            ▶ {from}'s voice · {voiceLength(layers.voice.seconds)}
+                          </span>
+                          <audio
+                            className="ow-voice"
+                            controls
+                            preload="none"
+                            aria-label={`Play ${from}'s voice`}
+                            src={`/api/media/${layers.voice.media_id}`}
+                          />
+                        </div>
+                      ) : null}
+                      <div className="ow-postmark">
+                        By {owleryCarrierName(letter.carried_by)} · {postDay(letter.deliver_at)}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+
+          <div className="ow-actions">
+            <button
+              className="cta ow-send"
+              type="button"
+              disabled={mailbox.owl_away}
+              onClick={onSend}
+            >
+              {owleryWords('owlerySend')}
+            </button>
+            {mailbox.owl_away ? (
+              <p className="ow-quiet">
+                The button waits with you. That's the whole rate limit.
+              </p>
+            ) : null}
+            <div className="ow-secondary-actions">
+              <button className="cta ow-chest-button" type="button" onClick={onChest}>
+                {owleryWords('owleryChestDoor', { n: mailbox.chest_count })}
+              </button>
+              <button className="cta ow-chest-button" type="button" onClick={onOutbox}>
+                {`Sent ${word('letters')} · `}{outboxCount === null ? '…' : outboxCount}
+              </button>
+            </div>
+            {outboxError ? <p className="ow-error" aria-live="polite">{outboxError}</p> : null}
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export function Owlery({ me }: { me: Person }) {
   const [reopened] = useState(owleryReopening);
   const [view, setView] = useState<OwleryView>(() => reopened?.view ?? owleryOpening(me.id).view);
@@ -2438,7 +2708,7 @@ export function Owlery({ me }: { me: Person }) {
       const { care } = await api.feedOwl();
       setMailbox((current) => (current ? { ...current, care } : current));
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : `the treat did not reach your ${word('owl')}`);
+      setNotice(error instanceof Error ? error.message : word('owleryFeedFailed'));
     } finally {
       setFeeding(false);
     }
@@ -2452,7 +2722,7 @@ export function Owlery({ me }: { me: Person }) {
       const { care } = await api.preenOwl();
       setMailbox((current) => (current ? { ...current, care } : current));
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : `your ${word('owl')} could not be preened`);
+      setNotice(error instanceof Error ? error.message : word('owleryPreenFailed'));
     } finally {
       setPreening(false);
     }
@@ -2662,234 +2932,29 @@ export function Owlery({ me }: { me: Person }) {
     );
   }
 
-  const roster = new Map(people.map((person) => [person.id, person]));
-  const senderName = (letter: Letter) => owlerySenderName(letter.sender, roster);
-  const cornerCopy = mailbox.care
-    ? owlCornerCopy(mailbox.care, mailbox.owl.name)
-    : null;
-
   return (
-    <main className="touch wide" aria-label={`${me.name}'s ${word('owlery')}`}>
-      <h1 className="pvisually-hidden">{Word('theOwlery')}</h1>
-      <Masthead title={Word('theOwlery')} sub={SHORT_DATE(new Date())} />
-      <div className="pad ow-mailbox">
-        <div className="ow-column">
-          <section className="ow-owlrow" aria-label={`${mailbox.owl.name}'s flight status`}>
-            <span className="ow-ring" data-care={owlRingState(mailbox.care)}>
-              <MessengerPortrait portrait={mailbox.owl.portrait} />
-              {mailbox.care?.hungry || mailbox.care?.ruffled ? (
-                <span className="ow-care-badge" aria-hidden="true">
-                  {mailbox.care.hungry ? '🍖' : null}
-                  {mailbox.care.ruffled ? '🪮' : null}
-                </span>
-              ) : null}
-            </span>
-            <div>
-              <div className="ow-name">{mailbox.owl.name}</div>
-              <div className="ow-status">
-                {mailbox.owl_away ? (
-                  <><b>Away</b>{` — flying your ${word('letter')} to `}{mailbox.flying_to}.</>
-                ) : (
-                  <><b>Home.</b> Ready to fly.</>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {mailbox.care && cornerCopy ? (
-            <section className="ow-care card" aria-label={`${mailbox.owl.name}'s corner`}>
-              <p className="ow-care-status" aria-live="polite" aria-atomic="true">
-                {cornerCopy.status}
-              </p>
-              <div className="ow-care-actions">
-                <button
-                  className="cta"
-                  type="button"
-                  aria-label={cornerCopy.feedLabel}
-                  aria-busy={feeding}
-                  disabled={feeding}
-                  onClick={() => void feedOwnOwl()}
-                >
-                  {feeding ? 'Feeding…' : 'Feed'}
-                </button>
-                <button
-                  className="cta"
-                  type="button"
-                  aria-label={cornerCopy.preenLabel}
-                  aria-busy={preening}
-                  disabled={preening}
-                  onClick={() => void preenOwnOwl()}
-                >
-                  {preening ? 'Preening…' : 'Preen'}
-                </button>
-              </div>
-              {notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}
-              {cornerCopy.small ? <p className="ow-care-note">{cornerCopy.small}</p> : null}
-              <p className="ow-care-jar">🫙 The treat jar is full — it always is.</p>
-              <div className="ow-care-shelf">
-                <p className="label">Trinket shelf</p>
-                {mailbox.care.trinkets.earned.length > 0 ? (
-                  <ul
-                    className="ow-trinkets"
-                    aria-label={`${mailbox.owl.name}'s trinket shelf`}
-                  >
-                    {mailbox.care.trinkets.earned.map((trinket) => (
-                      <li key={trinket.key}>
-                        <span aria-hidden="true">{trinket.glyph}</span>
-                        <span className="ow-trinket-label">
-                          {trinket.label}
-                          <small>at {trinket.at}{` ${word('letters')}`}</small>
-                        </span>
-                      </li>
-                    ))}
-                    {mailbox.care.trinkets.next ? (
-                      <li className="ow-trinket-next">
-                        <span aria-hidden="true">{mailbox.care.trinkets.next.trinket.glyph}</span>
-                        <span className="ow-trinket-label">
-                          {mailbox.care.trinkets.next.trinket.label} ·{' '}
-                          {mailbox.care.trinkets.next.needs} more{' '}
-                          {mailbox.care.trinkets.next.needs === 1 ? word('letter') : word('letters')}
-                        </span>
-                      </li>
-                    ) : null}
-                  </ul>
-                ) : (
-                  <p className="ow-care-first">{`Her first trinket comes at 5 ${word('letters')}.`}</p>
-                )}
-              </div>
-              <p className="ow-care-flights">
-                {mailbox.owl.name} has flown {mailbox.care.flights}{` ${word('letters')}`}
-              </p>
-            </section>
-          ) : null}
-
-          {mailbox.owl_away ? (
-            <>
-              <section className="ow-flight ow-outbound-flight" aria-label={`${Word('owl')} in flight`}>
-                <FlyingMessenger />
-              </section>
-              <p className="ow-quiet">
-                {`She'll be home when the ${word('letter')} is delivered.`}<br />
-                You can send your next one then.
-              </p>
-            </>
-          ) : null}
-
-          {mailbox.flights_in > 0 ? (
-            <section className="ow-flight">
-              <FlyingMessenger />
-              <div>
-                {`${Word('anOwl')} is winging its way to you…`}
-                <span>You'll know whose when it lands.</span>
-              </div>
-            </section>
-          ) : null}
-
-          <section className={mailbox.sealed.length === 0 ? 'card ow-inbox-empty' : undefined}>
-            <p className="label">{`Sealed ${word('letters')}`}</p>
-            {mailbox.sealed.length === 0 ? <p className="meta">—</p> : null}
-            <div className="ow-column">
-              {mailbox.sealed.map((letter) => {
-                const from = senderName(letter);
-                return (
-                  <article className="ow-post" key={letter.id}>
-                    <div className="ow-wax">{from.charAt(0).toUpperCase()}</div>
-                    <div className="ow-from">
-                      <div className="ow-name">From {from}</div>
-                      <div className="ow-when">
-                        landed {letter.landed} · carried by {owleryCarrierName(letter.carried_by)}
-                      </div>
-                    </div>
-                    <button
-                      className="ow-seal-button"
-                      type="button"
-                      onClick={() => {
-                        setLetterWaiting(null);
-                        setReading({ letter, opened: null });
-                        setView('letter');
-                      }}
-                    >
-                      Break the seal
-                    </button>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        </div>
-
-        <div className="ow-column">
-          {mailbox.broadcasts.length > 0 ? (
-            <section>
-              <p className="label">To everyone</p>
-              <div className="ow-column">
-                {mailbox.broadcasts.map((letter) => {
-                  const from = senderName(letter);
-                  const layers = letterLayers(letter);
-                  const hasParchment =
-                    layers.text !== null ||
-                    layers.inkLines.length > 0 ||
-                    layers.stamps.length > 0 ||
-                    (letter.objects?.objects.length ?? 0) > 0;
-                  return (
-                    <article className="card ow-bcast" key={letter.id}>
-                      <div className="ow-bcast-seal">❧ To everyone · from {from} ❧</div>
-                      {hasParchment ? (
-                        <LayeredLetter letter={letter} from={from} />
-                      ) : null}
-                      {layers.voice ? (
-                        <div className="ow-voiceblock">
-                          <span className="ow-voicepill">
-                            ▶ {from}'s voice · {voiceLength(layers.voice.seconds)}
-                          </span>
-                          <audio
-                            className="ow-voice"
-                            controls
-                            preload="none"
-                            aria-label={`Play ${from}'s voice`}
-                            src={`/api/media/${layers.voice.media_id}`}
-                          />
-                        </div>
-                      ) : null}
-                      <div className="ow-postmark">
-                        By {owleryCarrierName(letter.carried_by)} · {postDay(letter.deliver_at)}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-          ) : null}
-
-          <div className="ow-actions">
-            <button
-              className="cta ow-send"
-              type="button"
-              disabled={mailbox.owl_away}
-              onClick={() => {
-                setReplyTo(null);
-                setView('compose');
-              }}
-            >
-              {`✒ Send a ${word('letter')}`}
-            </button>
-            {mailbox.owl_away ? (
-              <p className="ow-quiet">
-                The button waits with you. That's the whole rate limit.
-              </p>
-            ) : null}
-            <div className="ow-secondary-actions">
-              <button className="cta ow-chest-button" type="button" onClick={() => setView('chest')}>
-                The keepsake chest · {mailbox.chest_count}
-              </button>
-              <button className="cta ow-chest-button" type="button" onClick={openOutbox}>
-                {`Sent ${word('letters')} · `}{outbox === null ? '…' : outbox.length}
-              </button>
-            </div>
-            {outboxError ? <p className="ow-error" aria-live="polite">{outboxError}</p> : null}
-          </div>
-        </div>
-      </div>
-    </main>
+    <MailboxView
+      me={me}
+      mailbox={{ ...mailbox, owl: mailbox.owl }}
+      people={people}
+      feeding={feeding}
+      preening={preening}
+      notice={notice}
+      outboxCount={outbox === null ? null : outbox.length}
+      outboxError={outboxError}
+      onFeed={() => void feedOwnOwl()}
+      onPreen={() => void preenOwnOwl()}
+      onOpenSealed={(letter) => {
+        setLetterWaiting(null);
+        setReading({ letter, opened: null });
+        setView('letter');
+      }}
+      onSend={() => {
+        setReplyTo(null);
+        setView('compose');
+      }}
+      onChest={() => setView('chest')}
+      onOutbox={openOutbox}
+    />
   );
 }

@@ -14,7 +14,7 @@ import {
 import { kept } from '../kept.ts';
 import { Masthead, PersonGlyph, PersonTitle } from '../ui.tsx';
 import { word, Word } from '../skin.ts';
-import { owlCornerCopy } from './Owlery.tsx';
+import { owlCornerCopy, owleryWords } from './Owlery.tsx';
 
 const ORDINAL = ['the first', 'the second', 'the third', 'the fourth', 'the fifth', 'the littlest'];
 
@@ -43,7 +43,7 @@ export function familySendState(
   if (state.mailbox.owl && state.mailbox.owl_away) {
     return {
       kind: 'disabled',
-      label: `${state.mailbox.owl.name} is out carrying a ${word('letter')} — back soon`,
+      label: owleryWords('owleryFamilyAway', { name: state.mailbox.owl.name }),
     };
   }
   return { kind: 'send', label: `✉ Send a ${word('letter')}` };
@@ -70,9 +70,14 @@ export function familyOwlLine(owl: Owl & { care: NonNullable<Owl['care']> }): {
   dd: string;
 } {
   const status = owlCornerCopy(owl.care, owl.name).status;
+  // The name is the card's own heading, so the line shows the status after it (every status starts "{name} ").
+  const lead = `${owl.name} `;
   return {
     dt: owl.name,
-    dd: `${status.slice(owl.name.length + 1)} · ${owl.care.flights} ${word('letters')} flown`,
+    dd: owleryWords('owleryFamilyFlown', {
+      status: status.startsWith(lead) ? status.slice(lead.length) : status,
+      n: owl.care.flights,
+    }),
   };
 }
 
