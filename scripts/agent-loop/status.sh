@@ -4,6 +4,7 @@
 # Env: AGENT_REPO (default theycallmesef/the-burrow).
 # Read-only. Exit 0; 4 if gh or origin cannot be reached.
 set -eu
+. "$(cd "$(dirname "$0")" && pwd)/net.sh"
 repo="${AGENT_REPO:-theycallmesef/the-burrow}"
 
 common_dir="$(git rev-parse --path-format=absolute --git-common-dir)"

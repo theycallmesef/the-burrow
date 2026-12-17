@@ -5,6 +5,7 @@
 # Exit 0 claimed · 1 already claimed (GitHub untouched) · 2 bad usage · 4 infra failure (lock rolled back).
 # Run it before working an issue by hand, or the loop may pick it up.
 set -eu
+. "$(cd "$(dirname "$0")" && pwd)/net.sh"
 repo="${AGENT_REPO:-theycallmesef/the-burrow}"
 base=main
 run_id="${AGENT_RUN_ID:-manual-$(date -u +%Y%m%dT%H%M%SZ)}"
