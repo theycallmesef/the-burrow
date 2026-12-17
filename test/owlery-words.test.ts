@@ -392,7 +392,7 @@ describe("compose, the read letter, the chest and the sent letters speak the loo
   test('under the starwars skin they show no look phrase and no owl word', () => {
     setSkin(starwars());
     const text = lettersStates();
-    for (const line of ['Decrypt ✦', "Nora's archive", 'This archive only grows.', 'Rolling to Leo — Athena knows the shortcuts', 'Pinged in today — still encrypted', 'the droids keep everything']) {
+    for (const line of ['Decrypt ✦', "Nora's archive", 'This archive only grows.', 'Rolling to Leo — Athena knows the shortcuts', 'Pinged today — still encrypted', 'the droids keep everything']) {
       expect(text).toContain(line);
     }
     expectNoOwlWords(text);

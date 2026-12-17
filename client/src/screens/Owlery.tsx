@@ -91,7 +91,6 @@ export function owleryWords(key: OwleryKey, values: Readonly<Record<string, stri
     letters: word('letters'),
     owl: word('owl'),
     owls: word('owls'),
-    Owls: Word('owls'),
     Owl: Word('owl'),
     anOwl: word('anOwl'),
     AnOwl: Word('anOwl'),

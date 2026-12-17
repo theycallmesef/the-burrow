@@ -83,7 +83,7 @@
   "owleryIncoming": "A droid is zipping its way to you…",
   "owleryIncomingSub": "You'll know whose when it pings in.",
   "owlerySealedHeading": "Encrypted {letters}",
-  "owlerySealedRow": "pinged in {when} · carried by {carrier}",
+  "owlerySealedRow": "pinged {when} · carried by {carrier}",
   "owleryOpenSeal": "Decrypt",
   "owleryEveryoneHeading": "To all channels",
   "owleryEveryoneSeal": "✦ To all channels · from {name} ✦",
@@ -143,7 +143,7 @@
   "owleryChestFailed": "the archive did not load",
   "owlerySentFlyingEveryone": "Rolling to all channels…",
   "owlerySentFlying": "Rolling to {name} — {carrier} knows the shortcuts",
-  "owlerySentLanded": "Pinged in {when} — still encrypted",
+  "owlerySentLanded": "Pinged {when} — still encrypted",
   "owlerySentEveryone": "Sent to all channels",
   "owlerySentEmpty": "No {letters} have gone out with your {owl} yet."
 }

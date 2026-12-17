@@ -182,7 +182,7 @@ export const DEFAULT_SKIN = {
   owleryWallFlight: '{AnOwl} is winging its way to {name}…',
   /** The wall's post panel, at the foot. */
   owleryWallQuiet: 'Sealed {letters} stay sealed. The wall only ever knows that {anOwl} flew.',
-  // ── compose (#104). {name} is the messenger's; {Letter} the `letter` word capitalised; {owls} the plural messenger word. ──
+  // ── compose (#104). {name} is the messenger's; {Letter} the `letter` word capitalised; {owls} the `owls` word. ──
   /** The notice when the letter has no room left. */
   owleryComposeFull: 'The parchment is full — this {letter} is ready to fly.',
   /** The notice when the letter went but the mailbox could not be read after. */
@@ -209,18 +209,26 @@ export const DEFAULT_SKIN = {
   /** Under an opened letter. */
   owleryReadKept: 'It settles into your keepsake chest on its own.',
   // ── the keepsake chest (#104). {name} is whose chest it is. ──
+  /** The chest page's aria-label. */
   owleryChestLabel: "{name}'s keepsake chest",
+  /** The chest page's heading. */
   owleryChestTitle: 'The keepsake chest',
+  /** The aria-label on the row of filters (All, From …, You sent). */
   owleryChestFilter: 'Filter the keepsake chest',
+  /** While the kept letters are read. */
   owleryChestOpening: 'The chest is opening…',
   /** At the foot: {n} kept, {letters} the word for that many (one letter, two letters). */
   owleryChestGrows: '{n} {letters}. This chest only grows.',
   /** The notice when the chest could not be read. */
   owleryChestFailed: 'the chest did not open',
   // ── sent letters (#104). {name} is who it went to, {carrier} the messenger, {when} the day it arrived. ──
+  /** A sent letter to the whole family, still on its way. */
   owlerySentFlyingEveryone: 'Flying to everyone…',
+  /** A sent letter still on its way to one person. */
   owlerySentFlying: 'Flying to {name} — {carrier} has her ways',
+  /** A sent letter that arrived and is unopened; {when} is "today", "yesterday" or "3 days ago". */
   owlerySentLanded: 'Landed {when} — still sealed',
+  /** A sent letter to the whole family, delivered. */
   owlerySentEveryone: 'Sent to everyone',
   /** When nothing has been sent yet. */
   owlerySentEmpty: 'No {letters} have flown from your {owl} yet.',
