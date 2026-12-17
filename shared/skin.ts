@@ -466,8 +466,8 @@ export const LOOK_PHRASES = [
   'treat jar',
   'chest only grows',
   'is flying, but',
-  'have flown',
-  'flying to',
+  'have flown from',
+  'flying to everyone',
   'sealed, until',
 ] as const;
 

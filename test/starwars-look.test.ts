@@ -66,6 +66,14 @@ describe('the starwars look pack', () => {
     expect(same).toEqual([]);
   });
 
+  test('a {when} line reads with the day the server sends ("today", "3 days ago"): no "in" or "on" before it (#104)', () => {
+    for (const s of [DEFAULT_SKIN, ...[...loadLooks(LOOKS_DIR).values()].map((l) => resolveSkin(l.skin, undefined))]) {
+      for (const [key, value] of Object.entries(s)) {
+        if (value.includes('{when}')) expect(`${key}: ${value}`).not.toMatch(/\b(in|on|at)\s+\{when\}/i);
+      }
+    }
+  });
+
   test('it falls back on no Owlery key: every owlery… line is written in its own voice (#104)', () => {
     expect(missingSkinKeys(look().skin).filter((key) => key.startsWith('owlery'))).toEqual([]);
   });

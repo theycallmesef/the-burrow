@@ -386,7 +386,14 @@ describe("compose, the read letter, the chest and the sent letters speak the loo
   });
 
   test('one kept letter reads "1 letter"', () => {
-    expect(owleryWords('owleryChestGrows', { n: 1, letters: 'letter' })).toBe('1 letter. This chest only grows.');
+    expect(owleryWords('owleryChestGrows', { n: 1 })).toBe('1 letter. This chest only grows.');
+    expect(owleryWords('owleryChestGrows', { n: 2 })).toBe('2 letters. This chest only grows.');
+  });
+
+  test('every {n} {letters} line agrees with its count: one letter, never "1 letters"', () => {
+    expect(owleryWords('owleryCareFlights', { name: 'Athena', n: 1 })).toBe('Athena has flown 1 letter');
+    expect(owleryWords('owleryFamilyFlown', { status: 'is content', n: 1 })).toBe('is content · 1 letter flown');
+    expect(owleryWords('owleryTrinketNext', { trinket: 'a feather', n: 1 })).toBe('a feather · 1 more letter');
   });
 
   test('under the starwars skin they show no look phrase and no owl word', () => {

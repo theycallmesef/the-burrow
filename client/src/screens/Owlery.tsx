@@ -84,11 +84,12 @@ export function owlRingState(
 }
 
 /** An Owlery flavour line from the skin (#103): the look's letter and messenger nouns fill in, then any given values. */
+/** An Owlery line in the look's words. `{letters}` agrees with `{n}`: one letter, two letters. */
 export function owleryWords(key: OwleryKey, values: Readonly<Record<string, string | number>> = {}): string {
   return fillWords(word(key), {
     letter: word('letter'),
     Letter: Word('letter'),
-    letters: word('letters'),
+    letters: values.n === 1 ? word('letter') : word('letters'),
     owl: word('owl'),
     owls: word('owls'),
     Owl: Word('owl'),
@@ -2133,7 +2134,7 @@ export function ChestView({
           </div>
         )}
         <p className="ow-quiet">
-          {owleryWords('owleryChestGrows', { n: total, letters: total === 1 ? word('letter') : word('letters') })}
+          {owleryWords('owleryChestGrows', { n: total })}
         </p>
       </div>
     </main>
@@ -2429,7 +2430,6 @@ export function MailboxView({
                           {owleryWords('owleryTrinketNext', {
                             trinket: mailbox.care.trinkets.next.trinket.label,
                             n: mailbox.care.trinkets.next.needs,
-                            letters: mailbox.care.trinkets.next.needs === 1 ? word('letter') : word('letters'),
                           })}
                         </span>
                       </li>
