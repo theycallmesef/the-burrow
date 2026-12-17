@@ -149,11 +149,11 @@ closing_prs() { # <n>: numbers of open PRs that close #<n> (issue-<n>- head, or 
   printf '%s' "$open_prs" | jq -r --arg p "issue-$1-" --arg re "(closes|fixes|resolves) #$1([^0-9]|$)" \
     '.[] | select((.headRefName | startswith($p)) or ((.body // "") | test($re; "i"))) | .number'
 }
-# "<number> <head branch>" of the one open loop PR for #<n> (head issue-<n>-…, on the fork itself);
-# empty when there is none or more than one.
+# "<number> <head branch>" of the one open loop PR for #<n> (head issue-<n>-… on the fork itself,
+# body Closes/Fixes/Resolves #<n>); empty when there is none or more than one.
 stack_parent() { # <n>
-  printf '%s' "$open_prs" | jq -r --arg p "issue-$1-" '
-    [.[] | select((.headRefName | startswith($p)) and (.isCrossRepository | not))]
+  printf '%s' "$open_prs" | jq -r --arg p "issue-$1-" --arg re "(closes|fixes|resolves) #$1([^0-9]|$)" '
+    [.[] | select((.headRefName | startswith($p)) and (.isCrossRepository | not) and ((.body // "") | test($re; "i")))]
     | if length == 1 then "\(.[0].number) \(.[0].headRefName)" else empty end'
 }
 git fetch -q origin '+refs/heads/claim/*:refs/remotes/origin/claim/*' 2>/dev/null || true
@@ -196,7 +196,14 @@ for c in $order; do
       parent="$(stack_parent "$open_blockers")"
       if [ -z "$parent" ]; then log "skip #$c: blocker #$open_blockers has no single open loop PR to stack on"; continue; fi
       stack_pr="${parent%% *}"
-      stack_on="${parent#* }" ;;
+      stack_on="${parent#* }"
+      # Fetched before the claim: a parent that merged (branch deleted) since the PR list is a skip.
+      if ! git fetch -q origin "+refs/heads/$stack_on:refs/remotes/origin/$stack_on"; then
+        log "skip #$c: cannot fetch stack base $stack_on (PR #$stack_pr)"
+        stack_on=''
+        stack_pr=''
+        continue
+      fi ;;
   esac
   elsewhere="$(closing_prs "$c" | head -n 1)"
   if [ -n "$elsewhere" ]; then log "done elsewhere: #$c PR #$elsewhere"; continue; fi
@@ -221,23 +228,17 @@ run_dir="$runs_root/$n-$run_id"
 mkdir -p "$run_dir"
 log "picked #$n ($title), branch $branch${stack_on:+, stacked on PR #$stack_pr ($stack_on)}"
 
-if [ -n "$stack_on" ]; then
-  run_base="$stack_on"
-  if ! git fetch -q origin "+refs/heads/$stack_on:refs/remotes/origin/$stack_on"; then
-    # The parent may have merged (branch deleted) since selection: hand the issue back, untouched.
-    log "cannot fetch stack base $stack_on"
-    sh "$here/release-issue.sh" "$n" "stack base \`$stack_on\` (PR #$stack_pr) could not be fetched; released for the next run" >/dev/null 2>&1 ||
-      log "release of #$n failed; fix labels by hand"
-    exit 4
-  fi
-fi
+[ -z "$stack_on" ] || run_base="$stack_on"
 start="$(git rev-parse "origin/$run_base")" || die_infra "cannot resolve origin/$run_base"
+stack_header=''
+[ -z "$stack_on" ] || stack_header="Stacked on #$stack_pr (\`$stack_on\` at \`$start\`)."
 
 wt="$root/.claude/worktrees/agent-$run_id"
 mkdir -p "$root/.claude/worktrees"
 git worktree add -q -b "$branch" "$wt" "$start" >>"$run_dir/run.log" 2>&1 || fail_issue worktree "git worktree add failed" "$run_dir/run.log"
 # Recorded for anyone unstacking by hand; `git branch -D` drops it with the branch.
-[ -z "$stack_on" ] || git -C "$wt" config "branch.$branch.agentStackBase" "$stack_on"
+[ -z "$stack_on" ] || git -C "$wt" config "branch.$branch.agentStackBase" "$stack_on" ||
+  log "could not record branch.$branch.agentStackBase"
 
 # --- Stage plumbing -------------------------------------------------------
 # One fresh headless session per stage, capped by `timeout`; prompt on stdin, stream-json appended
@@ -360,11 +361,9 @@ expect_result review "$s2_log" "AGENT-RESULT: reviewed #$n"
 s3_log="$run_dir/ship.jsonl"
 log "stage 3: ship"
 s3_trailer="$(result_trailer "AGENT-RESULT: shipped #$n PR#<number>")"
-stack_header="Stacked on #$stack_pr (\`$stack_on\` at \`$start\`)."
 stack_ship=''
 [ -z "$stack_on" ] || stack_ship="
-- Stacked PR: open it as a draft (gh pr create --draft) and make the first line of its body exactly: $stack_header
-- Never rebase onto main; the base is another open PR's branch."
+- Stacked PR: open it as a draft (gh pr create --draft) and make the first line of its body exactly: $stack_header"
 run_until_result ship "$stage_secs" "$s3_log" "/ship-it
 
 $env_note
@@ -379,6 +378,33 @@ $s3_trailer" "Continue /ship-it from where you stopped, same headless overrides:
 $s3_trailer"
 expect_result ship "$s3_log" "AGENT-RESULT: shipped #$n PR#" number
 
+# A stacked PR must not merge by hand: set its markers (draft, `stacked` label, $stack_header as
+# the body's first line), read all three back with the base, and check the pushed branch still
+# holds $start (a rebase onto main would pass every marker yet revert the parent's work).
+# The PR is open by now, so a failure here is the issue's (needs-human), not infra's.
+mark_stacked() {
+  ms_body="$(printf '%s' "$pr" | jq -r '.body // ""')"
+  ms_first="$(printf '%s\n' "$ms_body" | head -n 1 | tr -d '\r')"
+  if [ "$ms_first" != "$stack_header" ]; then
+    case "$ms_first" in "Stacked on #"*) ms_body="$(printf '%s\n' "$ms_body" | sed '1d;/./,$!d')" ;; esac
+    gh pr edit "$pr_number" --repo "$repo" --body "$stack_header
+
+$ms_body" >/dev/null || fail_issue ship "cannot set the stacked header on PR #$pr_number" "$s3_log"
+  fi
+  [ "$(printf '%s' "$pr" | jq -r '.isDraft')" = true ] ||
+    gh pr ready "$pr_number" --repo "$repo" --undo >/dev/null || fail_issue ship "cannot make PR #$pr_number a draft" "$s3_log"
+  gh pr edit "$pr_number" --repo "$repo" --add-label stacked >/dev/null || fail_issue ship "cannot label PR #$pr_number stacked" "$s3_log"
+  pr="$(gh pr view "$pr_number" --repo "$repo" --json number,url,body,isDraft,labels,baseRefName)" ||
+    fail_issue ship "cannot read back PR #$pr_number" "$s3_log"
+  ms_ok="$(printf '%s' "$pr" | jq -r --arg b "$stack_on" --arg h "$stack_header" '
+    .isDraft and any(.labels[]; .name == "stacked") and .baseRefName == $b
+    and (((.body // "") | split("\n")[0] | sub("\r$"; "")) == $h)')"
+  [ "$ms_ok" = true ] || fail_issue ship "stacked PR #$pr_number lacks a marker (draft, stacked label, header) or its base moved" "$s3_log"
+  git fetch -q origin "+refs/heads/$branch:refs/remotes/origin/$branch" || fail_issue ship "cannot fetch $branch" "$s3_log"
+  git merge-base --is-ancestor "$start" "origin/$branch" ||
+    fail_issue ship "pushed $branch no longer starts from $stack_on at $start (rebased?)" "$s3_log"
+}
+
 head_prs="$(gh pr list --repo "$repo" --state open --head "$branch" --json number,baseRefName,url,body,isDraft,labels)" || die_infra "cannot list pull requests"
 [ "$(printf '%s' "$head_prs" | jq length)" -gt 0 ] || fail_issue ship "no open PR with head $branch" "$s3_log"
 pr="$(printf '%s' "$head_prs" | jq -c --arg b "$run_base" '[.[] | select(.baseRefName == $b)][0] // empty')"
@@ -389,29 +415,7 @@ fi
 pr_number="$(printf '%s' "$pr" | jq -r '.number')"
 [ "$result_tail" -eq "$pr_number" ] || fail_issue ship "result line says PR#$result_tail, open PR is #$pr_number" "$s3_log"
 
-# A stacked PR must not merge by hand: the script sets its markers itself (draft, `stacked`
-# label, header line), then accepts the non-main base only once all three read back.
-if [ -n "$stack_on" ]; then
-  pr_body="$(printf '%s' "$pr" | jq -r '.body // ""')"
-  case "$pr_body" in
-    "Stacked on #$stack_pr "*) ;;
-    *) gh pr edit "$pr_number" --repo "$repo" --body "$stack_header
-
-$pr_body" >/dev/null || die_infra "cannot add the stacked header to PR #$pr_number" ;;
-  esac
-  [ "$(printf '%s' "$pr" | jq -r '.isDraft')" = true ] ||
-    gh pr ready "$pr_number" --repo "$repo" --undo >/dev/null || die_infra "cannot make PR #$pr_number a draft"
-  gh pr edit "$pr_number" --repo "$repo" --add-label stacked >/dev/null || die_infra "cannot label PR #$pr_number stacked"
-  pr="$(gh pr view "$pr_number" --repo "$repo" --json number,url,body,isDraft,labels,baseRefName)" ||
-    die_infra "cannot read back PR #$pr_number"
-  marks="$(printf '%s' "$pr" | jq -r --arg b "$stack_on" --arg h "Stacked on #$stack_pr " \
-    '.isDraft and any(.labels[]; .name == "stacked") and ((.body // "") | startswith($h)) and .baseRefName == $b')"
-  [ "$marks" = true ] || fail_issue ship "stacked PR #$pr_number lacks a marker (draft, stacked label, header) or its base moved" "$s3_log"
-  # A rebase onto main would pass every marker yet show the parent's work reverted.
-  git fetch -q origin "+refs/heads/$branch:refs/remotes/origin/$branch" || die_infra "cannot fetch $branch"
-  git merge-base --is-ancestor "$start" "origin/$branch" ||
-    fail_issue ship "pushed $branch no longer starts from $stack_on at $start (rebased?)" "$s3_log"
-fi
+[ -z "$stack_on" ] || mark_stacked
 pr_url="$(printf '%s' "$pr" | jq -r '.url')"
 
 # An '### Unresolved' section with any entry besides a "none"/"no …"/"n/a" line needs a human.
