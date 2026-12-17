@@ -407,6 +407,10 @@ $pr_body" >/dev/null || die_infra "cannot add the stacked header to PR #$pr_numb
   marks="$(printf '%s' "$pr" | jq -r --arg b "$stack_on" --arg h "Stacked on #$stack_pr " \
     '.isDraft and any(.labels[]; .name == "stacked") and ((.body // "") | startswith($h)) and .baseRefName == $b')"
   [ "$marks" = true ] || fail_issue ship "stacked PR #$pr_number lacks a marker (draft, stacked label, header) or its base moved" "$s3_log"
+  # A rebase onto main would pass every marker yet show the parent's work reverted.
+  git fetch -q origin "+refs/heads/$branch:refs/remotes/origin/$branch" || die_infra "cannot fetch $branch"
+  git merge-base --is-ancestor "$start" "origin/$branch" ||
+    fail_issue ship "pushed $branch no longer starts from $stack_on at $start (rebased?)" "$s3_log"
 fi
 pr_url="$(printf '%s' "$pr" | jq -r '.url')"
 

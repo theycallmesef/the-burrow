@@ -67,7 +67,7 @@ Every script sources `net.sh`, which bounds network calls: git over ssh (`Connec
 4. Worktree `.claude/worktrees/agent-<run-id>`, branch `issue-<n>-<slug>` off `origin/main`, or off the parent PR's branch when stacked (a taken name gets a timestamp suffix; never overwrites). The start commit is fixed for the run: "ahead", the review diff and the failed-run push count only commits after it.
 5. **Stage 1** `/implement <n>` + gates → `AGENT-RESULT: implemented #<n>`. Verified: commits ahead of the start commit.
 6. **Stage 2** `/health-review`: fix every blocker, cheap nits, re-run gates, review text to `review.md` → `AGENT-RESULT: reviewed #<n>`.
-7. **Stage 3** `/ship-it` with headless overrides (PR on the fork against `main`, `Closes #n`, `## Security review`, `### Unresolved`) → `AGENT-RESULT: shipped #<n> PR#<number>`. Verified: an open PR with the work branch as head, `main` (or the parent's branch) as base, and that number. A stacked PR also gets its markers set by the script and read back.
+7. **Stage 3** `/ship-it` with headless overrides (PR on the fork against `main`, `Closes #n`, `## Security review`, `### Unresolved`) → `AGENT-RESULT: shipped #<n> PR#<number>`. Verified: an open PR with the work branch as head, `main` (or the parent's branch) as base, and that number. A stacked PR also gets its markers set by the script and read back, and the pushed branch must still contain the start commit.
 8. Success: `claimed` → `pr-open`, PR link commented, worktree removed, `claim/<n>` deleted. Unresolved findings in the PR body also add `needs-human`.
 9. Failure: work branch pushed to origin if it has commits (never forced), claim released with `needs-human`, comment with failing stage, branch, last 50 log lines. No retry; the loop moves on.
 
