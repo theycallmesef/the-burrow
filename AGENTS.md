@@ -149,4 +149,4 @@ bun run seed && bun run export && bun run restore-drill && bun run roundtrip
 
 ## 7. Agent Work Loop
 
-Agents can work `ready-for-agent` issues on the fork unattended: `scripts/agent-loop/loop.sh [--kind bug|feature|both] [--max N] [--once-empty]`. To work issue #n by hand, claim it first (`scripts/agent-loop/claim-issue.sh <n>`; hand back with `release-issue.sh <n> "reason"`) or the loop may pick it up. PR says `Closes #n`. Labels, exit codes, logs: `docs/agent-loop.md`.
+Agents can work `ready-for-agent` issues on the fork unattended: `scripts/agent-loop/loop.sh [--kind bug|feature|both] [--max N] [--once-empty]`. To work issue #n by hand, claim it first (`scripts/agent-loop/claim-issue.sh <n>`; hand back with `release-issue.sh <n> "reason"`) or the loop may pick it up. PR says `Closes #n`. An issue whose one blocker has an open loop PR is stacked on it (draft, `stacked` label); unstack it after the parent merges. Labels, exit codes, logs, unstack steps: `docs/agent-loop.md`.

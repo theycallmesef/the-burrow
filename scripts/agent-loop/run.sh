@@ -2,6 +2,8 @@
 # One iteration of the agent loop: pick the next ready GitHub issue on the fork, claim it,
 # work it in its own worktree through three fresh headless `claude -p` sessions
 # (1 /implement, 2 /health-review + fixes, 3 /ship-it), verify each stage itself, label.
+# An issue whose one open blocker has an open loop PR is stacked on that PR's branch (draft PR,
+# `stacked` label, `Stacked on #<pr>` header); unstack it by hand after the parent merges.
 #   run.sh [bug|feature|both]      (default both: bugs first, then lowest number)
 # Env: AGENT_REPO (default theycallmesef/the-burrow), AGENT_STALE_SECS (21600),
 #      AGENT_STAGE_SECS (per-stage budget, default 3600; stage 1 gets 2x), AGENT_RESUME_MAX (3).
@@ -12,7 +14,19 @@ set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/net.sh"
 repo="${AGENT_REPO:-theycallmesef/the-burrow}"
+# owner/name only: it is spliced into a jq program below (gh --jq takes no --arg).
+case "$repo" in
+  */*/* | /* | */ | *[!A-Za-z0-9._/-]*) echo "run: AGENT_REPO must be owner/name, got '$repo'" >&2; exit 2 ;;
+  */*) ;;
+  *) echo "run: AGENT_REPO must be owner/name, got '$repo'" >&2; exit 2 ;;
+esac
+repo_lc="$(printf '%s' "$repo" | tr '[:upper:]' '[:lower:]')"
 base=main
+stack_on='' # the parent PR's head branch when this run stacks, else empty
+stack_pr=''
+stack_blocker='' # the one open blocker issue whose PR this run stacks on
+run_base="$base" # what the work branch starts from and the PR targets
+start=''         # the commit the work branch started at; "ahead" counts from here
 kind="${1:-both}"
 [ $# -le 1 ] || { echo "usage: run.sh [bug|feature|both]" >&2; exit 2; }
 case "$kind" in bug | feature | both) ;; *) echo "run: kind must be bug, feature or both, got '$kind'" >&2; exit 2 ;; esac
@@ -75,13 +89,13 @@ on_exit() { # <status>
 }
 trap 'on_exit $?' EXIT
 
-# Push the worktree's HEAD to origin as the work branch if it has commits ahead of origin/main.
-# Never forced; capped at 120s. Sets $work_note for the release comment.
+# Push the worktree's HEAD to origin as the work branch if it has commits of its own (ahead of
+# $start). Never forced; capped at 120s. Sets $work_note for the release comment.
 push_work() {
   work_note=''
-  [ -n "$wt" ] && [ -d "$wt" ] || return 0
+  [ -n "$wt" ] && [ -d "$wt" ] && [ -n "$start" ] || return 0
   head_ref="$(git -C "$wt" symbolic-ref -q HEAD 2>/dev/null)" || head_ref=''
-  ahead="$(git -C "$wt" rev-list --count "origin/$base..HEAD" 2>/dev/null)" || ahead=''
+  ahead="$(git -C "$wt" rev-list --count "$start..HEAD" 2>/dev/null)" || ahead=''
   case "$ahead" in
     0)
       [ "$head_ref" != "refs/heads/$branch" ] || drop_branch=yes
@@ -131,17 +145,27 @@ done
 gh api "repos/$repo" >/dev/null 2>&1 || die_infra "cannot reach repos/$repo with gh"
 git fetch -q origin "$base" || die_infra "cannot fetch origin/$base"
 mkdir -p "$runs_root"
-for l in claimed pr-open needs-human idea; do
+for l in claimed pr-open needs-human idea stacked; do
   gh label create "$l" --repo "$repo" --color BFD4F2 >/dev/null 2>&1 || true
 done
 
 # --- Stale reaper ---------------------------------------------------------
 # A claim/<n> branch whose tip is older than $stale_secs with no open PR for #n is released.
-open_prs="$(gh pr list --repo "$repo" --state open --limit 200 --json number,headRefName,baseRefName,body,url)" ||
+open_prs="$(gh pr list --repo "$repo" --state open --limit 200 --json number,headRefName,baseRefName,body,url,isCrossRepository)" ||
   die_infra "cannot list pull requests"
+# jq tests on one PR for issue $n: its head is a loop branch issue-<n>-…, its body closes #<n>.
+PR_FOR_ISSUE='def loop_head: .headRefName | startswith("issue-\($n)-");
+  def closes_issue: (.body // "") | test("(closes|fixes|resolves) #\($n)([^0-9]|$)"; "i");'
 closing_prs() { # <n>: numbers of open PRs that close #<n> (issue-<n>- head, or Closes/Fixes/Resolves #<n>)
-  printf '%s' "$open_prs" | jq -r --arg p "issue-$1-" --arg re "(closes|fixes|resolves) #$1([^0-9]|$)" \
-    '.[] | select((.headRefName | startswith($p)) or ((.body // "") | test($re; "i"))) | .number'
+  printf '%s' "$open_prs" | jq -r --arg n "$1" "$PR_FOR_ISSUE"'
+    .[] | select(loop_head or closes_issue) | .number'
+}
+# "<number> <head branch>" of the one open loop PR for #<n> (head issue-<n>-… on the fork itself,
+# body Closes/Fixes/Resolves #<n>); empty when there is none or more than one.
+stack_parent() { # <n>
+  printf '%s' "$open_prs" | jq -r --arg n "$1" "$PR_FOR_ISSUE"'
+    [.[] | select(loop_head and closes_issue and (.isCrossRepository | not))]
+    | if length == 1 then "\(.[0].number) \(.[0].headRefName)" else empty end'
 }
 git fetch -q origin '+refs/heads/claim/*:refs/remotes/origin/claim/*' 2>/dev/null || true
 now="$(date +%s)"
@@ -158,7 +182,8 @@ git for-each-ref --format='%(refname:strip=3) %(committerdate:unix)' refs/remote
 
 # --- Selection ------------------------------------------------------------
 # Eligible: open, ready-for-agent, none of claimed/pr-open/needs-human/idea, of the run's kind,
-# not a parent spec (has sub-issues), every native blocked_by closed, no open PR already closing it.
+# not a parent spec (has sub-issues), no open PR already closing it, and every native blocked_by
+# closed, or exactly one open with one open loop PR: then the run stacks on that PR's branch.
 candidates="$(gh issue list --repo "$repo" --label ready-for-agent --state open --limit 200 --json number,labels)" ||
   die_infra "cannot list issues"
 order="$(printf '%s' "$candidates" | jq -r --arg kind "$kind" '
@@ -171,11 +196,33 @@ n=''
 for c in $order; do
   subs="$(gh api "repos/$repo/issues/$c" --jq '.sub_issues_summary.total // 0')" || die_infra "cannot read #$c"
   if [ "$subs" -gt 0 ]; then log "skip #$c: parent spec with sub-issues"; continue; fi
-  open_blockers="$(gh api "repos/$repo/issues/$c/dependencies/blocked_by" --jq '[.[] | select(.state == "open")] | length')" ||
-    die_infra "cannot read blockers of #$c"
-  if [ "$open_blockers" -gt 0 ]; then log "skip #$c: $open_blockers open blocker(s)"; continue; fi
   elsewhere="$(closing_prs "$c" | head -n 1)"
   if [ -n "$elsewhere" ]; then log "done elsewhere: #$c PR #$elsewhere"; continue; fi
+  # Open blockers as numbers; one in another repo reads 'foreign' (its number means nothing here).
+  open_blockers="$(gh api "repos/$repo/issues/$c/dependencies/blocked_by" --jq '[.[] | select(.state == "open")
+    | if (.repository_url | ascii_downcase | endswith("/repos/'"$repo_lc"'")) then (.number | tostring) else "foreign" end]
+    | join(" ")')" || die_infra "cannot read blockers of #$c"
+  stack_on=''
+  stack_pr=''
+  stack_blocker=''
+  case "$open_blockers" in
+    '') ;;
+    *' '*) log "skip #$c: open blockers $open_blockers"; continue ;;
+    *[!0-9]*) log "skip #$c: open blocker in another repository"; continue ;;
+    *)
+      parent="$(stack_parent "$open_blockers")" || die_infra "cannot match a loop PR for blocker #$open_blockers"
+      if [ -z "$parent" ]; then log "skip #$c: blocker #$open_blockers has no single open loop PR to stack on"; continue; fi
+      parent_pr="${parent%% *}"
+      parent_head="${parent#* }"
+      # Fetched before the claim: a parent that merged (branch deleted) since the PR list is a skip.
+      if ! git fetch -q origin "+refs/heads/$parent_head:refs/remotes/origin/$parent_head"; then
+        log "skip #$c: cannot fetch stack base $parent_head (PR #$parent_pr)"
+        continue
+      fi
+      stack_blocker="$open_blockers"
+      stack_pr="$parent_pr"
+      stack_on="$parent_head" ;;
+  esac
 
   title="$(gh issue view "$c" --repo "$repo" --json title --jq .title)" || die_infra "cannot read #$c"
   slug="$(printf '%s' "$title" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//' | cut -c1-40 | sed 's/-$//')"
@@ -195,11 +242,19 @@ done
 
 run_dir="$runs_root/$n-$run_id"
 mkdir -p "$run_dir"
-log "picked #$n ($title), branch $branch"
+log "picked #$n ($title), branch $branch${stack_on:+, stacked on PR #$stack_pr ($stack_on)}"
+
+[ -z "$stack_on" ] || run_base="$stack_on"
+start="$(git rev-parse --verify --quiet "refs/remotes/origin/$run_base^{commit}")" || die_infra "cannot resolve origin/$run_base"
+stack_header=''
+[ -z "$stack_on" ] || stack_header="Stacked on #$stack_pr (\`$stack_on\` at \`$start\`)."
 
 wt="$root/.claude/worktrees/agent-$run_id"
 mkdir -p "$root/.claude/worktrees"
-git worktree add -q -b "$branch" "$wt" "origin/$base" >>"$run_dir/run.log" 2>&1 || fail_issue worktree "git worktree add failed" "$run_dir/run.log"
+git worktree add -q -b "$branch" "$wt" "$start" >>"$run_dir/run.log" 2>&1 || fail_issue worktree "git worktree add failed" "$run_dir/run.log"
+# Recorded for anyone unstacking by hand; `git branch -D` drops it with the branch.
+[ -z "$stack_on" ] || git -C "$wt" config "branch.$branch.agentStackBase" "$stack_on" ||
+  log "could not record branch.$branch.agentStackBase"
 
 # --- Stage plumbing -------------------------------------------------------
 # One fresh headless session per stage, capped by `timeout`; prompt on stdin, stream-json appended
@@ -282,7 +337,11 @@ Bun is NOT installed on this host. Run every bun/bunx command in a container fro
 The image has no git, so test/export-not-ignored.test.ts always fails there; check its git check-ignore probes on the host instead.
 'bun run export' leaves export/ behind and that fails test/verify-custom.test.ts: delete export/ after running the gates.
 gh defaults to upstream here: always pass --repo $repo. Issue #$n lives on $repo. Never push to or open PRs on upstream.
-Branch is $branch, base is $base. Every commit message in this run ends with (#$n)."
+Branch is $branch, base is $run_base. Every commit message in this run ends with (#$n)."
+if [ -n "$stack_on" ]; then
+  env_note="$env_note
+This run is STACKED: #$n is blocked by #$stack_blocker, whose PR #$stack_pr is open but not merged. The branch starts from that PR's branch $stack_on at $start, so its code is already here. This change is only the commits in $start..HEAD. Never rebase onto or merge main, and never change $stack_on."
+fi
 
 result_trailer() { # <success line>
   printf 'End your final message with exactly one line, the last one:\n%s\nonce the stage is complete, or if you cannot finish:\nAGENT-RESULT: skipped <reason>' "$1"
@@ -299,9 +358,8 @@ Implement the issue, run the verification gates from AGENTS.md section 6 (in the
 $s1_trailer" "Continue /implement $n from where you stopped, same headless instructions: finish, pass the gates, commit with (#$n).
 $s1_trailer"
 expect_result implement "$s1_log" "AGENT-RESULT: implemented #$n"
-git fetch -q origin "$base" || die_infra "cannot fetch origin/$base"
-ahead="$(git -C "$wt" rev-list --count "origin/$base..HEAD")"
-[ "$ahead" -gt 0 ] || fail_issue implement "no commits ahead of origin/$base" "$s1_log"
+ahead="$(git -C "$wt" rev-list --count "$start..HEAD")"
+[ "$ahead" -gt 0 ] || fail_issue implement "no commits ahead of $run_base at $start" "$s1_log"
 
 # --- Stage 2: review ------------------------------------------------------
 s2_log="$run_dir/review.jsonl"
@@ -310,7 +368,7 @@ s2_trailer="$(result_trailer "AGENT-RESULT: reviewed #$n")"
 run_until_result review "$stage_secs" "$s2_log" "/health-review
 
 $env_note
-Review this branch's changes against origin/$base. Fix EVERY blocker and apply the optional nits that are cheap and safe; re-run the gates (in the container); commit the fixes. Save the full review text to $run_dir/review.md. List anything you cannot fix in review.md under '### Unresolved'.
+Review this branch's own changes: $start..HEAD ($run_base at the run's start). Fix EVERY blocker and apply the optional nits that are cheap and safe; re-run the gates (in the container); commit the fixes. Save the full review text to $run_dir/review.md. List anything you cannot fix in review.md under '### Unresolved'.
 $s2_trailer" "Continue /health-review from where you stopped, same headless instructions: fix blockers, re-run gates, commit with (#$n), save the review to $run_dir/review.md.
 $s2_trailer"
 expect_result review "$s2_log" "AGENT-RESULT: reviewed #$n"
@@ -319,29 +377,65 @@ expect_result review "$s2_log" "AGENT-RESULT: reviewed #$n"
 s3_log="$run_dir/ship.jsonl"
 log "stage 3: ship"
 s3_trailer="$(result_trailer "AGENT-RESULT: shipped #$n PR#<number>")"
+stack_ship=''
+[ -z "$stack_on" ] || stack_ship="
+- Stacked PR: open it as a draft (gh pr create --draft) and make the first line of its body exactly: $stack_header
+- This change is only the commits in $start..HEAD: run the security review, doc updates and PR description over that range, never over the diff against main (that includes the parent PR's work)."
 run_until_result ship "$stage_secs" "$s3_log" "/ship-it
 
 $env_note
 Headless overrides (these win over any interactive step in the skill):
-- Open the PR against $base on $repo from $branch; body says 'Closes #$n' (and 'Refs #<parent>' if the issue names a Parent).
+- Open the PR against $run_base on $repo from $branch; body says 'Closes #$n' (and 'Refs #<parent>' if the issue names a Parent).$stack_ship
 - Fix security-review findings instead of pausing, then re-run the gates.
 - Put a '## Security review' section in the PR body: each finding, its fix and commit; or 'Clean'. List findings you cannot safely fix under '### Unresolved'.
 - Apply proposed architecture-doc edits without pausing and mention them in the PR body.
 - List every modified existing test in the PR body with the reason.
 - The security-review report is not your final answer: keep going through commits, push and PR. You are done only when the PR is open.
-$s3_trailer" "Continue /ship-it from where you stopped, same headless overrides: commit, push $branch to origin and open the PR against $base on $repo. You are done only when the PR is open.
+$s3_trailer" "Continue /ship-it from where you stopped, same headless overrides: commit, push $branch to origin and open the PR against $run_base on $repo. You are done only when the PR is open.
 $s3_trailer"
 expect_result ship "$s3_log" "AGENT-RESULT: shipped #$n PR#" number
 
-head_prs="$(gh pr list --repo "$repo" --state open --head "$branch" --json number,baseRefName,url,body)" || die_infra "cannot list pull requests"
+# A stacked PR must not merge by hand: set its markers (draft, `stacked` label, $stack_header as
+# the body's first line), read all three back with the base, and check the pushed branch still
+# holds $start (a rebase onto main would pass every marker yet revert the parent's work).
+# The PR is open by now, so a failure here is the issue's (needs-human), not infra's.
+# Reads $pr (replaced by the read-back, so later checks see the edited body), $pr_number,
+# $stack_header, $stack_on, $start, $branch, $s3_log.
+mark_stacked() {
+  ms_body="$(printf '%s' "$pr" | jq -r '.body // ""')" || fail_issue ship "unreadable PR #$pr_number" "$s3_log"
+  ms_first="$(printf '%s\n' "$ms_body" | head -n 1 | tr -d '\r')"
+  if [ "$ms_first" != "$stack_header" ]; then
+    # Drop every old header line wherever the agent put it, then the blank lines it leaves on top.
+    ms_body="$(printf '%s\n' "$ms_body" | tr -d '\r' | sed '/^Stacked on #/d;/[^[:space:]]/,$!d')"
+    gh pr edit "$pr_number" --repo "$repo" --body "$stack_header
+
+$ms_body" >/dev/null || fail_issue ship "cannot set the stacked header on PR #$pr_number" "$s3_log"
+  fi
+  [ "$(printf '%s' "$pr" | jq -r '.isDraft')" = true ] ||
+    gh pr ready "$pr_number" --repo "$repo" --undo >/dev/null || fail_issue ship "cannot make PR #$pr_number a draft" "$s3_log"
+  gh pr edit "$pr_number" --repo "$repo" --add-label stacked >/dev/null || fail_issue ship "cannot label PR #$pr_number stacked" "$s3_log"
+  pr="$(gh pr view "$pr_number" --repo "$repo" --json number,url,body,isDraft,labels,baseRefName)" ||
+    fail_issue ship "cannot read back PR #$pr_number" "$s3_log"
+  ms_ok="$(printf '%s' "$pr" | jq -r --arg b "$stack_on" --arg h "$stack_header" '
+    .isDraft and any(.labels[]; .name == "stacked") and .baseRefName == $b
+    and (((.body // "") | split("\n")[0] | sub("\r$"; "")) == $h)')" || ms_ok=unreadable
+  [ "$ms_ok" = true ] || fail_issue ship "stacked PR #$pr_number lacks a marker (draft, stacked label, header) or its base moved" "$s3_log"
+  git fetch -q origin "+refs/heads/$branch:refs/remotes/origin/$branch" || fail_issue ship "cannot fetch $branch" "$s3_log"
+  git merge-base --is-ancestor "$start" "origin/$branch" ||
+    fail_issue ship "pushed $branch no longer starts from $stack_on at $start (rebased?)" "$s3_log"
+}
+
+head_prs="$(gh pr list --repo "$repo" --state open --head "$branch" --json number,baseRefName,url,body,isDraft,labels)" || die_infra "cannot list pull requests"
 [ "$(printf '%s' "$head_prs" | jq length)" -gt 0 ] || fail_issue ship "no open PR with head $branch" "$s3_log"
-pr="$(printf '%s' "$head_prs" | jq -c --arg b "$base" '[.[] | select(.baseRefName == $b)][0] // empty')"
+pr="$(printf '%s' "$head_prs" | jq -c --arg b "$run_base" '[.[] | select(.baseRefName == $b)][0] // empty')"
 if [ -z "$pr" ]; then
   wrong="$(printf '%s' "$head_prs" | jq -r '.[0] | "#\(.number) targets \(.baseRefName)"')"
-  fail_issue ship "open PR $wrong, not $base" "$s3_log"
+  fail_issue ship "open PR $wrong, not $run_base" "$s3_log"
 fi
 pr_number="$(printf '%s' "$pr" | jq -r '.number')"
 [ "$result_tail" -eq "$pr_number" ] || fail_issue ship "result line says PR#$result_tail, open PR is #$pr_number" "$s3_log"
+
+[ -z "$stack_on" ] || mark_stacked
 pr_url="$(printf '%s' "$pr" | jq -r '.url')"
 
 # An '### Unresolved' section with any entry besides a "none"/"no …"/"n/a" line needs a human.
@@ -357,6 +451,6 @@ if [ "$unresolved" = yes ]; then
   gh issue edit "$n" --repo "$repo" --add-label needs-human >/dev/null || die_infra "cannot label #$n needs-human"
   log "PR has unresolved findings: needs-human"
 fi
-gh issue comment "$n" --repo "$repo" --body "PR opened by run \`$run_id\`: $pr_url" >/dev/null || die_infra "cannot comment on #$n"
+gh issue comment "$n" --repo "$repo" --body "PR opened by run \`$run_id\`: $pr_url${stack_on:+ (stacked on #$stack_pr; unstack after it merges: docs/agent-loop.md)}" >/dev/null || die_infra "cannot comment on #$n"
 git push -q origin --delete "claim/$n" || log "could not delete claim/$n"
 log "done: #$n -> $pr_url"

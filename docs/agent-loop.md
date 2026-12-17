@@ -14,8 +14,9 @@ Needs `gh`, `jq`, `git`, `claude`, `podman`, `timeout` (coreutils), `flock` (uti
 | `needs-human` | Agent failed, or the PR has unresolved findings |
 | `idea` | Parked; never picked |
 | `bug` | `--kind bug` picks only these, `--kind feature` skips them, `both` (default) takes them first |
+| `stacked` | On a **PR**: built on another open PR's branch; unstack before merging ([Stacked PRs](#stacked-prs)) |
 
-`claimed`, `pr-open`, `needs-human`, `idea` are created on first run if missing.
+`claimed`, `pr-open`, `needs-human`, `idea`, `stacked` are created on first run if missing.
 
 ```
 ready-for-agent → claimed → pr-open → closed (PR merge, `Closes #n`)
@@ -23,7 +24,7 @@ ready-for-agent → claimed → pr-open → closed (PR merge, `Closes #n`)
                      └─ release → ready-for-agent
 ```
 
-Eligible = open, `ready-for-agent`, none of `claimed` / `pr-open` / `needs-human` / `idea`, of the run's kind, **not a parent spec** (has sub-issues), every native `blocked_by` closed, no open PR already closing it (`issue-<n>-…` head, or body `Closes|Fixes|Resolves #n`; logged `done elsewhere`). Bugs first, then lowest number.
+Eligible = open, `ready-for-agent`, none of `claimed` / `pr-open` / `needs-human` / `idea`, of the run's kind, **not a parent spec** (has sub-issues), every native `blocked_by` closed **or** exactly one open, in this repository, whose issue has exactly one open loop PR (head `issue-<blocker>-…` on the fork, body `Closes|Fixes|Resolves #<blocker>`, branch fetchable; the run then [stacks](#stacked-prs) on it), no open PR already closing it (`issue-<n>-…` head, or body `Closes|Fixes|Resolves #n`; logged `done elsewhere`). Bugs first, then lowest number.
 
 ## Claim protocol
 
@@ -63,14 +64,39 @@ Every script sources `net.sh`, which bounds network calls: git over ssh (`Connec
 1. Preflight: tools on `PATH`, `gh api repos/<repo>`, `git fetch origin main`, labels exist.
 2. Reap stale claims (`claim/<n>` older than 6h, no open PR → released).
 3. Pick, claim (lost race or done elsewhere → next candidate).
-4. Worktree `.claude/worktrees/agent-<run-id>`, branch `issue-<n>-<slug>` off `origin/main` (a taken name gets a timestamp suffix; never overwrites).
-5. **Stage 1** `/implement <n>` + gates → `AGENT-RESULT: implemented #<n>`. Verified: commits ahead of `origin/main`.
+4. Worktree `.claude/worktrees/agent-<run-id>`, branch `issue-<n>-<slug>` off `origin/main`, or off the parent PR's branch when stacked (a taken name gets a timestamp suffix; never overwrites). The start commit is fixed for the run: "ahead", the review diff and the failed-run push count only commits after it.
+5. **Stage 1** `/implement <n>` + gates → `AGENT-RESULT: implemented #<n>`. Verified: commits ahead of the start commit.
 6. **Stage 2** `/health-review`: fix every blocker, cheap nits, re-run gates, review text to `review.md` → `AGENT-RESULT: reviewed #<n>`.
-7. **Stage 3** `/ship-it` with headless overrides (PR on the fork against `main`, `Closes #n`, `## Security review`, `### Unresolved`) → `AGENT-RESULT: shipped #<n> PR#<number>`. Verified: an open PR with the work branch as head, `main` as base, and that number.
+7. **Stage 3** `/ship-it` with headless overrides (PR on the fork against `main`, or the parent's branch when stacked, `Closes #n`, `## Security review`, `### Unresolved`) → `AGENT-RESULT: shipped #<n> PR#<number>`. Verified: an open PR with the work branch as head, `main` (or the parent's branch) as base, and that number. A stacked PR also gets its markers set by the script and read back, and the pushed branch must still contain the start commit; a failure there fails the issue (`needs-human`), since the PR is already open.
 8. Success: `claimed` → `pr-open`, PR link commented, worktree removed, `claim/<n>` deleted. Unresolved findings in the PR body also add `needs-human`.
 9. Failure: work branch pushed to origin if it has commits (never forced), claim released with `needs-human`, comment with failing stage, branch, last 50 log lines. No retry; the loop moves on.
 
 **Result line.** A `claude -p` session cannot set its exit code, so each stage ends with an `AGENT-RESULT:` line, read from the last `result` event in the stage log. Never trusted alone: each stage is verified. `skipped <reason>` fails the issue; an unreadable line fails it; no line on a clean exit resumes the session (`--resume`) with a nudge, up to `AGENT_RESUME_MAX` times sharing the stage budget. Stages use `--permission-mode auto` under `timeout -k 10`.
+
+## Stacked PRs
+
+When an issue's only open blocker already has an open loop PR, the run does not wait for that PR to merge: it branches from the PR's head branch and opens its own PR against that branch. Two or more open blockers, or a blocker with no PR (or more than one), still wait. A stack can grow: C stacks on B while B is itself stacked on A.
+
+A stacked PR carries three markers, set by `run.sh` after `/ship-it` and checked before the run counts as shipped:
+
+- it is a **draft**, so it cannot be merged by hand;
+- it has the `stacked` label;
+- its body's first line is exactly `Stacked on #<parent> (<parent branch> at <sha>).`, with the branch and sha in backticks (the script rewrites a wrong one). The sha is where this branch started; the unstack needs it. The work branch also records the parent branch in `git config branch.<branch>.agentStackBase` while it exists locally, as a note for whoever unstacks; the run itself does not read it.
+
+`Closes #n` only fires on a merge into `main`, so the issue stays open until the PR is unstacked and merged.
+
+**Unstack (by hand, after the parent merges):**
+
+```sh
+git fetch origin main <branch>
+git switch <branch>
+git rebase --onto origin/main <sha from the header> <branch>   # drops the parent's commits
+git push --force-with-lease origin <branch>
+gh pr edit <pr> --repo theycallmesef/the-burrow --base main --remove-label stacked
+gh pr ready <pr> --repo theycallmesef/the-burrow
+```
+
+Then delete the `Stacked on` line from the PR body. GitHub retargets the base to `main` on its own only when the parent branch is deleted on merge; the rebase is needed either way. Use the header's sha, not the parent's latest head: commits the parent got after this branch started are not on this branch. A child of the PR you just unstacked stays on its parent's branch until that one merges too.
 
 ## Stop
 
