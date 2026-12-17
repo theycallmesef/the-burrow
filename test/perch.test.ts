@@ -389,6 +389,7 @@ describe('the Perch letter half and schema', () => {
       'tasks_zone_settings',
       'users',
       'verse_state',
+      'wall_hidden_blocks',
       'wellness_daily',
     ]);
     expect(NOT_IN_THE_EXPORT.bell_seen).toContain('transient read-position state');

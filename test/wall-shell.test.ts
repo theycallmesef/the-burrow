@@ -12,6 +12,7 @@ import type { MapDevice, MapPanelBlock, TasksBoard } from '../client/src/api.ts'
 import type { WallDoor, WallPanel, WallViewHostProps } from '../client/src/wall/contract.ts';
 import { createPanelReader } from '../client/src/wall/home/reader.ts';
 import { TasksBlock } from '../client/src/wall/home/TasksBlock.tsx';
+import { WALL_BLOCKS } from '../client/src/wall/home/blocks.ts';
 import { createWallHouseMap } from '../client/src/wall/views/WallHouse.tsx';
 import { WallViewHost } from '../client/src/wall/views/WallViewHost.tsx';
 import { runWallMedia } from '../client/src/wall/WallPage.tsx';
@@ -201,8 +202,10 @@ describe('ISC-17 tasks block: every roster up to twelve lists fits the home bloc
     const css = source('client/src/wall/wall.css');
     const block = rule(css, '.wall-tasks');
     const [padY, padX] = prop(rule(css, '.wall-block'), 'padding')!.split(/\s+/).map(parseFloat) as [number, number];
-    const contentHeight = n(prop(block, 'height')) - 2 * padY;
-    const contentWidth = n(prop(block, 'width')) - 2 * padX;
+    // The block's box is the wall's geometry (home/blocks.ts, #45); the stylesheet reads it from the stage.
+    expect(prop(block, 'height')).toBe('var(--wall-tasks-height)');
+    const contentHeight = WALL_BLOCKS.tasks.height - 2 * padY;
+    const contentWidth = WALL_BLOCKS.tasks.width - 2 * padX;
     // The label's line: its larger type (the part of the day) at the label's line height.
     const labelLineHeight = parseFloat(/\/([\d.]+)/.exec(prop(rule(css, '.wall-label'), 'font')!)![1]!);
     const label = n(prop(rule(css, '.wall-label em'), 'font-size')) * labelLineHeight;

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocks on the wall mockup (#45) — DRAFT, awaiting approval</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+/*
+  DRAFT for #45 (AGENTS.md §4): drawn by the agent run, not yet approved. The block boxes are
+  client/src/wall/home/blocks.ts's wallBlockBoxes, copied here as numbers; the React wiring of the
+  variants, the setting page and the hub greying waits on a parent's yes to this page.
+*/
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--on-bg); font-family: var(--body); font-size: 16px; line-height: 1.4; padding: 16px; overflow-x: clip; }
+h1, h2 { font-family: var(--display); letter-spacing: .08em; text-transform: uppercase; font-weight: 400; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 24px 0 8px; }
+.note { max-width: 1000px; padding: 12px 16px; background: var(--surface); color: var(--ink); border-radius: var(--radius); }
+.row { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.cell h3 { font: 600 14px var(--body); margin: 0 0 6px; color: var(--on-bg); }
+
+/* ---------- the wall at 1920 by 1080, scaled to a third ---------- */
+.stage-wrap { width: 640px; height: 360px; overflow: hidden; border: 2px solid var(--line); border-radius: 8px; }
+.stage { position: relative; width: 1920px; height: 1080px; transform: scale(.3333); transform-origin: 0 0; background: var(--bg); }
+.blk { position: absolute; background: var(--surface); color: var(--ink); border-radius: 8px; padding: 26px 32px; overflow: hidden;
+  box-shadow: 0 0 0 2px var(--line); font-size: 30px; }
+.blk b { display: block; font: 600 21px/1.25 var(--display); letter-spacing: .28em; text-transform: uppercase; color: var(--gold-ink); margin-bottom: 14px; }
+.blk .ln { padding: 15px 0; border-bottom: 1.5px solid var(--surface-3); font-size: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blk .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.blk .chip { height: 52px; padding: 0 18px; border: 2px solid var(--gold); border-radius: 999px; display: flex; align-items: center; font-size: 21px; }
+.blk.photo { background: var(--surface-2); }
+.blk.frame { background: transparent; color: var(--on-bg); box-shadow: none; border-bottom: 2px solid var(--line); }
+.pin { position: absolute; background: var(--paper, var(--surface)); color: var(--ink); box-shadow: 0 6px 18px var(--wall-shade-2, rgba(0,0,0,.4)); padding: 20px; font-size: 28px; }
+
+/* ---------- the setting page ---------- */
+.phone { width: 390px; min-height: 844px; background: var(--bg); border: 2px solid var(--line); border-radius: 16px; padding: 16px; }
+.desk { width: 1280px; min-height: 800px; background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 32px 48px; }
+.back { color: var(--on-bg); font-size: 16px; text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
+.title { font: 400 28px var(--display); margin: 4px 0; color: var(--on-bg); }
+.status { margin: 0 0 16px; color: var(--on-bg-2); }
+.page { display: grid; gap: 16px; }
+.desk .page { grid-template-columns: 1fr 420px; align-items: start; }
+.sheet { background: var(--surface); color: var(--ink); border-radius: var(--radius); padding: 8px 16px; }
+.draw { width: 100%; height: auto; display: block; background: var(--surface); border-radius: var(--radius); }
+.draw rect { fill: var(--surface-2); stroke: var(--line); stroke-width: 6; }
+.draw rect.lit { fill: var(--gold); fill-opacity: .25; stroke: var(--gold-ink); }
+.draw rect.off { fill: none; stroke-dasharray: 18 14; }
+.draw text { font: 600 56px var(--body); fill: var(--ink); }
+.sw { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; border-bottom: 1.5px solid var(--surface-3); }
+.sw:last-child { border-bottom: 0; }
+.sw span { flex: 1; }
+.sw small { display: block; color: var(--ink-2); font-size: 14px; }
+.sw button { width: 64px; height: 44px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface-2); position: relative; cursor: pointer; }
+.sw button::after { content: ""; position: absolute; top: 4px; left: 4px; width: 32px; height: 32px; border-radius: 50%; background: var(--ink-2); }
+.sw button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.sw button[aria-checked="true"]::after { left: 26px; background: var(--surface); }
+.sw button:disabled { opacity: .45; cursor: default; }
+.sw button:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 2px; }
+.warn { color: var(--warning-ink, var(--crimson)); font-weight: 600; }
+</style></head>
+<body>
+<h1>Blocks on the wall (#45) — draft</h1>
+<p class="note">Drawn by an agent run; <b>not yet approved</b>. Four wall variants at 1920×1080 at fullest data with the Note pinned, the setting page at 390×844 and 1280×800, and the hub with a hidden block. Approve or mark up, and the React wiring follows.</p>
+
+<h2>The wall: four variants (Note on)</h2>
+<div class="row" id="walls"></div>
+
+<h2>The setting page</h2>
+<div class="row">
+  <div class="cell"><h3>390 × 844 · Music hidden</h3><div class="phone" id="phone"></div></div>
+</div>
+<div class="row">
+  <div class="cell"><h3>1280 × 800 · Music and Photo hidden</h3><div class="desk" id="desk"></div></div>
+</div>
+
+<h2>The hub with a hidden block</h2>
+<div class="row"><div class="cell"><h3>Today hidden</h3><div class="phone" id="hub"></div></div></div>
+
+<script>
+// blocks.ts, wallBlockBoxes: the numbers the wall and the drawings read.
+const BLOCKS = {
+  header: { left: 44, top: 26, width: 1832, height: 104 },
+  today: { left: 44, top: 152, width: 700, height: 400 },
+  music: { left: 44, top: 580, width: 700, height: 260 },
+  tasks: { left: 772, top: 152, width: 540, height: 688 },
+  photo: { left: 1340, top: 152, width: 536, height: 380, rotate: 1.1 },
+  verse: { left: 1340, top: 560, width: 536, height: 280 },
+  dock: { left: 44, top: 868, width: 1832, height: 172 },
+};
+const BESIDE = { left: 1584, top: 156, width: 292, height: 376, rotate: 1.6 };
+const NOTE = { left: 1342, top: 182, width: 228, height: 270, rotate: -2.4 };
+const LEFT = { left: 44, top: 152, width: 700, height: 688 };
+const RIGHT = { left: 1340, top: 152, width: 536, height: 688 };
+function boxes(hidden, note) {
+  const b = { ...BLOCKS };
+  if (hidden.includes('music')) b.today = LEFT;
+  if (hidden.includes('today')) b.music = LEFT;
+  if (hidden.includes('verse')) b.photo = { ...RIGHT, rotate: 1.1 };
+  if (hidden.includes('photo')) b.verse = RIGHT;
+  for (const id of hidden) b[id] = null;
+  if (note) {
+    if (b.photo) b.photo = hidden.includes('verse') ? { ...BESIDE, height: 840 - BESIDE.top } : BESIDE;
+    else if (b.verse) b.verse = { left: BESIDE.left, top: RIGHT.top, width: BESIDE.width, height: RIGHT.height };
+  }
+  return b;
+}
+const NAMES = { today: 'Today', music: 'Music', tasks: 'Tasks', photo: 'Photo', verse: 'Verse' };
+const at = (x) => `left:${x.left}px;top:${x.top}px;width:${x.width}px;height:${x.height}px;${x.rotate ? `transform:rotate(${x.rotate}deg)` : ''}`;
+const TODAY_ROWS = ['7:00 AM  Swim practice', '8:15 AM  School drop-off', '12:30 PM  Lunch with Grandma', '3:30 PM  Piano lesson', '5:00 PM  Soccer', '6:30 PM  Dinner at home', '7:30 PM  Homework hour', '8:30 PM  Story time'];
+function content(id, box) {
+  if (id === 'today') {
+    const rows = Math.floor((box.height - 78) / 84);
+    return `<b>Today</b>${TODAY_ROWS.slice(0, rows).map((r) => `<div class="ln">${r}</div>`).join('')}`;
+  }
+  if (id === 'music') {
+    const extra = Math.max(0, Math.min(3, Math.floor((box.height - 260) / 64)));
+    const lists = ['Kitchen mix', 'Saturday', 'Dinner jazz', 'Road trip', 'Lullabies', 'Worship', 'Movie songs', 'Rainy day', 'Classical', 'Dance party', 'Focus'].slice(0, 2 + extra * 3);
+    return `<b>Music</b><div class="ln">Nothing playing</div><div class="chips">${lists.map((l) => `<span class="chip">${l}</span>`).join('')}<span class="chip">More</span><span class="chip">Rooms</span></div>`;
+  }
+  if (id === 'tasks') return `<b>Tasks</b><div class="ln">Six rings · 2 rows of 3</div>`;
+  if (id === 'photo') return `<b>Photo</b><div style="height:70%;background:var(--surface-3);border-radius:4px"></div>`;
+  if (id === 'verse') return `<b>This week</b><div style="font-family:var(--scripture);font-style:italic;font-size:26px">For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.</div>`;
+  return `<b>${id === 'header' ? 'The Burrow · 5:18 PM' : 'THE DAY · FAMILY · PAT · THE HOUSE'}</b>`;
+}
+function wall(hidden, note = true) {
+  const b = boxes(hidden, note);
+  const blocks = Object.entries(b).filter(([, x]) => x).map(([id, x]) =>
+    `<div class="blk ${id === 'header' || id === 'dock' ? 'frame' : ''} ${id === 'photo' ? 'photo' : ''}" style="${at(x)}">${content(id, x)}</div>`).join('');
+  const pin = note ? `<div class="pin" style="${at(NOTE)}">Note: pick up milk ✎</div>` : '';
+  return `<div class="stage-wrap"><div class="stage">${blocks}${pin}</div></div>`;
+}
+document.getElementById('walls').innerHTML = [['music'], ['today'], ['verse'], ['photo'], ['music', 'photo'], ['today', 'verse']]
+  .map((h) => `<div class="cell"><h3>${h.map((x) => NAMES[x]).join(' and ')} hidden</h3>${wall(h)}</div>`).join('');
+
+function drawingSvg(hidden, label) {
+  const b = boxes(hidden, true);
+  const rects = Object.entries(BLOCKS).map(([id, base]) => {
+    const x = b[id] ?? base;
+    const off = !b[id];
+    return `<rect class="${off ? 'off' : id === 'header' || id === 'dock' ? '' : 'lit'}" x="${x.left}" y="${x.top}" width="${x.width}" height="${x.height}" rx="14"/>` +
+      (off ? '' : `<text x="${x.left + 28}" y="${x.top + 70}">${NAMES[id] ?? ''}</text>`);
+  }).join('');
+  return `<svg class="draw" viewBox="0 0 1920 1080" role="img" aria-label="${label}">${rects}</svg>`;
+}
+function lockOf(id, hidden) {
+  if (id === 'tasks') return 'Tasks fills its own column';
+  const partner = { today: 'music', music: 'today', photo: 'verse', verse: 'photo' }[id];
+  return hidden.includes(partner) && !hidden.includes(id) ? 'One block in each column stays' : null;
+}
+function switches(hidden) {
+  return `<div class="sheet">${['today', 'music', 'tasks', 'photo', 'verse'].map((id) => {
+    const lock = lockOf(id, hidden);
+    const on = !hidden.includes(id);
+    return `<div class="sw"><span>${NAMES[id]}${lock ? `<small>${lock}</small>` : ''}</span><button role="switch" aria-checked="${on}" aria-label="${NAMES[id]}: ${on ? 'on the wall' : 'hidden'}" ${lock ? 'disabled' : ''}></button></div>`;
+  }).join('')}</div>`;
+}
+function statusOf(hidden) {
+  return hidden.length === 0 ? 'All showing' : hidden.length === 1 ? `${NAMES[hidden[0]]} hidden` : `${NAMES[hidden[0]]} and ${NAMES[hidden[1]]} hidden`;
+}
+function page(hidden) {
+  return `<a class="back" href="#">‹ Wall settings</a><h1 class="title">Blocks on the wall</h1><p class="status" role="status">${statusOf(hidden)}</p>
+    <div class="page">${drawingSvg(hidden, `Drawing of the kitchen wall. ${statusOf(hidden)}.`)}${switches(hidden)}</div>`;
+}
+document.getElementById('phone').innerHTML = page(['music']);
+document.getElementById('desk').innerHTML = page(['music', 'photo']);
+document.getElementById('hub').innerHTML = `<h1 class="title">The kitchen wall</h1>${drawingSvg(['today'], 'Drawing of the kitchen wall. Today hidden.')}
+  <div class="sheet" style="margin-top:16px">
+    <h2 style="color:var(--gold-ink)">Today <small>left column</small></h2>
+    <div class="sw"><span>Faces<small class="warn">Not on the wall · Today is hidden</small></span>›</div>
+    <div class="sw"><span>Dinner<small class="warn">Not on the wall · Today is hidden</small></span>›</div>
+    <h2 style="color:var(--gold-ink)">Whole wall <small>outer edge</small></h2>
+    <div class="sw"><span>Night hours<small>Front page rests 9 PM – 6 AM · default</small></span>›</div>
+    <div class="sw"><span>Blocks on the wall<small>Today hidden</small></span>›</div>
+  </div>`;
+</script>
+</body></html>

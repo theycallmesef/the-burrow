@@ -165,6 +165,15 @@ export const LOGIN_ROUTES: RouteProbe[] = [
     klass: 'login',
     note: 'cookie only, not a token route — logging out ends a person’s session',
   },
+  {
+    group: 'core',
+    method: 'PUT',
+    path: '/api/wall-settings/blocks',
+    admin: true,
+    scope: 'core:write',
+    klass: 'login',
+    note: 'a parent signed in on the portal only (#45); every token is refused, whatever its scopes',
+  },
 ];
 
 /**
