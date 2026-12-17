@@ -14,6 +14,12 @@ set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/net.sh"
 repo="${AGENT_REPO:-theycallmesef/the-burrow}"
+# owner/name only: it is spliced into a jq program below (gh --jq takes no --arg).
+case "$repo" in
+  */*/* | /* | */ | *[!A-Za-z0-9._/-]*) echo "run: AGENT_REPO must be owner/name, got '$repo'" >&2; exit 2 ;;
+  */*) ;;
+  *) echo "run: AGENT_REPO must be owner/name, got '$repo'" >&2; exit 2 ;;
+esac
 repo_lc="$(printf '%s' "$repo" | tr '[:upper:]' '[:lower:]')"
 base=main
 stack_on='' # the parent PR's head branch when this run stacks, else empty
@@ -190,9 +196,11 @@ n=''
 for c in $order; do
   subs="$(gh api "repos/$repo/issues/$c" --jq '.sub_issues_summary.total // 0')" || die_infra "cannot read #$c"
   if [ "$subs" -gt 0 ]; then log "skip #$c: parent spec with sub-issues"; continue; fi
-  # Open blockers as numbers; one in another repo reads 'elsewhere' (its number means nothing here).
+  elsewhere="$(closing_prs "$c" | head -n 1)"
+  if [ -n "$elsewhere" ]; then log "done elsewhere: #$c PR #$elsewhere"; continue; fi
+  # Open blockers as numbers; one in another repo reads 'foreign' (its number means nothing here).
   open_blockers="$(gh api "repos/$repo/issues/$c/dependencies/blocked_by" --jq '[.[] | select(.state == "open")
-    | if (.repository_url | ascii_downcase | endswith("/repos/'"$repo_lc"'")) then (.number | tostring) else "elsewhere" end]
+    | if (.repository_url | ascii_downcase | endswith("/repos/'"$repo_lc"'")) then (.number | tostring) else "foreign" end]
     | join(" ")')" || die_infra "cannot read blockers of #$c"
   stack_on=''
   stack_pr=''
@@ -204,17 +212,17 @@ for c in $order; do
     *)
       parent="$(stack_parent "$open_blockers")" || die_infra "cannot match a loop PR for blocker #$open_blockers"
       if [ -z "$parent" ]; then log "skip #$c: blocker #$open_blockers has no single open loop PR to stack on"; continue; fi
+      parent_pr="${parent%% *}"
+      parent_head="${parent#* }"
       # Fetched before the claim: a parent that merged (branch deleted) since the PR list is a skip.
-      if ! git fetch -q origin "+refs/heads/${parent#* }:refs/remotes/origin/${parent#* }"; then
-        log "skip #$c: cannot fetch stack base ${parent#* } (PR #${parent%% *})"
+      if ! git fetch -q origin "+refs/heads/$parent_head:refs/remotes/origin/$parent_head"; then
+        log "skip #$c: cannot fetch stack base $parent_head (PR #$parent_pr)"
         continue
       fi
       stack_blocker="$open_blockers"
-      stack_pr="${parent%% *}"
-      stack_on="${parent#* }" ;;
+      stack_pr="$parent_pr"
+      stack_on="$parent_head" ;;
   esac
-  elsewhere="$(closing_prs "$c" | head -n 1)"
-  if [ -n "$elsewhere" ]; then log "done elsewhere: #$c PR #$elsewhere"; continue; fi
 
   title="$(gh issue view "$c" --repo "$repo" --json title --jq .title)" || die_infra "cannot read #$c"
   slug="$(printf '%s' "$title" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//' | cut -c1-40 | sed 's/-$//')"
@@ -237,7 +245,7 @@ mkdir -p "$run_dir"
 log "picked #$n ($title), branch $branch${stack_on:+, stacked on PR #$stack_pr ($stack_on)}"
 
 [ -z "$stack_on" ] || run_base="$stack_on"
-start="$(git rev-parse "origin/$run_base")" || die_infra "cannot resolve origin/$run_base"
+start="$(git rev-parse --verify --quiet "refs/remotes/origin/$run_base^{commit}")" || die_infra "cannot resolve origin/$run_base"
 stack_header=''
 [ -z "$stack_on" ] || stack_header="Stacked on #$stack_pr (\`$stack_on\` at \`$start\`)."
 
@@ -371,7 +379,8 @@ log "stage 3: ship"
 s3_trailer="$(result_trailer "AGENT-RESULT: shipped #$n PR#<number>")"
 stack_ship=''
 [ -z "$stack_on" ] || stack_ship="
-- Stacked PR: open it as a draft (gh pr create --draft) and make the first line of its body exactly: $stack_header"
+- Stacked PR: open it as a draft (gh pr create --draft) and make the first line of its body exactly: $stack_header
+- This change is only the commits in $start..HEAD: run the security review, doc updates and PR description over that range, never over the diff against main (that includes the parent PR's work)."
 run_until_result ship "$stage_secs" "$s3_log" "/ship-it
 
 $env_note

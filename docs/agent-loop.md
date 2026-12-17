@@ -24,7 +24,7 @@ ready-for-agent → claimed → pr-open → closed (PR merge, `Closes #n`)
                      └─ release → ready-for-agent
 ```
 
-Eligible = open, `ready-for-agent`, none of `claimed` / `pr-open` / `needs-human` / `idea`, of the run's kind, **not a parent spec** (has sub-issues), every native `blocked_by` closed **or** exactly one open, in this repository, whose issue has exactly one open loop PR (head `issue-<blocker>-…` on the fork, body `Closes #<blocker>`, branch fetchable; the run then [stacks](#stacked-prs) on it), no open PR already closing it (`issue-<n>-…` head, or body `Closes|Fixes|Resolves #n`; logged `done elsewhere`). Bugs first, then lowest number.
+Eligible = open, `ready-for-agent`, none of `claimed` / `pr-open` / `needs-human` / `idea`, of the run's kind, **not a parent spec** (has sub-issues), every native `blocked_by` closed **or** exactly one open, in this repository, whose issue has exactly one open loop PR (head `issue-<blocker>-…` on the fork, body `Closes|Fixes|Resolves #<blocker>`, branch fetchable; the run then [stacks](#stacked-prs) on it), no open PR already closing it (`issue-<n>-…` head, or body `Closes|Fixes|Resolves #n`; logged `done elsewhere`). Bugs first, then lowest number.
 
 ## Claim protocol
 
