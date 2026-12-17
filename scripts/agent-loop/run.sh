@@ -14,9 +14,11 @@ set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/net.sh"
 repo="${AGENT_REPO:-theycallmesef/the-burrow}"
+repo_lc="$(printf '%s' "$repo" | tr '[:upper:]' '[:lower:]')"
 base=main
 stack_on='' # the parent PR's head branch when this run stacks, else empty
 stack_pr=''
+stack_blocker='' # the one open blocker issue whose PR this run stacks on
 run_base="$base" # what the work branch starts from and the PR targets
 start=''         # the commit the work branch started at; "ahead" counts from here
 kind="${1:-both}"
@@ -145,15 +147,18 @@ done
 # A claim/<n> branch whose tip is older than $stale_secs with no open PR for #n is released.
 open_prs="$(gh pr list --repo "$repo" --state open --limit 200 --json number,headRefName,baseRefName,body,url,isCrossRepository)" ||
   die_infra "cannot list pull requests"
+# jq tests on one PR for issue $n: its head is a loop branch issue-<n>-…, its body closes #<n>.
+PR_FOR_ISSUE='def loop_head: .headRefName | startswith("issue-\($n)-");
+  def closes_issue: (.body // "") | test("(closes|fixes|resolves) #\($n)([^0-9]|$)"; "i");'
 closing_prs() { # <n>: numbers of open PRs that close #<n> (issue-<n>- head, or Closes/Fixes/Resolves #<n>)
-  printf '%s' "$open_prs" | jq -r --arg p "issue-$1-" --arg re "(closes|fixes|resolves) #$1([^0-9]|$)" \
-    '.[] | select((.headRefName | startswith($p)) or ((.body // "") | test($re; "i"))) | .number'
+  printf '%s' "$open_prs" | jq -r --arg n "$1" "$PR_FOR_ISSUE"'
+    .[] | select(loop_head or closes_issue) | .number'
 }
 # "<number> <head branch>" of the one open loop PR for #<n> (head issue-<n>-… on the fork itself,
 # body Closes/Fixes/Resolves #<n>); empty when there is none or more than one.
 stack_parent() { # <n>
-  printf '%s' "$open_prs" | jq -r --arg p "issue-$1-" --arg re "(closes|fixes|resolves) #$1([^0-9]|$)" '
-    [.[] | select((.headRefName | startswith($p)) and (.isCrossRepository | not) and ((.body // "") | test($re; "i")))]
+  printf '%s' "$open_prs" | jq -r --arg n "$1" "$PR_FOR_ISSUE"'
+    [.[] | select(loop_head and closes_issue and (.isCrossRepository | not))]
     | if length == 1 then "\(.[0].number) \(.[0].headRefName)" else empty end'
 }
 git fetch -q origin '+refs/heads/claim/*:refs/remotes/origin/claim/*' 2>/dev/null || true
@@ -185,25 +190,28 @@ n=''
 for c in $order; do
   subs="$(gh api "repos/$repo/issues/$c" --jq '.sub_issues_summary.total // 0')" || die_infra "cannot read #$c"
   if [ "$subs" -gt 0 ]; then log "skip #$c: parent spec with sub-issues"; continue; fi
-  open_blockers="$(gh api "repos/$repo/issues/$c/dependencies/blocked_by" --jq '[.[] | select(.state == "open") | .number] | join(" ")')" ||
-    die_infra "cannot read blockers of #$c"
+  # Open blockers as numbers; one in another repo reads 'elsewhere' (its number means nothing here).
+  open_blockers="$(gh api "repos/$repo/issues/$c/dependencies/blocked_by" --jq '[.[] | select(.state == "open")
+    | if (.repository_url | ascii_downcase | endswith("/repos/'"$repo_lc"'")) then (.number | tostring) else "elsewhere" end]
+    | join(" ")')" || die_infra "cannot read blockers of #$c"
   stack_on=''
   stack_pr=''
+  stack_blocker=''
   case "$open_blockers" in
     '') ;;
     *' '*) log "skip #$c: open blockers $open_blockers"; continue ;;
+    *[!0-9]*) log "skip #$c: open blocker in another repository"; continue ;;
     *)
-      parent="$(stack_parent "$open_blockers")"
+      parent="$(stack_parent "$open_blockers")" || die_infra "cannot match a loop PR for blocker #$open_blockers"
       if [ -z "$parent" ]; then log "skip #$c: blocker #$open_blockers has no single open loop PR to stack on"; continue; fi
-      stack_pr="${parent%% *}"
-      stack_on="${parent#* }"
       # Fetched before the claim: a parent that merged (branch deleted) since the PR list is a skip.
-      if ! git fetch -q origin "+refs/heads/$stack_on:refs/remotes/origin/$stack_on"; then
-        log "skip #$c: cannot fetch stack base $stack_on (PR #$stack_pr)"
-        stack_on=''
-        stack_pr=''
+      if ! git fetch -q origin "+refs/heads/${parent#* }:refs/remotes/origin/${parent#* }"; then
+        log "skip #$c: cannot fetch stack base ${parent#* } (PR #${parent%% *})"
         continue
-      fi ;;
+      fi
+      stack_blocker="$open_blockers"
+      stack_pr="${parent%% *}"
+      stack_on="${parent#* }" ;;
   esac
   elsewhere="$(closing_prs "$c" | head -n 1)"
   if [ -n "$elsewhere" ]; then log "done elsewhere: #$c PR #$elsewhere"; continue; fi
@@ -324,7 +332,7 @@ gh defaults to upstream here: always pass --repo $repo. Issue #$n lives on $repo
 Branch is $branch, base is $run_base. Every commit message in this run ends with (#$n)."
 if [ -n "$stack_on" ]; then
   env_note="$env_note
-This run is STACKED: #$n is blocked by #$open_blockers, whose PR #$stack_pr is open but not merged. The branch starts from that PR's branch $stack_on at $start, so its code is already here. This change is only the commits in $start..HEAD. Never rebase onto or merge main, and never change $stack_on."
+This run is STACKED: #$n is blocked by #$stack_blocker, whose PR #$stack_pr is open but not merged. The branch starts from that PR's branch $stack_on at $start, so its code is already here. This change is only the commits in $start..HEAD. Never rebase onto or merge main, and never change $stack_on."
 fi
 
 result_trailer() { # <success line>
@@ -382,11 +390,14 @@ expect_result ship "$s3_log" "AGENT-RESULT: shipped #$n PR#" number
 # the body's first line), read all three back with the base, and check the pushed branch still
 # holds $start (a rebase onto main would pass every marker yet revert the parent's work).
 # The PR is open by now, so a failure here is the issue's (needs-human), not infra's.
+# Reads $pr (replaced by the read-back, so later checks see the edited body), $pr_number,
+# $stack_header, $stack_on, $start, $branch, $s3_log.
 mark_stacked() {
-  ms_body="$(printf '%s' "$pr" | jq -r '.body // ""')"
+  ms_body="$(printf '%s' "$pr" | jq -r '.body // ""')" || fail_issue ship "unreadable PR #$pr_number" "$s3_log"
   ms_first="$(printf '%s\n' "$ms_body" | head -n 1 | tr -d '\r')"
   if [ "$ms_first" != "$stack_header" ]; then
-    case "$ms_first" in "Stacked on #"*) ms_body="$(printf '%s\n' "$ms_body" | sed '1d;/./,$!d')" ;; esac
+    # Drop every old header line wherever the agent put it, then the blank lines it leaves on top.
+    ms_body="$(printf '%s\n' "$ms_body" | tr -d '\r' | sed '/^Stacked on #/d;/[^[:space:]]/,$!d')"
     gh pr edit "$pr_number" --repo "$repo" --body "$stack_header
 
 $ms_body" >/dev/null || fail_issue ship "cannot set the stacked header on PR #$pr_number" "$s3_log"
@@ -398,7 +409,7 @@ $ms_body" >/dev/null || fail_issue ship "cannot set the stacked header on PR #$p
     fail_issue ship "cannot read back PR #$pr_number" "$s3_log"
   ms_ok="$(printf '%s' "$pr" | jq -r --arg b "$stack_on" --arg h "$stack_header" '
     .isDraft and any(.labels[]; .name == "stacked") and .baseRefName == $b
-    and (((.body // "") | split("\n")[0] | sub("\r$"; "")) == $h)')"
+    and (((.body // "") | split("\n")[0] | sub("\r$"; "")) == $h)')" || ms_ok=unreadable
   [ "$ms_ok" = true ] || fail_issue ship "stacked PR #$pr_number lacks a marker (draft, stacked label, header) or its base moved" "$s3_log"
   git fetch -q origin "+refs/heads/$branch:refs/remotes/origin/$branch" || fail_issue ship "cannot fetch $branch" "$s3_log"
   git merge-base --is-ancestor "$start" "origin/$branch" ||
