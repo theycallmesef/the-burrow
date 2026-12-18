@@ -59,26 +59,38 @@ work_note=''
 
 log() {
   if [ -n "$run_dir" ]; then printf '%s run: %s\n' "$(date -u +%H:%M:%S)" "$*" >>"$run_dir/run.log"; fi
-  printf 'run: %s\n' "$*" >&2
+  printf 'run: %s\n' "$*" >&2 2>/dev/null || true # a closed terminal must not end the run
+}
+
+# release-issue.sh; on failure, its exit status and last 3 error lines (joined) are logged and
+# appended to $runs_root/release-failures.log, which outlives the terminal (the reaper has no run.log).
+release_issue() { # <n> <reason> [--needs-human]
+  rel_rc=0
+  rel_err="$(sh "$here/release-issue.sh" "$@" 2>&1 >/dev/null </dev/null)" || rel_rc=$? # stdin: the reaper reads a pipe
+  [ "$rel_rc" -ne 0 ] || return 0
+  rel_msg="release of #$1 failed (exit $rel_rc): $(printf '%s' "$rel_err" | tail -n 3 | tr '\n' ' ')"
+  log "$rel_msg"
+  printf '%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$run_id" "$rel_msg" >>"$runs_root/release-failures.log" 2>/dev/null || true
+  return 1
 }
 
 # --- Exit paths -----------------------------------------------------------
 on_signal() {
-  trap '' INT TERM
+  trap '' HUP INT TERM
   if [ -n "$stage_pid" ]; then
     kill -TERM "$stage_pid" 2>/dev/null || true
     kill -TERM -- "-$stage_pid" 2>/dev/null || true
     wait "$stage_pid" 2>/dev/null || true
   fi
   push_work || true
-  echo "run: interrupted" >&2
+  log "interrupted"
   exit 130
 }
-trap on_signal INT TERM
+trap on_signal HUP INT TERM
 
 # Every exit path removes the worktree (and the local branch once pushed or empty).
 on_exit() { # <status>
-  trap '' INT TERM
+  trap '' HUP INT TERM
   if [ -n "$wt" ] && [ -d "$wt" ]; then
     git worktree remove --force "$wt" >>"${run_dir:-/dev/null}/run.log" 2>&1 || true
   fi
@@ -132,8 +144,8 @@ Last 50 log lines:
 \`\`\`
 $tail_log
 \`\`\`"
-  trap '' INT TERM
-  sh "$here/release-issue.sh" "$n" "$body" --needs-human >/dev/null 2>&1 || log "release of #$n failed; fix labels by hand"
+  trap '' HUP INT TERM
+  release_issue "$n" "$body" --needs-human || log "fix the labels of #$n by hand"
   exit 1
 }
 
@@ -176,8 +188,8 @@ git for-each-ref --format='%(refname:strip=3) %(committerdate:unix)' refs/remote
     [ $((now - ts)) -ge "$stale_secs" ] || continue
     [ -z "$(closing_prs "$cn")" ] || continue
     log "releasing stale claim #$cn"
-    sh "$here/release-issue.sh" "$cn" "stale claim (older than ${stale_secs}s, no open PR)" >/dev/null 2>&1 ||
-      log "kept stale claim #$cn: release failed"
+    release_issue "$cn" "stale claim (older than ${stale_secs}s, no open PR)" ||
+      log "#$cn may be half released (claim/$cn or its labels): check by hand"
   done
 
 # --- Selection ------------------------------------------------------------
