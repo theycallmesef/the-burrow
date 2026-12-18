@@ -62,7 +62,7 @@ Every script sources `net.sh`, which bounds network calls: git over ssh (`Connec
 ## What a run does
 
 1. Preflight: tools on `PATH`, `gh api repos/<repo>`, `git fetch origin main`, labels exist.
-2. Reap stale claims (`claim/<n>` older than 6h, no open PR → released; a failed release logs `release-issue.sh`'s error and keeps the claim).
+2. Reap stale claims (`claim/<n>` older than 6h, no open PR → released; a failed release logs `release-issue.sh`'s exit status and error, also to `.scratch/agent-runs/release-failures.log`; the issue may be half released, so check `claim/<n>` and its labels by hand).
 3. Pick, claim (lost race or done elsewhere → next candidate).
 4. Worktree `.claude/worktrees/agent-<run-id>`, branch `issue-<n>-<slug>` off `origin/main`, or off the parent PR's branch when stacked (a taken name gets a timestamp suffix; never overwrites). The start commit is fixed for the run: "ahead", the review diff and the failed-run push count only commits after it.
 5. **Stage 1** `/implement <n>` + gates → `AGENT-RESULT: implemented #<n>`. Verified: commits ahead of the start commit.
@@ -104,7 +104,7 @@ Ctrl-C the loop, close its terminal (SIGHUP), or `kill <loop pid>`; all three ar
 
 ## Logs
 
-`.scratch/agent-runs/<n>-<run-id>/` (gitignored): `implement.jsonl`, `review.jsonl`, `ship.jsonl` (stream-json; resumes append), `review.md`, `run.log`.
+`.scratch/agent-runs/<n>-<run-id>/` (gitignored): `implement.jsonl`, `review.jsonl`, `ship.jsonl` (stream-json; resumes append), `review.md`, `run.log`. `.scratch/agent-runs/release-failures.log`: every failed `release-issue.sh` call (time, run id, exit status, error).
 
 ## `needs-human`
 
