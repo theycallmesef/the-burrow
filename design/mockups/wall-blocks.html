@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocks on the wall mockup (#115, for #45)</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+/*
+  Blocks on the wall (#115 for #45; AGENTS.md section 4). Awaiting a parent's approval on its PR.
+
+  One file, four kinds of page, picked by the address:
+    wall-blocks.html                                   the gallery: every state, and the box numbers
+    wall-blocks.html?view=wall&hidden=music&note=1     one wall at its real 1920 by 1080
+    wall-blocks.html?view=page&hidden=music            the Blocks on the wall setting page (size it by the frame)
+    wall-blocks.html?view=hub&hidden=today             the Wall settings hub
+
+  Colours are design/tokens.css tokens only. Text on a card (.surface, .blk) uses --ink*; text on the
+  ground (the page, the wall around the blocks) uses --on-bg*.
+  The box numbers in BOXES below are the proposal for client/src/wall/home/blocks.ts; the gallery
+  writes them out as a table and checks them (inside the stage, no overlap, note clear).
+*/
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--on-bg); font-family: var(--body); font-size: 16px; line-height: 1.4; overflow-x: clip; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 2px; }
+
+/* ================= gallery (outer page only) ================= */
+body.gallery { padding: 16px; }
+.g-bar { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 12px 16px; margin-bottom: 16px; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius); }
+.g-bar h1 { font: 400 18px var(--display); margin: 0 12px 0 0; letter-spacing: .08em; text-transform: uppercase; }
+.g-bar button { min-height: 44px; padding: 0 14px; background: var(--surface-2); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
+.g-bar button[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 700; }
+.g-h { font: 400 16px var(--display); letter-spacing: .08em; text-transform: uppercase; margin: 28px 0 10px; color: var(--on-bg); }
+.g-row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.g-cell h3 { font: 700 15px var(--body); margin: 0 0 6px; color: var(--on-bg); }
+.g-cell h3 a { color: var(--on-bg-2); font-weight: 400; margin-left: 8px; }
+.g-cell .fit { font-size: 14px; color: var(--on-bg-2); margin: 6px 0 0; }
+.g-wall { width: 960px; height: 540px; overflow: hidden; border: var(--border) solid var(--line); }
+.g-wall iframe { width: 1920px; height: 1080px; border: 0; transform: scale(.5); transform-origin: 0 0; display: block; }
+.g-frame { border: var(--border) solid var(--line); background: var(--bg); display: block; }
+.g-notes { margin-top: 16px; padding: 16px; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius); max-width: 1240px; }
+.g-notes h2 { font: 400 16px var(--display); text-transform: uppercase; letter-spacing: .08em; margin: 16px 0 8px; }
+.g-notes h2:first-child { margin-top: 0; }
+.g-notes table { border-collapse: collapse; }
+.g-notes td, .g-notes th { text-align: left; padding: 5px 14px 5px 0; vertical-align: top; font-size: 15px; border-bottom: 1px solid var(--line-soft); }
+.g-notes code { font-family: var(--mono); font-size: 14px; }
+.g-notes .bad { color: var(--accent-ink); font-weight: 700; }
+.g-notes li { margin: 4px 0; }
+
+/* ================= the wall: one 1920 by 1080 stage ================= */
+body.wall { width: 1920px; height: 1080px; }
+.stage { position: relative; width: 1920px; height: 1080px; background: radial-gradient(ellipse at 50% 40%, var(--bg-2), var(--bg)); }
+.blk { position: absolute; margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); border-radius: 8px; padding: 26px 32px;
+  box-shadow: 0 0 0 2px var(--line), 0 0 0 8px var(--wall-shade-1), 0 18px 40px var(--wall-shade-2); display: flex; flex-direction: column; }
+.blk::before { content: ""; position: absolute; inset: 9px; border: 1.5px solid var(--line-soft); border-radius: 4px; pointer-events: none; }
+.lbl { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; white-space: nowrap; flex: none;
+  font: 600 21px/1.25 var(--display); letter-spacing: .28em; text-transform: uppercase; color: var(--gold-ink); }
+.lbl em { font-style: normal; letter-spacing: .12em; color: var(--ink-2); }
+
+/* header and dock: the frame, painted on the ground */
+.hdr { position: absolute; display: flex; align-items: center; gap: 28px; color: var(--on-bg); border-bottom: 2px solid var(--line); padding: 0 8px; }
+.hdr .mark { font: 400 44px var(--display); letter-spacing: var(--track); text-transform: uppercase; }
+.hdr .pill { height: 64px; padding: 0 22px; border-radius: 999px; border: 2px solid var(--line); display: inline-flex; align-items: center; gap: 10px; font-size: 26px; }
+.hdr .sky { font-size: 28px; color: var(--on-bg-2); }
+.hdr .sky b { font-size: 40px; color: var(--on-bg); font-weight: 500; }
+.hdr .when { margin-left: auto; text-align: right; font-size: 26px; color: var(--on-bg-2); }
+.hdr .when b { display: block; font: 500 52px/1 var(--display); color: var(--on-bg); }
+.dock { position: absolute; display: flex; gap: 24px; align-items: stretch; }
+.door { flex: 1; min-height: 64px; border-radius: 8px; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+  display: grid; place-items: center; font: 600 30px var(--display); letter-spacing: var(--track); text-transform: uppercase;
+  box-shadow: 0 0 0 8px var(--wall-shade-1), 0 18px 40px var(--wall-shade-2); }
+.door.pat { flex: none; width: 172px; border-radius: 50%; background: radial-gradient(circle, var(--pat-orb-1), var(--pat-orb-2) 60%, var(--pat-orb-3)); border-color: var(--gold); }
+
+/* Today */
+.ev { flex: none; display: flex; align-items: baseline; gap: 24px; padding: 15px 0; border-bottom: 1.5px solid var(--surface-3); }
+.ev time { flex: none; width: 176px; white-space: nowrap; font-size: 36px; color: var(--gold-ink); }
+.ev b { flex: 1; min-width: 0; font-size: 46px; font-weight: 500; line-height: 1.12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev.past time, .ev.past b { color: color-mix(in srgb, var(--ink-2) 70%, var(--surface)); }
+.ev.past time { font-size: 29px; } .ev.past b { font-size: 33px; text-decoration: line-through; }
+.ev.next { margin: 0 -32px; padding-left: 22px; padding-right: 32px; border-left: 10px solid var(--accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 85%); flex-wrap: wrap; }
+.ev.next small { display: block; width: 100%; margin-bottom: 2px; font-size: 22px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-ink); }
+.more { flex: none; padding-top: 8px; font-size: 26px; font-style: italic; color: var(--ink-2); }
+.dinner { position: absolute; display: flex; align-items: center; gap: 18px; border-top: 2px solid var(--line-soft); padding-top: 8px; color: var(--ink); }
+.dinner small { font: 600 21px var(--display); letter-spacing: .28em; color: var(--gold-ink); }
+.dinner b { font-size: 34px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Music */
+.np { flex: 1; min-height: 88px; display: flex; align-items: center; gap: 22px; }
+.disc { flex: none; width: 88px; height: 88px; border-radius: 50%; box-shadow: 0 0 0 3px var(--line);
+  background: radial-gradient(circle, var(--surface) 0 9px, var(--ink) 10px 14px, color-mix(in srgb, var(--ink) 88%, var(--surface)) 15px 44px, var(--ink) 45px); }
+.np-words { flex: 1; min-width: 0; }
+.np-words b { display: block; font-size: 33px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-words span { display: block; font-size: 24px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctl { flex: none; display: flex; gap: 12px; align-items: center; }
+.ctl i { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; border: 2px solid var(--gold); background: var(--surface-2); font-style: normal; font-size: 26px; }
+.ctl i.big { width: 84px; height: 84px; background: var(--accent); color: var(--surface); border-color: var(--line); font-size: 32px; }
+.chips { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.chips.first { grid-template-columns: 1fr 1fr auto auto; }
+.chip { height: 52px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--gold); background: var(--surface-2); color: var(--ink);
+  font: 600 21px var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.chip.rooms { background: transparent; }
+
+/* Tasks */
+.kids { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; margin-top: 16px; }
+.kid { display: flex; flex-direction: column; align-items: center; }
+.ring { width: 132px; height: 132px; border-radius: 50%; border: 12px solid var(--surface-3); border-top-color: var(--accent); border-right-color: var(--accent);
+  display: grid; place-items: center; font: 600 34px var(--display); }
+.kid.done .ring { border-color: var(--gold); }
+.kid b { font-size: 30px; font-weight: 600; margin-top: 6px; }
+.kid span { font-size: 22px; color: var(--ink-2); border: 1.5px solid var(--line-soft); border-radius: 999px; padding: 2px 12px; margin-top: 4px; }
+.foot { margin-top: auto; border-top: 2px solid var(--line-soft); padding-top: 12px; font-size: 28px; display: flex; justify-content: space-between; }
+.foot b { font-weight: 600; } .foot span { color: var(--accent-ink); font-weight: 700; }
+
+/* Photo and Verse */
+.photo { padding: 18px; background: var(--surface); }
+.photo .pic { flex: 1; min-height: 0; border-radius: 3px;
+  background: radial-gradient(ellipse at 30% 35%, color-mix(in srgb, var(--gold) 55%, var(--surface)), transparent 55%),
+              linear-gradient(170deg, color-mix(in srgb, var(--accent) 45%, var(--bg)) 0 45%, color-mix(in srgb, var(--bg) 60%, var(--gold)) 46%, var(--bg-2)); }
+.photo figcaption { flex: none; padding-top: 10px; font: italic 22px var(--body); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.verse .text { flex: 1; min-height: 0; margin: 14px 0 0; font-family: var(--scripture); font-style: italic; line-height: 1.3; overflow: hidden; }
+.verse .ref { flex: none; margin-top: 10px; font: 600 24px var(--display); letter-spacing: .12em; color: var(--gold-ink); text-align: right; }
+.pin { position: absolute; background: var(--surface); color: var(--ink); padding: 34px 22px 18px; font: 30px/1.25 var(--hand);
+  box-shadow: 0 6px 18px var(--wall-shade-2); border-top: 10px solid var(--kit-note-gold); overflow: hidden; }
+.pin::before { content: ""; position: absolute; top: 8px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--accent); }
+.pin small { display: block; margin-top: 10px; font-size: 22px; color: var(--ink-2); }
+
+/* ================= the portal: hub and setting page ================= */
+.page { max-width: var(--frame-width); margin: 0 auto; padding: 0 var(--page-gutter) 48px; }
+.masthead { text-align: center; padding: 22px 16px 12px; }
+.wordmark { font: 400 22px var(--display); letter-spacing: var(--track); text-transform: uppercase; margin: 0; color: var(--on-bg); }
+.subline { margin: 6px 0 0; font-size: 20px; color: var(--on-bg-2); }
+.surface { background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: clip; }
+.two { display: grid; gap: var(--section-gap); }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+
+/* drawing: presentational svg inside an html box */
+.drawing { padding: 12px; }
+.drawing svg { display: block; width: 100%; height: auto; pointer-events: none; }
+.d-blk { fill: none; stroke: var(--line); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.d-name { fill: var(--ink-2); font: 400 48px var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.d-lit .d-blk { fill: var(--wash); stroke: var(--accent); stroke-width: 4; }
+.d-lit .d-name { fill: var(--ink); font-weight: 700; }
+.d-grown .d-blk { fill: var(--wash); stroke: var(--accent); stroke-width: 4; }
+.d-grown .d-name { fill: var(--ink); font-weight: 700; }
+.d-hidden .d-blk { fill: var(--disabled-bg); stroke: var(--disabled-line); stroke-dasharray: 10 8; }
+.d-hidden .d-name { fill: var(--disabled-ink); }
+.d-frame .d-blk { fill: var(--surface-3); stroke: var(--ink-3); }
+.d-place { fill: var(--surface); stroke: var(--ink-3); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.d-place.d-hidden { fill: var(--disabled-bg); stroke: var(--disabled-line); stroke-dasharray: 10 8; }
+.d-stage { fill: var(--surface-2); stroke: var(--ink-3); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.drawing-cap { margin: 8px 4px 0; font-size: 15px; color: var(--ink-2); }
+
+/* hub rows */
+.group-head { margin: 0; padding: 10px 16px; background: var(--surface-2); font: 400 13px var(--display); letter-spacing: var(--track); text-transform: uppercase; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; }
+.group-head small { font: inherit; letter-spacing: 0; text-transform: none; }
+.group-head.off { color: var(--disabled-ink); background: var(--disabled-bg); }
+.row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 24px; gap: 12px; align-items: center; min-height: 64px; padding: 10px 16px; border-top: 1px solid var(--line-soft); color: var(--ink); text-decoration: none; background: var(--surface); }
+.row:hover { background: var(--surface-2); }
+.ico { width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--surface-3); display: grid; place-items: center; font-size: 20px; }
+.row .l { display: block; font-weight: 700; font-size: 17px; }
+.row .s { display: block; font-size: 15px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .s.warn { color: var(--accent-ink); font-weight: 700; }
+.row .s.warn::before { content: "\26A0\FE0E  "; }
+.chev { font-size: 22px; color: var(--ink-2); }
+
+/* setting shell */
+.shell-head { padding: 4px 0 12px; }
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--on-bg); font-size: 20px; text-decoration: none; }
+.shell-title { margin: 4px 0 0; font: 400 26px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--on-bg); }
+.shell-status { margin: 6px 0 0; font-size: 20px; color: var(--on-bg-2); }
+.lead { margin: 0; padding: 14px 16px 4px; font-size: 16px; color: var(--ink-2); }
+
+/* switches: the whole row is the switch (role="switch"), 64 px tall, its knob 44 px */
+.sw { display: grid; grid-template-columns: minmax(0, 1fr) 68px; gap: 12px; align-items: center; width: 100%; min-height: 64px; padding: 10px 16px;
+  border: 0; border-top: 1px solid var(--line-soft); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; }
+.sw:first-of-type { border-top: 0; }
+.sw .l { display: block; font-weight: 700; font-size: 18px; }
+.sw .s { display: block; font-size: 15px; color: var(--ink-2); }
+.knob { position: relative; width: 68px; height: 44px; border-radius: 999px; border: var(--border) solid var(--line); background: var(--surface-3); }
+.knob::after { content: ""; position: absolute; top: 4px; left: 4px; width: 32px; height: 32px; border-radius: 50%; background: var(--ink-2); }
+.sw[aria-checked="true"] .knob { background: var(--accent); border-color: var(--accent); }
+.sw[aria-checked="true"] .knob::after { left: 28px; background: var(--surface); }
+.sw[aria-disabled="true"] { cursor: default; }
+.sw[aria-disabled="true"] .l { color: var(--disabled-ink); }
+.sw[aria-disabled="true"] .knob { background: var(--disabled-bg); border-color: var(--disabled-line); }
+.sw[aria-disabled="true"] .knob::after { background: var(--disabled-ink); }
+.sw .why::before { content: "\1F512\FE0E  "; }
+.saved { margin: 0; padding: 10px 16px; font-size: 15px; color: var(--ink-2); border-top: 1px solid var(--line-soft); min-height: 44px; }
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+// ───────────────────────── the words (every one is a proposed skin key; see the gallery's table) ─────────────────────────
+const W = {
+  wallLabelBlocks: 'Blocks on the wall',
+  wallStatusBlocksAll: 'All showing',
+  wallStatusBlocksOne: '{a} hidden',
+  wallStatusBlocksTwo: '{a} and {b} hidden',
+  wallBlocksLead: 'Hide a block your family does not use. The block above or below it grows into its space. The header and the doors always show.',
+  wallBlocksOn: 'On the wall',
+  wallBlocksOff: 'Hidden',
+  wallBlocksGrown: 'On the wall · fills its column',
+  wallBlocksLockTasks: 'Tasks fills its own column',
+  wallBlocksLockColumn: 'One block in each column stays',
+  wallBlocksSaved: 'Saved. The wall changes on its next refresh.',
+  wallBlocksSaveFailed: 'Not saved. Try again.',
+  wallBlocksDrawingLabel: 'Drawing of the kitchen wall as it will look. {status}.',
+  wallBlocksDrawingCaption: 'The wall as these switches make it.',
+  wallStatusNotOnWall: 'Not on the wall · {block} is hidden',
+  wallDrawingHidden: 'Grey: hidden from the wall.',
+};
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+// Block names: the existing keys (wallGroupToday, wallGroupMusic, tasks, wallBlockPhoto, wallGroupVerse).
+const NAME = { today: 'Today', music: 'Music', tasks: 'Tasks', photo: 'Photo', verse: 'Verse' };
+const HIDEABLE = ['today', 'music', 'tasks', 'photo', 'verse'];
+const PARTNER = { today: 'music', music: 'today', photo: 'verse', verse: 'photo' };
+
+// ───────────────────────── the box numbers (proposal for blocks.ts) ─────────────────────────
+const BASE = {
+  header: { left: 44, top: 26, width: 1832, height: 104 },
+  today: { left: 44, top: 152, width: 700, height: 400 },
+  music: { left: 44, top: 580, width: 700, height: 260 },
+  tasks: { left: 772, top: 152, width: 540, height: 688 },
+  photo: { left: 1340, top: 152, width: 536, height: 380, rotate: 1.1 },
+  verse: { left: 1340, top: 560, width: 536, height: 280 },
+  dock: { left: 44, top: 868, width: 1832, height: 172 },
+};
+/** Today over Music: the left column (Today's top to Music's foot). */
+const LEFT_COLUMN = { left: 44, top: 152, width: 700, height: 688 };
+/** Photo over Verse: the right column. */
+const RIGHT_COLUMN = { left: 1340, top: 152, width: 536, height: 688 };
+/** Today's photo beside the note (unchanged). */
+const PHOTO_BESIDE_NOTE = { left: 1584, top: 156, width: 292, height: 376, rotate: 1.6 };
+/** Verse hidden: the photo takes the right column, its tilt eased to 0.8° so the tall frame stays inside the column. */
+const PHOTO_GROWN = { left: 1340, top: 152, width: 536, height: 688, rotate: 0.8 };
+/** Verse hidden, note on: the beside-note photo runs down to the column's foot. */
+const PHOTO_GROWN_BESIDE_NOTE = { left: 1584, top: 156, width: 292, height: 684, rotate: 0.8 };
+/** Photo hidden, note on: Verse mirrors the beside-note photo, the column's full height, untilted. */
+const VERSE_BESIDE_NOTE = { left: 1584, top: 152, width: 292, height: 688 };
+/** The note, pinned on the stage (places.ts, unchanged). */
+const NOTE = { left: 1342, top: 182, width: 228, height: 270, rotate: -2.4 };
+/** The dinner place sits at Today's foot: Today's bottom less 92 (unchanged offset from today's 460 in a 400-tall Today). */
+const DINNER = (today) => ({ left: 76, top: today.top + today.height - 92, width: 636, height: 66 });
+
+function boxes(hidden, note) {
+  const out = {};
+  for (const id of Object.keys(BASE)) {
+    if (hidden.includes(id)) continue;
+    let b = BASE[id];
+    if (id === 'today' && hidden.includes('music')) b = LEFT_COLUMN;
+    if (id === 'music' && hidden.includes('today')) b = LEFT_COLUMN;
+    if (id === 'photo') b = hidden.includes('verse') ? (note ? PHOTO_GROWN_BESIDE_NOTE : PHOTO_GROWN) : (note ? PHOTO_BESIDE_NOTE : BASE.photo);
+    if (id === 'verse' && hidden.includes('photo')) b = note ? VERSE_BESIDE_NOTE : RIGHT_COLUMN;
+    out[id] = { ...b };
+  }
+  return out;
+}
+const grown = (id, hidden) => hidden.includes(PARTNER[id] ?? '');
+
+// ───────────────────────── budgets derived from the box (today.ts, music-live.ts) ─────────────────────────
+const PAD = 26, LABEL = 26;
+const content = (h) => h - 2 * PAD - LABEL;
+const ROW = { past: 69, next: 114, later: 84 }, MORE = 44, DINNER_H = 66;
+const todayBudget = (h, dinner) => content(h) - (dinner ? DINNER_H : 0);
+const musicChips = (h) => Math.max(0, Math.floor((content(h) - 88) / 64)) * 2;
+
+// ───────────────────────── fullest data ─────────────────────────
+const EVENTS = [
+  { kind: 'past', time: '7:00 AM', title: 'Swim practice' },
+  { kind: 'next', time: '5:45 PM', title: 'Soccer pickup — Eliza' },
+  { kind: 'later', time: '6:30 PM', title: 'Dinner at Grandma’s' },
+  { kind: 'later', time: '7:30 PM', title: 'Piano recital (Wren)' },
+  { kind: 'later', time: '8:00 PM', title: 'Homework hour' },
+  { kind: 'later', time: '8:30 PM', title: 'Bath and story time' },
+  { kind: 'later', time: '9:00 PM', title: 'Dishwasher on' },
+  { kind: 'later', time: '9:30 PM', title: 'Parents’ movie night' },
+  { kind: 'later', time: '10:00 PM', title: 'Lock up, lights out' },
+];
+/** The rows that fit: the next one first, then the later ones in order, then the struck past one; "+ n more" when any is left. */
+function todayRows(budget) {
+  const order = [EVENTS[1], ...EVENTS.slice(2), EVENTS[0]];
+  const shown = []; let used = 0;
+  for (const e of order) {
+    const left = EVENTS.length - shown.length - 1;
+    if (used + ROW[e.kind] + (left > 0 ? MORE : 0) > budget) break;
+    shown.push(e); used += ROW[e.kind];
+  }
+  return { rows: EVENTS.filter((e) => shown.includes(e)), more: EVENTS.length - shown.length, used: used + (EVENTS.length > shown.length ? MORE : 0) };
+}
+const LISTS = ['Kitchen mix', 'Saturday chores', 'Dinner jazz', 'Road trip', 'Lullabies', 'Sunday worship', 'Movie songs', 'Rainy day', 'Classical focus', 'Dance party', 'Christmas', 'Camp songs', 'Broadway', 'Oldies', 'Bluegrass', 'Bedtime', 'Workout'];
+const KIDS = [['Eliza', '4/5', '24'], ['Wren', '5/5', '31', 1], ['Juniper', '2/4', '9'], ['Hazel', '3/3', '17', 1], ['Ivy', '1/4', '6'], ['Rose', '0/2', '2']];
+const VERSE = 'Trust in the Lord with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.';
+
+// ───────────────────────── one wall ─────────────────────────
+const at = (b) => `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;${b.rotate ? `transform:rotate(${b.rotate}deg);` : ''}`;
+function wall(hidden, note) {
+  const b = boxes(hidden, note);
+  const parts = [];
+  parts.push(`<header class="hdr" style="${at(b.header)}"><span class="mark">The Burrow</span><span class="pill">⏲ Pasta · 6:12</span><span class="pill">⏲ Laundry · 22:40</span><span class="sky"><b>☀ 72°</b> Clear</span><span class="when"><b>5:18 PM</b>Friday, December 18</span></header>`);
+  if (b.today) {
+    const dinner = true;
+    const t = todayRows(todayBudget(b.today.height, dinner));
+    parts.push(`<section class="blk" style="${at(b.today)}" data-block="today"><div class="lbl">Today</div>${t.rows.map((e) =>
+      `<div class="ev ${e.kind}">${e.kind === 'next' ? '<small>Next · in 27 min</small>' : ''}<time>${e.time}</time><b>${e.title}</b></div>`).join('')}${t.more ? `<div class="more">+ ${t.more} more · tap THE DAY</div>` : ''}</section>`);
+    const d = DINNER(b.today);
+    parts.push(`<div class="dinner" style="${at(d)}"><small>DINNER</small><b>Chicken pot pie &amp; green beans</b></div>`);
+  }
+  if (b.music) {
+    const n = musicChips(b.music.height);
+    const lists = LISTS.slice(0, n);
+    const rows = [];
+    for (let i = 0; i < lists.length; i += 2) rows.push(lists.slice(i, i + 2));
+    parts.push(`<section class="blk" style="${at(b.music)}" data-block="music"><div class="lbl">Music<em>Kitchen</em></div>
+      <div class="np"><span class="disc"></span><div class="np-words"><b>Here Comes the Sun</b><span>The Beatles · Kitchen, Living room</span></div><div class="ctl"><i>⏮</i><i class="big">⏸</i><i>⏭</i></div></div>
+      ${rows.map((r, i) => `<div class="chips ${i === 0 ? 'first' : ''}">${r.map((l) => `<span class="chip">${l}</span>`).join('')}${i === 0 ? '<span class="chip">More</span><span class="chip rooms">Rooms</span>' : ''}</div>`).join('')}</section>`);
+  }
+  parts.push(`<section class="blk" style="${at(b.tasks)}" data-block="tasks"><div class="lbl">Tasks<em>Tap your name</em></div><div class="kids">${KIDS.map(([n, c, k, done]) =>
+    `<div class="kid ${done ? 'done' : ''}"><div class="ring">${c}</div><b>${n}</b><span>◉ ${k}</span></div>`).join('')}</div><div class="foot"><b>Disneyland</b><span>12 days</span></div></section>`);
+  if (b.photo) parts.push(`<figure class="blk photo" style="${at(b.photo)}" data-block="photo"><div class="pic"></div><figcaption>Two years ago today · Lake Arrowhead</figcaption></figure>`);
+  if (b.verse) parts.push(`<section class="blk verse" style="${at(b.verse)}" data-block="verse"><div class="lbl">This week</div><p class="text">${VERSE}</p><div class="ref">Proverbs 3:5–6</div></section>`);
+  if (note) parts.push(`<div class="pin" style="${at(NOTE)}">Milk, eggs, and bread before Sunday!<small>— Mom</small></div>`);
+  parts.push(`<nav class="dock" style="${at(b.dock)}"><span class="door">The Day</span><span class="door">Family</span><span class="door pat"></span><span class="door">The House</span></nav>`);
+  return `<div class="stage">${parts.join('')}</div>`;
+}
+/** Verse fits itself (VerseBlock): the largest size from 48 px down to 22 px that leaves no overflow. */
+function fitVerse() {
+  for (const v of document.querySelectorAll('.verse .text')) {
+    for (let px = 48; px >= 22; px -= 1) { v.style.fontSize = px + 'px'; if (v.scrollHeight <= v.clientHeight) break; }
+    v.dataset.px = v.style.fontSize;
+  }
+}
+
+// ───────────────────────── the drawings ─────────────────────────
+const RECT = (b, cls, name) => `<g class="${cls}"${b.rotate ? ` transform="rotate(${b.rotate} ${b.left + b.width / 2} ${b.top + b.height / 2})"` : ''}><rect class="d-blk" x="${b.left}" y="${b.top}" width="${b.width}" height="${b.height}" rx="10"/>${name ? `<text class="d-name" x="${b.left + 28}" y="${b.top + 70}">${name}</text>` : ''}</g>`;
+/** The setting page's preview: the geometry function's boxes for the switches' set; grown blocks lit. */
+function previewSvg(hidden, note) {
+  const b = boxes(hidden, note);
+  let s = `<rect class="d-stage" x="0" y="0" width="1920" height="1080" rx="16"/>`;
+  for (const [id, box] of Object.entries(b)) {
+    const frame = id === 'header' || id === 'dock';
+    s += RECT(box, frame ? 'd-frame' : grown(id, hidden) ? 'd-grown' : '', frame ? '' : NAME[id]);
+  }
+  if (note) s += `<rect class="d-place" x="${NOTE.left}" y="${NOTE.top}" width="${NOTE.width}" height="${NOTE.height}" transform="rotate(${NOTE.rotate} ${NOTE.left + NOTE.width / 2} ${NOTE.top + NOTE.height / 2})"/>`;
+  return `<svg viewBox="0 0 1920 1080" role="img" aria-label="${fill(W.wallBlocksDrawingLabel, { status: status(hidden) })}">${s}</svg>`;
+}
+/** The hub's drawing: the full wall, each hidden block and its places greyed where it would sit. Tapping it still only jumps to rows. */
+function hubSvg(hidden, note) {
+  const b = boxes([], note);
+  let s = `<rect class="d-stage" x="0" y="0" width="1920" height="1080" rx="16"/>`;
+  const lit = { today: 1, tasks: 1, photo: 1 };
+  for (const [id, box] of Object.entries(b)) {
+    const frame = id === 'header' || id === 'dock';
+    const off = hidden.includes(id);
+    s += RECT(box, off ? 'd-hidden' : frame ? 'd-frame' : lit[id] ? 'd-lit' : '', frame ? '' : NAME[id] + (off ? ' · hidden' : ''));
+  }
+  const d = DINNER(BASE.today);
+  s += `<rect class="d-place ${hidden.includes('today') ? 'd-hidden' : ''}" x="${d.left}" y="${d.top}" width="${d.width}" height="${d.height}"/>`;
+  if (note) s += `<rect class="d-place" x="${NOTE.left}" y="${NOTE.top}" width="${NOTE.width}" height="${NOTE.height}" transform="rotate(${NOTE.rotate} ${NOTE.left + NOTE.width / 2} ${NOTE.top + NOTE.height / 2})"/>`;
+  const label = `Drawing of the kitchen wall. Lit: Today, Tasks, the photo.${hidden.length ? ' ' + status(hidden) + '.' : ''}`;
+  return `<svg viewBox="0 0 1920 1080" role="img" aria-label="${label}">${s}</svg>`;
+}
+
+// ───────────────────────── the portal ─────────────────────────
+function status(hidden) {
+  const h = HIDEABLE.filter((id) => hidden.includes(id));
+  if (h.length === 0) return W.wallStatusBlocksAll;
+  if (h.length === 1) return fill(W.wallStatusBlocksOne, { a: NAME[h[0]] });
+  return fill(W.wallStatusBlocksTwo, { a: NAME[h[0]], b: NAME[h[1]] });
+}
+function lockOf(id, hidden) {
+  if (id === 'tasks') return W.wallBlocksLockTasks;
+  return hidden.includes(PARTNER[id]) ? W.wallBlocksLockColumn : null;
+}
+function switches(hidden) {
+  return HIDEABLE.map((id) => {
+    const lock = lockOf(id, hidden);
+    const on = !hidden.includes(id);
+    const sub = lock ?? (on ? (grown(id, hidden) ? W.wallBlocksGrown : W.wallBlocksOn) : W.wallBlocksOff);
+    return `<button type="button" class="sw" role="switch" data-id="${id}" aria-checked="${on}" ${lock ? 'aria-disabled="true"' : ''} aria-describedby="why-${id}">
+      <span><span class="l">${NAME[id]}</span><span class="s ${lock ? 'why' : ''}" id="why-${id}">${sub}</span></span><span class="knob" aria-hidden="true"></span></button>`;
+  }).join('');
+}
+function settingPage(hidden, note, saved) {
+  return `<main class="page">
+    <div class="shell-head"><a class="back" href="#">‹ Wall settings</a><h1 class="shell-title">${W.wallLabelBlocks}</h1><p class="shell-status" role="status">${status(hidden)}</p></div>
+    <div class="two">
+      <div class="surface drawing">${previewSvg(hidden, note)}<p class="drawing-cap">${W.wallBlocksDrawingCaption}</p></div>
+      <div class="surface"><p class="lead">${W.wallBlocksLead}</p><div class="switches">${switches(hidden)}</div><p class="saved" aria-live="polite">${saved ?? ''}</p></div>
+    </div></main>`;
+}
+const ROWS = [
+  { group: 'Header', where: '', block: 'header', rows: [] },
+  { group: 'Today', where: 'left column', block: 'today', rows: [
+    { ico: '☺', l: 'Faces', s: '4 of 6 faces set', place: true },
+    { ico: '🍴', l: 'Dinner', s: 'Tonight: Chicken pot pie', place: true },
+    { ico: '📅', l: 'Adding events at the wall', s: 'On · wall account ready', place: false },
+  ] },
+  { group: 'Music', where: '', block: 'music', rows: [] },
+  { group: 'Tasks', where: 'middle', block: 'tasks', rows: [
+    { ico: '◉', l: 'Burrow Koin', s: '2 asks waiting', place: true },
+    { ico: '⏳', l: 'Countdowns', s: '3 showing · next: Disneyland, 12 days', place: true },
+  ] },
+  { group: 'Beside the photo', where: 'the note', block: 'photo', rows: [
+    { ico: '✎', l: 'The note', s: 'Edited 2 h ago', place: false },
+  ] },
+  { group: 'Whole wall', where: 'outer edge', block: 'wall', rows: [
+    { ico: '☾', l: 'Night hours', s: 'Front page rests 9 PM – 6 AM · default', place: false },
+    { ico: '▦', l: W.wallLabelBlocks, s: null, place: false },
+  ] },
+];
+function hub(hidden, note) {
+  const groups = ROWS.filter((g) => g.rows.length).map((g) => {
+    const off = hidden.includes(g.block);
+    return `<section><h2 class="group-head">${g.group}<small>${off ? fill(W.wallStatusBlocksOne, { a: NAME[g.block] }) : g.where}</small></h2>${g.rows.map((r) => {
+      const warn = off && r.place;
+      const s = r.s ?? status(hidden);
+      return `<a class="row" href="#"><span class="ico" aria-hidden="true">${r.ico}</span><span><span class="l">${r.l}</span><span class="s ${warn ? 'warn' : ''}">${warn ? fill(W.wallStatusNotOnWall, { block: NAME[g.block] }) : s}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
+    }).join('')}</section>`;
+  }).join('');
+  return `<main class="page"><div class="masthead"><p class="wordmark">The Burrow</p><p class="subline">Settings for the wall</p></div>
+    <div class="two"><div class="surface drawing">${hubSvg(hidden, note)}<p class="drawing-cap">Lit: parts of the wall with a setting. A box marks an exact spot. ${hidden.length ? W.wallDrawingHidden : ''}</p></div>
+    <div class="surface">${groups}</div></div></main>`;
+}
+
+// ───────────────────────── checks the gallery shows ─────────────────────────
+function covers(b) {
+  const t = ((b.rotate ?? 0) * Math.PI) / 180;
+  const hw = (b.width * Math.abs(Math.cos(t)) + b.height * Math.abs(Math.sin(t))) / 2;
+  const hh = (b.width * Math.abs(Math.sin(t)) + b.height * Math.abs(Math.cos(t))) / 2;
+  const x = b.left + b.width / 2, y = b.top + b.height / 2;
+  return { left: x - hw, top: y - hh, right: x + hw, bottom: y + hh };
+}
+const overlap = (a, b) => { const p = covers(a), q = covers(b); return p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom; };
+function check(hidden, note) {
+  const b = boxes(hidden, note); const bad = [];
+  const list = Object.entries(b);
+  for (const [id, box] of list) { const c = covers(box); if (c.left < 0 || c.top < 0 || c.right > 1920 || c.bottom > 1080) bad.push(`${id} off the stage`); }
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (overlap(list[i][1], list[j][1])) bad.push(`${list[i][0]} over ${list[j][0]}`);
+  if (note) for (const [id, box] of list) if (overlap(NOTE, box)) bad.push(`note over ${id}`);
+  return bad;
+}
+
+// ───────────────────────── the gallery ─────────────────────────
+const VARIANTS = [[], ['music'], ['today'], ['verse'], ['photo'], ['music', 'verse'], ['music', 'photo'], ['today', 'verse'], ['today', 'photo']];
+const titleOf = (h) => h.length ? status(h) : 'Nothing hidden (today’s wall, for reference)';
+const q = (o) => '?' + new URLSearchParams(o).toString();
+function gallery(note) {
+  const walls = VARIANTS.map((h) => {
+    const href = q({ view: 'wall', hidden: h.join(','), note: note ? 1 : 0 });
+    const bad = check(h, note);
+    return `<div class="g-cell"><h3>${titleOf(h)}<a href="${href}" target="_blank">open at 1920 × 1080</a></h3><div class="g-wall"><iframe src="${href}" title="${titleOf(h)}" data-fit></iframe></div>
+      <p class="fit" data-fit-for="${h.join(',')}">${bad.length ? `<b>✗ ${bad.join(', ')}</b>` : '✓ boxes inside the stage, none over another, note clear'} · <span>measuring…</span></p></div>`;
+  }).join('');
+  const page = (w, h, hidden) => `<div class="g-cell"><h3>${w} × ${h} · ${status(hidden)}</h3><iframe class="g-frame" width="${w}" height="${h}" src="${q({ view: 'page', hidden: hidden.join(','), note: 1 })}" title="Setting page ${w}"></iframe></div>`;
+  const hubf = (w, h, hidden) => `<div class="g-cell"><h3>${w} × ${h} · ${status(hidden)}</h3><iframe class="g-frame" width="${w}" height="${h}" src="${q({ view: 'hub', hidden: hidden.join(','), note: 1 })}" title="Hub ${w}"></iframe></div>`;
+  return `<div class="g-bar"><h1>Blocks on the wall · mockup for #45</h1>
+      <span>Note pinned:</span><button type="button" data-note="1" aria-pressed="${note}">On (fullest)</button><button type="button" data-note="0" aria-pressed="${!note}">Off</button></div>
+    <div class="g-notes">${notes()}</div>
+    <h2 class="g-h">The wall · four layouts, then one block hidden in each side column</h2><div class="g-row">${walls}</div>
+    <h2 class="g-h">The setting page · Blocks on the wall (the switches work)</h2>
+    <div class="g-row">${page(390, 844, ['music'])}${page(390, 844, [])}${page(1280, 800, ['music', 'photo'])}</div>
+    <h2 class="g-h">The Wall settings hub with a hidden block</h2>
+    <div class="g-row">${hubf(390, 844, ['music'])}${hubf(390, 844, ['today'])}${hubf(1280, 800, ['today', 'photo'])}</div>`;
+}
+function row(cells, th) { return `<tr>${cells.map((c) => `<${th ? 'th' : 'td'}>${c}</${th ? 'th' : 'td'}>`).join('')}</tr>`; }
+const fmt = (b) => b ? `<code>${b.left}, ${b.top}, ${b.width} × ${b.height}${b.rotate ? `, ${b.rotate}°` : ''}</code>` : '—';
+function notes() {
+  const boxRows = [];
+  for (const note of [false, true]) for (const h of VARIANTS) {
+    const b = boxes(h, note);
+    boxRows.push(row([`${h.length ? status(h) : 'Nothing hidden'}${note ? ' · note on' : ''}`, fmt(b.today), fmt(b.music), fmt(b.photo), fmt(b.verse)]));
+  }
+  const t = (h, dinner) => { const bud = todayBudget(h, dinner); const r = todayRows(bud); return `${bud} px → ${r.rows.length} rows${r.more ? ` + “+ ${r.more} more”` : ''}`; };
+  const words = Object.entries(W).map(([k, v]) => row([`<code>${k}</code>`, v]));
+  return `<h2>What this page asks you to approve</h2>
+  <p>The wall in each layout #45 allows (one block hidden per side column at most; Tasks, the header and the dock never), the Blocks on the wall setting page at phone and desktop size, and the Wall settings hub with a block hidden. Boxes are <code>left, top, width × height, tilt</code> on the 1920 × 1080 stage. Header (<code>44, 26, 1832 × 104</code>), Tasks (<code>772, 152, 540 × 688</code>), Dock (<code>44, 868, 1832 × 172</code>) and the Note (<code>1342, 182, 228 × 270, −2.4°</code>) never move.</p>
+  <h2>Box numbers for every layout</h2>
+  <table>${row(['Layout', 'Today', 'Music', 'Photo', 'Verse'], true)}${boxRows.join('')}</table>
+  <ul>
+    <li><b>The column boxes:</b> left column <code>44, 152, 700 × 688</code> (Today’s top to Music’s foot, the 28 px gap included); right column <code>1340, 152, 536 × 688</code>.</li>
+    <li><b>Photo grown</b> (Verse hidden): the right column, its tilt eased from 1.1° to 0.8° so the tall frame stays 23 px clear of Tasks and 24 px clear of the Dock. With the note on, the beside-note photo runs to the column’s foot: <code>1584, 156, 292 × 684, 0.8°</code> (1.6° at that height would touch the note’s corner).</li>
+    <li><b>Verse grown</b> (Photo hidden): the right column; with the note on, Verse mirrors the beside-note photo, <code>1584, 152, 292 × 688</code>, untilted. Verse fits its own size, from 48 px down (the gallery’s walls show the size picked); it never goes under 22 px.</li>
+    <li><b>Today grown</b> (Music hidden): budget = height − 78 (padding and label), less 66 with tonight’s dinner. Today now ${t(400, true)} with the dinner, ${t(400, false)} without; grown ${t(688, true)} with the dinner, ${t(688, false)} without. The dinner place keeps its offset from Today’s foot: <code>76, top + height − 92, 636 × 66</code>, so <code>76, 748</code> when grown.</li>
+    <li><b>Music grown</b> (Today hidden): ${musicChips(688)} hearted lists in ${musicChips(688) / 2} chip rows of two (wallMusicChipCount(688)), against ${musicChips(260)} today; More and Rooms stay on the first row. The now-playing row and its controls do not grow.</li>
+    <li><b>Places in a hidden block go with it:</b> Today hidden takes the faces and the dinner off the wall; the note stays pinned when the Photo is hidden; nothing moves into another block.</li>
+  </ul>
+  <h2>The setting page and the hub</h2>
+  <ul>
+    <li>Each switch is the whole row (<code>role="switch"</code>, 64 px tall, its knob 44 px); it names its block and its state. A locked switch is <code>aria-disabled</code>, dimmed with the disabled tokens, and its reason sits under its name with a lock mark. Tasks is always locked; the partner of a hidden block is locked.</li>
+    <li>A tap saves the whole hidden set at once and says so under the switches; the status under the title and the preview change with it. The preview lights a grown block.</li>
+    <li>The hub drawing keeps the full wall and greys a hidden block (and its places) where it would sit; the group heading of a hidden block says “Today hidden”.</li>
+    <li>A module setting warns “Not on the wall · Today is hidden” only when its <b>place</b> is inside the hidden block (Faces, Dinner; Koin and Countdowns for Tasks, which cannot be hidden). Adding events at the wall keeps its own status: THE DAY door still adds events with Today hidden. The note keeps its status with the Photo hidden: it stays pinned on the stage.</li>
+  </ul>
+  <h2>Every new word (proposed skin keys)</h2>
+  <table>${row(['Key', 'Words'], true)}${words.join('')}</table>
+  <p>Block names reuse <code>wallGroupToday</code>, <code>wallGroupMusic</code>, <code>tasks</code>, <code>wallBlockPhoto</code>, <code>wallGroupVerse</code>.</p>
+  <h2>Questions for the approver</h2>
+  <ul>
+    <li>#115 asks for the hub “with Music hidden” showing a row that says “Today is hidden”. No setting lives in the Music block, so the gallery shows both: the hub with Music hidden (no warnings, the Blocks on the wall row says “Music hidden”), and the hub with Today hidden (the warnings).</li>
+    <li>With the note on and the Photo hidden, Verse narrows to 292 px wide beside the note (as #45 asks), and the corner under the note stays empty. Alternative: Verse below the note at <code>1340, 480, 536 × 360</code>. The mockup draws #45’s way.</li>
+    <li>The Music chips stay 52 px tall (today’s chip); a grown Music adds more of them. The wall’s 64 px touch target rule is not met by the chips today either; #45 does not change it.</li>
+  </ul>`;
+}
+
+// ───────────────────────── routing ─────────────────────────
+const p = new URLSearchParams(location.search);
+const view = p.get('view') ?? 'gallery';
+const parseHidden = () => (p.get('hidden') ?? '').split(',').filter(Boolean);
+const root = document.getElementById('root');
+if (view === 'wall') {
+  document.body.className = 'wall';
+  const hidden = parseHidden();
+  root.innerHTML = wall(hidden, p.get('note') !== '0');
+  fitVerse();
+  const de = document.documentElement;
+  de.dataset.fit = de.scrollWidth === 1920 && de.scrollHeight === 1080 ? 'yes' : `no (${de.scrollWidth} × ${de.scrollHeight})`;
+  const v = document.querySelector('.verse .text');
+  de.dataset.versePx = v ? v.dataset.px : '';
+} else if (view === 'page') {
+  let hidden = parseHidden();
+  const note = p.get('note') !== '0';
+  const draw = (saved) => { root.innerHTML = settingPage(hidden, note, saved); };
+  draw();
+  root.addEventListener('click', (e) => {
+    const sw = e.target.closest('.sw');
+    if (!sw || sw.getAttribute('aria-disabled') === 'true') return;
+    const id = sw.dataset.id;
+    hidden = hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id];
+    draw(W.wallBlocksSaved);
+    root.querySelector(`.sw[data-id="${id}"]`).focus();
+  });
+} else if (view === 'hub') {
+  root.innerHTML = hub(parseHidden(), p.get('note') !== '0');
+} else {
+  document.body.className = 'gallery';
+  let note = p.get('note') !== '0';
+  const draw = () => {
+    root.innerHTML = gallery(note);
+    for (const f of root.querySelectorAll('iframe[data-fit]')) f.addEventListener('load', () => {
+      const out = f.closest('.g-cell').querySelector('.fit span');
+      try {
+        const de = f.contentDocument.documentElement;
+        out.textContent = `no scroll at 1920 × 1080: ${de.dataset.fit}${de.dataset.versePx ? ` · verse at ${de.dataset.versePx}` : ''}`;
+      } catch { out.textContent = 'open it to measure (file:// blocks the frame)'; }
+    });
+  };
+  draw();
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-note]');
+    if (!b) return;
+    note = b.dataset.note === '1';
+    draw();
+  });
+}
+</script>
+</body></html>
