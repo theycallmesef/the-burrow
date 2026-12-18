@@ -73,16 +73,16 @@ fi
 # child and its own children (a hung gh/git would otherwise hold off run.sh's trap).
 child=''
 on_signal() {
-  trap '' INT TERM
+  trap '' HUP INT TERM
   if [ -n "$child" ]; then
     kill -TERM "$child" 2>/dev/null || true
     pkill -TERM -P "$child" 2>/dev/null || true
     wait "$child" 2>/dev/null || true
   fi
-  echo "loop: interrupted; stopping" >&2
+  echo "loop: interrupted; stopping" >&2 2>/dev/null || true
   exit 130
 }
-trap on_signal INT TERM
+trap on_signal HUP INT TERM
 
 # Children don't inherit the lock fd: a leftover child must not keep the host locked.
 run_child() {

@@ -62,7 +62,7 @@ Every script sources `net.sh`, which bounds network calls: git over ssh (`Connec
 ## What a run does
 
 1. Preflight: tools on `PATH`, `gh api repos/<repo>`, `git fetch origin main`, labels exist.
-2. Reap stale claims (`claim/<n>` older than 6h, no open PR → released).
+2. Reap stale claims (`claim/<n>` older than 6h, no open PR → released; a failed release logs `release-issue.sh`'s error and keeps the claim).
 3. Pick, claim (lost race or done elsewhere → next candidate).
 4. Worktree `.claude/worktrees/agent-<run-id>`, branch `issue-<n>-<slug>` off `origin/main`, or off the parent PR's branch when stacked (a taken name gets a timestamp suffix; never overwrites). The start commit is fixed for the run: "ahead", the review diff and the failed-run push count only commits after it.
 5. **Stage 1** `/implement <n>` + gates → `AGENT-RESULT: implemented #<n>`. Verified: commits ahead of the start commit.
@@ -100,7 +100,7 @@ Then delete the `Stacked on` line from the PR body. GitHub retargets the base to
 
 ## Stop
 
-Ctrl-C the loop, or `kill <loop pid>`. SIGTERM is forwarded to `run.sh`, then to the stage's `claude`; an interrupted run pushes its branch (if it has commits) and removes its worktree but leaves `claimed` + `claim/<n>`: release by hand, or the reaper does after 6h. Not stopped: anything a session detached into its own process group; check `podman ps` after an interrupt.
+Ctrl-C the loop, close its terminal (SIGHUP), or `kill <loop pid>`; all three are the same interrupt. SIGTERM is forwarded to `run.sh`, then to the stage's `claude`; an interrupted run pushes its branch (if it has commits) and removes its worktree but leaves `claimed` + `claim/<n>`: release by hand, or the reaper does after 6h. Not stopped: anything a session detached into its own process group; check `podman ps` after an interrupt.
 
 ## Logs
 
