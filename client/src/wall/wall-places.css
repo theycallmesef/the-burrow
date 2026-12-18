@@ -6,9 +6,9 @@
    Every rule here applies only to a place a lane has switched on: a
    .wall-place box exists only then, and the board names the places that
    are on in the stage's data-places. While every lane is off nothing here matches,
-   and the board is exactly as wall.css draws it. The numbers are
-   home/places.ts's, and test/wall-beats-places.test.ts holds the two
-   to each other.
+   and the board is exactly as wall.css draws it. The places' numbers are
+   home/places.ts's; the blocks' boxes are home/blocks.ts's, and
+   test/wall-block-geometry.test.ts holds them to the stage and each other.
 
    A place is a fixed box its lane fills. It clips what overflows it,
    with a margin for a pill's keyline and shadow. Tokens only; nothing
@@ -66,11 +66,11 @@
 }
 
 /* ---------- the note, pinned beside the photo, which narrows to make room ---------- */
+/* The photo's narrowed box is home/blocks.ts's, set on .wall-home with the rest. */
 .wall-home > .wall-place[data-place="note"] {
   position: absolute; left: 1342px; top: 182px; width: 228px; height: 270px; transform: rotate(-2.4deg);
   overflow-clip-margin: 24px;
 }
-.wall[data-places~="note"] .wall-photo { left: 1584px; top: 156px; width: 292px; height: 376px; transform: rotate(1.6deg); }
 .wall[data-places~="note"] .wall-pic { inset: 14px 14px 88px; }
 .wall[data-places~="note"] .wall-cap { display: block; left: 18px; right: 14px; bottom: 14px; }
 .wall[data-places~="note"] .wall-cap b { display: block; line-height: 1.1; }

@@ -77,7 +77,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 
 /* ---------- header ---------- */
 .wall-header {
-  position: absolute; left: 44px; right: 44px; top: 26px; height: 104px;
+  position: absolute; left: var(--wall-header-left); top: var(--wall-header-top); width: var(--wall-header-width); height: var(--wall-header-height);
   display: flex; align-items: center; justify-content: space-between;
 }
 .wall-header::after {
@@ -106,7 +106,9 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-clock { font-size: 88px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--on-bg); }
 .wall-clock span { font-size: 36px; color: var(--on-accent); margin-left: 8px; letter-spacing: .08em; }
 
-/* ---------- blocks ---------- */
+/* ---------- blocks ----------
+   Each block's box comes from home/blocks.ts, which the board sets as --wall-<block>-left, -top, -width,
+   -height and -rotate on .wall-home; no box number is written here. */
 .wall-block {
   position: absolute; margin: 0; overflow: hidden; text-align: left;
   background: var(--surface); color: var(--ink); border-radius: 8px; padding: 26px 32px;
@@ -125,7 +127,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 }
 
 /* ---------- today ---------- */
-.wall-today { left: 44px; top: 152px; width: 700px; height: 400px; display: flex; flex-direction: column; }
+.wall-today { left: var(--wall-today-left); top: var(--wall-today-top); width: var(--wall-today-width); height: var(--wall-today-height); display: flex; flex-direction: column; }
 .wall-ev {
   flex: none; display: flex; align-items: baseline; gap: 24px; padding: 15px 0;
   border-bottom: 1.5px solid var(--surface-3);
@@ -173,7 +175,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 }
 
 /* ---------- music ---------- */
-.wall-music { left: 44px; top: 580px; width: 700px; height: 260px; display: flex; flex-direction: column; }
+.wall-music { left: var(--wall-music-left); top: var(--wall-music-top); width: var(--wall-music-width); height: var(--wall-music-height); display: flex; flex-direction: column; }
 .wall-np { flex: 1; min-height: 0; display: flex; align-items: center; gap: 22px; }
 .wall-np > div:nth-child(2) { min-width: 0; }
 .wall-disc {
@@ -288,7 +290,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-music-ask-buttons { display: flex; justify-content: flex-end; gap: 20px; }
 
 /* ---------- tasks ---------- */
-.wall-tasks { left: 772px; top: 152px; width: 540px; height: 688px; display: flex; flex-direction: column; }
+.wall-tasks { left: var(--wall-tasks-left); top: var(--wall-tasks-top); width: var(--wall-tasks-width); height: var(--wall-tasks-height); display: flex; flex-direction: column; }
 .wall-girls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 4px; margin-top: 24px; }
 .wall-girl {
   appearance: none; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent;
@@ -331,7 +333,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-tasks-foot { line-height: 1.2; }
 
 /* ---------- photo ---------- */
-.wall-photo { left: 1340px; top: 152px; width: 536px; height: 380px; padding: 14px; transform: rotate(1.1deg); }
+.wall-photo { left: var(--wall-photo-left); top: var(--wall-photo-top); width: var(--wall-photo-width); height: var(--wall-photo-height); padding: 14px; transform: rotate(var(--wall-photo-rotate)); }
 .wall-photo::before { display: none; }
 .wall-pic {
   position: absolute; inset: 14px 14px 74px; overflow: hidden; border-radius: 3px;
@@ -363,7 +365,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-photo-open:disabled .wall-photo-word { visibility: hidden; }
 
 /* ---------- this week: the verse and Today's Bread ---------- */
-.wall-verse { left: 1340px; top: 560px; width: 536px; height: 280px; padding: 22px 28px; display: flex; flex-direction: column; }
+.wall-verse { left: var(--wall-verse-left); top: var(--wall-verse-top); width: var(--wall-verse-width); height: var(--wall-verse-height); padding: 22px 28px; display: flex; flex-direction: column; }
 .wall-v { flex: 1; min-height: 0; margin-top: 6px; overflow: hidden; font-family: var(--scripture); font-size: 26px; line-height: 1.26; font-style: italic; }
 .wall-v[data-cut="true"] { display: -webkit-box; -webkit-box-orient: vertical; }
 .wall-v-none { font-style: normal; color: var(--ink-2); }
@@ -395,7 +397,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- the dock ---------- */
-.wall-dock { position: absolute; left: 44px; right: 44px; top: 868px; height: 172px; display: flex; gap: 28px; margin: 0; }
+.wall-dock { position: absolute; left: var(--wall-dock-left); top: var(--wall-dock-top); width: var(--wall-dock-width); height: var(--wall-dock-height); display: flex; gap: 28px; margin: 0; }
 .wall-door-slot { flex: 1; min-width: 0; display: flex; }
 /* Pat's door is the wide one (the mockup's 1.25 share); the pat lane draws the button inside it. */
 .wall-door-slot-pat { flex: 1.25; }
