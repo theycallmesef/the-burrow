@@ -60,7 +60,7 @@ body.wall { width: 1920px; height: 1080px; }
 /* header and dock: the frame, painted on the ground */
 .hdr { position: absolute; display: flex; align-items: center; gap: 28px; color: var(--on-bg); border-bottom: 2px solid var(--line); padding: 0 8px; }
 .hdr .mark { font: 400 44px var(--display); letter-spacing: var(--track); text-transform: uppercase; }
-.hdr .pill { height: 64px; padding: 0 22px; border-radius: 999px; border: 2px solid var(--line); display: inline-flex; align-items: center; gap: 10px; font-size: 26px; }
+.hdr .pill { height: 64px; padding: 0 22px; border-radius: var(--radius-pill); border: 2px solid var(--line); display: inline-flex; align-items: center; gap: 10px; font-size: 26px; }
 .hdr .sky { font-size: 28px; color: var(--on-bg-2); }
 .hdr .sky b { font-size: 40px; color: var(--on-bg); font-weight: 500; }
 .hdr .when { margin-left: auto; text-align: right; font-size: 26px; color: var(--on-bg-2); }
@@ -80,6 +80,10 @@ body.wall { width: 1920px; height: 1080px; }
 .ev.next { margin: 0 -32px; padding-left: 22px; padding-right: 32px; border-left: 10px solid var(--accent);
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 85%); flex-wrap: wrap; }
 .ev.next small { display: block; width: 100%; margin-bottom: 2px; font-size: 22px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-ink); }
+.faces { flex: none; display: flex; align-self: center; }
+.faces i { width: 54px; height: 54px; border-radius: 50%; margin-left: -12px; border: 3px solid var(--surface); background: color-mix(in srgb, var(--gold) 50%, var(--surface-3)); }
+.faces i:first-child { margin-left: 0; }
+.ev.past .faces i { width: 48px; height: 48px; }
 .more { flex: none; padding-top: 8px; font-size: 26px; font-style: italic; color: var(--ink-2); }
 .dinner { position: absolute; display: flex; align-items: center; gap: 18px; border-top: 2px solid var(--line-soft); padding-top: 8px; color: var(--ink); }
 .dinner small { font: 600 21px var(--display); letter-spacing: .28em; color: var(--gold-ink); }
@@ -97,7 +101,7 @@ body.wall { width: 1920px; height: 1080px; }
 .ctl i.big { width: 84px; height: 84px; background: var(--accent); color: var(--surface); border-color: var(--line); font-size: 32px; }
 .chips { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 .chips.first { grid-template-columns: 1fr 1fr auto auto; }
-.chip { height: 52px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--gold); background: var(--surface-2); color: var(--ink);
+.chip { height: 52px; padding: 0 14px; border-radius: var(--radius-pill); border: 2px solid var(--gold); background: var(--surface-2); color: var(--ink);
   font: 600 21px var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; justify-content: center; min-width: 0; }
 .chip.rooms { background: transparent; }
 
@@ -108,7 +112,7 @@ body.wall { width: 1920px; height: 1080px; }
   display: grid; place-items: center; font: 600 34px var(--display); }
 .kid.done .ring { border-color: var(--gold); }
 .kid b { font-size: 30px; font-weight: 600; margin-top: 6px; }
-.kid span { font-size: 22px; color: var(--ink-2); border: 1.5px solid var(--line-soft); border-radius: 999px; padding: 2px 12px; margin-top: 4px; }
+.kid span { font-size: 22px; color: var(--ink-2); border: 1.5px solid var(--line-soft); border-radius: var(--radius-pill); padding: 2px 12px; margin-top: 4px; }
 .foot { margin-top: auto; border-top: 2px solid var(--line-soft); padding-top: 12px; font-size: 28px; display: flex; justify-content: space-between; }
 .foot b { font-weight: 600; } .foot span { color: var(--accent-ink); font-weight: 700; }
 
@@ -160,7 +164,7 @@ body.wall { width: 1920px; height: 1080px; }
 .ico { width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--surface-3); display: grid; place-items: center; font-size: 20px; }
 .row .l { display: block; font-weight: 700; font-size: 17px; }
 .row .s { display: block; font-size: 15px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row .s.warn { color: var(--accent-ink); font-weight: 700; }
+.row .s.warn { color: var(--accent-ink); font-weight: 700; white-space: normal; }
 .row .s.warn::before { content: "\26A0\FE0E  "; }
 .chev { font-size: 22px; color: var(--ink-2); }
 
@@ -177,7 +181,7 @@ body.wall { width: 1920px; height: 1080px; }
 .sw:first-of-type { border-top: 0; }
 .sw .l { display: block; font-weight: 700; font-size: 18px; }
 .sw .s { display: block; font-size: 15px; color: var(--ink-2); }
-.knob { position: relative; width: 68px; height: 44px; border-radius: 999px; border: var(--border) solid var(--line); background: var(--surface-3); }
+.knob { position: relative; width: 68px; height: 44px; border-radius: var(--radius-pill); border: var(--border) solid var(--line); background: var(--surface-3); }
 .knob::after { content: ""; position: absolute; top: 4px; left: 4px; width: 32px; height: 32px; border-radius: 50%; background: var(--ink-2); }
 .sw[aria-checked="true"] .knob { background: var(--accent); border-color: var(--accent); }
 .sw[aria-checked="true"] .knob::after { left: 28px; background: var(--surface); }
@@ -209,6 +213,7 @@ const W = {
   wallBlocksDrawingCaption: 'The wall as these switches make it.',
   wallStatusNotOnWall: 'Not on the wall · {block} is hidden',
   wallDrawingHidden: 'Grey: hidden from the wall.',
+  wallDrawingHiddenBlock: '{block} · hidden',
 };
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
 // Block names: the existing keys (wallGroupToday, wallGroupMusic, tasks, wallBlockPhoto, wallGroupVerse).
@@ -302,7 +307,7 @@ function wall(hidden, note) {
     const dinner = true;
     const t = todayRows(todayBudget(b.today.height, dinner));
     parts.push(`<section class="blk" style="${at(b.today)}" data-block="today"><div class="lbl">Today</div>${t.rows.map((e) =>
-      `<div class="ev ${e.kind}">${e.kind === 'next' ? '<small>Next · in 27 min</small>' : ''}<time>${e.time}</time><b>${e.title}</b></div>`).join('')}${t.more ? `<div class="more">+ ${t.more} more · tap THE DAY</div>` : ''}</section>`);
+      `<div class="ev ${e.kind}">${e.kind === 'next' ? '<small>Next · in 27 min</small>' : ''}<time>${e.time}</time><span class="faces"><i></i><i></i></span><b>${e.title}</b></div>`).join('')}${t.more ? `<div class="more">+ ${t.more} more · tap THE DAY</div>` : ''}</section>`);
     const d = DINNER(b.today);
     parts.push(`<div class="dinner" style="${at(d)}"><small>DINNER</small><b>Chicken pot pie &amp; green beans</b></div>`);
   }
@@ -352,7 +357,7 @@ function hubSvg(hidden, note) {
   for (const [id, box] of Object.entries(b)) {
     const frame = id === 'header' || id === 'dock';
     const off = hidden.includes(id);
-    s += RECT(box, off ? 'd-hidden' : frame ? 'd-frame' : lit[id] ? 'd-lit' : '', frame ? '' : NAME[id] + (off ? ' · hidden' : ''));
+    s += RECT(box, off ? 'd-hidden' : frame ? 'd-frame' : lit[id] ? 'd-lit' : '', frame ? '' : off ? fill(W.wallDrawingHiddenBlock, { block: NAME[id] }) : NAME[id]);
   }
   const d = DINNER(BASE.today);
   s += `<rect class="d-place ${hidden.includes('today') ? 'd-hidden' : ''}" x="${d.left}" y="${d.top}" width="${d.width}" height="${d.height}"/>`;
@@ -499,6 +504,11 @@ function notes() {
   <ul>
     <li>#115 asks for the hub “with Music hidden” showing a row that says “Today is hidden”. No setting lives in the Music block, so the gallery shows both: the hub with Music hidden (no warnings, the Blocks on the wall row says “Music hidden”), and the hub with Today hidden (the warnings).</li>
     <li>With the note on and the Photo hidden, Verse narrows to 292 px wide beside the note (as #45 asks), and the corner under the note stays empty. Alternative: Verse below the note at <code>1340, 480, 536 × 360</code>. The mockup draws #45’s way.</li>
+    <li>The hub drawing keeps today’s full-wall boxes and greys the hidden block in place (so a tap on it still jumps to its rows); it does not draw the partner grown. #45 also says the hub and preview read the same function: should the hub draw the grown layout instead, with the hidden block shown only in its group heading?</li>
+    <li>#45 says every setting whose block is hidden warns. The mockup warns only where the setting’s place sits in the hidden block (Adding events at the wall and the note keep their own status, see above). Confirm.</li>
+    <li>The photo’s tilt eases to 0.8° when it grows (1.1° and 1.6° today); a new geometry decision for approval.</li>
+    <li>A save that fails says “${W.wallBlocksSaveFailed}” in the line under the switches, and the switch goes back to where it was.</li>
+    <li>The drawings’ block names are about 8 px at 390 wide (as in the approved hub mockup); the drawing is <code>role="img"</code> with its label, and the switches carry the names.</li>
     <li>The Music chips stay 52 px tall (today’s chip); a grown Music adds more of them. The wall’s 64 px touch target rule is not met by the chips today either; #45 does not change it.</li>
   </ul>`;
 }
