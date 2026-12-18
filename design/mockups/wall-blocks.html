@@ -143,10 +143,8 @@ body.wall { width: 1920px; height: 1080px; }
 .drawing svg { display: block; width: 100%; height: auto; pointer-events: none; }
 .d-blk { fill: none; stroke: var(--line); stroke-width: 3; vector-effect: non-scaling-stroke; }
 .d-name { fill: var(--ink-2); font: 400 48px var(--display); letter-spacing: .06em; text-transform: uppercase; }
-.d-lit .d-blk { fill: var(--wash); stroke: var(--accent); stroke-width: 4; }
-.d-lit .d-name { fill: var(--ink); font-weight: 700; }
-.d-grown .d-blk { fill: var(--wash); stroke: var(--accent); stroke-width: 4; }
-.d-grown .d-name { fill: var(--ink); font-weight: 700; }
+.d-lit .d-blk, .d-grown .d-blk { fill: var(--wash); stroke: var(--accent); stroke-width: 4; }
+.d-lit .d-name, .d-grown .d-name { fill: var(--ink); font-weight: 700; }
 .d-hidden .d-blk { fill: var(--disabled-bg); stroke: var(--disabled-line); stroke-dasharray: 10 8; }
 .d-hidden .d-name { fill: var(--disabled-ink); }
 .d-frame .d-blk { fill: var(--surface-3); stroke: var(--ink-3); }
@@ -215,6 +213,8 @@ const W = {
   wallDrawingHidden: 'Grey: hidden from the wall.',
   wallDrawingHiddenBlock: '{block} · hidden',
 };
+/** Existing keys the mockup reads (shared/skin.ts); not new words. */
+const OLD = { wallDrawingLabel: 'Drawing of the kitchen wall. Lit: {lit}.' };
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
 // Block names: the existing keys (wallGroupToday, wallGroupMusic, tasks, wallBlockPhoto, wallGroupVerse).
 const NAME = { today: 'Today', music: 'Music', tasks: 'Tasks', photo: 'Photo', verse: 'Verse' };
@@ -266,12 +266,14 @@ const grown = (id, hidden) => hidden.includes(PARTNER[id] ?? '');
 // ───────────────────────── budgets derived from the box (today.ts, music-live.ts) ─────────────────────────
 const PAD = 26, LABEL = 26;
 const content = (h) => h - 2 * PAD - LABEL;
-const ROW = { past: 69, next: 114, later: 84 }, MORE = 44, DINNER_H = 66;
+/** TODAY_ROW_PX_WITH_PEOPLE (places.ts): every row here carries faces, so a past row is 78, not 69. TODAY_MORE_PX 44; dinner place 66. */
+const ROW = { allday: 84, past: 78, next: 114, later: 84 }, MORE = 44, DINNER_H = 66;
 const todayBudget = (h, dinner) => content(h) - (dinner ? DINNER_H : 0);
 const musicChips = (h) => Math.max(0, Math.floor((content(h) - 88) / 64)) * 2;
 
 // ───────────────────────── fullest data ─────────────────────────
 const EVENTS = [
+  { kind: 'allday', time: 'All day', title: 'Grandpa’s birthday' },
   { kind: 'past', time: '7:00 AM', title: 'Swim practice' },
   { kind: 'next', time: '5:45 PM', title: 'Soccer pickup — Eliza' },
   { kind: 'later', time: '6:30 PM', title: 'Dinner at Grandma’s' },
@@ -282,16 +284,20 @@ const EVENTS = [
   { kind: 'later', time: '9:30 PM', title: 'Parents’ movie night' },
   { kind: 'later', time: '10:00 PM', title: 'Lock up, lights out' },
 ];
-/** The rows that fit: the next one first, then the later ones in order, then the struck past one; "+ n more" when any is left. */
+/** today.ts todayBlock: next (always kept), later, all-day, past (latest first); a row that does not fit is skipped, not the end. */
 function todayRows(budget) {
-  const order = [EVENTS[1], ...EVENTS.slice(2), EVENTS[0]];
-  const shown = []; let used = 0;
+  const of = (k) => EVENTS.filter((e) => e.kind === k);
+  const order = [...of('next'), ...of('later'), ...of('allday'), ...of('past').reverse()];
+  const shown = new Set(); let used = 0;
   for (const e of order) {
-    const left = EVENTS.length - shown.length - 1;
-    if (used + ROW[e.kind] + (left > 0 ? MORE : 0) > budget) break;
-    shown.push(e); used += ROW[e.kind];
+    const left = EVENTS.length - shown.size - 1;
+    if (used + ROW[e.kind] + (left > 0 ? MORE : 0) > budget && e.kind !== 'next') continue;
+    shown.add(e); used += ROW[e.kind];
   }
-  return { rows: EVENTS.filter((e) => shown.includes(e)), more: EVENTS.length - shown.length, used: used + (EVENTS.length > shown.length ? MORE : 0) };
+  const more = EVENTS.length - shown.size;
+  const earlier = of('past').filter((e) => !shown.has(e)).length;
+  const moreLine = more === 0 ? null : earlier > 0 && earlier < more ? `+${more} more (${earlier} earlier)` : earlier === more ? `+${more} earlier` : `+${more} more`;
+  return { rows: EVENTS.filter((e) => shown.has(e)), more, moreLine, used: used + (more ? MORE : 0) };
 }
 const LISTS = ['Kitchen mix', 'Saturday chores', 'Dinner jazz', 'Road trip', 'Lullabies', 'Sunday worship', 'Movie songs', 'Rainy day', 'Classical focus', 'Dance party', 'Christmas', 'Camp songs', 'Broadway', 'Oldies', 'Bluegrass', 'Bedtime', 'Workout'];
 const KIDS = [['Eliza', '4/5', '24'], ['Wren', '5/5', '31', 1], ['Juniper', '2/4', '9'], ['Hazel', '3/3', '17', 1], ['Ivy', '1/4', '6'], ['Rose', '0/2', '2']];
@@ -307,7 +313,7 @@ function wall(hidden, note) {
     const dinner = true;
     const t = todayRows(todayBudget(b.today.height, dinner));
     parts.push(`<section class="blk" style="${at(b.today)}" data-block="today"><div class="lbl">Today</div>${t.rows.map((e) =>
-      `<div class="ev ${e.kind}">${e.kind === 'next' ? '<small>Next · in 27 min</small>' : ''}<time>${e.time}</time><span class="faces"><i></i><i></i></span><b>${e.title}</b></div>`).join('')}${t.more ? `<div class="more">+ ${t.more} more · tap THE DAY</div>` : ''}</section>`);
+      `<div class="ev ${e.kind}">${e.kind === 'next' ? '<small>Next up</small>' : ''}<time>${e.time}</time><span class="faces"><i></i><i></i></span><b>${e.title}</b></div>`).join('')}${t.moreLine ? `<div class="more">${t.moreLine}</div>` : ''}</section>`);
     const d = DINNER(b.today);
     parts.push(`<div class="dinner" style="${at(d)}"><small>DINNER</small><b>Chicken pot pie &amp; green beans</b></div>`);
   }
@@ -338,6 +344,7 @@ function fitVerse() {
 
 // ───────────────────────── the drawings ─────────────────────────
 const RECT = (b, cls, name) => `<g class="${cls}"${b.rotate ? ` transform="rotate(${b.rotate} ${b.left + b.width / 2} ${b.top + b.height / 2})"` : ''}><rect class="d-blk" x="${b.left}" y="${b.top}" width="${b.width}" height="${b.height}" rx="10"/>${name ? `<text class="d-name" x="${b.left + 28}" y="${b.top + 70}">${name}</text>` : ''}</g>`;
+const NOTE_RECT = () => `<rect class="d-place" x="${NOTE.left}" y="${NOTE.top}" width="${NOTE.width}" height="${NOTE.height}" transform="rotate(${NOTE.rotate} ${NOTE.left + NOTE.width / 2} ${NOTE.top + NOTE.height / 2})"/>`;
 /** The setting page's preview: the geometry function's boxes for the switches' set; grown blocks lit. */
 function previewSvg(hidden, note) {
   const b = boxes(hidden, note);
@@ -346,7 +353,7 @@ function previewSvg(hidden, note) {
     const frame = id === 'header' || id === 'dock';
     s += RECT(box, frame ? 'd-frame' : grown(id, hidden) ? 'd-grown' : '', frame ? '' : NAME[id]);
   }
-  if (note) s += `<rect class="d-place" x="${NOTE.left}" y="${NOTE.top}" width="${NOTE.width}" height="${NOTE.height}" transform="rotate(${NOTE.rotate} ${NOTE.left + NOTE.width / 2} ${NOTE.top + NOTE.height / 2})"/>`;
+  if (note) s += NOTE_RECT();
   return `<svg viewBox="0 0 1920 1080" role="img" aria-label="${fill(W.wallBlocksDrawingLabel, { status: status(hidden) })}">${s}</svg>`;
 }
 /** The hub's drawing: the full wall, each hidden block and its places greyed where it would sit. Tapping it still only jumps to rows. */
@@ -361,8 +368,8 @@ function hubSvg(hidden, note) {
   }
   const d = DINNER(BASE.today);
   s += `<rect class="d-place ${hidden.includes('today') ? 'd-hidden' : ''}" x="${d.left}" y="${d.top}" width="${d.width}" height="${d.height}"/>`;
-  if (note) s += `<rect class="d-place" x="${NOTE.left}" y="${NOTE.top}" width="${NOTE.width}" height="${NOTE.height}" transform="rotate(${NOTE.rotate} ${NOTE.left + NOTE.width / 2} ${NOTE.top + NOTE.height / 2})"/>`;
-  const label = `Drawing of the kitchen wall. Lit: Today, Tasks, the photo.${hidden.length ? ' ' + status(hidden) + '.' : ''}`;
+  if (note) s += NOTE_RECT();
+  const label = `${fill(OLD.wallDrawingLabel, { lit: Object.keys(lit).map((id) => NAME[id]).join(', ') })}${hidden.length ? ' ' + status(hidden) + '.' : ''}`;
   return `<svg viewBox="0 0 1920 1080" role="img" aria-label="${label}">${s}</svg>`;
 }
 
@@ -486,7 +493,7 @@ function notes() {
     <li><b>The column boxes:</b> left column <code>44, 152, 700 × 688</code> (Today’s top to Music’s foot, the 28 px gap included); right column <code>1340, 152, 536 × 688</code>.</li>
     <li><b>Photo grown</b> (Verse hidden): the right column, its tilt eased from 1.1° to 0.8° so the tall frame stays 23 px clear of Tasks and 24 px clear of the Dock. With the note on, the beside-note photo runs to the column’s foot: <code>1584, 156, 292 × 684, 0.8°</code> (1.6° at that height would touch the note’s corner).</li>
     <li><b>Verse grown</b> (Photo hidden): the right column; with the note on, Verse mirrors the beside-note photo, <code>1584, 152, 292 × 688</code>, untilted. Verse fits its own size, from 48 px down (the gallery’s walls show the size picked); it never goes under 22 px.</li>
-    <li><b>Today grown</b> (Music hidden): budget = height − 78 (padding and label), less 66 with tonight’s dinner. Today now ${t(400, true)} with the dinner, ${t(400, false)} without; grown ${t(688, true)} with the dinner, ${t(688, false)} without. The dinner place keeps its offset from Today’s foot: <code>76, top + height − 92, 636 × 66</code>, so <code>76, 748</code> when grown.</li>
+    <li><b>Today grown</b> (Music hidden): budget = height − 78 (padding and label), less 66 with tonight’s dinner. Today now ${t(400, true)} with the dinner, ${t(400, false)} without; grown ${t(688, true)} with the dinner, ${t(688, false)} without. The dinner place keeps its offset from Today’s foot: <code>76, top + height − 92, 636 × 66</code>, so <code>76, 748</code> when grown. Rows are counted as <code>todayBlock</code> counts them (next always kept, then later, all-day, past; a row that does not fit is skipped), at the heights with faces (<code>TODAY_ROW_PX_WITH_PEOPLE</code>: past 78, all-day and later 84, next 114). Fullest data: one all-day, one past, one next, seven later; calendars healthy, so no notice lines.</li>
     <li><b>Music grown</b> (Today hidden): ${musicChips(688)} hearted lists in ${musicChips(688) / 2} chip rows of two (wallMusicChipCount(688)), against ${musicChips(260)} today; More and Rooms stay on the first row. The now-playing row and its controls do not grow.</li>
     <li><b>Places in a hidden block go with it:</b> Today hidden takes the faces and the dinner off the wall; the note stays pinned when the Photo is hidden; nothing moves into another block.</li>
   </ul>
