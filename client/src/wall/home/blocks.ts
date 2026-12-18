@@ -20,6 +20,11 @@ export type WallBox = { left: number; top: number; width: number; height: number
 export const WALL_BLOCK_IDS = ['header', 'today', 'music', 'tasks', 'photo', 'verse', 'dock'] as const;
 export type WallBlockId = (typeof WALL_BLOCK_IDS)[number];
 
+/** A block's padding above and below (wall.css `.wall-block`). */
+export const WALL_BLOCK_PAD_PX = 26;
+/** A block's label line (wall.css `.wall-label`: 21 px at line-height 1.25, rounded). */
+export const WALL_LABEL_PX = 26;
+
 /** Each block as the approved mockup draws it with no place on. */
 const BASE: Readonly<Record<WallBlockId, WallBox>> = {
   header: { left: 44, top: 26, width: 1832, height: 104 },
@@ -51,7 +56,7 @@ export function wallBlockBoxes(
   return boxes;
 }
 
-/** Every block's box with nothing hidden: for the budgets that size a block's contents from its box. */
+/** One block's box with nothing hidden: for the budgets that size a block's contents from its box. */
 export function wallBlockBox(id: WallBlockId, placesOn: readonly WallPlaceId[] = []): WallBox {
   return wallBlockBoxes([], placesOn)[id]!;
 }

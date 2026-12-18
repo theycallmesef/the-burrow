@@ -85,9 +85,9 @@ describe('the block geometry', () => {
     expect(TODAY_BUDGET).toBe(322);
     expect(TODAY_BUDGET_WITH_DINNER).toBe(256);
     expect(WALL_MUSIC_CHIPS).toBe(2);
-    // A taller box gets more room without a new constant.
+    // A taller box gets more room without a new constant; a shorter Music box no chips at all.
     expect(todayBudget(500)).toBe(TODAY_BUDGET + 100);
-    expect(wallMusicChipCount(260 + 64)).toBe(4);
+    expect(wallMusicChipCount(200)).toBe(0);
   });
 
   test('the board sets each box as custom properties, and wall.css reads them with no box number of its own', () => {
