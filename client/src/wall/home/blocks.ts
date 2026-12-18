@@ -25,6 +25,11 @@ export const WALL_BLOCK_PAD_PX = 26;
 /** A block's label line (wall.css `.wall-label`: 21 px at line-height 1.25, rounded). */
 export const WALL_LABEL_PX = 26;
 
+/** The room inside a block this tall: its height less its padding above and below and its label. */
+export function wallBlockContentHeight(height: number): number {
+  return height - 2 * WALL_BLOCK_PAD_PX - WALL_LABEL_PX;
+}
+
 /** Each block as the approved mockup draws it with no place on. */
 const BASE: Readonly<Record<WallBlockId, WallBox>> = {
   header: { left: 44, top: 26, width: 1832, height: 104 },

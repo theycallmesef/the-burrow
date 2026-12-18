@@ -1,6 +1,6 @@
 import type { CalendarDayView, CalendarEvent, CalendarFeed } from '../../api.ts';
 import { HOUSE_TZ, houseDay } from './header.ts';
-import { WALL_BLOCK_PAD_PX, WALL_LABEL_PX, wallBlockBox } from './blocks.ts';
+import { wallBlockBox, wallBlockContentHeight } from './blocks.ts';
 
 /**
  * Which of today's events the wall's Today block shows, and what it says about
@@ -54,7 +54,7 @@ export const TODAY_NOTICE_PX = 34;
 export const TODAY_NOTICES_PAD_PX = 8;
 /** The rows' room in a Today box this tall: its height less its padding and its label. */
 export function todayBudget(height: number): number {
-  return height - 2 * WALL_BLOCK_PAD_PX - WALL_LABEL_PX;
+  return wallBlockContentHeight(height);
 }
 /** The rows' room in Today's box (blocks.ts): 400 - 2 x 26 - 26 = 322. */
 export const TODAY_BUDGET = todayBudget(wallBlockBox('today').height);

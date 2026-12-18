@@ -12,7 +12,7 @@
 import { WHOLE_WALL, fillWords, type WallSettingView } from '../../../../shared/wall-settings.ts';
 import type { SkinKey } from '../../../../shared/skin.ts';
 import { word } from '../../skin.ts';
-import { WALL_PLACES, type WallBox } from '../../wall/home/places.ts';
+import { WALL_PLACES, type WallBox, type WallPlaceId } from '../../wall/home/places.ts';
 import { wallBlockBoxes } from '../../wall/home/blocks.ts';
 import { WALL_H, WALL_W } from '../../wall/contract.ts';
 
@@ -42,7 +42,7 @@ export function drawingOf(settings: readonly WallSettingView[]): Drawing {
   const placeIds = new Set(settings.map((setting) => setting.place).filter((id): id is string => id !== undefined && hasBox(id)));
   return {
     // The wall's own boxes for these places: the note narrows the photo, as it does on the wall.
-    blocks: Object.entries(wallBlockBoxes([], placeIds.has('note') ? ['note'] : [])).map(([id, box]) => ({ id, box: box!, lit: litBlocks.has(id) })),
+    blocks: Object.entries(wallBlockBoxes([], [...placeIds] as WallPlaceId[])).map(([id, box]) => ({ id, box: box!, lit: litBlocks.has(id) })),
     places: [...placeIds].map((id) => ({ id, box: WALL_PLACES[id as keyof typeof WALL_PLACES] as WallBox })),
     stageLit: litBlocks.has(WHOLE_WALL),
   };

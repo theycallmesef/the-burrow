@@ -73,7 +73,7 @@ Portal and wall share the [UX rules](docs/UX-RULES.md); this section is the wall
 
 The kitchen wall (`/panel`) is a fixed **1920×1080** stage (`WALL_W = 1920`, `WALL_H = 1080` in `client/src/wall/contract.ts`). Whether displayed on a 27-inch wall monitor, a TV, or an iPad/tablet scaled to fit, its internal coordinate system is locked:
 
-- **Zero Scrollbars Ever**: at `1920×1080`, `document.documentElement.scrollWidth` must equal `1920` and `scrollHeight` must equal `1080`. Content inside blocks must budget its row counts (like `TODAY_BUDGET` in `client/src/wall/home/places.ts`) rather than overflowing the stage.
+- **Zero Scrollbars Ever**: at `1920×1080`, `document.documentElement.scrollWidth` must equal `1920` and `scrollHeight` must equal `1080`. Content inside blocks must budget its row counts (like `TODAY_BUDGET` in `client/src/wall/home/today.ts`) rather than overflowing the stage.
 - **Fixed Block & Place Boxes**: `wallBlockBoxes(hidden, placesOn)` in `client/src/wall/home/blocks.ts` is the one source of the block boxes (`header`, `today`, `music`, `tasks`, `photo`, `verse`, `dock`); the board sets them as `--wall-<block>-*` custom properties, so `wall.css` writes no box number. `WALL_PLACES` in `client/src/wall/home/places.ts` (`weather`, `timer`, `note`, `dinner`, `countdown`, `koin`, `people`) sizes the places. Together they keep features from colliding (`test/wall-block-geometry.test.ts`).
 - **Arm's-Length Touch Ergonomics**:
   - Interactive touch targets on the wall must be at least **`64×64px`**.

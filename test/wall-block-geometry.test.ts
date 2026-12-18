@@ -9,10 +9,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { WALL_BLOCK_IDS, wallBlockBoxes, wallBlockStyle, type WallBlockId, type WallBox } from '../client/src/wall/home/blocks.ts';
+import { WALL_BLOCK_IDS, WALL_BLOCK_PAD_PX, WALL_LABEL_PX, wallBlockBoxes, wallBlockStyle, type WallBlockId, type WallBox } from '../client/src/wall/home/blocks.ts';
+import { HomeBoard } from '../client/src/wall/home/HomeBoard.tsx';
 import { TODAY_BUDGET_WITH_DINNER, WALL_PLACES } from '../client/src/wall/home/places.ts';
 import { TODAY_BUDGET, todayBudget } from '../client/src/wall/home/today.ts';
-import { WALL_MUSIC_CHIPS, wallMusicChipCount } from '../client/src/wall/home/music-live.ts';
+import { MUSIC_CHIP_ROW_PX, MUSIC_PLAYING_PX, WALL_MUSIC_CHIPS, wallMusicChipCount } from '../client/src/wall/home/music-live.ts';
 import { WALL_H, WALL_W } from '../client/src/wall/contract.ts';
 import type { WallPlaceId } from '../client/src/wall/home/places.ts';
 
@@ -102,7 +103,38 @@ describe('the block geometry', () => {
       const rule = css.match(new RegExp(`\\.wall-${id} \\{[^}]*\\}`))?.[0] ?? '';
       for (const side of ['left', 'top', 'width', 'height']) expect(rule).toContain(`${side}: var(--wall-${id}-${side})`);
     }
-    expect(css).not.toMatch(/\.wall-photo \{[^}]*left: \d/);
+    // No block rule positions or sizes its box with a number of its own.
+    for (const id of WALL_BLOCK_IDS) {
+      const rule = css.match(new RegExp(`\\.wall-${id} \\{[^}]*\\}`))?.[0] ?? '';
+      expect({ id, numbered: /(?:^|[\s;{])(?:left|top|right|bottom|width|height):\s*-?\d|rotate\(\s*-?\d/.test(rule) }).toEqual({ id, numbered: false });
+    }
     expect(css).not.toContain('1584px');
+  });
+
+  test('the board sets the boxes on .wall-home for the places shown: the note narrows the photo', () => {
+    const board = (places: WallPlaceId[]) => renderToStaticMarkup(createElement(HomeBoard, {
+      panel: null, now: new Date('2026-11-22T17:00:00Z'), lost: null,
+      music: { busy: false, problem: '', onMedia: () => {} },
+      onDoor: () => {}, onRing: () => {}, pat: null, places,
+    }));
+    const home = (html: string) => /<div class="wall-home" style="([^"]*)"/.exec(html)?.[1] ?? '';
+    const without = home(board([]));
+    const withNote = home(board(['note']));
+    for (const id of WALL_BLOCK_IDS) for (const side of ['left', 'top', 'width', 'height']) expect(without).toContain(`--wall-${id}-${side}:`);
+    expect(without).toContain('--wall-photo-left:1340px');
+    expect(without).toContain('--wall-photo-rotate:1.1deg');
+    expect(withNote).toContain('--wall-photo-left:1584px');
+    expect(withNote).toContain('--wall-photo-rotate:1.6deg');
+  });
+
+  test('the sizes the budgets subtract are wall.css\'s', () => {
+    const css = readFileSync(join(ROOT, 'client/src/wall/wall.css'), 'utf8');
+    const rule = (selector: string) => css.match(new RegExp(`(?:^|\\n)${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`))?.[1] ?? '';
+    const prop = (body: string, name: string) => new RegExp(`(?:^|[\\s;])${name}:\\s*([^;]+);`).exec(body)?.[1]?.trim() ?? '';
+    expect(parseFloat(prop(rule('.wall-block'), 'padding'))).toBe(WALL_BLOCK_PAD_PX);
+    const [, size, lineHeight] = /(\d+)px\/([\d.]+)/.exec(prop(rule('.wall-label'), 'font'))!;
+    expect(Math.round(Number(size) * Number(lineHeight))).toBe(WALL_LABEL_PX);
+    expect(parseFloat(prop(rule('.wall-disc'), 'height'))).toBe(MUSIC_PLAYING_PX);
+    expect(parseFloat(prop(rule('.wall-chip'), 'height')) + parseFloat(prop(rule('.wall-chips'), 'margin-top'))).toBe(MUSIC_CHIP_ROW_PX);
   });
 });
