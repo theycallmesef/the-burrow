@@ -514,7 +514,7 @@ describe('F3 · the wall\'s rules (ISC-14, ISC-15, ISC-16, ISC-19, ISC-33, ISC-3
     const door = (under: boolean) => renderToStaticMarkup(createElement(WallViewHost, { view: 'house', panel: null, reload: async () => {}, onHome: noop, focusPerson: null, under }));
     expect(door(true)).toMatch(/<div class="wall-view wall-view-house"[^>]* inert=""/);
     expect(door(false)).not.toContain('inert');
-    expect(source('client/src/wall/home/HomeBoard.tsx')).toContain('<div className="wall-home" inert={under}>');
+    expect(source('client/src/wall/home/HomeBoard.tsx')).toContain('<div className="wall-home" inert={under}');
     expect(source('client/src/wall/wall-memories.css')).toContain('.wall-home[inert], .wall-view[inert] { visibility: hidden; }');
   });
 
