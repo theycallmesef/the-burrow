@@ -255,7 +255,7 @@ describe('the header\'s weather fits its place (ISC-102, by the mockup\'s number
   };
 
   test('its tallest part is inside the place, and the place is the header\'s height', () => {
-    expect(WALL_PLACES.weather.height).toBe(WALL_BLOCKS.header.height);
+    expect<number>(WALL_PLACES.weather.height).toBe(WALL_BLOCKS.header.height);
     const mark = px('.wall-wx-mark', 'height');
     const temp = px('.wall-wx-temp', 'font-size');
     // The word and the age stacked, each at the column's 1.15 line height.

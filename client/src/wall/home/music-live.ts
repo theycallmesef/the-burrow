@@ -1,4 +1,5 @@
 import type { WallMusicList, WallMusicResult, WallMusicRoom, WallMusicState } from '../../api.ts';
+import { wallBlockBox, wallBlockContentHeight } from './blocks.ts';
 
 /**
  * The home board's Music block in pass 2 (run ISA burrow-wall-command-center
@@ -26,8 +27,23 @@ export function wallKeepRoom(state: WallMusicState, shown: string | null, paused
   if (room.state === 'Playing') return room.id;
   return room.state === 'Paused' && pausedHere?.room === room.id && now - pausedHere.at < WALL_MUSIC_KEEP_PAUSED_MS ? room.id : null;
 }
-/** How many hearted lists sit on the block itself; the rest are in the sheet. */
-export const WALL_MUSIC_CHIPS = 2;
+/** The now-playing row at its least: the record (wall.css `.wall-disc`). */
+export const MUSIC_PLAYING_PX = 88;
+/** One row of list chips: the chip and the gap over it (wall.css `.wall-chip` height, `.wall-chips` margin-top). */
+export const MUSIC_CHIP_ROW_PX = 52 + 12;
+/** The lists on one chip row, beside More and Rooms. */
+const MUSIC_CHIPS_PER_ROW = 2;
+/**
+ * How many hearted lists fit on a Music box this tall: whole chip rows under the now-playing row.
+ * The chips are one flex row today (wall.css `.wall-chips`), so a box tall enough for a second row
+ * also needs that row to wrap before the extra lists show as a row of their own.
+ */
+export function wallMusicChipCount(height: number): number {
+  const rows = Math.floor((wallBlockContentHeight(height) - MUSIC_PLAYING_PX) / MUSIC_CHIP_ROW_PX);
+  return Math.max(0, rows) * MUSIC_CHIPS_PER_ROW;
+}
+/** How many hearted lists sit on the block itself (from Music's box, blocks.ts); the rest are in the sheet. */
+export const WALL_MUSIC_CHIPS = wallMusicChipCount(wallBlockBox('music').height);
 /** One tap of − or + on a room's volume. */
 export const WALL_MUSIC_VOLUME_STEP = 0.05;
 /** How many lists one page of the sheet shows: it never scrolls. */

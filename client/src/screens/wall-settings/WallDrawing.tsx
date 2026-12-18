@@ -2,8 +2,8 @@
  * The drawing of the kitchen wall at the top of the Wall settings hub (#50 for #23; approved
  * mockup design/mockups/wall-settings.html).
  *
- * It is built only from the wall's own geometry (`WALL_BLOCKS`, `WALL_PLACES`, `PHOTO_BESIDE_NOTE`
- * in client/src/wall/home/places.ts), so it cannot drift from the real wall: every block is
+ * It is built only from the wall's own geometry (`wallBlockBoxes` in client/src/wall/home/blocks.ts
+ * and `WALL_PLACES` in client/src/wall/home/places.ts), so it cannot drift from the real wall: every block is
  * outlined, the block of any visible setting is lit, and an exact box is drawn only for a place
  * with fixed coordinates (the note, the dinner). A setting for the whole wall (night hours)
  * lights the stage's outer edge. The svg is a picture: it ignores pointer events and carries one
@@ -12,7 +12,8 @@
 import { WHOLE_WALL, fillWords, type WallSettingView } from '../../../../shared/wall-settings.ts';
 import type { SkinKey } from '../../../../shared/skin.ts';
 import { word } from '../../skin.ts';
-import { PHOTO_BESIDE_NOTE, WALL_BLOCKS, WALL_PLACES, type WallBox } from '../../wall/home/places.ts';
+import { WALL_PLACES, type WallBox, type WallPlaceId } from '../../wall/home/places.ts';
+import { wallBlockBoxes } from '../../wall/home/blocks.ts';
 import { WALL_H, WALL_W } from '../../wall/contract.ts';
 
 /** The word each block wears as a group heading on the hub; the Tasks block wears the `tasks` word itself. */
@@ -40,8 +41,8 @@ export function drawingOf(settings: readonly WallSettingView[]): Drawing {
   const litBlocks = new Set(settings.map((setting) => setting.block));
   const placeIds = new Set(settings.map((setting) => setting.place).filter((id): id is string => id !== undefined && hasBox(id)));
   return {
-    // The note narrows the photo, as it does on the wall.
-    blocks: Object.entries(WALL_BLOCKS).map(([id, box]) => ({ id, box: id === 'photo' && placeIds.has('note') ? PHOTO_BESIDE_NOTE : box, lit: litBlocks.has(id) })),
+    // The wall's own boxes for these places: the note narrows the photo, as it does on the wall.
+    blocks: Object.entries(wallBlockBoxes([], [...placeIds] as WallPlaceId[])).map(([id, box]) => ({ id, box: box!, lit: litBlocks.has(id) })),
     places: [...placeIds].map((id) => ({ id, box: WALL_PLACES[id as keyof typeof WALL_PLACES] as WallBox })),
     stageLit: litBlocks.has(WHOLE_WALL),
   };

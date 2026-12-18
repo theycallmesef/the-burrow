@@ -10,10 +10,9 @@
  * (`<group>/<key>.ground.svg`). The root pictures (the coin, the whole family's
  * mark, the masthead) sit at the kit's root.
  *
- * test/wall-beats-places.test.ts holds the folder and this list to each other:
- * every file is named here and every entry has its files, every file is an SVG
- * by its bytes with nothing outside the Burrow in it, and every kit address in
- * the client names an entry. While both are empty the sweep says so and passes.
+ * Every file in the folder should be named here and every entry should have its
+ * files, each an SVG by its bytes with nothing outside the Burrow in it. No test
+ * sweeps the folder against this list yet.
  */
 import { word } from '../../skin.ts';
 

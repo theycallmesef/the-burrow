@@ -9,6 +9,7 @@ import { PhotoBlock } from './PhotoBlock.tsx';
 import { VerseBlock } from './VerseBlock.tsx';
 import { Dock } from './Dock.tsx';
 import { wallPlacesOn, wallPlacesToday, WallPlacesShown, type WallPlaceId } from './places.ts';
+import { wallBlockBoxes, wallBlockStyle } from './blocks.ts';
 import { NoteSlip } from '../note/NoteSlip.tsx';
 import { DinnerLine } from '../dinner/DinnerLine.tsx';
 import { houseDay } from './header.ts';
@@ -27,7 +28,8 @@ import '../wall-places.css';
  * only on a day that has one, the faces only once a face is chosen, the
  * countdown only on a day with one to come (wallPlacesToday); the shell names those that are
  * in the stage's `data-places`, and wall-places.css makes room for them only
- * then. The Today block reads them from WallPlacesShown.
+ * then. The Today block reads them from WallPlacesShown. Every block's box is
+ * blocks.ts's for the places shown, set here as custom properties wall.css reads.
  */
 export function HomeBoard({
   panel,
@@ -64,7 +66,7 @@ export function HomeBoard({
   const shown = wallPlacesToday(places, blocks?.grocery?.dinner, day, blocks?.map?.weather, now, blocks?.pensieve?.people, blocks?.calendar?.countdowns);
   return (
     <WallPlacesShown.Provider value={shown}>
-    <div className="wall-home" inert={under}>
+    <div className="wall-home" inert={under} style={wallBlockStyle(wallBlockBoxes([], shown))}>
       <WallHeader now={now} lost={lost} weather={blocks?.map?.weather} places={shown} />
       <TodayBlock calendar={blocks?.calendar} now={now} />
       {shown.includes('dinner') ? <div className="wall-place" data-place="dinner"><DinnerLine dinner={blocks?.grocery?.dinner} day={day} /></div> : null}

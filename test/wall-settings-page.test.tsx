@@ -6,7 +6,8 @@ import { DEFAULT_SKIN } from '../shared/skin.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { groupsOf, rowOf, WallSettingsHub } from '../client/src/screens/wall-settings/WallSettings.tsx';
 import { drawingOf, jumpTo, lightOf, lightedBy } from '../client/src/screens/wall-settings/WallDrawing.tsx';
-import { WALL_BLOCKS, WALL_PLACES, PHOTO_BESIDE_NOTE } from '../client/src/wall/home/places.ts';
+import { WALL_BLOCKS, WALL_PLACES } from '../client/src/wall/home/places.ts';
+import { wallBlockBoxes } from '../client/src/wall/home/blocks.ts';
 import { installTinyDom } from './fixtures/tiny-dom.ts';
 import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
 
@@ -173,8 +174,9 @@ describe('the drawing', () => {
   });
 
   test('the note narrows the photo, as on the wall', () => {
-    expect(drawingOf([NOTE]).blocks.find((b) => b.id === 'photo')!.box).toBe(PHOTO_BESIDE_NOTE);
-    expect(drawingOf([FACES]).blocks.find((b) => b.id === 'photo')!.box).toBe(WALL_BLOCKS.photo);
+    expect(drawingOf([NOTE]).blocks.find((b) => b.id === 'photo')!.box).toEqual(wallBlockBoxes([], ['note']).photo!);
+    expect(drawingOf([FACES]).blocks.find((b) => b.id === 'photo')!.box).toEqual(WALL_BLOCKS.photo);
+    expect(wallBlockBoxes([], ['note']).photo).not.toEqual(WALL_BLOCKS.photo);
   });
 
   test('a row lights its place, else its block, else the stage', () => {
@@ -202,7 +204,7 @@ describe('the drawing', () => {
   });
 
   test('a tap area sits over the block as drawn: the photo\'s narrowed box when the note shows', () => {
-    const b = PHOTO_BESIDE_NOTE;
+    const b = wallBlockBoxes([], ['note']).photo!;
     const html = hub([NOTE]);
     expect(html).toContain(`data-jump="photo" tabindex="-1" aria-hidden="true" style="left:${(b.left / 1920) * 100}%`);
   });

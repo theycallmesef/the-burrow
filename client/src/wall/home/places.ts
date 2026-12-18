@@ -13,8 +13,8 @@
  * The boxes are the approved mockup's (beats-1-home.html at ?state=fullest,
  * approved on 2026-11-22): the note, six balances, a countdown, the
  * weather, the Timer control and the running timers all at their longest.
- * test/wall-beats-places.test.ts holds them to the stage, to their blocks and
- * to each other, and holds wall-places.css to these numbers.
+ * The blocks' own boxes live in blocks.ts; test/wall-block-geometry.test.ts
+ * holds the blocks and the note to the stage and to each other.
  */
 import { READY as WEATHER } from '../weather/HeaderWeather.tsx';
 import { READY as TIMER } from '../timer-start/TimerControl.tsx';
@@ -26,6 +26,7 @@ import { READY as PEOPLE } from '../people/EventPeople.tsx';
 import { facesChosen } from '../people/faces.tsx';
 import { TODAY_BUDGET, TODAY_ROW_PX, type TodayRowKind } from './today.ts';
 import { createContext } from 'react';
+import { wallBlockBoxes, type WallBlockId, type WallBox } from './blocks.ts';
 import type { CalendarCountdown, GroceryDinner, MapWeather, WallPerson } from '../../api.ts';
 import { comingCountdowns } from '../countdowns/countdowns.ts';
 import { dinnerOn } from '../dinner/dinner.ts';
@@ -88,8 +89,7 @@ export function wallPlacesToday(
  */
 export const WallPlacesShown = createContext<readonly WallPlaceId[]>(wallPlacesOn().filter((id) => id !== 'dinner' && id !== 'weather' && id !== 'people' && id !== 'countdown'));
 
-/** A box on the 1920 by 1080 stage, in CSS px; `rotate` in degrees about its centre. */
-export type WallBox = { left: number; top: number; width: number; height: number; rotate?: number };
+export type { WallBox } from './blocks.ts';
 
 /**
  * Each place: the lane that fills it, the block it sits in, and its size. A
@@ -122,19 +122,8 @@ export const WALL_PLACES = {
   rotate?: number;
 }>;
 
-/** The blocks as wall.css draws them today, for the fit claims. */
-export const WALL_BLOCKS = {
-  header: { left: 44, top: 26, width: 1832, height: 104 },
-  today: { left: 44, top: 152, width: 700, height: 400 },
-  music: { left: 44, top: 580, width: 700, height: 260 },
-  tasks: { left: 772, top: 152, width: 540, height: 688 },
-  photo: { left: 1340, top: 152, width: 536, height: 380, rotate: 1.1 },
-  verse: { left: 1340, top: 560, width: 536, height: 280 },
-  dock: { left: 44, top: 868, width: 1832, height: 172 },
-} as const satisfies Record<string, WallBox>;
-
-/** The photo block while the note is pinned beside it (the mockup's narrow, taller tilt). */
-export const PHOTO_BESIDE_NOTE: WallBox = { left: 1584, top: 156, width: 292, height: 376, rotate: 1.6 };
+/** The blocks with no place on (blocks.ts answers them), for the fit claims. */
+export const WALL_BLOCKS: Readonly<Record<WallBlockId, WallBox>> = wallBlockBoxes() as Record<WallBlockId, WallBox>;
 
 /** The Today block's room for rows with the dinner at its foot (TODAY_BUDGET less the dinner place). */
 export const TODAY_BUDGET_WITH_DINNER = TODAY_BUDGET - WALL_PLACES.dinner.height;
