@@ -42,7 +42,7 @@ Hand-claimed PRs should say `Closes #n` so the stale reaper sees them.
 
 | Script | Use |
 | --- | --- |
-| `claim-issue.sh <n>` | Lock + labels + comment. Exit 0 claimed · 1 already claimed · 2 usage · 4 infra (lock rolled back) |
+| `claim-issue.sh <n>` | Lock + labels + comment. Exit 0 claimed · 1 already claimed (`claim/<n>` exists) · 2 usage · 4 infra (push failed with git's error, or lock rolled back) |
 | `release-issue.sh <n> [reason] [--needs-human]` | Delete `claim/<n>`, drop `claimed`, add `ready-for-agent` (+ `needs-human`), comment. Idempotent |
 | `run.sh [bug\|feature\|both]` | One iteration: preflight, reap stale claims, pick, claim, worktree, 3 stages, verify, label |
 | `status.sh` (or `loop.sh --status`) | Read-only: is a loop running on this host, each `claimed` issue with its `claim/<n>` run id, age and PR, orphan claim branches, `needs-human` issues |
