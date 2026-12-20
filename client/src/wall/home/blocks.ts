@@ -46,7 +46,10 @@ const BASE: Readonly<Record<WallBlockId, WallBox>> = {
 const PHOTO_BESIDE_NOTE: WallBox = { left: 1584, top: 156, width: 292, height: 376, rotate: 1.6 };
 
 /** The left column: Today over Music, from Today's top to Music's foot (the gap between them included). */
-export const LEFT_COLUMN: Readonly<WallBox> = { left: 44, top: 152, width: 700, height: 688 };
+export const LEFT_COLUMN: Readonly<WallBox> = {
+  left: BASE.today.left, top: BASE.today.top, width: BASE.today.width,
+  height: BASE.music.top + BASE.music.height - BASE.today.top,
+};
 
 /**
  * Each shown block's box, given the blocks hidden (Blocks on the wall, #116 for

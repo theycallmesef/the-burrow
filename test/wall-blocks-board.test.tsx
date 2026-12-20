@@ -10,7 +10,8 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { CalendarDayView, CalendarEvent, WallMusicRoom, WallMusicState } from '../client/src/api.ts';
-import { HomeBoard, wallHidden } from '../client/src/wall/home/HomeBoard.tsx';
+import { HomeBoard, wallBoardPlaces, wallHidden } from '../client/src/wall/home/HomeBoard.tsx';
+import { houseDay } from '../client/src/wall/home/header.ts';
 import { TodayBlock } from '../client/src/wall/home/TodayBlock.tsx';
 import { MusicBlock } from '../client/src/wall/home/MusicBlock.tsx';
 import { LEFT_COLUMN, wallBlockBox } from '../client/src/wall/home/blocks.ts';
@@ -91,6 +92,22 @@ describe('the home board with a block hidden', () => {
     const all = ['weather', 'timer', 'note', 'dinner', 'countdown', 'koin', 'people'] as const;
     expect(wallPlacesBesideHidden(all, ['today'])).toEqual(['weather', 'timer', 'note', 'countdown', 'koin']);
     expect(wallPlacesBesideHidden(all, ['music'])).toEqual([...all]);
+  });
+
+  test('the stage and the board read one answer: a hidden Today takes its dinner with it, a hidden Music does not', () => {
+    const panel = (hidden: string[]) => ({ today: NOW.toISOString(), hidden, blocks: { grocery: { needs: 0, dinner: [{ day: houseDay(NOW), dish: 'Soup' }] } } }) as never;
+    expect(wallBoardPlaces(['note', 'dinner'], panel([]), NOW)).toEqual(['note', 'dinner']);
+    expect(wallBoardPlaces(['note', 'dinner'], panel(['music']), NOW)).toEqual(['note', 'dinner']);
+    expect(wallBoardPlaces(['note', 'dinner'], panel(['today']), NOW)).toEqual(['note']);
+    // WallPage stamps the stage's data-places from this same answer, not from its own list.
+    const page = readFileSync(join(ROOT, 'client/src/wall/WallPage.tsx'), 'utf8');
+    expect(page).toContain('const placesOn = wallBoardPlaces(');
+  });
+
+  test('a failed read of the set shows the look\'s words, never the server\'s English', () => {
+    const source = readFileSync(join(ROOT, 'client/src/screens/wall-settings/BlocksSection.tsx'), 'utf8');
+    expect(source).not.toMatch(/error\.message/);
+    expect(source).toContain("word('wallSettingsUnreachable')");
   });
 
   test('the dinner place sits at Today\'s foot, wherever that is', () => {

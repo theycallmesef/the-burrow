@@ -92,7 +92,7 @@ export function BlocksSection({ onStatus }: WallSettingsSectionProps) {
     const asked = order.ask();
     call<{ hidden: ContentBlock[] }>(BLOCKS_PATH)
       .then((answer) => { if (live && order.show(asked)) setHidden(answer.hidden); })
-      .catch((error: unknown) => { if (live && order.current(asked)) setProblem(error instanceof Error && error.message ? error.message : fillWords(word('wallSettingsUnreachable'), { house: word('houseName') })); });
+      .catch(() => { if (live && order.current(asked)) setProblem(fillWords(word('wallSettingsUnreachable'), { house: word('houseName') })); });
     return () => { live = false; };
   }, [order]);
 

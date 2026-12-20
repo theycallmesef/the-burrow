@@ -23,6 +23,17 @@ export function wallHidden(hidden: readonly string[] | null | undefined): WallBl
 }
 
 /**
+ * The places the home board draws today: the lanes that are on, less the ones with nothing to
+ * show (places.ts `wallPlacesToday`) and the ones inside a hidden block. The stage's `data-places`
+ * (WallPage) and the board read this one answer, so the two never disagree.
+ */
+export function wallBoardPlaces(places: readonly WallPlaceId[], panel: WallPanel | null | undefined, now: Date): WallPlaceId[] {
+  const blocks = panel?.blocks;
+  const today = wallPlacesToday(places, blocks?.grocery?.dinner, houseDay(now), blocks?.map?.weather, now, blocks?.pensieve?.people, blocks?.calendar?.countdowns);
+  return wallPlacesBesideHidden(today, wallHidden(panel?.hidden));
+}
+
+/**
  * The home board: the approved mockup (design/wall-home-mockup.html) carrying
  * the family's live GET /api/panel answer. Header, Today, Music, Tasks, the
  * photo, This week, and the dock, each in the mockup's
@@ -76,7 +87,7 @@ export function HomeBoard({
   const turn = usePensieveTurn(wallSlides(blocks?.pensieve).length);
   const day = houseDay(now);
   const hidden = wallHidden(panel?.hidden);
-  const shown = wallPlacesBesideHidden(wallPlacesToday(places, blocks?.grocery?.dinner, day, blocks?.map?.weather, now, blocks?.pensieve?.people, blocks?.calendar?.countdowns), hidden);
+  const shown = wallBoardPlaces(places, panel, now);
   const boxes = wallBlockBoxes(hidden, shown);
   return (
     <WallPlacesShown.Provider value={shown}>

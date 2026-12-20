@@ -531,7 +531,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
   // a child or a keeper's agent is refused. PUT takes the whole hidden set.
   if (path === '/api/wall-settings/blocks' && (req.method === 'GET' || req.method === 'PUT')) {
     requireScope(actor, req.method === 'GET' ? 'core:read' : 'core:write');
-    if (!isAdmin(actor as Actor)) throw forbidden('only a parent changes the blocks on the wall');
+    if (!isAdmin(actor)) throw forbidden('only a parent changes the blocks on the wall');
     if (req.method === 'PUT') {
       const b = await body<{ hidden?: unknown }>();
       const checked = checkHidden(b?.hidden);
