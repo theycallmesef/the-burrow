@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { call } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
 import { word } from '../../skin.ts';
+import type { WallStatus } from '../../../../shared/wall-settings.ts';
 import { BLOCK_NAME_KEYS, BLOCK_PARTNER, blockLock, CONTENT_BLOCKS, SWITCHED_BLOCKS, type ContentBlock } from '../../../../shared/wall-blocks.ts';
 // Types only from sections.ts: it imports this file, so a value from it would be read before it exists.
 import type { WallSettingsSectionProps } from './sections.ts';
@@ -79,7 +80,7 @@ export function BlocksView({ hidden, busy, saved, problem, onToggle }: BlocksVie
 }
 
 /** Reads the set once, then saves the whole set on each tap; an older answer never replaces a newer one. */
-export function BlocksSection(_props: WallSettingsSectionProps) {
+export function BlocksSection({ onStatus }: WallSettingsSectionProps) {
   const [order] = useState<AnswerOrder>(() => createAnswerOrder());
   const [hidden, setHidden] = useState<ContentBlock[] | null>(null);
   const [problem, setProblem] = useState('');
@@ -102,8 +103,8 @@ export function BlocksSection(_props: WallSettingsSectionProps) {
     setSaved(null);
     const asked = order.ask();
     try {
-      const answer = await call<{ hidden: ContentBlock[] }>(BLOCKS_PATH, { method: 'PUT', body: JSON.stringify({ hidden: sent }) });
-      if (order.show(asked)) { setHidden(answer.hidden); setSaved('saved'); }
+      const answer = await call<{ hidden: ContentBlock[]; status: WallStatus }>(BLOCKS_PATH, { method: 'PUT', body: JSON.stringify({ hidden: sent }) });
+      if (order.show(asked)) { setHidden(answer.hidden); setSaved('saved'); onStatus?.(answer.status); }
     } catch {
       if (order.current(asked)) setSaved('failed');
     } finally {

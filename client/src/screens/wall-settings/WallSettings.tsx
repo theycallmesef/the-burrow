@@ -8,7 +8,7 @@
  * or (when there is nothing to see) the unknown address.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { fillWords, WHOLE_WALL, type WallSettingView } from '../../../../shared/wall-settings.ts';
+import { fillWords, WHOLE_WALL, type WallSettingView, type WallStatus } from '../../../../shared/wall-settings.ts';
 import type { SkinKey } from '../../../../shared/skin.ts';
 import type { Person } from '../../api.ts';
 import type { IconName } from '../../icons.tsx';
@@ -99,8 +99,11 @@ export function WallSettingsHub({ settings, keeper, go }: { settings: readonly W
 /** One setting's page: the section with this id inside the shared shell, titled and status-lined by its setting. */
 export function SettingPage({ id, settings, me, go, path }: { id: string; settings: readonly WallSettingView[]; me: Person; go: (href: string) => void; path?: string }) {
   const open = WALL_SETTINGS_SECTIONS.find((section) => section.id === id)!;
-  const setting = settings.find((entry) => entry.id === open.setting)!;
-  return <SettingShell setting={setting} go={go}><open.Section me={me} go={go} path={path} /></SettingShell>;
+  const read = settings.find((entry) => entry.id === open.setting)!;
+  // A save that answers its status (Blocks on the wall) moves the shell's line at once.
+  const [status, setStatus] = useState<WallStatus | null>(null);
+  const setting = status ? { ...read, status } : read;
+  return <SettingShell setting={setting} go={go}><open.Section me={me} go={go} path={path} onStatus={setStatus} /></SettingShell>;
 }
 
 /**

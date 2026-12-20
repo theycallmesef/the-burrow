@@ -11,6 +11,7 @@
 import type { ComponentType } from 'react';
 import { WALL_SETTINGS_PATH, parseWallSettingsAddress } from './paths.ts';
 import type { Person } from '../../api.ts';
+import type { WallStatus } from '../../../../shared/wall-settings.ts';
 import * as faces from './FacesSection.tsx';
 import * as countdowns from './CountdownsSection.tsx';
 import * as dinner from './DinnerSection.tsx';
@@ -21,7 +22,14 @@ import * as coin from './CoinSetting.tsx';
 import * as blocks from './BlocksSection.tsx';
 
 /** What every section is handed: the signed-in parent and the app's navigation. */
-export type WallSettingsSectionProps = { me: Person; go: (href: string) => void; /** The address being shown, for a section with tabs. */ path?: string };
+export type WallSettingsSectionProps = {
+  me: Person;
+  go: (href: string) => void;
+  /** The address being shown, for a section with tabs. */
+  path?: string;
+  /** A section whose save answers its new status hands it here, so the shell's status line follows without a reload. */
+  onStatus?: (status: WallStatus) => void;
+};
 
 export type WallSettingsSection = {
   id: string;

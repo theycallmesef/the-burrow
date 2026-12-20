@@ -10,6 +10,8 @@
   border: 0; border-top: 1px solid var(--line-soft); border-radius: 0;
   background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit;
 }
+.ws-blocks-switch:not([aria-disabled="true"]):hover { background: var(--surface-2); }
+.ws-blocks-switch:not([aria-disabled="true"]):active .ws-blocks-knob { transform: scale(.94); }
 .ws-blocks-switch:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .ws-blocks-words-col { display: flex; flex-direction: column; min-width: 0; }
 .ws-blocks-name { font-weight: 700; font-size: 20px; }

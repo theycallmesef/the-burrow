@@ -105,6 +105,7 @@ export function MusicBlock({
     live.run(() => api.panelMusicControl(np.room, action));
   };
   const lost = !state.connected && !np;
+  const chip = (list: WallMusicList) => <button key={list.id} type="button" className="wall-chip" data-music="list" disabled={live.busy} onClick={() => play(list)}>{list.title}</button>;
   return (
     <>
       <section className="wall-block wall-music" data-wall-block="music" data-music="live" data-playing={np?.state === 'playing' ? 'true' : 'false'} aria-label={word('music')}>
@@ -139,9 +140,7 @@ export function MusicBlock({
           </div>
         )}
         <div className="wall-chips">
-          {firstRow!.map((list) => (
-            <button key={list.id} type="button" className="wall-chip" data-music="list" disabled={live.busy} onClick={() => play(list)}>{list.title}</button>
-          ))}
+          {firstRow!.map(chip)}
           {more ? <button type="button" className="wall-chip wall-chip-more" data-music="more" aria-label={`${more} more lists`} onClick={() => setOpen(true)}>More</button> : null}
           <button type="button" className="wall-chip wall-chip-rooms" data-music="rooms" onClick={() => setOpen(true)}>
             {chosenNames.length ? `Rooms · ${chosenNames.length}` : 'Rooms'}
@@ -149,9 +148,7 @@ export function MusicBlock({
         </div>
         {moreRows.map((row) => (
           <div key={row[0]!.id} className="wall-chips">
-            {row.map((list) => (
-              <button key={list.id} type="button" className="wall-chip" data-music="list" disabled={live.busy} onClick={() => play(list)}>{list.title}</button>
-            ))}
+            {row.map(chip)}
           </div>
         ))}
         {live.problem ? <p className="wall-music-line" role="alert">{live.problem}</p> : null}

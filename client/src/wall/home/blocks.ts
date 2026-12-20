@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { WallPlaceId } from './places.ts';
+import { BLOCK_PARTNER, type ContentBlock } from '../../../../shared/wall-blocks.ts';
 
 /**
  * The home board's block boxes, from one source (#114 for #45): every number
@@ -11,7 +12,7 @@ import type { WallPlaceId } from './places.ts';
  * test/wall-block-geometry.test.ts holds every box inside the stage, no two
  * blocks over each other, and the note clear of the photo.
  *
- * A leaf: it imports only types, so today.ts and music-live.ts may read it.
+ * A leaf: it imports only types and the shared block rules (shared/wall-blocks.ts), so today.ts and music-live.ts may read it.
  */
 
 /** A box on the 1920 by 1080 stage, in CSS px; `rotate` in degrees about its centre. */
@@ -60,7 +61,9 @@ export function wallBlockBoxes(
   const boxes: Partial<Record<WallBlockId, WallBox>> = {};
   for (const id of WALL_BLOCK_IDS) {
     if (hidden.includes(id)) continue;
-    const grown = (id === 'today' && hidden.includes('music')) || (id === 'music' && hidden.includes('today'));
+    const partner = BLOCK_PARTNER[id as ContentBlock];
+    // Only the left column grows yet (#117 brings the right column's boxes).
+    const grown = (id === 'today' || id === 'music') && partner !== undefined && hidden.includes(partner);
     boxes[id] = grown ? { ...LEFT_COLUMN } : id === 'photo' && placesOn.includes('note') ? { ...PHOTO_BESIDE_NOTE } : { ...BASE[id] };
   }
   return boxes;
