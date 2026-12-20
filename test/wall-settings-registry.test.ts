@@ -59,8 +59,8 @@ export function complaints(declared: readonly Declared[], opts: {
 }
 
 /** Every status key a summary can answer, found by running it against the states the code can reach. */
-function allStatusKeys(setting: { id: string }): string[] {
-  return STATUS_KEYS[setting.id] ?? [];
+function allStatusKeys(setting: { id: string; place?: string }): string[] {
+  return [...(STATUS_KEYS[setting.id] ?? []), ...(setting.place ? STATUS_KEYS['in a hidden block']! : [])];
 }
 const STATUS_KEYS: Record<string, string[]> = {
   coin: ['wallStatusAsks', 'wallStatusAsksOne', 'wallStatusAsksNone'],
@@ -71,6 +71,8 @@ const STATUS_KEYS: Record<string, string[]> = {
   dinner: ['wallStatusDinner', 'wallStatusDinnerNone'],
   blocks: ['wallStatusBlocksAll', 'wallStatusBlocksOne', 'wallStatusBlocksTwo'],
   note: ['wallStatusNoteBlank', 'wallStatusNoteJust', 'wallStatusNoteMinutes', 'wallStatusNoteHours', 'wallStatusNoteDay', 'wallStatusNoteDays'],
+  // Not one setting's (#118): the summary answers it for any setting whose place sits in a hidden block.
+  'in a hidden block': ['wallStatusNotOnWall'],
 };
 
 const declared: Declared[] = [

@@ -62,3 +62,16 @@ export function checkHidden(raw: unknown): { hidden: ContentBlock[] } | { proble
   }
   return { hidden };
 }
+
+/**
+ * The hidden block a wall setting's place sits in (#118), or null while its
+ * place is on the wall. A setting with a place in a hidden block (the faces and
+ * the dinner in Today, the coin and the countdowns in Tasks) changes nothing the
+ * wall shows until the block is back, so the hub says so; the setting still opens
+ * and saves. A setting with no place (adding events at the wall) keeps its status:
+ * its door still works with its block hidden.
+ */
+export function hiddenHome(setting: { block: string; place?: string }, hidden: readonly ContentBlock[]): ContentBlock | null {
+  if (setting.place === undefined) return null;
+  return hidden.find((id) => id === setting.block) ?? null;
+}

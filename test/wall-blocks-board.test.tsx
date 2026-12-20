@@ -141,8 +141,11 @@ describe('the grown block uses its height', () => {
 describe('the setting page', () => {
   const page = (hidden: ContentBlock[] | null, saved: 'saved' | 'failed' | null = null) =>
     renderToStaticMarkup(createElement(BlocksView, { hidden, busy: false, saved, problem: '', onToggle: () => {} }));
-  const sw = (html: string, id: string) => html.split(`data-block="${id}"`)[1]!.split('</button>')[0]!;
-  const tag = (html: string, id: string) => {
+  // The switches' card: the preview drawing above it names its blocks too.
+  const card = (html: string) => html.slice(html.indexOf('ws-blocks-card'));
+  const sw = (html: string, id: string) => card(html).split(`data-block="${id}"`)[1]!.split('</button>')[0]!;
+  const tag = (whole: string, id: string) => {
+    const html = card(whole);
     const at = html.indexOf(`data-block="${id}"`);
     return html.slice(html.lastIndexOf('<button', at), html.indexOf('>', at) + 1);
   };
@@ -155,8 +158,8 @@ describe('the setting page', () => {
   test('all showing: a switch per block the wall can hide, all on, Tasks locked with its reason', () => {
     const html = page([]);
     expect([...html.matchAll(/role="switch"[^>]*data-block="([^"]+)"/g)].map((m) => m[1])).toEqual(['today', 'music', 'tasks']);
-    expect(html).not.toContain('data-block="header"');
-    expect(html).not.toContain('data-block="dock"');
+    expect(card(html)).not.toContain('data-block="header"');
+    expect(card(html)).not.toContain('data-block="dock"');
     for (const id of ['today', 'music', 'tasks']) expect(tag(html, id)).toContain('aria-checked="true"');
     expect(tag(html, 'tasks')).toContain('aria-disabled="true"');
     expect(sw(html, 'tasks')).toContain(DEFAULT_SKIN.wallBlocksLockTasks);
@@ -191,5 +194,177 @@ describe('the setting page', () => {
     const px = (selector: string, prop: string) => Number(new RegExp(`${selector.replace(/[.]/g, '\\.')} \\{[^}]*${prop}: (\\d+)px`).exec(css)?.[1]);
     expect(px('.ws-blocks-switch', 'min-height')).toBeGreaterThanOrEqual(44);
     expect(px('.ws-blocks-knob', 'height')).toBeGreaterThanOrEqual(44);
+  });
+});
+
+// #118: the setting page's preview drawing, from the wall's own geometry function, and the hub's greyed drawing.
+import { afterEach as afterEachTest, beforeEach as beforeEachTest } from 'bun:test';
+import { BlocksSection } from '../client/src/screens/wall-settings/BlocksSection.tsx';
+import { BlocksPreview, previewOf } from '../client/src/screens/wall-settings/WallDrawing.tsx';
+import { WallSettingsHub } from '../client/src/screens/wall-settings/WallSettings.tsx';
+import { wallBlockBoxes } from '../client/src/wall/home/blocks.ts';
+import { WALL_PLACES } from '../client/src/wall/home/places.ts';
+import { setSkin } from '../client/src/skin.ts';
+import type { WallSettingView } from '../shared/wall-settings.ts';
+import { STAMP, freshDocument, json, openAs } from './fixtures/smooth-document.ts';
+import { installTinyDom, type TinyDom, type TinyElement } from './fixtures/tiny-dom.ts';
+
+describe('the setting page\'s preview', () => {
+  const preview = (hidden: ContentBlock[], placesOn: Parameters<typeof previewOf>[1] = []) =>
+    renderToStaticMarkup(createElement(BlocksPreview, { hidden, placesOn }));
+  const rect = (box: { left: number; top: number; width: number; height: number }) => `x="${box.left}" y="${box.top}" width="${box.width}" height="${box.height}"`;
+
+  test('its boxes are the geometry function\'s for the set, the note on and off', () => {
+    for (const hidden of [[], ['music'], ['today']] as ContentBlock[][]) {
+      for (const places of [[], ['note']] as ('note')[][]) {
+        const boxes = wallBlockBoxes(hidden, places);
+        expect(previewOf(hidden, places).blocks.map((b) => [b.id, b.box])).toEqual(Object.entries(boxes));
+        const html = preview(hidden, places);
+        for (const box of Object.values(boxes)) if (!box!.rotate) expect(html).toContain(rect(box!));
+        for (const id of hidden) expect(html).not.toContain(`data-block="${id}"`);
+        expect(html.includes('data-place="note"')).toBe(places.length > 0);
+      }
+    }
+  });
+
+  test('a grown block is lit; nothing is lit with every block showing', () => {
+    const lit = (html: string) => [...html.matchAll(/data-block="([^"]+)" class="wd-block wd-lit"/g)].map((m) => m[1]);
+    expect(lit(preview([]))).toEqual([]);
+    expect(lit(preview(['music']))).toEqual(['today']);
+    expect(lit(preview(['today']))).toEqual(['music']);
+    expect(preview(['music'])).toContain(rect(LEFT_COLUMN));
+  });
+
+  test('it is one labelled picture that says the set, with its caption', () => {
+    expect(preview([])).toContain('role="img" aria-label="Drawing of the kitchen wall as it will look. All showing."');
+    expect(preview(['music'])).toContain('aria-label="Drawing of the kitchen wall as it will look. Music hidden."');
+    expect(preview([])).toContain(DEFAULT_SKIN.wallBlocksDrawingCaption);
+    setSkin({ wallGroupMusic: 'Tunes', wallBlocksDrawingLabel: 'The wall, to be: {status}.' });
+    try { expect(preview(['music'])).toContain('aria-label="The wall, to be: Tunes hidden."'); } finally { setSkin(null); }
+  });
+
+  test('the page draws it beside the switches, and each switch is named by its block alone', () => {
+    const html = renderToStaticMarkup(createElement(BlocksView, { hidden: ['music'], busy: false, saved: null, problem: '', onToggle: () => {} }));
+    expect(html.indexOf('ws-blocks-preview')).toBeLessThan(html.indexOf('ws-blocks-card'));
+    expect(html).toContain('Music hidden.');
+    for (const [id, name] of [['today', 'Today'], ['music', 'Music'], ['tasks', DEFAULT_SKIN.tasks]]) {
+      expect(html).toMatch(new RegExp(`role="switch" class="ws-blocks-switch" data-block="${id}" aria-label="${name}" aria-checked="(true|false)"`));
+    }
+  });
+});
+
+describe('the preview moves with the switches, before the save answers', () => {
+  let dom: TinyDom;
+  const realFetch = globalThis.fetch;
+  let held: Array<{ resolve: (r: Response) => void; reject: (e: unknown) => void }> = [];
+  let puts: unknown[] = [];
+  beforeEachTest(() => {
+    held = []; puts = [];
+    dom = installTinyDom({ location: { search: '', pathname: '/wall-settings/blocks', href: 'http://burrow.local/wall-settings/blocks', hash: '' } });
+    freshDocument();
+    openAs(STAMP.parent);
+    globalThis.fetch = (async (_input: RequestInfo | URL, init: RequestInit = {}) => {
+      if ((init.method ?? 'GET').toUpperCase() === 'GET') return json({ hidden: [], status: { key: 'wallStatusBlocksAll', values: {}, tone: 'normal' } });
+      puts.push(JSON.parse(String(init.body)));
+      return new Promise<Response>((resolve, reject) => { held.push({ resolve, reject }); });
+    }) as typeof fetch;
+  });
+  afterEachTest(() => { globalThis.fetch = realFetch; dom.restore(); freshDocument(); });
+
+  async function mount() {
+    const { createRoot } = await import('react-dom/client');
+    const { act } = await import('react');
+    const root = createRoot(dom.container as unknown as HTMLElement);
+    const settle = () => act(async () => { for (let i = 0; i < 6; i += 1) await Bun.sleep(1); });
+    await act(async () => { root.render(createElement(BlocksSection, { me: { id: 'p', name: 'Pat', role: 'admin' } as never, go: () => {} })); });
+    await settle();
+    const props = (el: TinyElement) => Object.entries(el).find(([key]) => key.startsWith('__reactProps$'))![1] as { onClick: () => void };
+    const tap = async (id: string) => {
+      await act(async () => { props(dom.container.querySelector(`button[data-block="${id}"]`)!).onClick(); });
+      await settle();
+    };
+    const label = () => dom.container.querySelector('svg')!.getAttribute('aria-label');
+    const drawn = () => dom.container.querySelectorAll('g[data-block]').map((g) => g.getAttribute('data-block'));
+    const checked = (id: string) => dom.container.querySelector(`button[data-block="${id}"]`)!.getAttribute('aria-checked');
+    return { tap, label, drawn, checked, settle, done: () => act(async () => { root.unmount(); }) };
+  }
+
+  test('a tap hides the block in the preview while the save is on its way, and the answer keeps it', async () => {
+    const page = await mount();
+    expect(page.drawn()).toContain('music');
+    await page.tap('music');
+    expect(puts).toEqual([{ hidden: ['music'] }]);
+    expect(page.label()).toBe('Drawing of the kitchen wall as it will look. Music hidden.');
+    expect(page.drawn()).not.toContain('music');
+    expect(page.checked('music')).toBe('false');
+    held.shift()!.resolve(json({ hidden: ['music'], status: { key: 'wallStatusBlocksOne', values: { a: 'Music' }, tone: 'normal' } }));
+    await page.settle();
+    expect(page.drawn()).not.toContain('music');
+    await page.done();
+  });
+
+  test('a save the house refuses puts the switch and the preview back', async () => {
+    const page = await mount();
+    await page.tap('music');
+    expect(page.drawn()).not.toContain('music');
+    held.shift()!.resolve(json({ message: 'The house is busy.' }, 500));
+    await page.settle();
+    expect(page.drawn()).toContain('music');
+    expect(page.checked('music')).toBe('true');
+    expect(page.label()).toBe('Drawing of the kitchen wall as it will look. All showing.');
+    expect(dom.container.textContent).toContain(DEFAULT_SKIN.wallBlocksSaveFailed);
+    await page.done();
+  });
+});
+
+describe('the hub with a block hidden', () => {
+  const status = (key: WallSettingView['status']['key'], values: Record<string, string | number> = {}, tone: 'normal' | 'warning' = 'normal') => ({ key, values, tone });
+  const SETTINGS: WallSettingView[] = [
+    { id: 'faces', label: 'wallLabelFaces', icon: 'face', block: 'today', place: 'people', status: status('wallStatusNotOnWall', { block: 'Today' }, 'warning') },
+    { id: 'dinner', label: 'wallLabelDinner', icon: 'fork', block: 'today', place: 'dinner', status: status('wallStatusNotOnWall', { block: 'Today' }, 'warning') },
+    { id: 'calendar', label: 'wallLabelEvents', icon: 'calplus', block: 'today', status: status('wallStatusEventsReady') },
+    { id: 'coin', label: 'coinName', icon: 'coin', block: 'tasks', place: 'koin', status: status('wallStatusAsksNone') },
+    { id: 'blocks', label: 'wallLabelBlocks', icon: 'menu', block: 'wall', status: status('wallStatusBlocksOne', { a: 'Today' }) },
+  ];
+  const hub = (hidden: ContentBlock[]) => renderToStaticMarkup(createElement(WallSettingsHub, { settings: SETTINGS, hidden, keeper: false, go: () => {} }));
+  const classOf = (html: string, attr: string) => new RegExp(`${attr} class="([^"]+)"`).exec(html)?.[1] ?? '';
+
+  test('the drawing keeps the full wall and greys a hidden block and its places where they sit', () => {
+    const html = hub(['today']);
+    expect(classOf(html, 'data-block="today"')).toBe('wd-block wd-hidden');
+    expect(classOf(html, 'data-place="dinner"')).toBe('wd-place wd-hidden');
+    expect(classOf(html, 'data-block="tasks"')).toBe('wd-block wd-lit');
+    expect(html).toContain(`x="${WALL_PLACES.dinner.left}" y="${WALL_PLACES.dinner.top}"`);
+    expect(html).toContain('>Today · hidden</text>');
+    expect(html).toContain('aria-label="Drawing of the kitchen wall. Lit: Today, Tasks, Dinner, Whole wall. Today hidden."');
+    expect(html).toContain(DEFAULT_SKIN.wallDrawingHidden);
+  });
+
+  test('Music hidden: Music greyed, nothing else', () => {
+    const html = hub(['music']);
+    expect(classOf(html, 'data-block="music"')).toBe('wd-block wd-hidden');
+    expect(classOf(html, 'data-block="today"')).toBe('wd-block wd-lit');
+    expect(classOf(html, 'data-place="dinner"')).toBe('wd-place wd-lit');
+  });
+
+  test('nothing hidden: no grey, no hidden words', () => {
+    const html = hub([]);
+    expect(html).not.toContain('wd-hidden');
+    expect(html).not.toContain(DEFAULT_SKIN.wallDrawingHidden);
+  });
+
+  test('a hidden block still jumps to its rows; there is no switch on the hub', () => {
+    const html = hub(['today']);
+    expect(html).toContain('data-jump="today"');
+    expect(html).not.toContain('role="switch"');
+  });
+
+  test('its group heading says it is hidden, and its settings warn in place of their own status but still link to their pages', () => {
+    const html = hub(['today']);
+    const today = html.split('data-wall-group="today"')[1]!.split('</section>')[0]!;
+    expect(today).toContain('<small>Today hidden</small>');
+    expect(today).toContain('home-m home-m-warn">Not on the wall · Today is hidden');
+    expect(today).toContain('href="/wall-settings/dinner"');
+    expect(hub([]).split('data-wall-group="today"')[1]!.split('</section>')[0]).toContain(`<small>${DEFAULT_SKIN.wallWhereToday}</small>`);
   });
 });

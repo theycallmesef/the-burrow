@@ -7,6 +7,7 @@
  * helpers here are the one place those values are made and filled.
  */
 import type { SkinKey } from './skin.ts';
+import type { ContentBlock } from './wall-blocks.ts';
 
 /** The block a setting that is about the whole wall (night hours) is filed under. */
 export const WHOLE_WALL = 'wall';
@@ -55,8 +56,11 @@ export type WallSettingView = {
   status: WallStatus;
 };
 
-/** What `GET /api/wall-settings` answers. */
-export type WallSettingsAnswer = { settings: WallSettingView[] };
+/**
+ * What `GET /api/wall-settings` answers: the settings, and the content blocks a
+ * parent hid from the wall (#118), so the hub's drawing can grey them.
+ */
+export type WallSettingsAnswer = { settings: WallSettingView[]; hidden: ContentBlock[] };
 
 /** A skin word with its `{placeholders}` filled. */
 export function fillWords(template: string, values: Readonly<Record<string, string | number>>): string {

@@ -59,7 +59,7 @@ export function Home({ me, go }: Props) {
       if (isRefusal(error)) { setWidgets(null); setWithheld(NONE); } else setHomeFailed(true);
     });
     api.people().then(keep(setPeople)).catch((error) => { if (current && isRefusal(error)) setPeople([]); });
-    if (me.role === 'admin') readWallSettings().then(keep(setWall)).catch(() => { if (current) setWall(null); });
+    if (me.role === 'admin') readWallSettings().then((answer) => answer?.settings ?? null).then(keep(setWall)).catch(() => { if (current) setWall(null); });
     return () => { current = false; };
   }, [me.id, me.role]);
   const held = { calendar: withheld.has('widgets.calendar'), failed: homeFailed };

@@ -18,6 +18,7 @@ import { WALL_SETTINGS_PATH, WALL_SETTINGS_SECTIONS, wallSettingsPage } from './
 import { SettingShell } from './SettingShell.tsx';
 import { GROUP_KEYS, WallDrawing, jumpTo, lightedBy } from './WallDrawing.tsx';
 import { readWallSettings } from './wall-settings-api.ts';
+import { BLOCK_NAME_KEYS, type ContentBlock } from '../../../../shared/wall-blocks.ts';
 import './hub.css';
 
 /** The groups, in the order the hub shows them; any other block follows. */
@@ -45,7 +46,20 @@ export function groupsOf(settings: readonly WallSettingView[]): { block: string;
   return blocks.map((block) => ({ block, settings: settings.filter((setting) => setting.block === block) }));
 }
 
-export function WallSettingsHub({ settings, keeper, go }: { settings: readonly WallSettingView[]; keeper: boolean; go: (href: string) => void }) {
+/** The words a group's heading carries on its right: "<Block> hidden" while a parent hid its block (#118), else where it sits. */
+export function groupWhere(block: string, hidden: readonly ContentBlock[]): string | null {
+  if ((hidden as readonly string[]).includes(block)) return fillWords(word('wallStatusBlocksOne'), { a: word(BLOCK_NAME_KEYS[block as ContentBlock]) });
+  const where = WHERE_KEYS[block];
+  return where ? word(where) : null;
+}
+
+export function WallSettingsHub({ settings, hidden = [], keeper, go }: {
+  settings: readonly WallSettingView[];
+  /** The blocks a parent hid from the wall (#118): the drawing greys them, their group heading says so. */
+  hidden?: readonly ContentBlock[];
+  keeper: boolean;
+  go: (href: string) => void;
+}) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const rows = useRef<HTMLDivElement>(null);
@@ -66,7 +80,7 @@ export function WallSettingsHub({ settings, keeper, go }: { settings: readonly W
     <section className="wall-settings" aria-label={word('navWall')}>
       <Masthead title={<Wordmark name={word('navWall')} emphasis="drop" />} sub={word(keeper ? 'wallSettingsKeeperSubline' : 'wallSettingsSubline')} />
       <div className="wall-settings-hub">
-        <WallDrawing settings={settings} keeper={keeper} hovered={hovered} onJump={jump} />
+        <WallDrawing settings={settings} hidden={hidden} keeper={keeper} hovered={hovered} onJump={jump} />
         <div
           ref={rows}
           className="home-sheet wall-settings-sheet"
@@ -76,13 +90,13 @@ export function WallSettingsHub({ settings, keeper, go }: { settings: readonly W
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHovered(null); }}
         >
           {groupsOf(settings).map((group) => {
-            const where = WHERE_KEYS[group.block];
+            const where = groupWhere(group.block, hidden);
             const id = `wall-group-${group.block}`;
             return (
               <section key={group.block} className={`wall-settings-group${flash === group.block ? ' wall-settings-flash' : ''}`} data-wall-group={group.block} aria-labelledby={id}>
                 <h2 className="wall-settings-group-head" id={id}>
                   {word(GROUP_KEYS[group.block] ?? 'wallGroupWall')}
-                  {where ? <small>{word(where)}</small> : null}
+                  {where ? <small>{where}</small> : null}
                 </h2>
                 <ul className="home-rows">
                   {group.settings.map((setting) => <Row key={setting.id} item={rowOf(setting)} go={go} end="chev" />)}
@@ -112,11 +126,11 @@ export function SettingPage({ id, settings, me, go, path }: { id: string; settin
  * way nothing is drawn, so a parent never sees an unknown address and a child never sees a hub.
  */
 export function WallSettings({ me, path, go, unknown }: { me: Person; path: string; go: (href: string) => void; unknown: ReactNode }) {
-  const [seen, setSeen] = useState<{ settings: WallSettingView[] | null } | 'failed' | undefined>(undefined);
+  const [seen, setSeen] = useState<{ settings: WallSettingView[] | null; hidden: ContentBlock[] } | 'failed' | undefined>(undefined);
   useEffect(() => {
     let live = true;
     readWallSettings().then(
-      (settings) => { if (live) setSeen({ settings }); },
+      (answer) => { if (live) setSeen({ settings: answer?.settings ?? null, hidden: answer?.hidden ?? [] }); },
       () => { if (live) setSeen('failed'); },
     );
     return () => { live = false; };
@@ -126,6 +140,6 @@ export function WallSettings({ me, path, go, unknown }: { me: Person; path: stri
   const settings = seen.settings;
   const page = wallSettingsPage(path, settings?.map((setting) => setting.id));
   if (page === null || !settings) return <>{unknown}</>;
-  if (page === 'hub') return <WallSettingsHub settings={settings} keeper={me.role !== 'admin'} go={go} />;
+  if (page === 'hub') return <WallSettingsHub settings={settings} hidden={seen.hidden} keeper={me.role !== 'admin'} go={go} />;
   return <SettingPage key={page} id={page} settings={settings} me={me} go={go} path={path} />;
 }

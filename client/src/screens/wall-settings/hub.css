@@ -44,6 +44,9 @@
 .wd-name { fill: var(--ink-2); font: 400 44px var(--display); letter-spacing: .06em; text-transform: uppercase; }
 .wd-lit > .wd-box { fill: var(--wash); stroke: var(--accent); stroke-width: 4; }
 .wd-lit > .wd-name { fill: var(--ink); font-weight: 700; }
+/* A block a parent hid, and the places inside it (#118; mockup .d-hidden): greyed and dashed where it would sit. */
+.wd-hidden > .wd-box { fill: var(--disabled-bg); stroke: var(--disabled-line); stroke-dasharray: 10 8; }
+.wd-hidden > .wd-name, .wd-hidden > .wd-place-name { fill: var(--disabled-ink); }
 .wd-hover > .wd-box { fill: var(--glow); stroke: var(--accent-2); stroke-width: 5; stroke-dasharray: 12 6; }
 .wd-place-name { fill: var(--ink); font: 700 34px var(--body); }
 .wd-stage { fill: var(--surface-2); stroke: var(--ink-3); stroke-width: 3; vector-effect: non-scaling-stroke; }
