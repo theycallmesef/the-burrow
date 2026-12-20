@@ -127,5 +127,5 @@ export function WallSettings({ me, path, go, unknown }: { me: Person; path: stri
   const page = wallSettingsPage(path, settings?.map((setting) => setting.id));
   if (page === null || !settings) return <>{unknown}</>;
   if (page === 'hub') return <WallSettingsHub settings={settings} keeper={me.role !== 'admin'} go={go} />;
-  return <SettingPage id={page} settings={settings} me={me} go={go} path={path} />;
+  return <SettingPage key={page} id={page} settings={settings} me={me} go={go} path={path} />;
 }

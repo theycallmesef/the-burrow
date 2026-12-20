@@ -13,7 +13,7 @@ import { useEffect, useState } from 'react';
 import { call } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
 import { word } from '../../skin.ts';
-import type { WallStatus } from '../../../../shared/wall-settings.ts';
+import { fillWords, type WallStatus } from '../../../../shared/wall-settings.ts';
 import { BLOCK_NAME_KEYS, BLOCK_PARTNER, blockLock, CONTENT_BLOCKS, SWITCHED_BLOCKS, type ContentBlock } from '../../../../shared/wall-blocks.ts';
 // Types only from sections.ts: it imports this file, so a value from it would be read before it exists.
 import type { WallSettingsSectionProps } from './sections.ts';
@@ -92,7 +92,7 @@ export function BlocksSection({ onStatus }: WallSettingsSectionProps) {
     const asked = order.ask();
     call<{ hidden: ContentBlock[] }>(BLOCKS_PATH)
       .then((answer) => { if (live && order.show(asked)) setHidden(answer.hidden); })
-      .catch((error: unknown) => { if (live && order.current(asked)) setProblem(error instanceof Error && error.message ? error.message : `${word('houseName')} did not answer. Try again.`); });
+      .catch((error: unknown) => { if (live && order.current(asked)) setProblem(error instanceof Error && error.message ? error.message : fillWords(word('wallSettingsUnreachable'), { house: word('houseName') })); });
     return () => { live = false; };
   }, [order]);
 
