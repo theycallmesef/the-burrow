@@ -72,9 +72,10 @@ export function checkHidden(raw: unknown): { hidden: ContentBlock[] } | { proble
  * its door still works with its block hidden.
  *
  * The rule is the ticket's: the setting's own block is hidden and it has a place.
- * The note is declared in the photo block but pinned on the stage, and the
- * approved mockup keeps its own status with Photo hidden; Photo cannot be hidden
- * yet, so that choice is #117's to settle (the hub drawing already keeps the note lit).
+ * So the note (declared in the photo block, pinned on the stage) warns with Photo
+ * hidden, as the ticket asks, though the mockup kept its status; Photo cannot be
+ * hidden yet, so #117 may revisit it. The hub drawing greys a place by this same
+ * rule, so the drawing and the status never disagree.
  */
 export function hiddenHome(setting: { block: string; place?: string }, hidden: readonly ContentBlock[]): ContentBlock | null {
   if (setting.place === undefined) return null;

@@ -368,3 +368,30 @@ describe('the hub with a block hidden', () => {
     expect(hub([]).split('data-wall-group="today"')[1]!.split('</section>')[0]).toContain(`<small>${DEFAULT_SKIN.wallWhereToday}</small>`);
   });
 });
+
+// One rule for "not on the wall": the route's status and the hub drawing's grey both read `hiddenHome`.
+import { hiddenHome } from '../shared/wall-blocks.ts';
+import { drawingOf } from '../client/src/screens/wall-settings/WallDrawing.tsx';
+
+describe('one rule for a setting in a hidden block', () => {
+  const note = { block: 'photo', place: 'note' };
+  test('a setting with a place answers its hidden block; one with no place, or a block on show, answers null', () => {
+    expect(hiddenHome({ block: 'today', place: 'dinner' }, ['today'])).toBe('today');
+    expect(hiddenHome({ block: 'today' }, ['today'])).toBeNull();
+    expect(hiddenHome({ block: 'tasks', place: 'koin' }, ['today'])).toBeNull();
+    expect(hiddenHome({ block: 'tasks', place: 'countdown' }, ['tasks'])).toBe('tasks');
+    expect(hiddenHome(note, ['photo'])).toBe('photo');
+    expect(hiddenHome(note, ['music'])).toBeNull();
+  });
+
+  test('the drawing greys a place exactly when its setting warns: the note with Photo hidden, though it sits on the stage', () => {
+    const settings: WallSettingView[] = [
+      { id: 'note', label: 'wallLabelNote', icon: 'note', block: 'photo', place: 'note', status: { key: 'wallStatusAsksNone', values: {}, tone: 'normal' } },
+      { id: 'dinner', label: 'wallLabelDinner', icon: 'fork', block: 'today', place: 'dinner', status: { key: 'wallStatusAsksNone', values: {}, tone: 'normal' } },
+    ];
+    const greyed = (hidden: ContentBlock[]) => drawingOf(settings, hidden).places.filter((p) => p.hidden).map((p) => p.id);
+    expect(greyed(['photo'])).toEqual(['note']);
+    expect(greyed(['today'])).toEqual(['dinner']);
+    expect(greyed([])).toEqual([]);
+  });
+});

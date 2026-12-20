@@ -18,7 +18,7 @@ import { WHOLE_WALL, fillWords, type WallSettingView } from '../../../../shared/
 import type { SkinKey } from '../../../../shared/skin.ts';
 import { word } from '../../skin.ts';
 import { WALL_PLACES, wallPlacesOn, type WallBox, type WallPlaceId } from '../../wall/home/places.ts';
-import { BLOCK_NAME_KEYS, BLOCK_PARTNER, type ContentBlock } from '../../../../shared/wall-blocks.ts';
+import { BLOCK_NAME_KEYS, BLOCK_PARTNER, hiddenHome, type ContentBlock } from '../../../../shared/wall-blocks.ts';
 import { wallBlockBoxes } from '../../wall/home/blocks.ts';
 import { WALL_H, WALL_W } from '../../wall/contract.ts';
 
@@ -56,13 +56,12 @@ export function drawingOf(settings: readonly WallSettingView[], hidden: readonly
   const litBlocks = new Set(settings.map((setting) => setting.block));
   const placeIds = new Set(settings.map((setting) => setting.place).filter((id): id is string => id !== undefined && hasBox(id)));
   const off = (block: string) => (hidden as readonly string[]).includes(block);
+  // A place greys by the route's own rule (`hiddenHome`), so the drawing and the "Not on the wall" status never disagree.
+  const greyedPlaces = new Set(settings.filter((setting) => hiddenHome(setting, hidden) !== null).map((setting) => setting.place));
   return {
     // The full wall's boxes for these places, a hidden block where it would sit: the note narrows the photo, as it does on the wall.
     blocks: Object.entries(wallBlockBoxes([], [...placeIds] as WallPlaceId[])).map(([id, box]) => ({ id, box: box!, lit: litBlocks.has(id), hidden: off(id) })),
-    places: [...placeIds].map((id) => {
-      const place = WALL_PLACES[id as keyof typeof WALL_PLACES];
-      return { id, box: place as WallBox, hidden: off(place.in) };
-    }),
+    places: [...placeIds].map((id) => ({ id, box: WALL_PLACES[id as keyof typeof WALL_PLACES] as WallBox, hidden: greyedPlaces.has(id) })),
     stageLit: litBlocks.has(WHOLE_WALL),
     hidden,
   };
@@ -136,17 +135,17 @@ export function WallDrawing({ settings, hidden = [], keeper, hovered, onJump }: 
       <div className="wall-drawing-box">
         <svg viewBox={`0 0 ${WALL_W} ${WALL_H}`} role="img" aria-label={label}>
           <rect className={`wd-stage${drawing.stageLit ? ' wd-lit' : ''}${hovered === STAGE ? ' wd-hover' : ''}`} x={0} y={0} width={WALL_W} height={WALL_H} rx={18} />
-          {drawing.blocks.map(({ id, box, lit, hidden }) => (
+          {drawing.blocks.map(({ id, box, lit, hidden: greyed }) => (
             <BlockShape
               key={id}
               id={id}
               box={box}
-              className={`wd-block${hidden ? ' wd-hidden' : lit ? ' wd-lit' : ''}${hovered === id ? ' wd-hover' : ''}`}
-              name={hidden ? fillWords(word('wallDrawingHiddenBlock'), { block: word(BLOCK_NAME[id]!) }) : word(BLOCK_NAME[id]!)}
+              className={`wd-block${greyed ? ' wd-hidden' : lit ? ' wd-lit' : ''}${hovered === id ? ' wd-hover' : ''}`}
+              name={greyed ? fillWords(word('wallDrawingHiddenBlock'), { block: word(BLOCK_NAME[id]!) }) : word(BLOCK_NAME[id]!)}
             />
           ))}
-          {drawing.places.map(({ id, box, hidden }) => (
-            <PlaceShape key={id} id={id} box={box} className={`wd-place${hidden ? ' wd-hidden' : ' wd-lit'}${hovered === id ? ' wd-hover' : ''}`} />
+          {drawing.places.map(({ id, box, hidden: greyed }) => (
+            <PlaceShape key={id} id={id} box={box} className={`wd-place${greyed ? ' wd-hidden' : ' wd-lit'}${hovered === id ? ' wd-hover' : ''}`} />
           ))}
         </svg>
         {drawing.blocks.filter((block) => block.lit).map(({ id, box }) => (
