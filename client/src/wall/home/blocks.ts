@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { WallPlaceId } from './places.ts';
+import { BLOCK_PARTNER, type ContentBlock } from '../../../../shared/wall-blocks.ts';
 
 /**
  * The home board's block boxes, from one source (#114 for #45): every number
@@ -11,7 +12,7 @@ import type { WallPlaceId } from './places.ts';
  * test/wall-block-geometry.test.ts holds every box inside the stage, no two
  * blocks over each other, and the note clear of the photo.
  *
- * A leaf: it imports only types, so today.ts and music-live.ts may read it.
+ * A leaf: it imports only types and the shared block rules (shared/wall-blocks.ts), so today.ts and music-live.ts may read it.
  */
 
 /** A box on the 1920 by 1080 stage, in CSS px; `rotate` in degrees about its centre. */
@@ -44,10 +45,17 @@ const BASE: Readonly<Record<WallBlockId, WallBox>> = {
 /** The photo while the note is pinned beside it (the mockup's narrow, taller tilt). */
 const PHOTO_BESIDE_NOTE: WallBox = { left: 1584, top: 156, width: 292, height: 376, rotate: 1.6 };
 
+/** The left column: Today over Music, from Today's top to Music's foot (the gap between them included). */
+export const LEFT_COLUMN: Readonly<WallBox> = {
+  left: BASE.today.left, top: BASE.today.top, width: BASE.today.width,
+  height: BASE.music.top + BASE.music.height - BASE.today.top,
+};
+
 /**
- * Each shown block's box, given the blocks hidden (none yet: #45 brings the
- * layouts that hide one) and the places that are on. A hidden block has no box.
- * The note narrows the photo.
+ * Each shown block's box, given the blocks hidden (Blocks on the wall, #116 for
+ * #45) and the places that are on. A hidden block has no box; its column partner
+ * grows into the whole column (Music hidden: Today takes the left column; Today
+ * hidden: Music does). The note narrows the photo.
  */
 export function wallBlockBoxes(
   hidden: readonly WallBlockId[] = [],
@@ -56,7 +64,10 @@ export function wallBlockBoxes(
   const boxes: Partial<Record<WallBlockId, WallBox>> = {};
   for (const id of WALL_BLOCK_IDS) {
     if (hidden.includes(id)) continue;
-    boxes[id] = id === 'photo' && placesOn.includes('note') ? { ...PHOTO_BESIDE_NOTE } : { ...BASE[id] };
+    const partner = BLOCK_PARTNER[id as ContentBlock];
+    // Only the left column grows yet (#117 brings the right column's boxes).
+    const grown = (id === 'today' || id === 'music') && partner !== undefined && hidden.includes(partner);
+    boxes[id] = grown ? { ...LEFT_COLUMN } : id === 'photo' && placesOn.includes('note') ? { ...PHOTO_BESIDE_NOTE } : { ...BASE[id] };
   }
   return boxes;
 }

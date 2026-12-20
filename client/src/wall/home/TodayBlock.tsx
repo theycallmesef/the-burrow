@@ -1,7 +1,8 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
 import type { CalendarDayView } from '../../api.ts';
-import { todayBlock, TODAY_BUDGET, TODAY_ROW_PX } from './today.ts';
-import { TODAY_BUDGET_WITH_DINNER, TODAY_ROW_PX_WITH_PEOPLE, WallPlacesShown, type WallPlaceId } from './places.ts';
+import { todayBlock, todayBudget, TODAY_ROW_PX } from './today.ts';
+import { TODAY_ROW_PX_WITH_PEOPLE, WALL_PLACES, WallPlacesShown, type WallPlaceId } from './places.ts';
+import { wallBlockBox } from './blocks.ts';
 import { EventPeople } from '../people/EventPeople.tsx';
 import { workOf } from '../people/match.ts';
 
@@ -58,9 +59,11 @@ function splitNotice(line: string): [string, string | null] {
  * the board; the block leaves it the room only on a day the board draws it).
  * While their lanes are off neither is drawn and the block is as it was.
  */
-export function TodayBlock({ calendar, now, places: named }: {
+export function TodayBlock({ calendar, now, places: named, height = wallBlockBox('today').height }: {
   calendar: CalendarDayView | null | undefined;
   now: Date;
+  /** Its box's height (blocks.ts): taller when Music is hidden and Today fills the left column, so more rows show. */
+  height?: number;
   /** The places drawn: the home board's for today (WallPlacesShown), unless a test names them. */
   places?: readonly WallPlaceId[];
 }) {
@@ -69,8 +72,9 @@ export function TodayBlock({ calendar, now, places: named }: {
   const places = named ?? shown;
   const people = places.includes('people');
   const dinnerOn = places.includes('dinner');
+  const budget = todayBudget(height) - (dinnerOn ? WALL_PLACES.dinner.height : 0);
   const block = calendar
-    ? todayBlock(calendar, now, dinnerOn ? TODAY_BUDGET_WITH_DINNER : TODAY_BUDGET, people ? TODAY_ROW_PX_WITH_PEOPLE : TODAY_ROW_PX)
+    ? todayBlock(calendar, now, budget, people ? TODAY_ROW_PX_WITH_PEOPLE : TODAY_ROW_PX)
     : null;
   useTitleFit(ref, block ? block.rows.map((row) => `${row.id}:${row.kind}:${row.flag ?? ''}:${row.title}`).join('|') : '');
   return (

@@ -9,7 +9,8 @@ import type { WallSettingView } from '../shared/wall-settings.ts';
 afterEach(cleanupTasks);
 
 const PATH = '/api/wall-settings';
-const ALL = ['coin', 'faces', 'night', 'countdowns', 'calendar', 'dinner', 'note'];
+// Seven module settings and the one core setting (Blocks on the wall, #116), which only a parent sees.
+const ALL = ['coin', 'faces', 'night', 'countdowns', 'calendar', 'dinner', 'note', 'blocks'];
 
 async function settingsOf(res: Response): Promise<Record<string, WallSettingView>> {
   expect(res.status).toBe(200);
@@ -19,7 +20,7 @@ async function settingsOf(res: Response): Promise<Record<string, WallSettingView
 const says = (s: WallSettingView | undefined) => ({ key: s?.status.key, values: s?.status.values, tone: s?.status.tone });
 
 describe('who sees what', () => {
-  test('a parent sees all seven settings, in a bare house, with their unset statuses', async () => {
+  test('a parent sees all eight settings, in a bare house, with their unset statuses', async () => {
     const h = koinHouse();
     const got = await settingsOf(await h.call('Sam', PATH));
     expect(Object.keys(got).sort()).toEqual([...ALL].sort());

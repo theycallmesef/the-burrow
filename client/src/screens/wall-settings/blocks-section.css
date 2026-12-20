@@ -1,0 +1,33 @@
+/* Blocks on the wall (#116; design/mockups/wall-blocks.html). A phone page: one cream card, the --ink scale,
+   tokens only. The whole row is the switch: 64 px tall, its knob 44 px. */
+.ws-blocks { display: flex; flex-direction: column; gap: 16px; padding: 8px 0 24px; }
+.ws-blocks-words { margin: 0; font-size: 20px; line-height: 1.4; color: var(--on-bg); }
+.ws-blocks-card { display: flex; flex-direction: column; padding: 0; overflow: clip; color: var(--ink); }
+.ws-blocks-lead { margin: 0; padding: 16px 16px 8px; font-size: 20px; line-height: 1.4; color: var(--ink-2); }
+.ws-blocks-switch {
+  display: grid; grid-template-columns: minmax(0, 1fr) 68px; gap: 12px; align-items: center;
+  width: 100%; min-height: 64px; margin: 0; padding: 10px 16px;
+  border: 0; border-top: 1px solid var(--line-soft); border-radius: 0;
+  background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit;
+}
+.ws-blocks-switch:not([aria-disabled="true"]):hover { background: var(--surface-2); }
+.ws-blocks-switch:not([aria-disabled="true"]):active .ws-blocks-knob { transform: scale(.94); }
+.ws-blocks-switch:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.ws-blocks-words-col { display: flex; flex-direction: column; min-width: 0; }
+.ws-blocks-name { font-weight: 700; font-size: 20px; }
+.ws-blocks-sub { font-size: 20px; color: var(--ink-2); }
+.ws-blocks-locked::before { content: "\1F512\FE0E  "; }
+.ws-blocks-knob {
+  position: relative; width: 68px; height: 44px; border-radius: var(--radius-pill);
+  border: 2px solid var(--line); background: var(--surface-3);
+}
+.ws-blocks-knob::after {
+  content: ""; position: absolute; top: 4px; left: 4px; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--ink-2);
+}
+.ws-blocks-switch[aria-checked="true"] .ws-blocks-knob { background: var(--accent); border-color: var(--accent); }
+.ws-blocks-switch[aria-checked="true"] .ws-blocks-knob::after { left: 28px; background: var(--surface); }
+.ws-blocks-switch[aria-disabled="true"] { cursor: default; }
+.ws-blocks-switch[aria-disabled="true"] .ws-blocks-name { color: var(--disabled-ink); }
+.ws-blocks-switch[aria-disabled="true"] .ws-blocks-knob { background: var(--disabled-bg); border-color: var(--disabled-line); }
+.ws-blocks-switch[aria-disabled="true"] .ws-blocks-knob::after { background: var(--disabled-ink); }
+.ws-blocks-saved { margin: 0; min-height: 44px; padding: 10px 16px; border-top: 1px solid var(--line-soft); font-size: 20px; color: var(--ink-2); }

@@ -92,7 +92,7 @@ A smaller fixed box on the kitchen wall, inside or beside a block, that one feat
 _Avoid_: slot, widget
 
 **Wall settings**:
-The page where parents and keepers set what the kitchen wall shows and when, one setting per module that has one. Its front page shows a drawing of the wall with each setting's live state.
+The page where parents and keepers set what the kitchen wall shows and when. It holds the settings modules declare (one per module that has one, seen by a parent or that module's keeper) and **core** settings that belong to the house, not a module, seen by parents only. **Blocks on the wall** is the first core setting: a parent hides a content block and the block in the same column grows into its space. Its front page shows a drawing of the wall with each setting's live state.
 _Avoid_: wall admin, wall config
 
 **Night hours**:

@@ -8,6 +8,8 @@ import { openDb, defaultDbPath } from './db.ts';
 import { allMigrations, MODULES, navigation } from './modules/index.ts';
 import { audit, recentAudit } from './audit.ts';
 import { wallSettingsFor } from './wall-settings.ts';
+import { blocksStatus, hiddenBlocks, setHiddenBlocks } from './wall-blocks.ts';
+import { checkHidden } from '../shared/wall-blocks.ts';
 import { activityForUser, handleAdmin } from './admin.ts';
 import { ANSWERED_AS_HEADER } from '../shared/answered-as.ts';
 import {
@@ -394,7 +396,8 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     }
     // The wall belongs to the house, not a guest surface: it wears the house season.
     const season = houseSeason(db, { userId: null, family: true, today });
-    return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), blocks });
+    // Blocks on the wall (#116): the home board leaves these out; every block's data is still sent, for the doors.
+    return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), hidden: hiddenBlocks(db), blocks });
   }
 
   if (path.startsWith('/api/panel/m/')) {
@@ -522,6 +525,22 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const settings = wallSettingsFor(db, actor as Actor, MODULES);
     if (settings.length === 0) throw notFound();
     return json({ settings });
+  }
+
+  // Blocks on the wall (#116): the house's own wall setting. Parents only, never a keeper scope: a keeper,
+  // a child or a keeper's agent is refused. PUT takes the whole hidden set.
+  if (path === '/api/wall-settings/blocks' && (req.method === 'GET' || req.method === 'PUT')) {
+    requireScope(actor, req.method === 'GET' ? 'core:read' : 'core:write');
+    if (!isAdmin(actor)) throw forbidden('only a parent changes the blocks on the wall');
+    if (req.method === 'PUT') {
+      const b = await body<{ hidden?: unknown }>();
+      const checked = checkHidden(b?.hidden);
+      if ('problem' in checked) throw badRequest(checked.problem);
+      setHiddenBlocks(db, checked.hidden);
+      audit(db, actor, 'wall.blocks', null, { hidden: checked.hidden });
+    }
+    const hidden = hiddenBlocks(db);
+    return json({ hidden, status: blocksStatus(hidden) });
   }
 
   if (path === '/api/perch' && req.method === 'GET') {

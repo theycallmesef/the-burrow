@@ -142,6 +142,9 @@ export const CORE_ROUTES: RouteProbe[] = [
   { group: 'core', method: 'GET', path: '/api/media/:id', admin: false, scope: 'core:read', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/me/activity', admin: false, scope: 'core:read', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/wall-settings', admin: false, scope: 'core:read', klass: 'token' },
+  // Blocks on the wall (#116): the house's own wall setting, parents only, never a keeper scope.
+  { group: 'core', method: 'GET', path: '/api/wall-settings/blocks', admin: true, scope: 'core:read', klass: 'token' },
+  { group: 'core', method: 'PUT', path: '/api/wall-settings/blocks', admin: true, scope: 'core:write', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/audit', admin: true, scope: 'core:read', klass: 'token' },
 ];
 

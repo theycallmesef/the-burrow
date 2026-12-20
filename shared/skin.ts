@@ -342,6 +342,17 @@ export const DEFAULT_SKIN = {
   wallCalendarMay: 'The wall may add events',
   wallNoteOnWall: 'On the wall now',
   wallNoteCleared: 'The last note cleared',
+  // ── Blocks on the wall (#116 for #45): the core setting that hides a whole block. Block names are the group keys. ──
+  wallLabelBlocks: 'Blocks on the wall',
+  wallBlocksLead: 'Hide a block your family does not use. The block above or below it grows into its space. The header and the doors always show.',
+  wallBlocksOn: 'On the wall',
+  wallBlocksOff: 'Hidden',
+  wallBlocksGrown: 'On the wall · fills its column',
+  wallBlocksLockTasks: 'Tasks fills its own column',
+  wallBlocksLockColumn: 'One block in each column stays',
+  wallBlocksSaved: 'Saved. The wall changes on its next refresh.',
+  wallBlocksSaveFailed: 'Not saved. Try again.',
+  wallReadingBlocks: 'Reading the blocks…',
   // ── wall settings: live status lines. {n}, {m}, {name}, {from}, {to}, {dish} are filled in by the hub. ──
   wallStatusAsks: '{n} asks waiting',
   wallStatusAsksOne: '1 ask waiting',
@@ -366,6 +377,9 @@ export const DEFAULT_SKIN = {
   wallStatusNoteHours: 'Edited {n} h ago',
   wallStatusNoteDay: 'Edited 1 day ago',
   wallStatusNoteDays: 'Edited {n} days ago',
+  wallStatusBlocksAll: 'All showing',
+  wallStatusBlocksOne: '{a} hidden',
+  wallStatusBlocksTwo: '{a} and {b} hidden',
 
   // ── people ──
   /** The accessible name of the neutral mark a person wears when their badge is not in the look. */

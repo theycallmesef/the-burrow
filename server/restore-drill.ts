@@ -14,6 +14,7 @@ import { MEDIA_DIR, restoreMediaFrom } from './media.ts';
 import { precheckExport } from './restore-precheck.ts';
 import { FAMILY_ONLY_MODULES, familyGrants, listGrants, setGrants, type Role } from './auth.ts';
 import { fillParentWords, PERSON_WORDS_MARKER } from './lib/person-words.ts';
+import { restoreWall, WALL_EXPORT_PATH } from './wall-blocks.ts';
 
 /**
  * Rebuild The Burrow from nothing but its export, and prove the numbers match.
@@ -438,6 +439,8 @@ const CARRIED_COLUMNS: Record<string, readonly string[]> = {
   ...CALENDAR_WALL_CARRIED,
   ...STUDY_CARRIED,
   ...NOTE_CARRIED,
+  // Blocks on the wall (#116): wall.md carries each hidden block.
+  wall_hidden_blocks: ['block'],
 };
 
 /** How the two databases a comparison reads are named in what it reports. */
@@ -833,6 +836,7 @@ export function contentDifferences(a: DB, b: DB, sides: Sides = LIVE_AND_RESTORE
     ...(hasTable(a, 'pensieve_front') && hasTable(b, 'pensieve_front') ? both('pensieve_front', frontOf) : []),
     ...both('calendar_countdowns', countdownsOf),
     ...both('calendar_countdown_hidden', countdownHidesOf),
+    ...(hasTable(a, 'wall_hidden_blocks') && hasTable(b, 'wall_hidden_blocks') ? both('wall_hidden_blocks', (db, columns) => studyRowsOf(db, 'wall_hidden_blocks', columns)) : []),
     ...GUIDED_TABLES.flatMap(table => both(table, (db, columns) => guidedOf(db, table, columns))),
     ...['tasks_tasks','tasks_versions','tasks_events','tasks_pardons','tasks_people','tasks_meta','tasks_koin','tasks_koin_people','tasks_koin_items'].flatMap(table=>both(table,(db,columns)=>taskRowsOf(db,table,columns))),
     // The new Remembrall's tables, column by column (P10a). Before
@@ -973,6 +977,10 @@ export function restore(exportDir: string, targetDbPath: string, mediaDir?: stri
       setGrants(db, did('user', slugify(p.name)), familyGrants(p.grants));
     }
   }
+
+  // The house's own wall settings (#116); an export from before them has no wall.md, and every block shows.
+  const wallMd = join(exportDir, WALL_EXPORT_PATH);
+  restoreWall(db, existsSync(wallMd) ? readFileSync(wallMd, 'utf8') : null);
 
   // Every module in registry order, through its own restore: the drill holds
   // no module's reader (#131). A module with no restore exports nothing (its

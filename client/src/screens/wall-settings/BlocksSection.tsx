@@ -1,0 +1,116 @@
+/**
+ * Blocks on the wall (#116 for #45; approved mockup design/mockups/wall-blocks.html, `switches`):
+ * the house's own wall setting, one page of /wall-settings. A parent switches a content block off
+ * the kitchen wall and the block in its column grows into the space; the wall picks it up on its
+ * next poll. The header and the doors are never offered.
+ *
+ * One switch per block the wall can hide, and Tasks locked with its reason. A hidden block's
+ * column partner is locked too: a column never empties. The rules are the route's own
+ * (shared/wall-blocks.ts), so the page never offers a switch the route refuses. Each switch
+ * saves the whole set at once.
+ */
+import { useEffect, useState } from 'react';
+import { call } from '../../api.ts';
+import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
+import { word } from '../../skin.ts';
+import { fillWords, type WallStatus } from '../../../../shared/wall-settings.ts';
+import { BLOCK_NAME_KEYS, BLOCK_PARTNER, blockLock, CONTENT_BLOCKS, SWITCHED_BLOCKS, type ContentBlock } from '../../../../shared/wall-blocks.ts';
+// Types only from sections.ts: it imports this file, so a value from it would be read before it exists.
+import type { WallSettingsSectionProps } from './sections.ts';
+import './blocks-section.css';
+
+export const READY: boolean = true;
+
+/** The parents' route (server/app.ts): GET answers the set, PUT replaces it. */
+export const BLOCKS_PATH = '/api/wall-settings/blocks';
+
+/** The set after one tap on a block's switch, in the page's order. */
+export function toggled(hidden: readonly ContentBlock[], id: ContentBlock): ContentBlock[] {
+  const next = hidden.includes(id) ? hidden.filter((block) => block !== id) : [...hidden, id];
+  return CONTENT_BLOCKS.filter((block) => next.includes(block));
+}
+
+export type BlocksViewProps = {
+  hidden: readonly ContentBlock[] | null;
+  busy: boolean;
+  /** 'saved' after a save the house took, 'failed' after one it did not. */
+  saved: 'saved' | 'failed' | null;
+  problem: string;
+  onToggle: (id: ContentBlock) => void;
+};
+
+/** The page as drawn from its state; BlocksSection below holds the state and talks to the Burrow. */
+export function BlocksView({ hidden, busy, saved, problem, onToggle }: BlocksViewProps) {
+  return (
+    <section className="ws-blocks" aria-label={word('wallLabelBlocks')}>
+      {problem ? <p className="ws-blocks-words" role="alert">{problem}</p> : null}
+      {hidden === null ? (problem ? null : <p className="ws-blocks-words">{word('wallReadingBlocks')}</p>) : (
+        <div className="card ws-blocks-card">
+          <p className="ws-blocks-lead">{word('wallBlocksLead')}</p>
+          {SWITCHED_BLOCKS.map((id) => {
+            const lock = blockLock(id, hidden);
+            const on = !hidden.includes(id);
+            const partner = BLOCK_PARTNER[id];
+            const sub = lock ? word(lock) : on ? word(partner && hidden.includes(partner) ? 'wallBlocksGrown' : 'wallBlocksOn') : word('wallBlocksOff');
+            return (
+              <button
+                key={id}
+                type="button"
+                role="switch"
+                className="ws-blocks-switch"
+                data-block={id}
+                aria-checked={on}
+                aria-disabled={lock || busy ? true : undefined}
+                aria-describedby={`ws-blocks-why-${id}`}
+                onClick={() => { if (!lock && !busy) onToggle(id); }}
+              >
+                <span className="ws-blocks-words-col">
+                  <span className="ws-blocks-name">{word(BLOCK_NAME_KEYS[id])}</span>
+                  <span className={`ws-blocks-sub${lock ? ' ws-blocks-locked' : ''}`} id={`ws-blocks-why-${id}`}>{sub}</span>
+                </span>
+                <span className="ws-blocks-knob" aria-hidden="true" />
+              </button>
+            );
+          })}
+          <p className="ws-blocks-saved" aria-live="polite">{saved ? word(saved === 'saved' ? 'wallBlocksSaved' : 'wallBlocksSaveFailed') : ''}</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Reads the set once, then saves the whole set on each tap; an older answer never replaces a newer one. */
+export function BlocksSection({ onStatus }: WallSettingsSectionProps) {
+  const [order] = useState<AnswerOrder>(() => createAnswerOrder());
+  const [hidden, setHidden] = useState<ContentBlock[] | null>(null);
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState<'saved' | 'failed' | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    const asked = order.ask();
+    call<{ hidden: ContentBlock[] }>(BLOCKS_PATH)
+      .then((answer) => { if (live && order.show(asked)) setHidden(answer.hidden); })
+      .catch(() => { if (live && order.current(asked)) setProblem(fillWords(word('wallSettingsUnreachable'), { house: word('houseName') })); });
+    return () => { live = false; };
+  }, [order]);
+
+  async function toggle(id: ContentBlock) {
+    if (!hidden) return;
+    const sent = toggled(hidden, id);
+    setBusy(true);
+    setSaved(null);
+    const asked = order.ask();
+    try {
+      const answer = await call<{ hidden: ContentBlock[]; status: WallStatus }>(BLOCKS_PATH, { method: 'PUT', body: JSON.stringify({ hidden: sent }) });
+      if (order.show(asked)) { setHidden(answer.hidden); setSaved('saved'); onStatus?.(answer.status); }
+    } catch {
+      if (order.current(asked)) setSaved('failed');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <BlocksView hidden={hidden} busy={busy} saved={saved} problem={problem} onToggle={(id) => void toggle(id)} />;
+}

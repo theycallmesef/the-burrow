@@ -23,6 +23,8 @@ const EVENTS = view('calendar', { label: 'wallLabelEvents', icon: 'calplus', sta
 const NOTE = view('note', { label: 'wallLabelNote', icon: 'note', block: 'photo', place: 'note', status: { key: 'wallStatusNoteBlank', values: {}, tone: 'normal' } });
 const NIGHT = view('night', { label: 'wallLabelNight', icon: 'moon', block: 'wall', status: { key: 'wallStatusNight', values: { from: '9 PM', to: '6 AM' }, tone: 'normal' } });
 const PARENT = [COIN, FACES, COUNTDOWNS, DINNER, EVENTS, NOTE, NIGHT];
+// The house's own setting (Blocks on the wall, #116): a page of its own, parents only.
+const BLOCKS = view('blocks', { label: 'wallLabelBlocks', icon: 'menu', block: 'wall', status: { key: 'wallStatusBlocksAll', values: {}, tone: 'normal' } });
 
 const hub = (settings: WallSettingView[], keeper = false) => renderToStaticMarkup(createElement(WallSettingsHub, { settings, keeper, go: () => {} }));
 const rowIds = (html: string) => [...html.matchAll(/data-item="([^"]+)"/g)].map((m) => m[1]);
@@ -282,7 +284,7 @@ describe('the setting shell', () => {
   });
 
   test('every section renders inside the shell, with its own setting\'s title and status and no h1 of its own', () => {
-    const settings = [COIN, FACES, COUNTDOWNS, DINNER, EVENTS, NOTE, NIGHT];
+    const settings = [COIN, FACES, COUNTDOWNS, DINNER, EVENTS, NOTE, NIGHT, BLOCKS];
     for (const section of WALL_SETTINGS_SECTIONS.filter((entry) => entry.ready)) {
       const html = renderToStaticMarkup(createElement(SettingPage, { id: section.id, settings, me: { id: 'u-sam', role: 'admin' } as never, go: () => {} }));
       expect(html, section.id).toContain(`data-setting="${section.setting}"`);

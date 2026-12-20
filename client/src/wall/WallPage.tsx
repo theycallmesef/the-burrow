@@ -15,8 +15,8 @@ function seasonFromDocument(): SeasonPayload {
   return everydaySeason(theme);
 }
 import { WALL_H, WALL_W, type WallDoor, type WallPanel, type WallView, type WallViewHostProps } from './contract.ts';
-import { HomeBoard } from './home/HomeBoard.tsx';
-import { CLOCK_TICK_MS, houseDay, houseLostLine } from './home/header.ts';
+import { HomeBoard, wallBoardPlaces, wallHidden } from './home/HomeBoard.tsx';
+import { CLOCK_TICK_MS, houseLostLine } from './home/header.ts';
 import { createPanelReader, todaysPanel } from './home/reader.ts';
 import { buildMark, createFreshWatch, documentBuildMark, FRESH_REQUEST_MS, type FreshReloaded } from './home/fresh.ts';
 import { WallViewHost, useWallAutoView } from './views/WallViewHost.tsx';
@@ -27,7 +27,7 @@ import { wallMayReload } from './reload-rule.ts';
 import { createWallHold, WallHoldContext } from './hold.ts';
 import { FrontPage, READY as FRONT_PAGE_READY } from './front/FrontPage.tsx';
 import { WallFacesProvider } from './people/faces.tsx';
-import { wallPlacesOn, wallPlacesToday } from './home/places.ts';
+import { wallPlacesOn } from './home/places.ts';
 import { VoiceUndoLayer } from './views/add-event/VoiceUndo.tsx';
 import './wall.css';
 
@@ -319,9 +319,11 @@ function WallStage() {
   const lost = houseLostLine(heardAt, openedAt, now.getTime());
   // The home board's places whose lanes are on, less the dinner on a day with none and the weather
   // while there is no reading to say, the faces until one is chosen, and the countdown on a day with
-  // none to come (home/places.ts); wall-places.css makes room only for these,
-  // and the board draws these.
-  const placesOn = wallPlacesToday(wallPlacesOn(), panel?.blocks.grocery?.dinner, houseDay(now), panel?.blocks.map?.weather, now, panel?.blocks.pensieve?.people, panel?.blocks.calendar?.countdowns);
+  // none to come (home/places.ts), and the places inside a block a parent hid (#116);
+  // wall-places.css makes room only for these, and the board draws these.
+  const placesOn = wallBoardPlaces(wallPlacesOn(), panel, now);
+  // The blocks a parent hid from the home board (Blocks on the wall, #116), as the board draws them.
+  const hiddenOn = wallHidden(panel?.hidden);
   const music = useMemo(() => ({ busy: musicBusy, problem: musicProblem, onMedia: (id: string, action: 'play' | 'pause') => { void onMedia(id, action); } }), [musicBusy, musicProblem, onMedia]);
 
   return (
@@ -334,6 +336,7 @@ function WallStage() {
         data-wall-memories={memories ? 'open' : undefined}
         data-wall-pat={pat.phase}
         data-places={placesOn.length ? placesOn.join(' ') : undefined}
+        data-hidden={hiddenOn.length ? hiddenOn.join(' ') : undefined}
         data-season={season.name}
         style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
       >
