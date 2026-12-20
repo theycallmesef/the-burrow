@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { DevotionsPanelBlock } from '../../api.ts';
-import { useFitText, VERSE_SIZES } from './fit.ts';
+import { useFitText, VERSE_GROWN_SIZES, VERSE_SIZES } from './fit.ts';
+import { wallBlockBox, type WallBox } from './blocks.ts';
 import { word } from '../../skin.ts';
 
 /** The read tick, drawn: the Pi's face has no check-mark glyph. */
@@ -16,6 +17,23 @@ export function breadLayoutKey(bread: DevotionsPanelBlock | null | undefined): s
 }
 
 /**
+ * How the verse sits in its box (Blocks on the wall, #117): grown when the box is
+ * taller than the everyday one (Photo hidden), so its type may step down from the
+ * grown sizes; narrow when it is narrower (beside the pinned note), so the label's
+ * reference takes its own line rather than an ellipsis. The box's size is part of
+ * the fit's key, so a box that changes on a poll fits the verse again.
+ */
+export function verseFit(box: WallBox | undefined): { sizes: readonly number[]; narrow: boolean; key: string } {
+  const base = wallBlockBox('verse');
+  const at = box ?? base;
+  return {
+    sizes: at.height > base.height ? VERSE_GROWN_SIZES : VERSE_SIZES,
+    narrow: at.width < base.width,
+    key: `${at.width}x${at.height}`,
+  };
+}
+
+/**
  * THIS WEEK on the home board: the week's memory verse in full, its type
  * stepping down to a 20 px floor before anything is cut (ISC-25), and under it
  * Today's Bread: one marker per reader with her name, read told by a tick as
@@ -25,14 +43,18 @@ export function breadLayoutKey(bread: DevotionsPanelBlock | null | undefined): s
 export function VerseBlock({
   verse,
   bread,
+  box,
 }: {
   verse: { reference: string; text: string } | null | undefined;
   bread: DevotionsPanelBlock | null | undefined;
+  /** The block's box on the board (blocks.ts); the everyday box when not given. */
+  box?: WallBox;
 }) {
   const text = useRef<HTMLParagraphElement>(null);
-  useFitText(text, VERSE_SIZES, verse?.text ?? '', breadLayoutKey(bread));
+  const fit = verseFit(box);
+  useFitText(text, fit.sizes, verse?.text ?? '', `${breadLayoutKey(bread)}|${fit.key}`);
   return (
-    <section className="wall-block wall-verse" data-wall-block="verse" data-bread={bread ? 'true' : 'false'} aria-label="This week">
+    <section className="wall-block wall-verse" data-wall-block="verse" data-bread={bread ? 'true' : 'false'} data-narrow={fit.narrow ? 'true' : undefined} aria-label="This week">
       <h2 className="wall-label">This week {verse?.reference ? <em>{verse.reference}</em> : null}</h2>
       {verse
         ? <p ref={text} className="wall-v">{verse.text}</p>

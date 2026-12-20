@@ -6,9 +6,8 @@
  *
  * The Header and the Dock are the wall's frame and are never hideable. Tasks is
  * listed but locked: it has no column partner to grow into its space. Today and
- * Music share the left column, Photo and Verse the right; a column never empties.
- * This ticket draws the left column's two variants; the right column (#117)
- * joins `HIDEABLE_NOW` when the wall can grow Photo and Verse.
+ * Music share the left column, Photo and Verse the right (#117); a column never
+ * empties, so one block in each side column may be hidden at once.
  */
 import type { SkinKey } from './skin.ts';
 
@@ -17,7 +16,7 @@ export const CONTENT_BLOCKS = ['today', 'music', 'tasks', 'photo', 'verse'] as c
 export type ContentBlock = (typeof CONTENT_BLOCKS)[number];
 
 /** The blocks the wall can hide today; any other content block is refused. */
-export const HIDEABLE_NOW: readonly ContentBlock[] = ['today', 'music'];
+export const HIDEABLE_NOW: readonly ContentBlock[] = ['today', 'music', 'photo', 'verse'];
 
 /** The block sharing a column: it grows into a hidden block's space. Tasks has none. */
 export const BLOCK_PARTNER: Readonly<Partial<Record<ContentBlock, ContentBlock>>> = {

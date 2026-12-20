@@ -366,6 +366,9 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 
 /* ---------- this week: the verse and Today's Bread ---------- */
 .wall-verse { left: var(--wall-verse-left); top: var(--wall-verse-top); width: var(--wall-verse-width); height: var(--wall-verse-height); padding: 22px 28px; display: flex; flex-direction: column; }
+/* Beside the pinned note (Photo hidden, #117) the verse is narrow: its reference takes a line of its own
+   under THIS WEEK rather than an ellipsis, and the verse below is fitted to what is left. */
+.wall-verse[data-narrow="true"] .wall-label { flex-wrap: wrap; row-gap: 2px; }
 .wall-v { flex: 1; min-height: 0; margin-top: 6px; overflow: hidden; font-family: var(--scripture); font-size: 26px; line-height: 1.26; font-style: italic; }
 .wall-v[data-cut="true"] { display: -webkit-box; -webkit-box-orient: vertical; }
 .wall-v-none { font-style: normal; color: var(--ink-2); }

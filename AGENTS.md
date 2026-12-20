@@ -59,7 +59,7 @@ When adding or removing a module, update this exact checklist:
 | `server/restore-drill.ts` | If your module creates any intentionally transient or cache tables, list each one in `NOT_IN_THE_EXPORT` with a clear explanation. Every durable table **must** be exported in `module.exportContent()` and restored in `module.restore()`. |
 | `server/modules/<id>/wall-settings.ts` | Optional. A module that owns settings for the kitchen wall declares them as `wallSettings` on its `BurrowModule` (id, label skin key, icon, block, place, `<id>:keeper` scope, and a `summary` that reads the database and answers the live status). The hub lists them; `test/wall-settings-registry.test.ts` fails when one lacks a skin key, a known icon, a real block, or a page in `client/src/screens/wall-settings/sections.ts`. |
 
-- **Core wall settings (not a module's)**: "Blocks on the wall" (#116) hides Today or Music from the home board. Table `wall_hidden_blocks` (migration 014), `server/wall-blocks.ts` + `shared/wall-blocks.ts`, route `PUT /api/wall-settings/blocks` (parents only, audited), carried by `wall.md` in the export. `/api/panel` answers `hidden`; the board reflows through `wallBlockBoxes(hidden, ...)`.
+- **Core wall settings (not a module's)**: "Blocks on the wall" (#116, #117) hides one block of each side column (Today or Music, Photo or Verse) from the home board. Table `wall_hidden_blocks` (migration 014), `server/wall-blocks.ts` + `shared/wall-blocks.ts`, route `PUT /api/wall-settings/blocks` (parents only, audited), carried by `wall.md` in the export. `/api/panel` answers `hidden`; the board reflows through `wallBlockBoxes(hidden, ...)`.
 
 ### Server Handler Invariants
 
