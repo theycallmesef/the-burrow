@@ -93,7 +93,7 @@ export function WallSettingsHub({ settings, hidden = [], keeper, go }: {
             const where = groupWhere(group.block, hidden);
             const id = `wall-group-${group.block}`;
             return (
-              <section key={group.block} className={`wall-settings-group${flash === group.block ? ' wall-settings-flash' : ''}`} data-wall-group={group.block} aria-labelledby={id}>
+              <section key={group.block} className={`wall-settings-group${flash === group.block ? ' wall-settings-flash' : ''}${(hidden as readonly string[]).includes(group.block) ? ' wall-settings-group-off' : ''}`} data-wall-group={group.block} aria-labelledby={id}>
                 <h2 className="wall-settings-group-head" id={id}>
                   {word(GROUP_KEYS[group.block] ?? 'wallGroupWall')}
                   {where ? <small>{where}</small> : null}

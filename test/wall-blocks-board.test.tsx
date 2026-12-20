@@ -15,7 +15,7 @@ import { houseDay } from '../client/src/wall/home/header.ts';
 import { TodayBlock } from '../client/src/wall/home/TodayBlock.tsx';
 import { MusicBlock } from '../client/src/wall/home/MusicBlock.tsx';
 import { LEFT_COLUMN, wallBlockBox } from '../client/src/wall/home/blocks.ts';
-import { wallPlacesBesideHidden } from '../client/src/wall/home/places.ts';
+import { wallPlacesBesideHidden, type WallPlaceId } from '../client/src/wall/home/places.ts';
 import type { WallMusic } from '../client/src/wall/home/useWallMusic.ts';
 import { BlocksView, toggled } from '../client/src/screens/wall-settings/BlocksSection.tsx';
 import { wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
@@ -365,33 +365,46 @@ describe('the hub with a block hidden', () => {
     expect(today).toContain('<small>Today hidden</small>');
     expect(today).toContain('home-m home-m-warn">Not on the wall · Today is hidden');
     expect(today).toContain('href="/wall-settings/dinner"');
+    expect(html).toContain('class="wall-settings-group wall-settings-group-off" data-wall-group="today"');
+    expect(html).toMatch(/class="wall-settings-group" data-wall-group="tasks"/);
     expect(hub([]).split('data-wall-group="today"')[1]!.split('</section>')[0]).toContain(`<small>${DEFAULT_SKIN.wallWhereToday}</small>`);
   });
 });
 
-// One rule for "not on the wall": the route's status and the hub drawing's grey both read `hiddenHome`.
+// The drawing greys a place exactly when the board leaves it out (the board's own `wallPlacesBesideHidden`);
+// the route's "Not on the wall" rule is `hiddenHome`. They differ only for the note with Photo hidden, which #117 settles.
 import { hiddenHome } from '../shared/wall-blocks.ts';
 import { drawingOf } from '../client/src/screens/wall-settings/WallDrawing.tsx';
 
-describe('one rule for a setting in a hidden block', () => {
-  const note = { block: 'photo', place: 'note' };
-  test('a setting with a place answers its hidden block; one with no place, or a block on show, answers null', () => {
+describe('a setting in a hidden block', () => {
+  test('hiddenHome: a setting with a place answers its hidden block; one with no place, or a block on show, answers null', () => {
     expect(hiddenHome({ block: 'today', place: 'dinner' }, ['today'])).toBe('today');
     expect(hiddenHome({ block: 'today' }, ['today'])).toBeNull();
     expect(hiddenHome({ block: 'tasks', place: 'koin' }, ['today'])).toBeNull();
     expect(hiddenHome({ block: 'tasks', place: 'countdown' }, ['tasks'])).toBe('tasks');
-    expect(hiddenHome(note, ['photo'])).toBe('photo');
-    expect(hiddenHome(note, ['music'])).toBeNull();
+    expect(hiddenHome({ block: 'photo', place: 'note' }, ['music'])).toBeNull();
   });
 
-  test('the drawing greys a place exactly when its setting warns: the note with Photo hidden, though it sits on the stage', () => {
-    const settings: WallSettingView[] = [
-      { id: 'note', label: 'wallLabelNote', icon: 'note', block: 'photo', place: 'note', status: { key: 'wallStatusAsksNone', values: {}, tone: 'normal' } },
-      { id: 'dinner', label: 'wallLabelDinner', icon: 'fork', block: 'today', place: 'dinner', status: { key: 'wallStatusAsksNone', values: {}, tone: 'normal' } },
-    ];
-    const greyed = (hidden: ContentBlock[]) => drawingOf(settings, hidden).places.filter((p) => p.hidden).map((p) => p.id);
-    expect(greyed(['photo'])).toEqual(['note']);
-    expect(greyed(['today'])).toEqual(['dinner']);
-    expect(greyed([])).toEqual([]);
+  test('the drawing greys the places the board leaves out, and only those', () => {
+    const settings: WallSettingView[] = (['dinner', 'people', 'koin', 'note'] as const).map((place) => (
+      { id: place, label: 'wallLabelDinner', icon: 'fork', block: place === 'note' ? 'photo' : WALL_PLACES[place].in, place, status: { key: 'wallStatusAsksNone', values: {}, tone: 'normal' } }
+    ));
+    const all = settings.map((setting) => setting.place as WallPlaceId);
+    for (const hidden of [[], ['today'], ['music'], ['photo']] as ContentBlock[][]) {
+      // The drawing draws the places with a fixed box (the note, the dinner); each greys as the board drops it.
+      const places = drawingOf(settings, hidden).places;
+      const shown = wallPlacesBesideHidden(all, hidden);
+      expect(places.filter((p) => p.hidden).map((p) => p.id)).toEqual(places.map((p) => p.id).filter((id) => !shown.includes(id as WallPlaceId)));
+    }
+    expect(drawingOf(settings, ['today']).places.map((p) => [p.id, p.hidden])).toEqual([['dinner', true], ['note', false]]);
+    // The note is declared in Photo but pinned on the stage: the board keeps it, so the drawing does too (#117 settles its status).
+    expect(drawingOf(settings, ['photo']).places.map((p) => [p.id, p.hidden])).toEqual([['dinner', false], ['note', false]]);
+  });
+});
+
+describe('the preview names a grown block in words, not colour alone', () => {
+  test('Music hidden: Today is drawn "Today · grown"; nothing says grown with every block showing', () => {
+    expect(renderToStaticMarkup(createElement(BlocksPreview, { hidden: ['music'], placesOn: [] }))).toContain('>Today · grown</text>');
+    expect(renderToStaticMarkup(createElement(BlocksPreview, { hidden: [], placesOn: [] }))).not.toContain('grown');
   });
 });

@@ -358,6 +358,7 @@ export const DEFAULT_SKIN = {
   wallBlocksDrawingCaption: 'The wall as these switches make it.',
   wallDrawingHidden: 'Grey: hidden from the wall.',
   wallDrawingHiddenBlock: '{block} · hidden',
+  wallBlocksDrawingGrown: '{block} · grown',
   wallStatusNotOnWall: 'Not on the wall · {block} is hidden',
   // ── wall settings: live status lines. {n}, {m}, {name}, {from}, {to}, {dish} are filled in by the hub. ──
   wallStatusAsks: '{n} asks waiting',

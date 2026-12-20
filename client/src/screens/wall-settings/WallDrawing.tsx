@@ -17,8 +17,8 @@
 import { WHOLE_WALL, fillWords, type WallSettingView } from '../../../../shared/wall-settings.ts';
 import type { SkinKey } from '../../../../shared/skin.ts';
 import { word } from '../../skin.ts';
-import { WALL_PLACES, wallPlacesOn, type WallBox, type WallPlaceId } from '../../wall/home/places.ts';
-import { BLOCK_NAME_KEYS, BLOCK_PARTNER, hiddenHome, type ContentBlock } from '../../../../shared/wall-blocks.ts';
+import { WALL_PLACES, wallPlacesBesideHidden, wallPlacesOn, type WallBox, type WallPlaceId } from '../../wall/home/places.ts';
+import { BLOCK_NAME_KEYS, BLOCK_PARTNER, type ContentBlock } from '../../../../shared/wall-blocks.ts';
 import { wallBlockBoxes } from '../../wall/home/blocks.ts';
 import { WALL_H, WALL_W } from '../../wall/contract.ts';
 
@@ -56,12 +56,12 @@ export function drawingOf(settings: readonly WallSettingView[], hidden: readonly
   const litBlocks = new Set(settings.map((setting) => setting.block));
   const placeIds = new Set(settings.map((setting) => setting.place).filter((id): id is string => id !== undefined && hasBox(id)));
   const off = (block: string) => (hidden as readonly string[]).includes(block);
-  // A place greys by the route's own rule (`hiddenHome`), so the drawing and the "Not on the wall" status never disagree.
-  const greyedPlaces = new Set(settings.filter((setting) => hiddenHome(setting, hidden) !== null).map((setting) => setting.place));
+  // A place greys exactly when the board leaves it out (the board's own `wallPlacesBesideHidden`), so the drawing tells the wall's truth.
+  const shown = new Set(wallPlacesBesideHidden([...placeIds] as WallPlaceId[], hidden));
   return {
     // The full wall's boxes for these places, a hidden block where it would sit: the note narrows the photo, as it does on the wall.
     blocks: Object.entries(wallBlockBoxes([], [...placeIds] as WallPlaceId[])).map(([id, box]) => ({ id, box: box!, lit: litBlocks.has(id), hidden: off(id) })),
-    places: [...placeIds].map((id) => ({ id, box: WALL_PLACES[id as keyof typeof WALL_PLACES] as WallBox, hidden: greyedPlaces.has(id) })),
+    places: [...placeIds].map((id) => ({ id, box: WALL_PLACES[id as keyof typeof WALL_PLACES] as WallBox, hidden: !shown.has(id as WallPlaceId) })),
     stageLit: litBlocks.has(WHOLE_WALL),
     hidden,
   };
@@ -191,7 +191,7 @@ export function BlocksPreview({ hidden, placesOn }: { hidden: readonly ContentBl
         <svg viewBox={`0 0 ${WALL_W} ${WALL_H}`} role="img" aria-label={fillWords(word('wallBlocksDrawingLabel'), { status: hiddenWords(hidden) })}>
           <rect className="wd-stage" x={0} y={0} width={WALL_W} height={WALL_H} rx={18} />
           {preview.blocks.map(({ id, box, grown }) => (
-            <BlockShape key={id} id={id} box={box} className={`wd-block${grown ? ' wd-lit' : ''}`} name={word(BLOCK_NAME[id]!)} />
+            <BlockShape key={id} id={id} box={box} className={`wd-block${grown ? ' wd-lit' : ''}`} name={grown ? fillWords(word('wallBlocksDrawingGrown'), { block: word(BLOCK_NAME[id]!) }) : word(BLOCK_NAME[id]!)} />
           ))}
           {preview.places.map(({ id, box }) => <PlaceShape key={id} id={id} box={box} className="wd-place" />)}
         </svg>
