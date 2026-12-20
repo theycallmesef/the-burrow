@@ -201,6 +201,17 @@ describe('a grown Verse fits its box (#117)', () => {
     const css = readFileSync(join(ROOT, 'client/src/wall/wall.css'), 'utf8');
     expect(css).toContain('.wall-verse[data-narrow="true"] .wall-label { flex-wrap: wrap;');
   });
+
+  test('beside the note, Today\'s Bread readers wrap three to a row, each mark whole', () => {
+    const css = readFileSync(join(ROOT, 'client/src/wall/wall.css'), 'utf8');
+    expect(css).toContain('.wall-verse[data-narrow="true"] .wall-faces { flex-wrap: wrap;');
+    expect(css).toContain('.wall-verse[data-narrow="true"] .wall-face { flex: 0 0 calc((100% - 8px) / 3); }');
+    // The narrow box less the block's 28 px side padding; three faces and their two 4 px gaps.
+    const row = RIGHT_GROWN.verseBesideNote.width - 2 * 28;
+    expect((row - 2 * 4) / 3).toBeGreaterThanOrEqual(44);
+    // Six readers (the demo house) would not fit one row of 44 px marks.
+    expect(6 * 44 + 5 * 4).toBeGreaterThan(row);
+  });
 });
 
 describe('the setting page', () => {

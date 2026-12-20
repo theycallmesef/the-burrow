@@ -51,7 +51,7 @@ export function checkHidden(raw: unknown): { hidden: ContentBlock[] } | { proble
     if (id === 'header' || id === 'dock') return { problem: `the ${id} is the wall's frame and always shows` };
     if (id === 'tasks') return { problem: 'the tasks block fills its own column and always shows' };
     if (!(CONTENT_BLOCKS as readonly string[]).includes(id)) return { problem: `${id} is not a block of the wall` };
-    if (!HIDEABLE.includes(id as ContentBlock)) return { problem: `${id} cannot be hidden yet` };
+    if (!HIDEABLE.includes(id as ContentBlock)) return { problem: `${id} cannot be hidden` };
     ids.add(id);
   }
   const hidden = CONTENT_BLOCKS.filter((id) => ids.has(id));

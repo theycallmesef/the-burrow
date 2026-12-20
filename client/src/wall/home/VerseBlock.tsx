@@ -25,11 +25,11 @@ export function breadLayoutKey(bread: DevotionsPanelBlock | null | undefined): s
  */
 export function verseFit(box: WallBox | undefined): { sizes: readonly number[]; narrow: boolean; key: string } {
   const base = wallBlockBox('verse');
-  const at = box ?? base;
+  const shown = box ?? base;
   return {
-    sizes: at.height > base.height ? VERSE_GROWN_SIZES : VERSE_SIZES,
-    narrow: at.width < base.width,
-    key: `${at.width}x${at.height}`,
+    sizes: shown.height > base.height ? VERSE_GROWN_SIZES : VERSE_SIZES,
+    narrow: shown.width < base.width,
+    key: `${shown.width}x${shown.height}`,
   };
 }
 
