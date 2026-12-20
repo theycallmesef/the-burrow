@@ -122,6 +122,11 @@ export const WALL_PLACES = {
   rotate?: number;
 }>;
 
+/** The places a hidden block takes with it (Blocks on the wall, #116): a place inside a hidden block is not drawn and moves nowhere else. */
+export function wallPlacesBesideHidden(places: readonly WallPlaceId[], hidden: readonly WallBlockId[]): WallPlaceId[] {
+  return places.filter((id) => !(hidden as readonly string[]).includes(WALL_PLACES[id].in));
+}
+
 /** The blocks with no place on (blocks.ts answers them), for the fit claims. */
 export const WALL_BLOCKS: Readonly<Record<WallBlockId, WallBox>> = wallBlockBoxes() as Record<WallBlockId, WallBox>;
 

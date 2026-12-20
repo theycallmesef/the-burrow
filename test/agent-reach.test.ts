@@ -40,8 +40,9 @@ import { MODULES } from '../server/modules/index.ts';
  * (`MIN_ROUTES`) makes it throw rather than report if it enumerated nothing.
  */
 
+// Blocks on the wall (#116) is the house's own wall setting: parents only, never a keeper scope or an agent.
 const isCoreAdmin = (row: ReachRow): boolean =>
-  row.path.startsWith('/api/admin/') || row.path === '/api/audit';
+  row.path.startsWith('/api/admin/') || row.path === '/api/audit' || row.path === '/api/wall-settings/blocks';
 
 /**
  * PAT'S VOICE DOORS ARE PAT'S ALONE (the lead's call, 2026-11-22 15:24; wall

@@ -99,8 +99,15 @@ export function wallNowPlaying(state: WallMusicState, shown: string | null = nul
 }
 
 /** The lists on the block itself, and how many more wait in the sheet. */
-export function wallMusicChips(lists: WallMusicList[]): { chips: WallMusicList[]; more: number } {
-  return { chips: lists.slice(0, WALL_MUSIC_CHIPS), more: Math.max(0, lists.length - WALL_MUSIC_CHIPS) };
+export function wallMusicChips(lists: WallMusicList[], count: number = WALL_MUSIC_CHIPS): { chips: WallMusicList[]; more: number } {
+  return { chips: lists.slice(0, count), more: Math.max(0, lists.length - count) };
+}
+
+/** The chips in rows of two: the first row also carries More and Rooms (wall.css `.wall-chips`). */
+export function wallMusicChipRows(chips: readonly WallMusicList[]): WallMusicList[][] {
+  const rows: WallMusicList[][] = [[...chips.slice(0, MUSIC_CHIPS_PER_ROW)]];
+  for (let at = MUSIC_CHIPS_PER_ROW; at < chips.length; at += MUSIC_CHIPS_PER_ROW) rows.push(chips.slice(at, at + MUSIC_CHIPS_PER_ROW));
+  return rows;
 }
 
 /** One tap of − or +, kept between silent and full: the wall has no ceiling below the phone's (ISC-67). */

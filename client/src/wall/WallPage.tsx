@@ -15,7 +15,7 @@ function seasonFromDocument(): SeasonPayload {
   return everydaySeason(theme);
 }
 import { WALL_H, WALL_W, type WallDoor, type WallPanel, type WallView, type WallViewHostProps } from './contract.ts';
-import { HomeBoard } from './home/HomeBoard.tsx';
+import { HomeBoard, wallHidden } from './home/HomeBoard.tsx';
 import { CLOCK_TICK_MS, houseDay, houseLostLine } from './home/header.ts';
 import { createPanelReader, todaysPanel } from './home/reader.ts';
 import { buildMark, createFreshWatch, documentBuildMark, FRESH_REQUEST_MS, type FreshReloaded } from './home/fresh.ts';
@@ -322,6 +322,8 @@ function WallStage() {
   // none to come (home/places.ts); wall-places.css makes room only for these,
   // and the board draws these.
   const placesOn = wallPlacesToday(wallPlacesOn(), panel?.blocks.grocery?.dinner, houseDay(now), panel?.blocks.map?.weather, now, panel?.blocks.pensieve?.people, panel?.blocks.calendar?.countdowns);
+  // The blocks a parent hid from the home board (Blocks on the wall, #116), as the board draws them.
+  const hiddenOn = wallHidden(panel?.hidden);
   const music = useMemo(() => ({ busy: musicBusy, problem: musicProblem, onMedia: (id: string, action: 'play' | 'pause') => { void onMedia(id, action); } }), [musicBusy, musicProblem, onMedia]);
 
   return (
@@ -334,6 +336,7 @@ function WallStage() {
         data-wall-memories={memories ? 'open' : undefined}
         data-wall-pat={pat.phase}
         data-places={placesOn.length ? placesOn.join(' ') : undefined}
+        data-hidden={hiddenOn.length ? hiddenOn.join(' ') : undefined}
         data-season={season.name}
         style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
       >

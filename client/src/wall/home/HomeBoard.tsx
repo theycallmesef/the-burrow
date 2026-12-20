@@ -8,12 +8,19 @@ import { TasksBlock } from './TasksBlock.tsx';
 import { PhotoBlock } from './PhotoBlock.tsx';
 import { VerseBlock } from './VerseBlock.tsx';
 import { Dock } from './Dock.tsx';
-import { wallPlacesOn, wallPlacesToday, WallPlacesShown, type WallPlaceId } from './places.ts';
-import { wallBlockBoxes, wallBlockStyle } from './blocks.ts';
+import { wallPlacesBesideHidden, wallPlacesOn, wallPlacesToday, WallPlacesShown, type WallPlaceId } from './places.ts';
+import { wallBlockBoxes, wallBlockStyle, type WallBlockId } from './blocks.ts';
+import { checkHidden } from '../../../../shared/wall-blocks.ts';
 import { NoteSlip } from '../note/NoteSlip.tsx';
 import { DinnerLine } from '../dinner/DinnerLine.tsx';
 import { houseDay } from './header.ts';
 import '../wall-places.css';
+
+/** The blocks the panel hides, as the wall can draw them: a set it cannot draw (a newer server, a hand-made row) shows every block rather than a gap. */
+export function wallHidden(hidden: readonly string[] | null | undefined): WallBlockId[] {
+  const checked = checkHidden(hidden ?? []);
+  return 'hidden' in checked ? checked.hidden : [];
+}
 
 /**
  * The home board: the approved mockup (design/wall-home-mockup.html) carrying
@@ -30,6 +37,11 @@ import '../wall-places.css';
  * in the stage's `data-places`, and wall-places.css makes room for them only
  * then. The Today block reads them from WallPlacesShown. Every block's box is
  * blocks.ts's for the places shown, set here as custom properties wall.css reads.
+ *
+ * Blocks on the wall (#116): a block the panel names in `hidden` is not mounted,
+ * its column partner takes the variant box blocks.ts answers (and sizes its rows
+ * or chips from it), and the places inside it go with it. The doors, the dock,
+ * the front page and Memories read the same blocks' data and are unchanged.
  */
 export function HomeBoard({
   panel,
@@ -63,14 +75,16 @@ export function HomeBoard({
   const blocks = panel?.blocks;
   const turn = usePensieveTurn(wallSlides(blocks?.pensieve).length);
   const day = houseDay(now);
-  const shown = wallPlacesToday(places, blocks?.grocery?.dinner, day, blocks?.map?.weather, now, blocks?.pensieve?.people, blocks?.calendar?.countdowns);
+  const hidden = wallHidden(panel?.hidden);
+  const shown = wallPlacesBesideHidden(wallPlacesToday(places, blocks?.grocery?.dinner, day, blocks?.map?.weather, now, blocks?.pensieve?.people, blocks?.calendar?.countdowns), hidden);
+  const boxes = wallBlockBoxes(hidden, shown);
   return (
     <WallPlacesShown.Provider value={shown}>
-    <div className="wall-home" inert={under} style={wallBlockStyle(wallBlockBoxes([], shown))}>
+    <div className="wall-home" inert={under} style={wallBlockStyle(boxes)}>
       <WallHeader now={now} lost={lost} weather={blocks?.map?.weather} places={shown} />
-      <TodayBlock calendar={blocks?.calendar} now={now} />
+      {boxes.today ? <TodayBlock calendar={blocks?.calendar} now={now} height={boxes.today.height} /> : null}
       {shown.includes('dinner') ? <div className="wall-place" data-place="dinner"><DinnerLine dinner={blocks?.grocery?.dinner} day={day} /></div> : null}
-      <MusicBlock map={blocks?.map} busy={music.busy} problem={music.problem} onMedia={music.onMedia} />
+      {boxes.music ? <MusicBlock map={blocks?.map} busy={music.busy} problem={music.problem} onMedia={music.onMedia} height={boxes.music.height} /> : null}
       <TasksBlock board={blocks?.tasks} onRing={onRing} countdowns={blocks?.calendar?.countdowns} now={now} places={shown} />
       {shown.includes('note') ? <div className="wall-place" data-place="note"><NoteSlip note={blocks?.owlery?.note} onOpen={() => onNote?.()} /></div> : null}
       <PhotoBlock pensieve={blocks?.pensieve} index={turn} onOpen={onMemories} />

@@ -9,6 +9,7 @@ import { WHOLE_WALL } from '../shared/wall-settings.ts';
 import { ICON_NAMES } from '../client/src/icons.tsx';
 import { WALL_BLOCKS, WALL_PLACES } from '../client/src/wall/home/places.ts';
 import { WALL_SETTINGS_SECTIONS } from '../client/src/screens/wall-settings/sections.ts';
+import { CORE_WALL_SETTINGS, type CoreWallSetting } from '../server/wall-blocks.ts';
 
 // Seam 3 (#49): the registry sweep. Every wall setting a registered module declares is whole: its label
 // and every status it can say are skin keys that every look can answer, its icon is drawn, its block is on the
@@ -19,7 +20,8 @@ const LOOKS = readdirSync(join(ROOT, 'design/looks'), { withFileTypes: true })
   .map((entry) => entry.name)
   .filter((id) => { try { readFileSync(join(ROOT, 'design/looks', id, 'skin.json')); return true; } catch { return false; } });
 
-type Declared = { module: BurrowModule; setting: WallSetting };
+/** A module's setting, or a core one (the house's own, #116): `module` is null for a core setting. */
+type Declared = { module: BurrowModule; setting: WallSetting } | { module: null; setting: CoreWallSetting };
 
 /** What a registry holds, and every complaint about it, by name. Pure, so the planted-failure tests can feed it a bad one. */
 export function complaints(declared: readonly Declared[], opts: {
@@ -33,10 +35,10 @@ export function complaints(declared: readonly Declared[], opts: {
   const out: string[] = [];
   const seen = new Set<string>();
   for (const { module, setting } of declared) {
-    const name = `${module.id}/${setting.id}`;
+    const name = `${module?.id ?? 'core'}/${setting.id}`;
     if (seen.has(setting.id)) out.push(`${name}: id is not unique`);
     seen.add(setting.id);
-    const keys = [setting.label, ...allStatusKeys(module, setting)];
+    const keys = [setting.label, ...allStatusKeys(setting)];
     for (const key of keys) {
       if (!(SKIN_KEYS as readonly string[]).includes(key)) out.push(`${name}: ${key} is not a skin key`);
       for (const [look, skin] of Object.entries(opts.skins)) {
@@ -47,14 +49,17 @@ export function complaints(declared: readonly Declared[], opts: {
     if (!opts.icons.includes(setting.icon)) out.push(`${name}: ${setting.icon} is not a known icon`);
     if (setting.block !== WHOLE_WALL && !opts.blocks.includes(setting.block)) out.push(`${name}: ${setting.block} is not a block of the wall`);
     if (setting.place && !opts.places.includes(setting.place)) out.push(`${name}: ${setting.place} is not a place on the wall`);
-    if (setting.scope !== `${module.id}:keeper` || !opts.keeperScopes.includes(setting.scope)) out.push(`${name}: ${setting.scope} is not the module's keeper scope`);
+    if (module === null) {
+      // A core setting is the house's: parents only, and no keeper scope can open it.
+      if (setting.parentsOnly !== true || 'scope' in setting) out.push(`${name}: a core setting is seen by parents only, never by a keeper scope`);
+    } else if (setting.scope !== `${module.id}:keeper` || !opts.keeperScopes.includes(setting.scope)) out.push(`${name}: ${setting.scope} is not the module's keeper scope`);
     if (!opts.pages.includes(setting.id)) out.push(`${name}: no client page is registered for ${setting.id}`);
   }
   return out;
 }
 
 /** Every status key a summary can answer, found by running it against the states the code can reach. */
-function allStatusKeys(_module: BurrowModule, setting: WallSetting): string[] {
+function allStatusKeys(setting: { id: string }): string[] {
   return STATUS_KEYS[setting.id] ?? [];
 }
 const STATUS_KEYS: Record<string, string[]> = {
@@ -64,10 +69,14 @@ const STATUS_KEYS: Record<string, string[]> = {
   countdowns: ['wallStatusCountdowns', 'wallStatusCountdownsTomorrow', 'wallStatusCountdownsToday', 'wallStatusCountdownsNone'],
   calendar: ['wallStatusEventsReady', 'wallStatusEventsCheck', 'wallStatusEventsOff'],
   dinner: ['wallStatusDinner', 'wallStatusDinnerNone'],
+  blocks: ['wallStatusBlocksAll', 'wallStatusBlocksOne', 'wallStatusBlocksTwo'],
   note: ['wallStatusNoteBlank', 'wallStatusNoteJust', 'wallStatusNoteMinutes', 'wallStatusNoteHours', 'wallStatusNoteDay', 'wallStatusNoteDays'],
 };
 
-const declared: Declared[] = MODULES.flatMap((module) => (module.wallSettings ?? []).map((setting) => ({ module, setting })));
+const declared: Declared[] = [
+  ...MODULES.flatMap((module) => (module.wallSettings ?? []).map((setting) => ({ module, setting }))),
+  ...CORE_WALL_SETTINGS.map((setting) => ({ module: null, setting })),
+];
 const real = {
   skins: Object.fromEntries(LOOKS.map((id) => [id, JSON.parse(readFileSync(join(ROOT, 'design/looks', id, 'skin.json'), 'utf8')) as Record<string, unknown>])),
   icons: ICON_NAMES as readonly string[],
@@ -78,9 +87,9 @@ const real = {
 };
 
 describe('the registry of wall settings', () => {
-  test('audit the audit: the seven settings are declared, by their modules', () => {
-    expect(declared.map(({ module, setting }) => `${module.id}/${setting.id}`).sort()).toEqual([
-      'calendar/calendar', 'calendar/countdowns', 'grocery/dinner', 'owlery/note', 'pensieve/faces', 'pensieve/night', 'tasks/coin',
+  test('audit the audit: the seven module settings are declared by their modules, and the one core setting by the house', () => {
+    expect(declared.map(({ module, setting }) => `${module?.id ?? 'core'}/${setting.id}`).sort()).toEqual([
+      'calendar/calendar', 'calendar/countdowns', 'core/blocks', 'grocery/dinner', 'owlery/note', 'pensieve/faces', 'pensieve/night', 'tasks/coin',
     ]);
     expect(LOOKS.length).toBeGreaterThan(0);
   });
@@ -109,7 +118,7 @@ describe('the registry of wall settings', () => {
   });
 
   describe('a half-wired setting fails', () => {
-    const good = declared.find(({ setting }) => setting.id === 'dinner')!;
+    const good = declared.find(({ setting }) => setting.id === 'dinner') as { module: BurrowModule; setting: WallSetting };
     const planted = (change: Partial<WallSetting>): Declared[] => [{ module: good.module, setting: { ...good.setting, ...change } }];
     const hit = (change: Partial<WallSetting>, opts = real) => complaints(planted(change), opts);
 
@@ -121,5 +130,11 @@ describe('the registry of wall settings', () => {
     test('a scope that is not the keeper scope', () => expect(hit({ scope: 'tasks:keeper' }).join()).toContain('keeper scope'));
     test('no client page', () => expect(hit({ id: 'dinner' }, { ...real, pages: [] }).join()).toContain('no client page'));
     test('the whole wall is a block', () => expect(hit({ block: WHOLE_WALL })).toEqual([]));
+
+    const core = CORE_WALL_SETTINGS[0]!;
+    const plantedCore = (change: Record<string, unknown>) => complaints([{ module: null, setting: { ...core, ...change } as CoreWallSetting }], real);
+    test('a core setting that names a keeper scope', () => expect(plantedCore({ scope: 'tasks:keeper' }).join()).toContain('parents only'));
+    test('a core setting seen by anyone but parents', () => expect(plantedCore({ parentsOnly: false }).join()).toContain('parents only'));
+    test('a core setting with no client page', () => expect(complaints([{ module: null, setting: core }], { ...real, pages: [] }).join()).toContain('no client page'));
   });
 });

@@ -44,10 +44,14 @@ const BASE: Readonly<Record<WallBlockId, WallBox>> = {
 /** The photo while the note is pinned beside it (the mockup's narrow, taller tilt). */
 const PHOTO_BESIDE_NOTE: WallBox = { left: 1584, top: 156, width: 292, height: 376, rotate: 1.6 };
 
+/** The left column: Today over Music, from Today's top to Music's foot (the gap between them included). */
+export const LEFT_COLUMN: Readonly<WallBox> = { left: 44, top: 152, width: 700, height: 688 };
+
 /**
- * Each shown block's box, given the blocks hidden (none yet: #45 brings the
- * layouts that hide one) and the places that are on. A hidden block has no box.
- * The note narrows the photo.
+ * Each shown block's box, given the blocks hidden (Blocks on the wall, #116 for
+ * #45) and the places that are on. A hidden block has no box; its column partner
+ * grows into the whole column (Music hidden: Today takes the left column; Today
+ * hidden: Music does). The note narrows the photo.
  */
 export function wallBlockBoxes(
   hidden: readonly WallBlockId[] = [],
@@ -56,7 +60,8 @@ export function wallBlockBoxes(
   const boxes: Partial<Record<WallBlockId, WallBox>> = {};
   for (const id of WALL_BLOCK_IDS) {
     if (hidden.includes(id)) continue;
-    boxes[id] = id === 'photo' && placesOn.includes('note') ? { ...PHOTO_BESIDE_NOTE } : { ...BASE[id] };
+    const grown = (id === 'today' && hidden.includes('music')) || (id === 'music' && hidden.includes('today'));
+    boxes[id] = grown ? { ...LEFT_COLUMN } : id === 'photo' && placesOn.includes('note') ? { ...PHOTO_BESIDE_NOTE } : { ...BASE[id] };
   }
   return boxes;
 }

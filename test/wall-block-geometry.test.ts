@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { WALL_BLOCK_IDS, WALL_BLOCK_PAD_PX, WALL_LABEL_PX, wallBlockBoxes, wallBlockStyle, type WallBlockId, type WallBox } from '../client/src/wall/home/blocks.ts';
+import { LEFT_COLUMN, WALL_BLOCK_IDS, WALL_BLOCK_PAD_PX, WALL_LABEL_PX, wallBlockBoxes, wallBlockStyle, type WallBlockId, type WallBox } from '../client/src/wall/home/blocks.ts';
 import { HomeBoard } from '../client/src/wall/home/HomeBoard.tsx';
 import { TODAY_BUDGET_WITH_DINNER, WALL_PLACES } from '../client/src/wall/home/places.ts';
 import { TODAY_BUDGET, todayBudget } from '../client/src/wall/home/today.ts';
@@ -136,5 +136,51 @@ describe('the block geometry', () => {
     expect(Math.round(Number(size) * Number(lineHeight))).toBe(WALL_LABEL_PX);
     expect(parseFloat(prop(rule('.wall-disc'), 'height'))).toBe(MUSIC_PLAYING_PX);
     expect(parseFloat(prop(rule('.wall-chip'), 'height')) + parseFloat(prop(rule('.wall-chips'), 'margin-top'))).toBe(MUSIC_CHIP_ROW_PX);
+  });
+});
+
+// Blocks on the wall (#116 for #45): the left column's two variants. A hidden block has no box and its
+// column partner takes the whole column; every other block keeps its box.
+describe('the left column with a block hidden', () => {
+  const VARIANTS: readonly { hidden: WallBlockId; grown: WallBlockId }[] = [{ hidden: 'music', grown: 'today' }, { hidden: 'today', grown: 'music' }];
+
+  test('the column is Today\'s top to Music\'s foot, the gap between included', () => {
+    const base = wallBlockBoxes();
+    expect(LEFT_COLUMN).toEqual({ left: base.today!.left, top: base.today!.top, width: base.today!.width, height: base.music!.top + base.music!.height - base.today!.top });
+  });
+
+  for (const { hidden, grown } of VARIANTS) {
+    for (const places of CASES) {
+      const label = `${hidden} hidden, places [${places.join(' ')}]`;
+      test(`${label}: no box for it, the grown ${grown} is the column, the rest unchanged`, () => {
+        const boxes = wallBlockBoxes([hidden], places);
+        expect(boxes[hidden]).toBeUndefined();
+        expect(boxes[grown]).toEqual({ ...LEFT_COLUMN });
+        const full = wallBlockBoxes([], places);
+        for (const id of WALL_BLOCK_IDS.filter((b) => b !== hidden && b !== grown)) expect(boxes[id]).toEqual(full[id]);
+      });
+
+      test(`${label}: every box inside the stage, none over another, the note clear`, () => {
+        const boxes = Object.entries(wallBlockBoxes([hidden], places)) as [WallBlockId, WallBox][];
+        for (const [id, box] of boxes) {
+          const c = covers(box);
+          expect({ id, inside: c.left >= 0 && c.top >= 0 && c.right <= WALL_W && c.bottom <= WALL_H }).toEqual({ id, inside: true });
+          if (places.includes('note')) expect({ id, note: overlap(NOTE, box) }).toEqual({ id, note: false });
+        }
+        for (const [i, [a, boxA]] of boxes.entries()) {
+          for (const [b, boxB] of boxes.slice(i + 1)) expect({ a, b, overlap: overlap(boxA, boxB) }).toEqual({ a, b, overlap: false });
+        }
+      });
+    }
+  }
+
+  test('Today\'s budget and Music\'s chips follow the grown box', () => {
+    const today = wallBlockBoxes(['music']).today!.height;
+    expect(todayBudget(today)).toBe(TODAY_BUDGET + (LEFT_COLUMN.height - 400));
+    expect(todayBudget(today) - WALL_PLACES.dinner.height).toBe(TODAY_BUDGET_WITH_DINNER + (LEFT_COLUMN.height - 400));
+    const music = wallBlockBoxes(['today']).music!.height;
+    expect(wallMusicChipCount(music)).toBeGreaterThan(WALL_MUSIC_CHIPS);
+    // Every chip row fits under the now-playing row.
+    expect(MUSIC_PLAYING_PX + (wallMusicChipCount(music) / 2) * MUSIC_CHIP_ROW_PX).toBeLessThanOrEqual(music - 2 * WALL_BLOCK_PAD_PX - WALL_LABEL_PX);
   });
 });

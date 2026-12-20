@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api, type MapPanelBlock, type WallMusicList } from '../../api.ts';
 import { musicBlock } from './music.ts';
-import { wallKeepRoom, wallMusicChips, wallNowPlaying, wallPlayRooms } from './music-live.ts';
+import { wallKeepRoom, wallMusicChipCount, wallMusicChipRows, wallMusicChips, wallNowPlaying, wallPlayRooms } from './music-live.ts';
+import { wallBlockBox } from './blocks.ts';
 import { useWallMusic, type WallMusic } from './useWallMusic.ts';
 import { MusicAsk, MusicSheet } from './MusicSheet.tsx';
 import { word } from '../../skin.ts';
@@ -26,6 +27,7 @@ export function MusicBlock({
   problem,
   onMedia,
   music,
+  height = wallBlockBox('music').height,
 }: {
   map: MapPanelBlock | null | undefined;
   busy: boolean;
@@ -33,6 +35,8 @@ export function MusicBlock({
   onMedia: (entityId: string, action: 'play' | 'pause') => void;
   /** A test hands in the speakers as read; the wall reads them itself. */
   music?: WallMusic;
+  /** Its box's height (blocks.ts): taller when Today is hidden and Music fills the left column, so more lists show. */
+  height?: number;
 }) {
   // The player this block showed last: after Pause the block stays on the speaker it paused (music.ts).
   const [last, setLast] = useState<string | null>(null);
@@ -87,7 +91,8 @@ export function MusicBlock({
   }
 
   const state = live.state;
-  const { chips, more } = wallMusicChips(state.lists);
+  const { chips, more } = wallMusicChips(state.lists, wallMusicChipCount(height));
+  const [firstRow, ...moreRows] = wallMusicChipRows(chips);
   const chosenNames = state.rooms.filter((r) => chosen.includes(r.id) && r.playable).map((r) => r.name);
   const where = chosenNames.length ? chosenNames.join(' + ') : state.rooms.find((r) => r.id === state.home)?.name ?? 'the Kitchen';
   const play = (list: WallMusicList) => {
@@ -134,7 +139,7 @@ export function MusicBlock({
           </div>
         )}
         <div className="wall-chips">
-          {chips.map((list) => (
+          {firstRow!.map((list) => (
             <button key={list.id} type="button" className="wall-chip" data-music="list" disabled={live.busy} onClick={() => play(list)}>{list.title}</button>
           ))}
           {more ? <button type="button" className="wall-chip wall-chip-more" data-music="more" aria-label={`${more} more lists`} onClick={() => setOpen(true)}>More</button> : null}
@@ -142,6 +147,13 @@ export function MusicBlock({
             {chosenNames.length ? `Rooms · ${chosenNames.length}` : 'Rooms'}
           </button>
         </div>
+        {moreRows.map((row) => (
+          <div key={row[0]!.id} className="wall-chips">
+            {row.map((list) => (
+              <button key={list.id} type="button" className="wall-chip" data-music="list" disabled={live.busy} onClick={() => play(list)}>{list.title}</button>
+            ))}
+          </div>
+        ))}
         {live.problem ? <p className="wall-music-line" role="alert">{live.problem}</p> : null}
       </section>
       {open ? (
