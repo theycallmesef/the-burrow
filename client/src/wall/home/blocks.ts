@@ -10,7 +10,8 @@ import { BLOCK_PARTNER, type ContentBlock } from '../../../../shared/wall-blocks
  * the Today budget and the Music chips are derived from their heights.
  *
  * test/wall-block-geometry.test.ts holds every box inside the stage, no two
- * blocks over each other, and the note clear of the photo.
+ * blocks over each other, and the note clear of the photo and the verse, for
+ * every hidden set the wall can draw.
  *
  * A leaf: it imports only types and the shared block rules (shared/wall-blocks.ts), so today.ts and music-live.ts may read it.
  */
@@ -51,23 +52,55 @@ export const LEFT_COLUMN: Readonly<WallBox> = {
   height: BASE.music.top + BASE.music.height - BASE.today.top,
 };
 
+/** The right column: Photo over Verse, from the photo's top to the verse's foot (the gap between them included). */
+export const RIGHT_COLUMN: Readonly<WallBox> = {
+  left: BASE.verse.left, top: BASE.photo.top, width: BASE.verse.width,
+  height: BASE.verse.top + BASE.verse.height - BASE.photo.top,
+};
+
 /**
- * Each shown block's box, given the blocks hidden (Blocks on the wall, #116 for
- * #45) and the places that are on. A hidden block has no box; its column partner
- * grows into the whole column (Music hidden: Today takes the left column; Today
- * hidden: Music does). The note narrows the photo.
+ * The right column's grown boxes (#117; approved mockup design/mockups/wall-blocks.html).
+ * Verse hidden: the photo takes the column, its tilt eased from 1.1 to 0.8 degrees so the
+ * tall frame stays clear of Tasks and the Dock; with the note on, the beside-note photo runs
+ * down to the column's foot (1.6 degrees at that height would touch the note's corner).
+ * Photo hidden: Verse takes the column; with the note on, it mirrors the beside-note photo,
+ * the column's full height and untilted, so the note never covers the verse.
+ */
+const GROWN_TILT = 0.8;
+export const RIGHT_GROWN: Readonly<{ photo: WallBox; photoBesideNote: WallBox; verseBesideNote: WallBox }> = {
+  photo: { ...RIGHT_COLUMN, rotate: GROWN_TILT },
+  photoBesideNote: { ...PHOTO_BESIDE_NOTE, height: RIGHT_COLUMN.top + RIGHT_COLUMN.height - PHOTO_BESIDE_NOTE.top, rotate: GROWN_TILT },
+  verseBesideNote: { left: PHOTO_BESIDE_NOTE.left, top: RIGHT_COLUMN.top, width: PHOTO_BESIDE_NOTE.width, height: RIGHT_COLUMN.height },
+};
+
+/** One shown block's box, given whether its column partner is hidden and whether the note is pinned. */
+function boxOf(id: WallBlockId, partnerHidden: boolean, note: boolean): WallBox {
+  if (id === 'today' || id === 'music') return partnerHidden ? LEFT_COLUMN : BASE[id];
+  if (id === 'photo') {
+    if (partnerHidden) return note ? RIGHT_GROWN.photoBesideNote : RIGHT_GROWN.photo;
+    return note ? PHOTO_BESIDE_NOTE : BASE.photo;
+  }
+  if (id === 'verse' && partnerHidden) return note ? RIGHT_GROWN.verseBesideNote : RIGHT_COLUMN;
+  return BASE[id];
+}
+
+/**
+ * Each shown block's box, given the blocks hidden (Blocks on the wall, #116 and
+ * #117 for #45) and the places that are on. A hidden block has no box; its column
+ * partner grows into the whole column (Music hidden: Today takes the left column;
+ * Today hidden: Music does; Verse hidden: the photo takes the right column; Photo
+ * hidden: Verse does). The note narrows the photo, and a grown Verse beside it.
  */
 export function wallBlockBoxes(
   hidden: readonly WallBlockId[] = [],
   placesOn: readonly WallPlaceId[] = [],
 ): Partial<Record<WallBlockId, WallBox>> {
   const boxes: Partial<Record<WallBlockId, WallBox>> = {};
+  const note = placesOn.includes('note');
   for (const id of WALL_BLOCK_IDS) {
     if (hidden.includes(id)) continue;
     const partner = BLOCK_PARTNER[id as ContentBlock];
-    // Only the left column grows yet (#117 brings the right column's boxes).
-    const grown = (id === 'today' || id === 'music') && partner !== undefined && hidden.includes(partner);
-    boxes[id] = grown ? { ...LEFT_COLUMN } : id === 'photo' && placesOn.includes('note') ? { ...PHOTO_BESIDE_NOTE } : { ...BASE[id] };
+    boxes[id] = { ...boxOf(id, partner !== undefined && hidden.includes(partner), note) };
   }
   return boxes;
 }
