@@ -70,6 +70,11 @@ export function checkHidden(raw: unknown): { hidden: ContentBlock[] } | { proble
  * wall shows until the block is back, so the hub says so; the setting still opens
  * and saves. A setting with no place (adding events at the wall) keeps its status:
  * its door still works with its block hidden.
+ *
+ * The rule is the ticket's: the setting's own block is hidden and it has a place.
+ * The note is declared in the photo block but pinned on the stage, and the
+ * approved mockup keeps its own status with Photo hidden; Photo cannot be hidden
+ * yet, so that choice is #117's to settle (the hub drawing already keeps the note lit).
  */
 export function hiddenHome(setting: { block: string; place?: string }, hidden: readonly ContentBlock[]): ContentBlock | null {
   if (setting.place === undefined) return null;
