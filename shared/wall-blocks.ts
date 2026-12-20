@@ -15,8 +15,8 @@ import type { SkinKey } from './skin.ts';
 export const CONTENT_BLOCKS = ['today', 'music', 'tasks', 'photo', 'verse'] as const;
 export type ContentBlock = (typeof CONTENT_BLOCKS)[number];
 
-/** The blocks the wall can hide today; any other content block is refused. */
-export const HIDEABLE_NOW: readonly ContentBlock[] = ['today', 'music', 'photo', 'verse'];
+/** The blocks a parent may hide; any other content block is refused. */
+export const HIDEABLE: readonly ContentBlock[] = ['today', 'music', 'photo', 'verse'];
 
 /** The block sharing a column: it grows into a hidden block's space. Tasks has none. */
 export const BLOCK_PARTNER: Readonly<Partial<Record<ContentBlock, ContentBlock>>> = {
@@ -36,7 +36,7 @@ export function blockLock(id: ContentBlock, hidden: readonly ContentBlock[]): Sk
 }
 
 /** The blocks the setting page offers a switch for: every one the wall can hide, and Tasks locked with its reason. */
-export const SWITCHED_BLOCKS: readonly ContentBlock[] = CONTENT_BLOCKS.filter((id) => id === 'tasks' || HIDEABLE_NOW.includes(id));
+export const SWITCHED_BLOCKS: readonly ContentBlock[] = CONTENT_BLOCKS.filter((id) => id === 'tasks' || HIDEABLE.includes(id));
 
 /**
  * A hidden set as the route takes it: the ids, checked and put in the page's order,
@@ -51,7 +51,7 @@ export function checkHidden(raw: unknown): { hidden: ContentBlock[] } | { proble
     if (id === 'header' || id === 'dock') return { problem: `the ${id} is the wall's frame and always shows` };
     if (id === 'tasks') return { problem: 'the tasks block fills its own column and always shows' };
     if (!(CONTENT_BLOCKS as readonly string[]).includes(id)) return { problem: `${id} is not a block of the wall` };
-    if (!HIDEABLE_NOW.includes(id as ContentBlock)) return { problem: `${id} cannot be hidden yet` };
+    if (!HIDEABLE.includes(id as ContentBlock)) return { problem: `${id} cannot be hidden yet` };
     ids.add(id);
   }
   const hidden = CONTENT_BLOCKS.filter((id) => ids.has(id));

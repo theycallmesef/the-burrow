@@ -69,14 +69,8 @@ export const RIGHT_COLUMN: Readonly<WallBox> = {
 const GROWN_TILT = 0.8;
 export const RIGHT_GROWN: Readonly<{ photo: WallBox; photoBesideNote: WallBox; verseBesideNote: WallBox }> = {
   photo: { ...RIGHT_COLUMN, rotate: GROWN_TILT },
-  photoBesideNote: {
-    left: PHOTO_BESIDE_NOTE.left, top: PHOTO_BESIDE_NOTE.top, width: PHOTO_BESIDE_NOTE.width,
-    height: RIGHT_COLUMN.top + RIGHT_COLUMN.height - PHOTO_BESIDE_NOTE.top, rotate: GROWN_TILT,
-  },
-  verseBesideNote: {
-    left: PHOTO_BESIDE_NOTE.left, top: RIGHT_COLUMN.top, width: PHOTO_BESIDE_NOTE.width,
-    height: RIGHT_COLUMN.height,
-  },
+  photoBesideNote: { ...PHOTO_BESIDE_NOTE, height: RIGHT_COLUMN.top + RIGHT_COLUMN.height - PHOTO_BESIDE_NOTE.top, rotate: GROWN_TILT },
+  verseBesideNote: { left: PHOTO_BESIDE_NOTE.left, top: RIGHT_COLUMN.top, width: PHOTO_BESIDE_NOTE.width, height: RIGHT_COLUMN.height },
 };
 
 /** One shown block's box, given whether its column partner is hidden and whether the note is pinned. */
