@@ -34,15 +34,22 @@ body { background: var(--bg); color: var(--on-bg); font-family: var(--body); fon
 .lit { position: absolute; pointer-events: none; }
 /* Inside a block: the accent on its cream surface. */
 .lit-surface { box-shadow: 0 0 0 5px var(--accent), 0 0 0 9px color-mix(in srgb, var(--accent) 28%, transparent); }
-/* Where a surface meets the ground: the accent just inside its edge, the accent for the ground just outside. */
-.lit-edge { box-shadow: inset 0 0 0 5px var(--accent), 0 0 0 5px var(--on-accent), 0 0 0 8px color-mix(in srgb, var(--on-accent) 30%, transparent); }
-/* The note's lower corner is under 6 px from the photo, so its ring has no soft edge. */
-.lit-note { box-shadow: inset 0 0 0 5px var(--accent), 0 0 0 5px var(--on-accent); }
+/* A balance's pill: no soft edge, because two five-digit pills stand 5 to 7 px apart. */
+.lit-pill { box-shadow: 0 0 0 5px var(--accent); }
+/* Where a surface meets the ground: the accent just inside its edge, the accent for the ground just outside. No soft
+   edge: the note's lower corner is under 6 px from the photo and about 8.5 px from a grown Verse. */
+.lit-edge { box-shadow: inset 0 0 0 5px var(--accent), 0 0 0 5px var(--on-accent); }
 /* The pulse is opacity alone, six beats of 2.5 s in the ring's 15 s. Steady for anyone who asks for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="reduce"]) .lit { animation: lit-pulse 2.5s ease-in-out infinite; }
 }
 @keyframes lit-pulse { 50% { opacity: var(--lit-low); } }
+
+/* The wall's own motion, for the pulse to be judged beside: a finished child's ring shines (wall.css). */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .wall-girl[data-done] .wall-ring { animation: wall-shine 2.4s ease-in-out infinite; }
+}
+@keyframes wall-shine { 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--line) 12%, transparent); } }
 
 /* ================= gallery (outer page only) ================= */
 body.gallery { padding: 16px; overflow-x: clip; }
@@ -87,6 +94,8 @@ body.is-wall { width: 1920px; height: 1080px; }
 .wall-place { display: block; min-width: 0; overflow: clip; overflow-clip-margin: 12px; }
 
 .wall-ev { flex: none; display: flex; align-items: center; gap: 16px; padding: 15px 0; border-bottom: 1.5px solid var(--surface-3); }
+/* The board's last row has no line under it. */
+.wall-ev:last-of-type { border-bottom: 0; }
 .wall-ev time { flex: none; width: 176px; white-space: nowrap; font-size: 36px; color: var(--gold-ink); }
 .wall-ev b { flex: 1; min-width: 0; font-size: 46px; font-weight: 500; line-height: 1.12; }
 .wall-ev b span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -189,16 +198,17 @@ function boxes(hidden) {
 
 // ───────────────────────── RINGS: which ring each place and block wears (the proposal) ─────────────────────────
 /**
- * `on`: surface (inside a cream block) or edge (its box meets the ground). `out`: px the ring's own box stands outside
+ * `on`: surface (inside a cream block), pill (a balance) or edge (its box meets the ground). `out`: px the ring's own box stands outside
  * the lit box, [top, right, bottom, left]; the bands are drawn from there. `radius` in px.
  */
 // The dinner's top stands in, within its own 12 px of padding: a calendar notice ends where its place starts.
 const RINGS = {
   dinner: { on: 'surface', out: [-7, 8, 4, 8], radius: 10 },
   countdown: { on: 'surface', out: [2, 3, 2, 3], radius: 10 },
-  koin: { on: 'surface', out: [-2, -2, -2, -2], radius: 999 },
+  // Three px inside the pill, so the ring lies on the pill's own 2 px gold line and reaches no further out than it does.
+  koin: { on: 'pill', out: [-3, -3, -3, -3], radius: 999 },
   people: { on: 'surface', out: [2, 2, 2, 2], radius: 999 },
-  note: { on: 'note', out: [0, 0, 0, 0], radius: 6 },
+  note: { on: 'edge', out: [0, 0, 0, 0], radius: 6 },
   block: { on: 'edge', out: [0, 0, 0, 0], radius: 8 },
 };
 
@@ -209,8 +219,8 @@ const EVENTS = [
   ['later', '6:30 PM', 'Dinner at Grandma’s', 'F'], ['later', '7:30 PM', 'Piano recital', 'NE'], ['later', '8:00 PM', 'Homework hour', 'MLN'],
   ['later', '8:30 PM', 'Bath and story time', 'E'], ['later', '9:00 PM', 'Movie night', 'AS'], ['later', '9:30 PM', 'Lock up', 'A'],
 ];
-/** Five events, one of them under way. */
-const SHORT = EVENTS.slice(0, 5).map((e) => (e[1] === '6:30 PM' ? ['later', 'Now', ...e.slice(2)] : e));
+/** Five events, one of them under way: it started, so it comes before the next one. */
+const SHORT = [EVENTS[0], EVENTS[1], ['later', 'Now', 'Homework hour', 'MLN'], EVENTS[2], EVENTS[3]];
 /** todayBlock's order: next, later, all-day, past; a row that does not fit is skipped. */
 function todayRows(height, events, notice) {
   const budget = height - CONTENT - DINNER_H - (notice ? 42 : 0);
@@ -221,8 +231,8 @@ function todayRows(height, events, notice) {
   }
   return { rows: events.filter((e) => shown.has(e)), more: events.length - shown.size };
 }
-/** Name, done, of, balance: the widest balances side by side, and one who owes. */
-const KIDS = [['Maya', 4, 5, 1240], ['Leo', 5, 5, 2185], ['Nora', 2, 4, 1096], ['Eli', 3, 3, 17], ['Wren', 1, 4, -5], ['Rose', 0, 2, 208]];
+/** Name, done, of, balance: five digits side by side (UX rule 7), and one who owes. */
+const KIDS = [['Maya', 4, 5, 12480], ['Leo', 5, 5, 21850], ['Nora', 2, 4, 10960], ['Eli', 3, 3, 17], ['Wren', 1, 4, -5], ['Rose', 0, 2, 208]];
 const LISTS = ['Kitchen mix', 'Saturday tidy', 'Dinner jazz', 'Road trip', 'Lullabies', 'Sunday worship', 'Movie songs', 'Rainy day', 'Classical focus', 'Dance party', 'Christmas', 'Camp songs', 'Broadway', 'Oldies', 'Bluegrass', 'Bedtime'];
 const VERSE = 'Trust in the Lord with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.';
 
@@ -236,7 +246,7 @@ function wall(hidden, look, day, blank) {
   const out = [`<header class="wall-header" style="${at(b.header)}"><span class="wall-word">THE BURROW</span><span class="h-pill">Pasta · 6:12</span><span class="h-pill">Laundry · 22:40</span><span class="h-sky"><b>72°</b> Clear</span><span class="wall-clock">5:18<span>PM</span></span></header>`];
   if (b.today) {
     const t = todayRows(b.today.height, events, notice);
-    out.push(`<section class="wall-block" data-block="today" style="${at(b.today)}"><h2 class="wall-label">Today<em>${events.length} events</em></h2>${t.rows.map(([kind, time, title, who]) => {
+    out.push(`<section class="wall-block" data-block="today" style="${at(b.today)}"><h2 class="wall-label">Today<em>${events.length} things</em></h2>${t.rows.map(([kind, time, title, who]) => {
       const small = kind === 'past' || who.length > 2 ? ' data-small' : '';
       return `<div class="wall-ev wall-ev-${kind}${time === 'Now' ? ' wall-ev-now' : ''}"><time>${time}</time><span class="wall-place" data-place="people"><span class="wall-faces">${[...who].map((l) => `<span class="wall-kring"${small}><i>${l}</i></span>`).join('')}</span></span><b>${kind === 'next' ? '<small>Next up</small>' : ''}<span>${title}</span></b></div>`;
     }).join('')}${t.more ? `<p class="wall-today-more">+${t.more} more</p>` : ''}${notice ? '<p class="wall-today-notice">Family calendar not answering</p>' : ''}</section>`);
@@ -327,7 +337,7 @@ const STATES = [
   ['Today grown', 'Music was hidden: the block that grew.', { lit: 'today', hidden: 'music' }],
   ['Photo grown', 'The verse was hidden, beside the pinned note.', { lit: 'photo', hidden: 'verse' }],
   ['Music grown', 'Today was hidden (its faces and dinner go with it).', { lit: 'music', hidden: 'today' }],
-  ['Verse grown', 'The photo was hidden: the tightest fit for a block’s ring, about 8.5 px from the note’s corner.', { lit: 'verse', hidden: 'photo' }],
+  ['Verse grown', 'The photo was hidden: the tightest fit for a block’s ring. Verse stands about 8.5 px from the note’s corner and the ring takes 5 of them.', { lit: 'verse', hidden: 'photo' }],
   ['Three at once', 'Three settings saved within 15 seconds: each has its own ring.', { lit: 'dinner,countdown,note' }],
   ['Steady, for reduced motion', 'The same rings with no pulse, at full strength.', { lit: 'dinner,countdown,note', motion: 'reduce' }],
   ['Steady on a block', 'The same, on a block.', { lit: 'today', motion: 'reduce' }],
@@ -342,16 +352,16 @@ function gallery() {
   return `<div class="g-notes"><h1>The highlight ring · mockup for #46</h1>
     <p>When a parent saves a wall setting, the place it changed is ringed on the kitchen wall for 15 seconds. This page asks you to approve how that ring looks. Every wall below is live: the rings pulse unless this computer asks for reduced motion.</p>
     <h2>The ring</h2><ul>
-      <li><b>Inside a block</b> (dinner, koin, faces, countdown): 5 px of the look’s accent, <code>--accent</code>, with a 4 px soft edge.</li>
-      <li><b>Round a block or the note</b>, where the cream meets the dark ground: two bands, 5 px of <code>--accent</code> just inside the edge and 5 px of <code>--on-accent</code> just outside it, then a 3 px soft edge (none on the note, which is under 6 px from the photo). Beside the next event’s row, whose own left bar is the accent, only the outer band tells the ring from the bar. The accent alone cannot be seen on the dark ground, about 1.5 : 1 in the default look; <code>--on-accent</code> is the look’s own accent for the ground.</li>
+      <li><b>Inside a block</b> (dinner, koin, faces, countdown): 5 px of the look’s accent, <code>--accent</code>, with a 4 px soft edge (none on koin, whose pills stand too close).</li>
+      <li><b>Round a block or the note</b>, where the cream meets the dark ground: two bands, 5 px of <code>--accent</code> just inside the edge and 5 px of <code>--on-accent</code> just outside it. At its lower corner the note is under 6 px from the photo, so its ring touches the photo’s thin gold line there. Beside the next event’s row, whose own left bar is the accent, only the outer band tells the ring from the bar. The accent alone cannot be seen on the dark ground, about 1.5 : 1 in the default look; <code>--on-accent</code> is the look’s own accent for the ground.</li>
       <li><b>The pulse:</b> opacity only, down to ${LOW} and back every 2.5 seconds, six beats in 15 seconds. Under reduced motion it holds at full strength.</li>
       <li><b>It moves nothing:</b> an element of its own over the box, drawn with shadows, no taps, no words, no transition. The line under each wall compares every element’s box with the ring on and off.</li></ul>
     <h2>Contrast</h2><p>At full strength, then at the bottom of the pulse. 3 : 1 or more is readable.</p>
     <table>${row(['Look', ...PAINTS.map(([label, ink]) => `${label}<br><code>${ink}</code>`)], 'th')}${table.join('')}</table>
     <h2>Questions for the approver</h2><ul>
       <li>Two bands round a block and the note: right, or would you rather have one?</li>
-      <li>The koin ring hugs the balance’s pill, not its 160 px place: six rings on the full places would touch, the columns being 165 px wide. The faces’ ring keeps the full place, so the rings line up down the rows.</li>
-      <li>The pulse’s depth and speed: soft enough, and still seen from across the kitchen?</li></ul></div>
+      <li>The koin ring lies on the edge of the balance’s pill, not round its 160 px place: a ring round each place would run into the next, the columns being 165 px wide. The faces’ ring keeps the full place, so the rings line up down the rows.</li>
+      <li>The pulse’s depth and speed: soft enough, and still seen from across the kitchen? A finished child’s ring (Leo, Eli) already shines on the wall every 2.4 seconds; that is not part of this proposal.</li></ul></div>
     ${STATES.map(([name, why, state]) => `<h2 class="g-h">${name}</h2><p class="g-sub">${why}</p><div class="g-row">${LOOKS.map((l) => cell(state, l)).join('')}</div>`).join('')}`;
 }
 
