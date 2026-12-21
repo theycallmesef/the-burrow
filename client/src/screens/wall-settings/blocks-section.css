@@ -31,3 +31,8 @@
 .ws-blocks-switch[aria-disabled="true"] .ws-blocks-knob { background: var(--disabled-bg); border-color: var(--disabled-line); }
 .ws-blocks-switch[aria-disabled="true"] .ws-blocks-knob::after { background: var(--disabled-ink); }
 .ws-blocks-saved { margin: 0; min-height: 44px; padding: 10px 16px; border-top: 1px solid var(--line-soft); font-size: 20px; color: var(--ink-2); }
+/* The preview beside the switches (#118; mockup .two): above them on a phone, side by side where there is room. */
+.ws-blocks-two { display: grid; gap: var(--sp-4); }
+@media (min-width: 900px) {
+  .ws-blocks-two { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+}

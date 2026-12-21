@@ -199,3 +199,51 @@ describe('export and restore', () => {
     expect(() => restoreWall(db, '# The kitchen wall\n')).toThrow(WALL_EXPORT_PATH);
   });
 });
+
+// #118: what a hidden block means on the hub. A module setting whose place sits in a hidden block
+// says so in the warning tone, in place of its own status, and still opens and saves.
+describe('settings in a hidden block', () => {
+  const warn = (block: string): WallSettingView['status'] => ({ key: 'wallStatusNotOnWall', values: { block }, tone: 'warning' });
+
+  test('Today hidden: the faces and the dinner warn; adding events, Tasks\' settings and the note keep their own', async () => {
+    const h = koinHouse();
+    setHiddenBlocks(h.db, ['today']);
+    const res = await h.call('Sam', '/api/wall-settings');
+    const got = await summary(res.clone());
+    expect(got.faces!.status).toEqual(warn('Today'));
+    expect(got.dinner!.status).toEqual(warn('Today'));
+    for (const id of ['calendar', 'coin', 'countdowns', 'note', 'night']) expect(got[id]!.status.key).not.toBe('wallStatusNotOnWall');
+    expect(got.blocks!.status).toEqual({ key: 'wallStatusBlocksOne', values: { a: 'Today' }, tone: 'normal' });
+    expect((await res.json() as { hidden: string[] }).hidden).toEqual(['today']);
+  });
+
+  test('Music hidden: no setting lives in Music, so nothing warns', async () => {
+    const h = koinHouse();
+    setHiddenBlocks(h.db, ['music']);
+    const got = await summary(await h.call('Sam', '/api/wall-settings'));
+    expect(Object.values(got).filter((s) => s.status.tone === 'warning' && s.status.key === 'wallStatusNotOnWall')).toEqual([]);
+  });
+
+  test('a keeper sees the warning on their own setting, and the hidden set for the drawing', async () => {
+    const h = koinHouse();
+    setHiddenBlocks(h.db, ['today']);
+    const token = h.token('A made-up helper', ['core:read', 'grocery:keeper'], 'Sam');
+    const res = await h.bearer(token, '/api/wall-settings');
+    const answer = await res.clone().json() as { hidden: string[] };
+    const got = await summary(res);
+    expect(Object.keys(got)).toEqual(['dinner']);
+    expect(got.dinner!.status).toEqual(warn('Today'));
+    expect(answer.hidden).toEqual(['today']);
+  });
+
+  test('with Today hidden, the dinner still saves, and the hub shows the dish again once Today is back', async () => {
+    const h = koinHouse();
+    setHiddenBlocks(h.db, ['today']);
+    const { houseDayOf } = await import('../server/modules/grocery/dinner.ts');
+    const day = houseDayOf(new Date());
+    expect((await h.call('Sam', `/api/m/grocery/dinner/${day}`, 'PUT', { dish: 'Made-up stew' })).status).toBe(200);
+    expect((await summary(await h.call('Sam', '/api/wall-settings'))).dinner!.status).toEqual(warn('Today'));
+    setHiddenBlocks(h.db, []);
+    expect((await summary(await h.call('Sam', '/api/wall-settings'))).dinner!.status).toEqual({ key: 'wallStatusDinner', values: { dish: 'Made-up stew' }, tone: 'normal' });
+  });
+});

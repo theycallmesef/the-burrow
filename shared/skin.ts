@@ -353,6 +353,13 @@ export const DEFAULT_SKIN = {
   wallBlocksSaved: 'Saved. The wall changes on its next refresh.',
   wallBlocksSaveFailed: 'Not saved. Try again.',
   wallReadingBlocks: 'Reading the blocks…',
+  // ── What a hidden block means (#118): the preview on the setting page, the greyed hub drawing, the warning status. ──
+  wallBlocksDrawingLabel: 'Drawing of the kitchen wall as it will look. {status}.',
+  wallBlocksDrawingCaption: 'The wall as these switches make it.',
+  wallDrawingHidden: 'Grey: hidden from the wall.',
+  wallDrawingHiddenBlock: '{block} · hidden',
+  wallBlocksDrawingGrown: '{block} · grown',
+  wallStatusNotOnWall: 'Not on the wall · {block} is hidden',
   // ── wall settings: live status lines. {n}, {m}, {name}, {from}, {to}, {dish} are filled in by the hub. ──
   wallStatusAsks: '{n} asks waiting',
   wallStatusAsksOne: '1 ask waiting',

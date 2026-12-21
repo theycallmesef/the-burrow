@@ -61,3 +61,22 @@ export function checkHidden(raw: unknown): { hidden: ContentBlock[] } | { proble
   }
   return { hidden };
 }
+
+/**
+ * The hidden block a wall setting's place sits in (#118), or null while its
+ * place is on the wall. A setting with a place in a hidden block (the faces and
+ * the dinner in Today, the coin and the countdowns in Tasks) changes nothing the
+ * wall shows until the block is back, so the hub says so; the setting still opens
+ * and saves. A setting with no place (adding events at the wall) keeps its status:
+ * its door still works with its block hidden.
+ *
+ * The rule is the ticket's: the setting's own block is hidden and it has a place.
+ * So the note (declared in the photo block) would warn with Photo hidden, as the
+ * ticket asks; but the note is pinned on the stage, the board keeps it
+ * (`wallPlacesBesideHidden` drops a place by its box's block), and the hub drawing
+ * keeps it lit. Photo cannot be hidden yet, so #117 settles which is true.
+ */
+export function hiddenHome(setting: { block: string; place?: string }, hidden: readonly ContentBlock[]): ContentBlock | null {
+  if (setting.place === undefined) return null;
+  return hidden.find((id) => id === setting.block) ?? null;
+}

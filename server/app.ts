@@ -524,7 +524,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     requireScope(actor, 'core:read');
     const settings = wallSettingsFor(db, actor as Actor, MODULES);
     if (settings.length === 0) throw notFound();
-    return json({ settings });
+    return json({ settings, hidden: hiddenBlocks(db) });
   }
 
   // Blocks on the wall (#116): the house's own wall setting. Parents only, never a keeper scope: a keeper,
