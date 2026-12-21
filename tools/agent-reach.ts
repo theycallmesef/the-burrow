@@ -186,6 +186,15 @@ export function panelRoutes(): RouteProbe[] {
       klass: 'panel' as const,
       note: 'no login, LAN only, not a token route',
     },
+    {
+      group: 'core',
+      method: 'GET',
+      path: '/api/panel/stamp',
+      admin: false,
+      scope: '—',
+      klass: 'panel' as const,
+      note: 'the wall stamp: newest audit id; no login, LAN only, not a token route',
+    },
     ...MODULES.filter((module) => module.panelApi).map((module) => ({
       group: module.id,
       method: 'ANY',

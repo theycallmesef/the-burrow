@@ -1,0 +1,60 @@
+/**
+ * The wall stamp (#132): changes reach the kitchen wall in seconds. GET
+ * /api/panel/stamp answers the newest audit row's id, and every mutation
+ * already writes one, so nothing can forget to move it. While the page is
+ * visible the wall asks for the stamp every STAMP_CHECK_MS; when it moves,
+ * the wall reads the panel at once. The reader's own 45-second read
+ * (PANEL_POLL_MS) stays as the backstop, so a stamp check that fails, hangs
+ * or answers nonsense changes nothing: the wall keeps its last stamp and
+ * waits for the next check.
+ */
+
+/** How often a visible wall asks for the stamp. */
+export const STAMP_CHECK_MS = 3_000;
+/** The page's own stamp request is aborted after this, so a hung one never holds a connection open. */
+export const STAMP_REQUEST_MS = 2_500;
+
+export type StampWatch = { start: () => () => void };
+
+export function createStampWatch(deps: {
+  /** One GET /api/panel/stamp: the stamp, or a rejection when it could not be read. */
+  fetchStamp: () => Promise<number>;
+  /** Read the panel now. */
+  read: () => void;
+  /** True while the page is visible; a hidden page asks nothing. */
+  visible: () => boolean;
+  schedule: (run: () => void, ms: number) => number;
+  cancel: (id: number) => void;
+}): StampWatch {
+  return {
+    start() {
+      let live = true;
+      let id = 0;
+      // The stamp the wall last saw; null until the first answer, which is only recorded.
+      let seen: number | null = null;
+      // Checks are numbered as they go out; an answer older than one already
+      // taken is dropped, so a slow answer never puts an old stamp back.
+      let asked = 0;
+      let taken = 0;
+      const check = () => {
+        if (!live) return;
+        // The next check is scheduled as this one starts, so a slow answer never stretches the gap.
+        id = deps.schedule(check, STAMP_CHECK_MS);
+        if (!deps.visible()) return;
+        const mine = ++asked;
+        void deps.fetchStamp().then(
+          (stamp) => {
+            if (!live || mine <= taken || typeof stamp !== 'number' || !Number.isFinite(stamp)) return;
+            taken = mine;
+            const before = seen;
+            seen = stamp;
+            if (before !== null && before !== stamp) deps.read();
+          },
+          () => { /* the 45-second read is the backstop */ },
+        );
+      };
+      check();
+      return () => { live = false; deps.cancel(id); };
+    },
+  };
+}

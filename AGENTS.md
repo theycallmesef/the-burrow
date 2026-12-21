@@ -82,6 +82,7 @@ The kitchen wall (`/panel`) is a fixed **1920×1080** stage (`WALL_W = 1920`, `W
   - Readable body text on wall blocks must be at least **`20px`**.
 - **LAN-Only Wall Security**:
   - Every `/api/panel` and `/api/panel/*` route returns **HTTP `404`** if the request carries untrusted reverse-proxy headers (`cf-connecting-ip`, `x-forwarded-for`, `x-real-ip`, `forwarded`, `true-client-ip`) unless `BURROW_TRUST_PROXY=1`.
+  - The wall stamp (#132): `GET /api/panel/stamp` answers the newest `audit_log` id; a visible wall checks it every 3 s (`client/src/wall/home/stamp.ts`) and reads `/api/panel` at once when it moves. The 45 s panel read stays the backstop. Since every mutation audits, a change shows on the wall in seconds with no extra wiring.
   - Wall writes (such as Note pad saves, Timer starts, Burrow Koin reward requests, or wall calendar event adds) and full photo album reads require the client IP to match `BURROW_WALL_NETS` (which defaults to `127.0.0.1,::1` when unset).
 
 ---

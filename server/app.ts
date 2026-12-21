@@ -400,6 +400,13 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), hidden: hiddenBlocks(db), blocks });
   }
 
+  // The wall stamp (#132): the newest audit row's id. Every mutation writes
+  // one, so the wall reads the panel as soon as this moves.
+  if (path === '/api/panel/stamp' && req.method === 'GET') {
+    const row = db.query<{ stamp: number | null }, []>('SELECT MAX(id) AS stamp FROM audit_log').get();
+    return json({ stamp: row?.stamp ?? 0 }, { headers: { 'cache-control': 'no-store' } });
+  }
+
   if (path.startsWith('/api/panel/m/')) {
     const rest = path.slice('/api/panel/m/'.length);
     const modId = rest.split('/')[0]!;
