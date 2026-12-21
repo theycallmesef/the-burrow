@@ -6,7 +6,7 @@ import { readRequestBody, type JsonBodyOptions } from './lib/request-body.ts';
 import type { DB } from './db.ts';
 import { openDb, defaultDbPath } from './db.ts';
 import { allMigrations, MODULES, navigation } from './modules/index.ts';
-import { audit, recentAudit } from './audit.ts';
+import { audit, newestAuditId, recentAudit } from './audit.ts';
 import { wallSettingsFor } from './wall-settings.ts';
 import { blocksStatus, hiddenBlocks, setHiddenBlocks } from './wall-blocks.ts';
 import { checkHidden } from '../shared/wall-blocks.ts';
@@ -403,8 +403,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
   // The wall stamp (#132): the newest audit row's id. Every mutation writes
   // one, so the wall reads the panel as soon as this moves.
   if (path === '/api/panel/stamp' && req.method === 'GET') {
-    const row = db.query<{ stamp: number | null }, []>('SELECT MAX(id) AS stamp FROM audit_log').get();
-    return json({ stamp: row?.stamp ?? 0 }, { headers: { 'cache-control': 'no-store' } });
+    return json({ stamp: newestAuditId(db) }, { headers: { 'cache-control': 'no-store' } });
   }
 
   if (path.startsWith('/api/panel/m/')) {

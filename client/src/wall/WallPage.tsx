@@ -219,11 +219,11 @@ function WallStage() {
       const answer = await call<{ stamp: number }>('/api/panel/stamp', { signal: AbortSignal.timeout(STAMP_REQUEST_MS) });
       return answer.stamp;
     },
-    read: () => { void reader.read(); },
+    read: () => { void reload(); },
     visible: () => document.visibilityState === 'visible',
     schedule: (run, ms) => window.setTimeout(run, ms),
     cancel: (id) => window.clearTimeout(id),
-  }).start(), [reader]);
+  }).start(), [reload]);
 
   // When Pat's turn ends the house may hold something she just did (an event, a
   // dinner, a countdown): read the panel at once rather than at the next poll

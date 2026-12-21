@@ -29,6 +29,8 @@ afterEach(() => {
 const stampOf = async (app: ReturnType<typeof createApp>, headers: Record<string, string> = {}) =>
   app.fetch(new Request('http://burrow.local/api/panel/stamp', { headers: { host: 'burrow.local', ...headers } }));
 
+const stampValue = async (app: ReturnType<typeof createApp>) => ((await (await stampOf(app)).json()) as { stamp: number }).stamp;
+
 describe('the stamp route', () => {
   test('answers the newest audit id, moves with a mutation, and stays put across a panel read', async () => {
     const app = createApp(join(tmp, 'stamp.sqlite'));
@@ -37,15 +39,15 @@ describe('the stamp route', () => {
       const first = await stampOf(app);
       expect(first.status).toBe(200);
       const { stamp } = (await first.json()) as { stamp: number };
-      const newest = app.db.query<{ id: number | null }, []>('SELECT MAX(id) AS id FROM audit_log').get()?.id ?? 0;
+      const newest = app.db.query<{ id: number | null }, []>('SELECT id FROM audit_log ORDER BY id DESC LIMIT 1').get()?.id ?? 0;
       expect(stamp).toBe(newest);
 
       // Reading the panel writes nothing, so the stamp it answers never wakes the wall in a loop.
       expect((await app.fetch(new Request('http://burrow.local/api/panel', { headers: { host: 'burrow.local' } }))).status).toBe(200);
-      expect(((await (await stampOf(app)).json()) as { stamp: number }).stamp).toBe(stamp);
+      expect(await stampValue(app)).toBe(stamp);
 
       audit(app.db, { kind: 'anon', scopes: [] }, 'test.change', null, {});
-      const moved = ((await (await stampOf(app)).json()) as { stamp: number }).stamp;
+      const moved = await stampValue(app);
       expect(moved).toBeGreaterThan(stamp);
     } finally {
       app.db.close();
