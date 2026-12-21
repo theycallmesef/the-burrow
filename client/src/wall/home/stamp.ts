@@ -1,3 +1,5 @@
+import { createAnswerOrder } from '../../answer-order.ts';
+
 /**
  * The wall stamp (#132): changes reach the kitchen wall in seconds. GET
  * /api/panel/stamp answers the newest audit row's id, and every mutation
@@ -32,20 +34,19 @@ export function createStampWatch(deps: {
       let id = 0;
       // The stamp the wall last saw; null until the first answer, which is only recorded.
       let seen: number | null = null;
-      // Checks are numbered as they go out; an answer older than one already
-      // taken is dropped, so a slow answer never puts an old stamp back.
-      let asked = 0;
-      let taken = 0;
+      // Checks are numbered as they go out (answer-order.ts); an answer older than
+      // one already taken is dropped, so a slow answer never puts an old stamp back.
+      const order = createAnswerOrder();
       const check = () => {
         if (!live) return;
         // The next check is scheduled as this one starts, so a slow answer never stretches the gap.
         id = deps.schedule(check, STAMP_CHECK_MS);
         if (!deps.visible()) return;
-        const mine = ++asked;
+        const asked = order.ask();
         void deps.fetchStamp().then(
           (stamp) => {
-            if (!live || mine <= taken || typeof stamp !== 'number' || !Number.isFinite(stamp)) return;
-            taken = mine;
+            // The number is checked first, so a nonsense answer never counts as the newest one.
+            if (!live || !Number.isFinite(stamp) || !order.show(asked)) return;
             const before = seen;
             seen = stamp;
             if (before !== null && before !== stamp) deps.read();

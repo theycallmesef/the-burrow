@@ -10,6 +10,7 @@ import { createApp } from '../server/app.ts';
 import { audit } from '../server/audit.ts';
 import { seed } from '../server/seed.ts';
 import { createStampWatch, STAMP_CHECK_MS } from '../client/src/wall/home/stamp.ts';
+import { fakeClock, settle, source } from './wall-note-rig.ts';
 
 let tmp: string;
 let savedTrustProxy: string | undefined;
@@ -79,34 +80,6 @@ describe('the stamp route', () => {
     }
   });
 });
-
-/** A fake clock: scheduled runs fire in time order as it advances. */
-function fakeClock() {
-  let at = 0;
-  let next = 1;
-  const queue = new Map<number, { when: number; run: () => void }>();
-  return {
-    schedule: (run: () => void, ms: number) => { const id = next++; queue.set(id, { when: at + ms, run }); return id; },
-    cancel: (id: number) => { queue.delete(id); },
-    async advance(ms: number) {
-      const end = at + ms;
-      for (;;) {
-        const due = [...queue.entries()].filter(([, job]) => job.when <= end).sort((a, b) => a[1].when - b[1].when)[0];
-        if (!due) break;
-        queue.delete(due[0]);
-        at = due[1].when;
-        due[1].run();
-        await Promise.resolve();
-        await Promise.resolve();
-      }
-      at = end;
-      await Promise.resolve();
-      await Promise.resolve();
-    },
-  };
-}
-
-const settle = async () => { for (let i = 0; i < 4; i++) await Promise.resolve(); };
 
 describe('the stamp watch', () => {
   test('records the stamp at start, reads nothing, then reads at once when it moves', async () => {
@@ -210,5 +183,21 @@ describe('the stamp watch', () => {
     await settle();
     expect(reads).toBe(1);
     stop();
+  });
+});
+
+describe('the wall page', () => {
+  test('starts the stamp watch on the stamp route, gated on visibility, and reads the panel through the shared reader', () => {
+    const page = source('client/src/wall/WallPage.tsx');
+    const at = page.indexOf('useEffect(() => createStampWatch({');
+    expect(at).toBeGreaterThan(-1);
+    const end = page.indexOf('}).start(), [reload]);', at);
+    expect(end).toBeGreaterThan(at);
+    const wiring = page.slice(at, end);
+    expect(wiring).toContain("'/api/panel/stamp', { signal: AbortSignal.timeout(STAMP_REQUEST_MS) }");
+    expect(wiring).toContain('read: () => { void reload(); }');
+    expect(wiring).toContain("visible: () => document.visibilityState === 'visible'");
+    // The 45-second read still runs beside it.
+    expect(page).toContain('return reader.start(');
   });
 });
