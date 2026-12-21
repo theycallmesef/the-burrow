@@ -18,6 +18,7 @@ import { contentDifferences, countOf, restore } from '../server/restore-drill.ts
 import { seedContent, seedUsers } from '../server/seed.ts';
 import { hiddenBlocks, restoreWall, setHiddenBlocks, WALL_EXPORT_PATH } from '../server/wall-blocks.ts';
 import type { WallSettingView } from '../shared/wall-settings.ts';
+import { DEFAULT_SKIN } from '../shared/skin.ts';
 
 afterEach(cleanupTasks);
 let tmp = '';
@@ -80,6 +81,25 @@ describe('saving the hidden set', () => {
     expect(await (await h.call('Sam', PATH)).json()).toEqual({ hidden: [], status: { key: 'wallStatusBlocksAll', values: {}, tone: 'normal' } });
   });
 
+  test('the right column (#117): {verse}, {photo}, and one block of each side column at once', async () => {
+    const h = koinHouse();
+    for (const [sent, saved] of [
+      [['verse'], ['verse']],
+      [['photo'], ['photo']],
+      [['verse', 'music'], ['music', 'verse']],
+      [['photo', 'today'], ['today', 'photo']],
+      [['today', 'verse'], ['today', 'verse']],
+      [['music', 'photo'], ['music', 'photo']],
+    ] as const) {
+      const res = await h.call('Sam', PATH, 'PUT', { hidden: sent });
+      expect({ sent, status: res.status }).toEqual({ sent, status: 200 });
+      expect(((await res.json()) as { hidden: string[] }).hidden).toEqual([...saved]);
+      expect((await panelOf(h)).hidden).toEqual([...saved]);
+    }
+    const res = await h.call('Sam', PATH, 'PUT', { hidden: ['music', 'verse'] });
+    expect(((await res.json()) as { status: unknown }).status).toEqual({ key: 'wallStatusBlocksTwo', values: { a: 'Music', b: DEFAULT_SKIN.wallGroupVerse }, tone: 'normal' });
+  });
+
   test('every save is audited with the set it saved, a repeat save too', async () => {
     const h = koinHouse();
     for (const hidden of [['music'], ['music'], []]) expect((await h.call('Sam', PATH, 'PUT', { hidden })).status).toBe(200);
@@ -93,7 +113,8 @@ describe('saving the hidden set', () => {
     ['Tasks', ['tasks']],
     ['an unknown id', ['garage']],
     ['both blocks of the left column', ['today', 'music']],
-    ['a block this wall cannot hide yet', ['verse']],
+    ['both blocks of the right column', ['photo', 'verse']],
+    ['a whole column with a block of the other', ['music', 'photo', 'verse']],
     ['no list', 'music'],
     ['a list of other things', [3]],
   ];

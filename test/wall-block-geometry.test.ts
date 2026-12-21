@@ -9,13 +9,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { LEFT_COLUMN, WALL_BLOCK_IDS, WALL_BLOCK_PAD_PX, WALL_LABEL_PX, wallBlockBoxes, wallBlockStyle, type WallBlockId, type WallBox } from '../client/src/wall/home/blocks.ts';
+import { LEFT_COLUMN, RIGHT_COLUMN, WALL_BLOCK_IDS, WALL_BLOCK_PAD_PX, WALL_LABEL_PX, wallBlockBoxes, wallBlockStyle, type WallBlockId, type WallBox } from '../client/src/wall/home/blocks.ts';
 import { HomeBoard } from '../client/src/wall/home/HomeBoard.tsx';
 import { TODAY_BUDGET_WITH_DINNER, WALL_PLACES } from '../client/src/wall/home/places.ts';
 import { TODAY_BUDGET, todayBudget } from '../client/src/wall/home/today.ts';
 import { MUSIC_CHIP_ROW_PX, MUSIC_PLAYING_PX, WALL_MUSIC_CHIPS, wallMusicChipCount } from '../client/src/wall/home/music-live.ts';
 import { WALL_H, WALL_W } from '../client/src/wall/contract.ts';
 import type { WallPlaceId } from '../client/src/wall/home/places.ts';
+import { checkHidden } from '../shared/wall-blocks.ts';
 
 const ROOT = join(import.meta.dir, '..');
 
@@ -182,5 +183,69 @@ describe('the left column with a block hidden', () => {
     expect(wallMusicChipCount(music)).toBeGreaterThan(WALL_MUSIC_CHIPS);
     // Every chip row fits under the now-playing row.
     expect(MUSIC_PLAYING_PX + (wallMusicChipCount(music) / 2) * MUSIC_CHIP_ROW_PX).toBeLessThanOrEqual(music - 2 * WALL_BLOCK_PAD_PX - WALL_LABEL_PX);
+  });
+});
+
+// Blocks on the wall (#117 for #45): the right column, and every hidden set the wall can draw. The
+// photo or the verse grows into the right column; beside the pinned note each narrows, the note clear.
+describe('every hidden set the wall can draw, with the note on and off', () => {
+  const SETS: readonly (readonly WallBlockId[])[] = [
+    [], ['music'], ['today'], ['verse'], ['photo'],
+    ['music', 'verse'], ['music', 'photo'], ['today', 'verse'], ['today', 'photo'],
+  ];
+  const GROWS: Partial<Record<WallBlockId, WallBlockId>> = { music: 'today', today: 'music', verse: 'photo', photo: 'verse' };
+
+  test('every set is one the route takes', () => {
+    for (const hidden of SETS) expect(checkHidden(hidden) as unknown).toEqual({ hidden: [...hidden] });
+  });
+
+  test('the right column is the photo\'s top to the verse\'s foot, the gap between included', () => {
+    const base = wallBlockBoxes();
+    expect(RIGHT_COLUMN).toEqual({ left: base.verse!.left, top: base.photo!.top, width: base.verse!.width, height: base.verse!.top + base.verse!.height - base.photo!.top });
+    expect(RIGHT_COLUMN).toEqual({ left: 1340, top: 152, width: 536, height: 688 });
+  });
+
+  test('the grown boxes are the approved mockup\'s', () => {
+    expect(wallBlockBoxes(['verse']).photo).toEqual({ left: 1340, top: 152, width: 536, height: 688, rotate: 0.8 });
+    expect(wallBlockBoxes(['verse'], ['note']).photo).toEqual({ left: 1584, top: 156, width: 292, height: 684, rotate: 0.8 });
+    expect(wallBlockBoxes(['photo']).verse).toEqual({ left: 1340, top: 152, width: 536, height: 688 });
+    expect(wallBlockBoxes(['photo'], ['note']).verse).toEqual({ left: 1584, top: 152, width: 292, height: 688 });
+  });
+
+  for (const hidden of SETS) {
+    for (const places of CASES) {
+      const label = `hidden [${hidden.join(' ')}], places [${places.join(' ')}]`;
+      test(`${label}: inside the stage, none over another, the note clear, grown = column`, () => {
+        const boxes = wallBlockBoxes(hidden, places);
+        for (const id of hidden) expect(boxes[id]).toBeUndefined();
+        const entries = Object.entries(boxes) as [WallBlockId, WallBox][];
+        for (const [id, box] of entries) {
+          const c = covers(box);
+          expect({ id, inside: c.left >= 0 && c.top >= 0 && c.right <= WALL_W && c.bottom <= WALL_H }).toEqual({ id, inside: true });
+          if (places.includes('note')) expect({ id, note: overlap(NOTE, box) }).toEqual({ id, note: false });
+        }
+        for (const [i, [a, boxA]] of entries.entries()) {
+          for (const [b, boxB] of entries.slice(i + 1)) expect({ a, b, overlap: overlap(boxA, boxB) }).toEqual({ a, b, overlap: false });
+        }
+        const note = places.includes('note');
+        for (const id of hidden) {
+          const grown = GROWS[id]!;
+          const box = boxes[grown]!;
+          if (grown === 'today' || grown === 'music') expect(box).toEqual({ ...LEFT_COLUMN });
+          // The right column's grown block fills the column's height; beside the note it keeps the note's side clear.
+          else if (note) expect(box.top + box.height).toBe(RIGHT_COLUMN.top + RIGHT_COLUMN.height);
+          else expect({ left: box.left, top: box.top, width: box.width, height: box.height }).toEqual({ ...RIGHT_COLUMN });
+        }
+        // A block whose partner is not hidden keeps the box it has with nothing hidden.
+        const full = wallBlockBoxes([], places);
+        for (const id of WALL_BLOCK_IDS.filter((b) => !hidden.includes(b) && !hidden.some((h) => GROWS[h] === b))) expect(boxes[id]).toEqual(full[id]);
+      });
+    }
+  }
+
+  test('the note clears Verse wherever it grows', () => {
+    expect(overlap(NOTE, wallBlockBoxes(['photo'], ['note']).verse!)).toBe(false);
+    // Without its beside-note box, the grown Verse would sit under the note.
+    expect(overlap(NOTE, wallBlockBoxes(['photo']).verse!)).toBe(true);
   });
 });

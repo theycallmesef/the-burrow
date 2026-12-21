@@ -52,7 +52,9 @@ export function wallBoardPlaces(places: readonly WallPlaceId[], panel: WallPanel
  * Blocks on the wall (#116): a block the panel names in `hidden` is not mounted,
  * its column partner takes the variant box blocks.ts answers (and sizes its rows
  * or chips from it), and the places inside it go with it. The doors, the dock,
- * the front page and Memories read the same blocks' data and are unchanged.
+ * the front page and Memories read the same blocks' data and are unchanged. Either
+ * column may hide one block (#117): a grown Verse fits its type to its box, and the
+ * photo scales to its own. The note stays pinned on the stage when the Photo is hidden.
  */
 export function HomeBoard({
   panel,
@@ -98,8 +100,8 @@ export function HomeBoard({
       {boxes.music ? <MusicBlock map={blocks?.map} busy={music.busy} problem={music.problem} onMedia={music.onMedia} height={boxes.music.height} /> : null}
       <TasksBlock board={blocks?.tasks} onRing={onRing} countdowns={blocks?.calendar?.countdowns} now={now} places={shown} />
       {shown.includes('note') ? <div className="wall-place" data-place="note"><NoteSlip note={blocks?.owlery?.note} onOpen={() => onNote?.()} /></div> : null}
-      <PhotoBlock pensieve={blocks?.pensieve} index={turn} onOpen={onMemories} />
-      <VerseBlock verse={blocks?.scriptorium?.verse} bread={blocks?.devotions} />
+      {boxes.photo ? <PhotoBlock pensieve={blocks?.pensieve} index={turn} onOpen={onMemories} /> : null}
+      {boxes.verse ? <VerseBlock verse={blocks?.scriptorium?.verse} bread={blocks?.devotions} box={boxes.verse} /> : null}
       <Dock onDoor={onDoor} pat={pat} />
     </div>
     </WallPlacesShown.Provider>

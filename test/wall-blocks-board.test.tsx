@@ -14,7 +14,9 @@ import { HomeBoard, wallBoardPlaces, wallHidden } from '../client/src/wall/home/
 import { houseDay } from '../client/src/wall/home/header.ts';
 import { TodayBlock } from '../client/src/wall/home/TodayBlock.tsx';
 import { MusicBlock } from '../client/src/wall/home/MusicBlock.tsx';
-import { LEFT_COLUMN, wallBlockBox } from '../client/src/wall/home/blocks.ts';
+import { LEFT_COLUMN, RIGHT_COLUMN, RIGHT_GROWN, wallBlockBox } from '../client/src/wall/home/blocks.ts';
+import { verseFit } from '../client/src/wall/home/VerseBlock.tsx';
+import { VERSE_GROWN_SIZES, VERSE_SIZES } from '../client/src/wall/home/fit.ts';
 import { wallPlacesBesideHidden, type WallPlaceId } from '../client/src/wall/home/places.ts';
 import type { WallMusic } from '../client/src/wall/home/useWallMusic.ts';
 import { BlocksView, toggled } from '../client/src/screens/wall-settings/BlocksSection.tsx';
@@ -73,10 +75,50 @@ describe('the home board with a block hidden', () => {
     expect(html).toContain('data-place="note"');
   });
 
+  test('Verse hidden (#117): Verse is not mounted and the photo takes the right column', () => {
+    const html = board(['verse']);
+    expect(mounted(html)).not.toContain('verse');
+    expect(mounted(html)).toContain('photo');
+    expect(style(html)).not.toContain('--wall-verse-');
+    expect(style(html)).toContain(`--wall-photo-top:${RIGHT_COLUMN.top}px`);
+    expect(style(html)).toContain(`--wall-photo-height:${RIGHT_COLUMN.height}px`);
+    expect(style(html)).toContain(`--wall-photo-rotate:${RIGHT_GROWN.photo.rotate}deg`);
+  });
+
+  test('Photo hidden (#117): the photo is not mounted and Verse takes the right column, sized for it', () => {
+    const html = board(['photo']);
+    expect(mounted(html)).not.toContain('photo');
+    expect(mounted(html)).toContain('verse');
+    expect(style(html)).not.toContain('--wall-photo-');
+    expect(style(html)).toContain(`--wall-verse-top:${RIGHT_COLUMN.top}px`);
+    expect(style(html)).toContain(`--wall-verse-height:${RIGHT_COLUMN.height}px`);
+    expect(html).not.toContain('data-narrow');
+  });
+
+  test('Photo hidden with the note on: the note stays pinned and Verse takes its beside-note box, narrow', () => {
+    const html = board(['photo'], ['note']);
+    expect(html).toContain('data-place="note"');
+    expect(style(html)).toContain(`--wall-verse-left:${RIGHT_GROWN.verseBesideNote.left}px`);
+    expect(style(html)).toContain(`--wall-verse-width:${RIGHT_GROWN.verseBesideNote.width}px`);
+    expect(html).toContain('data-narrow="true"');
+  });
+
+  test('one block hidden in each side column: both partners grown, Tasks unchanged', () => {
+    const html = board(['music', 'verse']);
+    expect(mounted(html)).toEqual(expect.arrayContaining(['today', 'tasks', 'photo']));
+    expect(mounted(html)).not.toContain('music');
+    expect(mounted(html)).not.toContain('verse');
+    expect(style(html)).toContain(`--wall-today-height:${LEFT_COLUMN.height}px`);
+    expect(style(html)).toContain(`--wall-photo-height:${RIGHT_COLUMN.height}px`);
+    expect(style(html)).toContain(`--wall-tasks-left:${wallBlockBox('tasks').left}px`);
+  });
+
   test('the dock and its doors are the same with a block hidden', () => {
     const dock = (html: string) => html.slice(html.indexOf('<nav class="wall-dock"'));
     expect(dock(board(['music']))).toBe(dock(board(undefined)));
     expect(dock(board(['today']))).toBe(dock(board(undefined)));
+    expect(dock(board(['photo']))).toBe(dock(board(undefined)));
+    expect(dock(board(['music', 'verse']))).toBe(dock(board(undefined)));
   });
 
   test('a set the wall cannot draw shows every block rather than a gap', () => {
@@ -84,8 +126,11 @@ describe('the home board with a block hidden', () => {
     expect(wallHidden(['tasks'])).toEqual([]);
     expect(wallHidden(['garage'])).toEqual([]);
     expect(wallHidden(undefined)).toEqual([]);
+    expect(wallHidden(['photo', 'verse'])).toEqual([]);
     expect(wallHidden(['music'])).toEqual(['music']);
+    expect(wallHidden(['verse', 'today'])).toEqual(['today', 'verse']);
     expect(mounted(board(['today', 'music']))).toEqual(expect.arrayContaining(['today', 'music']));
+    expect(mounted(board(['photo', 'verse']))).toEqual(expect.arrayContaining(['photo', 'verse']));
   });
 
   test('a place goes with the block it sits in and moves nowhere else', () => {
@@ -138,6 +183,37 @@ describe('the grown block uses its height', () => {
   });
 });
 
+describe('a grown Verse fits its box (#117)', () => {
+  test('the everyday box keeps the everyday sizes; a grown box starts larger and keeps the 20 px floor', () => {
+    expect(verseFit(undefined).sizes).toBe(VERSE_SIZES);
+    expect(verseFit(wallBlockBox('verse')).sizes).toBe(VERSE_SIZES);
+    expect(verseFit(RIGHT_COLUMN).sizes).toBe(VERSE_GROWN_SIZES);
+    expect(verseFit(RIGHT_GROWN.verseBesideNote).sizes).toBe(VERSE_GROWN_SIZES);
+    expect(VERSE_GROWN_SIZES[0]).toBeGreaterThan(VERSE_SIZES[0]);
+    expect(VERSE_GROWN_SIZES.at(-1)).toBe(20);
+    expect([...VERSE_GROWN_SIZES]).toEqual([...VERSE_GROWN_SIZES].sort((a, b) => b - a));
+  });
+
+  test('beside the note it is narrow; a changed box is a new fit', () => {
+    expect(verseFit(RIGHT_GROWN.verseBesideNote).narrow).toBe(true);
+    expect(verseFit(RIGHT_COLUMN).narrow).toBe(false);
+    expect(verseFit(RIGHT_COLUMN).key).not.toBe(verseFit(wallBlockBox('verse')).key);
+    const css = readFileSync(join(ROOT, 'client/src/wall/wall.css'), 'utf8');
+    expect(css).toContain('.wall-verse[data-narrow="true"] .wall-label { flex-wrap: wrap;');
+  });
+
+  test('beside the note, Today\'s Bread readers wrap three to a row, each mark whole', () => {
+    const css = readFileSync(join(ROOT, 'client/src/wall/wall.css'), 'utf8');
+    expect(css).toContain('.wall-verse[data-narrow="true"] .wall-faces { flex-wrap: wrap;');
+    expect(css).toContain('.wall-verse[data-narrow="true"] .wall-face { flex: 0 0 calc((100% - 8px) / 3); }');
+    // The narrow box less the block's 28 px side padding; three faces and their two 4 px gaps.
+    const row = RIGHT_GROWN.verseBesideNote.width - 2 * 28;
+    expect((row - 2 * 4) / 3).toBeGreaterThanOrEqual(44);
+    // Six readers (the demo house) would not fit one row of 44 px marks.
+    expect(6 * 44 + 5 * 4).toBeGreaterThan(row);
+  });
+});
+
 describe('the setting page', () => {
   const page = (hidden: ContentBlock[] | null, saved: 'saved' | 'failed' | null = null) =>
     renderToStaticMarkup(createElement(BlocksView, { hidden, busy: false, saved, problem: '', onToggle: () => {} }));
@@ -157,10 +233,11 @@ describe('the setting page', () => {
 
   test('all showing: a switch per block the wall can hide, all on, Tasks locked with its reason', () => {
     const html = page([]);
-    expect([...html.matchAll(/role="switch"[^>]*data-block="([^"]+)"/g)].map((m) => m[1])).toEqual(['today', 'music', 'tasks']);
+    expect([...html.matchAll(/role="switch"[^>]*data-block="([^"]+)"/g)].map((m) => m[1])).toEqual(['today', 'music', 'tasks', 'photo', 'verse']);
     expect(card(html)).not.toContain('data-block="header"');
     expect(card(html)).not.toContain('data-block="dock"');
-    for (const id of ['today', 'music', 'tasks']) expect(tag(html, id)).toContain('aria-checked="true"');
+    for (const id of ['today', 'music', 'tasks', 'photo', 'verse']) expect(tag(html, id)).toContain('aria-checked="true"');
+    for (const id of ['photo', 'verse']) expect(tag(html, id)).not.toContain('aria-disabled');
     expect(tag(html, 'tasks')).toContain('aria-disabled="true"');
     expect(sw(html, 'tasks')).toContain(DEFAULT_SKIN.wallBlocksLockTasks);
     expect(tag(html, 'today')).not.toContain('aria-disabled');
@@ -177,7 +254,27 @@ describe('the setting page', () => {
     expect(sw(html, 'today')).toContain(DEFAULT_SKIN.wallBlocksLockColumn);
   });
 
+  test('Verse hidden: Verse is off, the photo locked with the column reason; the left column stays free', () => {
+    const html = page(['verse']);
+    expect(tag(html, 'verse')).toContain('aria-checked="false"');
+    expect(tag(html, 'verse')).not.toContain('aria-disabled');
+    expect(tag(html, 'photo')).toContain('aria-disabled="true"');
+    expect(sw(html, 'photo')).toContain(DEFAULT_SKIN.wallBlocksLockColumn);
+    for (const id of ['today', 'music']) expect(tag(html, id)).not.toContain('aria-disabled');
+  });
+
+  test('one hidden in each column: both partners locked with their reason', () => {
+    const html = page(['music', 'photo']);
+    for (const id of ['today', 'verse']) {
+      expect(tag(html, id)).toContain('aria-disabled="true"');
+      expect(sw(html, id)).toContain(DEFAULT_SKIN.wallBlocksLockColumn);
+    }
+    for (const id of ['music', 'photo']) expect(tag(html, id)).toContain('aria-checked="false"');
+  });
+
   test('each tap sends the whole set, in the page\'s order', () => {
+    expect(toggled(['verse'], 'music')).toEqual(['music', 'verse']);
+    expect(toggled(['photo', 'today'], 'photo')).toEqual(['today']);
     expect(toggled([], 'music')).toEqual(['music']);
     expect(toggled(['music'], 'music')).toEqual([]);
     expect(toggled([], 'today')).toEqual(['today']);
