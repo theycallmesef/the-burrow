@@ -71,7 +71,7 @@ Every script sources `net.sh`, which bounds network calls: git over ssh (`Connec
 8. Success: `claimed` → `pr-open`, PR link commented, worktree removed, `claim/<n>` deleted. Unresolved findings in the PR body also add `needs-human`.
 9. Failure: work branch pushed to origin if it has commits (never forced), claim released with `needs-human`, comment with failing stage, branch, last 50 log lines. No retry; the loop moves on.
 
-**Result line.** A `claude -p` session cannot set its exit code, so each stage ends with an `AGENT-RESULT:` line, read from the last `result` event in the stage log. Never trusted alone: each stage is verified. `skipped <reason>` fails the issue; an unreadable line fails it; no line on a clean exit resumes the session (`--resume`) with a nudge, up to `AGENT_RESUME_MAX` times sharing the stage budget. Stages use `--permission-mode auto` under `timeout -k 10`.
+**Result line.** A `claude -p` session cannot set its exit code, so each stage ends with an `AGENT-RESULT:` line, read from the last `result` event in the stage log. Never trusted alone: each stage is verified. `skipped <reason>` fails the issue; an unreadable line fails it; no line on a clean exit resumes the session (`--resume`) with a nudge, up to `AGENT_RESUME_MAX` times sharing the stage budget. Exit 1 with a `success` result and an `AGENT-RESULT:` line counts as finished (claude marks a session `is_error` when a call was refused, e.g. auto mode gave no verdict); the run log says so. Stages use `--permission-mode auto` under `timeout -k 10`.
 
 ## Stacked PRs
 

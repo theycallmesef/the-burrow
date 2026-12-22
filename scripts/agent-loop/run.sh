@@ -302,6 +302,11 @@ result_line() { # <jsonl>
     awk 'NF { l = $0 } END { gsub(/^[ \t\r]+|[ \t\r]+$/, "", l); print l }'
 }
 
+# Subtype (success, error_max_turns, ...) of the last result event in a stage log; empty if none.
+result_subtype() { # <jsonl>
+  jq -Rnr '[inputs | (try fromjson catch null) | objects | select(.type == "result")] | last | .subtype // ""' "$1"
+}
+
 # Run a stage until its log ends with an AGENT-RESULT line; a clean exit without one resumes the
 # session with <nudge>, up to $resume_max times, all sharing the stage budget.
 run_until_result() { # <stage> <secs> <jsonl> <prompt> <nudge>
@@ -313,6 +318,14 @@ run_until_result() { # <stage> <secs> <jsonl> <prompt> <nudge>
     stage_left=$((stage_left - stage_elapsed))
     stage_result="$(result_line "$3")"
     case "$stage_result" in 'AGENT-RESULT: skipped '?*) return 0 ;; esac
+    # claude exits 1 on a finished session it marked is_error (e.g. a subagent's call refused when
+    # auto mode gave no verdict, #133's review). A success result ending in AGENT-RESULT is done.
+    if [ "$stage_rc" -eq 1 ] && [ "$(result_subtype "$3")" = success ]; then
+      case "$stage_result" in AGENT-RESULT:*)
+        log "stage $1: claude exited 1 after a finished result; accepting it"
+        return 0 ;;
+      esac
+    fi
     check_stage "$1" "$stage_rc" "$2" "$3" "$stage_what"
     case "$stage_result" in AGENT-RESULT:*) return 0 ;; esac
     [ "$stage_resumes" -lt "$resume_max" ] || fail_issue "$1" "no result line after $stage_resumes resumes" "$3"
