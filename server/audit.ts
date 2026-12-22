@@ -24,6 +24,19 @@ export function newestAuditId(db: DB): number {
   return db.query<{ id: number | null }, []>('SELECT MAX(id) AS id FROM audit_log').get()?.id ?? 0;
 }
 
+/**
+ * The wall actor, the agent `panel`. Not every write made at the wall is audited as it: one behind a PIN
+ * (tasks, calendar) is audited as that person, one spoken to Pat as her token, and a few as `anon`.
+ */
+const WALL_ACTOR_REF = 'agent:panel';
+
+/** The rows since `since` (an ISO instant) not written by the wall actor, oldest first. */
+export function auditAwayFromWall(db: DB, since: string): { id: number; action: string }[] {
+  return db
+    .query<{ id: number; action: string }, [string, string]>('SELECT id, action FROM audit_log WHERE at >= ? AND actor <> ? ORDER BY id')
+    .all(since, WALL_ACTOR_REF);
+}
+
 export type AuditRow = {
   id: number;
   at: string;

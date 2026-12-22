@@ -124,6 +124,8 @@ export interface WallFrontPageProps {
   patActive: boolean;
   /** Open the memories viewer on the Pensieve photo at this address (ISC-46). */
   openPhoto: (src: string) => void;
+  /** Told when the front page is drawn over the board and when it is gone, so the board lights no ring under it (#134). */
+  onUp?: (up: boolean) => void;
 }
 
 /**

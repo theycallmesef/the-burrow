@@ -5,6 +5,7 @@
  */
 
 import type { Skin } from '../../shared/skin.ts';
+import type { RecentSave } from '../../shared/wall-settings.ts';
 import { musicFailure, MusicRequestError } from './music-errors.ts';
 import { ANSWERED_AS_HEADER } from '../../shared/answered-as.ts';
 import {
@@ -3726,6 +3727,8 @@ export const api = {
       badges?: Record<string, string>;
       /** Blocks on the wall (#116): the content blocks a parent hid from the home board; empty while every block shows. */
       hidden?: string[];
+      /** The wall settings saved away from the wall in the last 30 seconds (#134), oldest first; the home board lights each once. */
+      recentSaves?: RecentSave[];
       blocks: {
         christmas?: ChristmasPanelBlock;
         scriptorium?: { people: PanelProgress[]; verse: { reference: string; text: string } | null };

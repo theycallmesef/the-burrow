@@ -119,7 +119,9 @@ describe('when it is up', () => {
     // The shell mounts it on the home board only, with the viewer closed, and it is up from its own clock.
     const shell = source('client/src/wall/WallPage.tsx');
     expect(shell).toContain("{FRONT_PAGE_READY && view === 'home' && !memories");
-    expect(shell).toContain('<FrontPage panel={panel} now={now} lost={lost} patActive={pat.active} openPhoto={openMemories} />');
+    expect(shell).toContain('<FrontPage panel={panel} now={now} lost={lost} patActive={pat.active} openPhoto={openMemories} onUp={setFrontUp} />');
+    // The home board is told while it is up, so no ring (#134) is drawn or kept for later under it.
+    expect(shell).toContain('covered={frontUp}');
     // Up, it carries its masthead, the date and a lead photograph from this day in an earlier year.
     const html = draw();
     expect(html).toContain('alt="The Daily Burrow"');
@@ -403,7 +405,8 @@ describe('the page and a running timer', () => {
       const { act } = await import('react');
       const counter = renderCounter(dom.container);
       const root = createRoot(dom.container as unknown as HTMLElement);
-      const page = createElement(FrontPage, { panel: panel(), now: NOW, lost: null, patActive: false, openPhoto: () => {} });
+      const told: boolean[] = [];
+      const page = createElement(FrontPage, { panel: panel(), now: NOW, lost: null, patActive: false, openPhoto: () => {}, onUp: (up: boolean) => { told.push(up); } });
       let at = start;
       let state: TimersState = { ...initialTimersState(at), timers: running };
       const draw = () => act(() => { root.render(createElement(WallFacesProvider, { people: PEOPLE, children: createElement(TimersShow, { state }, page) })); });
@@ -421,13 +424,18 @@ describe('the page and a running timer', () => {
           await act(() => { checks[0]!.run(); });
         },
         wait(ms) { at += ms; },
-        up: () => dom.container.findAll('data-front', 'layer').length === 1,
+        up: () => {
+          const drawn = dom.container.findAll('data-front', 'layer').length === 1;
+          expect(told.at(-1), 'the shell is told what is drawn').toBe(drawn);
+          return drawn;
+        },
         left: () => dom.container.findAll('class', 'wall-front-left').map((node) => node.textContent),
         text: () => dom.container.textContent,
         counts: counter.totals,
       });
       const commits = counter.commits();
       await act(() => { root.unmount(); });
+      expect(told.at(-1), 'a page that leaves the stage is not up').toBe(false);
       counter.stop();
       return commits;
     } finally {

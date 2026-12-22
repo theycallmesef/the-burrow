@@ -85,6 +85,11 @@ export type WallSetting = {
   place?: string;
   /** Who may see it besides a parent: the module's keeper scope (`<id>:keeper`, in `KEEPER_SCOPES`). */
   scope: string;
+  /**
+   * The audit actions that save it (#134): the wall lights the setting's place after one. Each must be
+   * an action the module's own handlers audit. Omit when a save lights nothing.
+   */
+  saves?: readonly string[];
   /** Reads the database and answers the live status. Reads only: it never writes, queues or calls out. */
   summary: (ctx: WallSettingCtx) => WallStatus;
 };

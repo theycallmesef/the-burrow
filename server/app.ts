@@ -7,7 +7,7 @@ import type { DB } from './db.ts';
 import { openDb, defaultDbPath } from './db.ts';
 import { allMigrations, MODULES, navigation } from './modules/index.ts';
 import { audit, newestAuditId, recentAudit } from './audit.ts';
-import { wallSettingsFor } from './wall-settings.ts';
+import { recentSaves, wallSettingsFor } from './wall-settings.ts';
 import { blocksStatus, hiddenBlocks, setHiddenBlocks } from './wall-blocks.ts';
 import { checkHidden } from '../shared/wall-blocks.ts';
 import { activityForUser, handleAdmin } from './admin.ts';
@@ -390,6 +390,8 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
   // ── the ambient wall panel: no login, by design (ISC-12) ──
   if (path === '/api/panel' && req.method === 'GET') {
     const today = new Date();
+    // The recent saves (#134), read before the blocks: a save the wall lights is always in the data beside it.
+    const saves = recentSaves(db, MODULES, today);
     const blocks: Record<string, unknown> = {};
     for (const m of MODULES) {
       if (m.panel) blocks[m.id] = await m.panel({ db, userId: '', today, ip });
@@ -397,7 +399,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     // The wall belongs to the house, not a guest surface: it wears the house season.
     const season = houseSeason(db, { userId: null, family: true, today });
     // Blocks on the wall (#116): the home board leaves these out; every block's data is still sent, for the doors.
-    return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), hidden: hiddenBlocks(db), blocks });
+    return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), hidden: hiddenBlocks(db), recentSaves: saves, blocks });
   }
 
   // The wall stamp (#132): the newest audit row's id. Every mutation writes

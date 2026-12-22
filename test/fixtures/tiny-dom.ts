@@ -129,8 +129,10 @@ export class TinyElement extends TinyNode {
   closest(): null { return null; }
   /** No canvas paints here. */
   getContext(): null { return null; }
-  /** One simple selector only: a tag, `.class`, `[name]` or `[name="value"]`, alone or joined (`b.x[y="z"]`). */
+  /** One simple selector only: a tag, `.class`, `[name]` or `[name="value"]`, alone or joined (`b.x[y="z"]`), or two or more of those apart by a space, each under the one before. */
   querySelectorAll(selector: string): TinyElement[] {
+    const under = /^((?:[^\s"]|"[^"]*")+)\s+(.+)$/.exec(selector.trim());
+    if (under) return [...new Set(this.querySelectorAll(under[1]!).flatMap((found) => found.querySelectorAll(under[2]!)))];
     const parts = /^([a-z][a-z0-9-]*)?((?:\.[\w-]+)*)((?:\[[\w-]+(?:="[^"]*")?\])*)$/i.exec(selector.trim());
     if (!parts || selector.trim() === '') throw new Error(`tiny DOM: selector not handled: ${selector}`);
     const [, tag, classes, attrs] = parts;

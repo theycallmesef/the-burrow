@@ -31,6 +31,8 @@ export function complaints(declared: readonly Declared[], opts: {
   places: readonly string[];
   keeperScopes: readonly string[];
   pages: readonly string[];
+  /** The actions a module's own handler code passes to an audit call. */
+  audited: (moduleId: string) => ReadonlySet<string>;
 }): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
@@ -53,6 +55,10 @@ export function complaints(declared: readonly Declared[], opts: {
       // A core setting is the house's: parents only, and no keeper scope can open it.
       if (setting.parentsOnly !== true || 'scope' in setting) out.push(`${name}: a core setting is seen by parents only, never by a keeper scope`);
     } else if (setting.scope !== `${module.id}:keeper` || !opts.keeperScopes.includes(setting.scope)) out.push(`${name}: ${setting.scope} is not the module's keeper scope`);
+    // A declared save action no handler writes would silently stop the wall lighting the setting (#134).
+    if (module !== null) for (const action of setting.saves ?? []) {
+      if (!opts.audited(module.id).has(action)) out.push(`${name}: ${action} is not audited in the module's handler code`);
+    }
     if (!opts.pages.includes(setting.id)) out.push(`${name}: no client page is registered for ${setting.id}`);
   }
   return out;
@@ -75,6 +81,18 @@ const STATUS_KEYS: Record<string, string[]> = {
   'in a hidden block': ['wallStatusNotOnWall'],
 };
 
+/** The string literals passed as an audit call's action in this source; comments do not count. */
+export function auditedActions(src: string): string[] {
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  return [...code.matchAll(/\baudit\w*\(\s*[\w.]+\s*,\s*[\w.]+\s*,\s*'([^']+)'/g)].map((m) => m[1]!);
+}
+/** Every action a module's sources audit, less its wall-settings.ts, so a declaration never vouches for itself. */
+function auditedBy(moduleId: string): ReadonlySet<string> {
+  const dir = join(ROOT, 'server/modules', moduleId);
+  const files = (readdirSync(dir, { recursive: true }) as string[]).filter((file) => file.endsWith('.ts') && file !== 'wall-settings.ts');
+  return new Set(files.flatMap((file) => auditedActions(readFileSync(join(dir, file), 'utf8'))));
+}
+
 const declared: Declared[] = [
   ...MODULES.flatMap((module) => (module.wallSettings ?? []).map((setting) => ({ module, setting }))),
   ...CORE_WALL_SETTINGS.map((setting) => ({ module: null, setting })),
@@ -86,6 +104,7 @@ const real = {
   places: Object.keys(WALL_PLACES),
   keeperScopes: KEEPER_SCOPES,
   pages: WALL_SETTINGS_SECTIONS.filter((section) => section.ready).map((section) => section.id),
+  audited: auditedBy,
 };
 
 describe('the registry of wall settings', () => {
@@ -98,6 +117,14 @@ describe('the registry of wall settings', () => {
 
   test('every declared setting is whole', () => {
     expect(complaints(declared, real)).toEqual([]);
+  });
+
+  test('dinner declares the actions that save it', () => {
+    expect(declared.find(({ setting }) => setting.id === 'dinner')?.setting).toMatchObject({ saves: ['grocery.dinner.set', 'grocery.dinner.clear'] });
+  });
+
+  test('an audited action is read from the call, never from a comment', () => {
+    expect(auditedActions("audit(ctx.db, ctx.actor, 'a.real', day);\n// audit(db, actor, 'a.note')\n/* audit(db, actor, 'a.block') */ const x = 'a.word';")).toEqual(['a.real']);
   });
 
   test('every status key a summary can answer is listed here (the sweep is not blind to a new one)', () => {
@@ -131,6 +158,7 @@ describe('the registry of wall settings', () => {
     test('a place that is not on the wall', () => expect(hit({ place: 'garage' }).join()).toContain('not a place on the wall'));
     test('a scope that is not the keeper scope', () => expect(hit({ scope: 'tasks:keeper' }).join()).toContain('keeper scope'));
     test('no client page', () => expect(hit({ id: 'dinner' }, { ...real, pages: [] }).join()).toContain('no client page'));
+    test('a save action its module never audits', () => expect(hit({ saves: ['grocery.dinner.set', 'grocery.dinner.renamed'] })).toEqual(["grocery/dinner: grocery.dinner.renamed is not audited in the module's handler code"]));
     test('the whole wall is a block', () => expect(hit({ block: WHOLE_WALL })).toEqual([]));
 
     const core = CORE_WALL_SETTINGS[0]!;
