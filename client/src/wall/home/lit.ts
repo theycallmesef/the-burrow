@@ -1,73 +1,149 @@
+import { BLOCK_PARTNER, type ContentBlock } from '../../../../shared/wall-blocks.ts';
 import type { RecentSave } from '../../../../shared/wall-settings.ts';
 import { wallBlockBox, type WallBlockId, type WallBox } from './blocks.ts';
 import { WALL_PLACES, type WallPlaceId } from './places.ts';
 
 /**
- * The highlight ring (#134 for #46): which place a saved wall setting lights,
- * where its ring stands, and when. The panel carries the recent saves; the home
- * board lights each one once for LIT_MS on its own timer. The numbers are the
- * approved mockup's RINGS table (design/mockups/wall-ring.html).
+ * The highlight ring (#134 and #135 for #46): what a saved wall setting lights,
+ * where its rings stand, and when. The panel carries the recent saves; the home
+ * board lights what each one changed, once, for LIT_MS on its own timer. The
+ * numbers are the approved mockup's RINGS table (design/mockups/wall-ring.html).
  */
 
-/** How long a place stays lit after a save: six beats of the ring's pulse (wall-lit.css). */
+/** How long a thing stays lit after a save: six beats of the ring's pulse (wall-lit.css). */
 export const LIT_MS = 15_000;
 
-/** A ring's box on the stage, in CSS px. */
-export type LitRing = Omit<WallBox, 'rotate'> & { place: WallPlaceId };
+/** One thing a save lights, on a timer of its own: a place, one child's balance, or a whole block. */
+export type LitTarget = 'dinner' | 'countdown' | 'note' | 'people' | `koin:${string}` | `block:${WallBlockId}`;
 
-/** The dinner's ring: px outside its place on each side. Its top stands in, within the place's own padding, because a calendar notice ends where the place starts. */
-const DINNER_OUT = { top: -7, right: 8, bottom: 4, left: 8 } as const;
+/** The home board as drawn: what a save may light on it. */
+export type LitBoard = {
+  /** The places it draws today. */
+  places: readonly WallPlaceId[];
+  /** Its shown blocks' boxes. */
+  boxes: Partial<Record<WallBlockId, WallBox>>;
+  /** The blocks that grew with the panel now held (`grownBlocks`). */
+  grew: readonly WallBlockId[];
+  /** The children whose balance is drawn. */
+  koin: readonly string[];
+  /** Whether any Today row has its faces drawn. */
+  people: boolean;
+};
 
-/** The ring a setting's save lights on this board, or null when it has none or its place is not on the board. */
-export function litRing(setting: string, shown: readonly WallPlaceId[], boxes: Partial<Record<WallBlockId, WallBox>>): LitRing | null {
-  if (setting !== 'dinner' || !shown.includes('dinner') || !boxes.today) return null;
-  const { left, top, width, height } = WALL_PLACES.dinner;
-  const usual = wallBlockBox('today');
-  // The dinner keeps to Today's foot, wherever a grown Today puts it (wall-places.css).
-  const drop = boxes.today.top + boxes.today.height - (usual.top + usual.height);
-  return {
-    place: 'dinner',
-    left: left - DINNER_OUT.left,
-    top: top + drop - DINNER_OUT.top,
-    width: width + DINNER_OUT.left + DINNER_OUT.right,
-    height: height + DINNER_OUT.top + DINNER_OUT.bottom,
-  };
+/** The blocks that grew between two hidden sets: the column partner of each block newly hidden. A block shown again grows nothing. */
+export function grownBlocks(before: readonly WallBlockId[], now: readonly WallBlockId[]): WallBlockId[] {
+  return now.filter((id) => !before.includes(id)).flatMap((id) => BLOCK_PARTNER[id as ContentBlock] ?? []);
+}
+
+/** What a save lights on this board; nothing when the setting has no ring, or what it changed is not drawn. */
+export function litTargets({ setting, child }: Pick<RecentSave, 'setting' | 'child'>, board: LitBoard): LitTarget[] {
+  const block = (id: WallBlockId): LitTarget[] => (board.boxes[id] ? [`block:${id}`] : []);
+  switch (setting) {
+    case 'dinner': return board.places.includes('dinner') && board.boxes.today ? ['dinner'] : [];
+    case 'countdowns': return board.places.includes('countdown') ? ['countdown'] : [];
+    // The note is pinned on the stage, so it is there to light with the Photo hidden too.
+    case 'note': return board.places.includes('note') ? ['note'] : [];
+    case 'faces': return board.people ? ['people'] : [];
+    // The child the save names, or every one when it names none.
+    case 'coin': return board.koin.filter((id) => child === undefined || id === child).map((id): LitTarget => `koin:${id}`);
+    // Adding events at the wall.
+    case 'calendar': return block('today');
+    // Blocks on the wall.
+    case 'blocks': return board.grew.flatMap(block);
+    default: return [];
+  }
+}
+
+/** What a ring is drawn on (wall-lit.css): inside a cream block, on a balance's pill, or where a surface meets the ground. */
+export type LitEdge = 'surface' | 'pill' | 'edge';
+
+/** A ring: its box on the stage in CSS px, what it is drawn on, and the place or block it lights. */
+export type LitRing = WallBox & { on: LitEdge; lights: string };
+
+type Out = { top: number; right: number; bottom: number; left: number };
+const all = (px: number): Out => ({ top: px, right: px, bottom: px, left: px });
+
+/** How far each ring's box stands outside what it lights, in px. */
+const OUT = {
+  // The top stands in, within the place's own padding, because a calendar notice ends where the place starts.
+  dinner: { top: -7, right: 8, bottom: 4, left: 8 },
+  countdown: { top: 2, right: 3, bottom: 2, left: 3 },
+  // Inside the pill, so the ring lies on the pill's own gold line: two five-digit pills stand 5 to 7 px apart.
+  koin: all(-3),
+  people: all(2),
+} as const satisfies Record<string, Out>;
+
+function ringRound({ left, top, width, height }: WallBox, out: Out, on: LitEdge, lights: string): LitRing {
+  return { left: left - out.left, top: top - out.top, width: width + out.left + out.right, height: height + out.top + out.bottom, on, lights };
+}
+
+/**
+ * The rings round a lit thing, none once it has left the board. The dinner, the
+ * note and the blocks have boxes of their own; the rest sit in a block's flow, so
+ * `drawn` answers their boxes as the board drew them (WallLit.tsx).
+ */
+export function litRings(
+  target: LitTarget,
+  { places, boxes }: Pick<LitBoard, 'places' | 'boxes'>,
+  drawn: (target: LitTarget) => readonly WallBox[],
+): LitRing[] {
+  if (target.startsWith('block:')) {
+    const id = target.slice('block:'.length) as WallBlockId;
+    const box = boxes[id];
+    return box ? [{ ...box, on: 'edge', lights: id }] : [];
+  }
+  if (target === 'dinner') {
+    if (!places.includes('dinner') || !boxes.today) return [];
+    const usual = wallBlockBox('today');
+    // The dinner keeps to Today's foot, wherever a grown Today puts it (wall-places.css).
+    const drop = boxes.today.top + boxes.today.height - (usual.top + usual.height);
+    const { left, top, width, height } = WALL_PLACES.dinner;
+    return [ringRound({ left, top: top + drop, width, height }, OUT.dinner, 'surface', 'dinner')];
+  }
+  if (target === 'note') {
+    const { left, top, width, height, rotate } = WALL_PLACES.note;
+    return places.includes('note') ? [{ left, top, width, height, rotate, on: 'edge', lights: 'note' }] : [];
+  }
+  const inFlow = drawn(target);
+  if (target === 'countdown') return inFlow.map((box) => ringRound(box, OUT.countdown, 'surface', 'countdown'));
+  if (target === 'people') return inFlow.map((box) => ringRound(box, OUT.people, 'surface', 'people'));
+  return inFlow.map((box) => ringRound(box, OUT.koin, 'pill', 'koin'));
 }
 
 export type SaveLights = {
   /**
    * The recent saves of the panel now held. The first panel's only say what was
    * saved before the board was up. After that each save new to the board lights
-   * its setting when `may` allows it at that moment; one it does not is skipped for good.
+   * the `targets` it has at that moment; one with none is skipped for good.
    */
-  take: (saves: readonly RecentSave[], may: (setting: string) => boolean) => void;
+  take: (saves: readonly RecentSave[], targets: (save: RecentSave) => readonly LitTarget[]) => void;
   /** Ends every light. */
   stop: () => void;
 };
 
-/** `changed` is handed the lit settings, each with the audit id of the save that lit it, whenever they change. */
+/** `changed` is handed what is lit, each with the audit id of the save that lit it, whenever that changes. */
 export function createSaveLights(deps: {
-  changed: (lit: ReadonlyMap<string, number>) => void;
+  changed: (lit: ReadonlyMap<LitTarget, number>) => void;
   schedule: (run: () => void, ms: number) => number;
   cancel: (id: number) => void;
 }): SaveLights {
   // The audit ids already met, lit or not; null until the first panel.
   let seen: Set<number> | null = null;
-  const lit = new Map<string, number>();
-  const timers = new Map<string, number>();
-  /** Lights a setting for LIT_MS, or starts its time again. */
-  const light = ({ setting, id }: RecentSave) => {
-    const running = timers.get(setting);
+  const lit = new Map<LitTarget, number>();
+  const timers = new Map<LitTarget, number>();
+  /** Lights a target for LIT_MS, or starts its time again. */
+  const light = (target: LitTarget, id: number) => {
+    const running = timers.get(target);
     if (running !== undefined) deps.cancel(running);
-    lit.set(setting, id);
-    timers.set(setting, deps.schedule(() => {
-      timers.delete(setting);
-      lit.delete(setting);
+    lit.set(target, id);
+    timers.set(target, deps.schedule(() => {
+      timers.delete(target);
+      lit.delete(target);
       deps.changed(new Map(lit));
     }, LIT_MS));
   };
   return {
-    take(saves, may) {
+    take(saves, targets) {
       if (seen === null) {
         seen = new Set(saves.map(({ id }) => id));
         return;
@@ -75,8 +151,8 @@ export function createSaveLights(deps: {
       const met = seen;
       const fresh = saves.filter(({ id }) => !met.has(id));
       for (const { id } of fresh) met.add(id);
-      const lighting = fresh.filter(({ setting }) => may(setting));
-      lighting.forEach(light);
+      const lighting = fresh.flatMap((save) => targets(save).map((target) => ({ target, id: save.id })));
+      for (const { target, id } of lighting) light(target, id);
       if (lighting.length) deps.changed(new Map(lit));
     },
     stop() {

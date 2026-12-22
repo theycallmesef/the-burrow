@@ -392,14 +392,17 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const today = new Date();
     // The recent saves (#134), read before the blocks: a save the wall lights is always in the data beside it.
     const saves = recentSaves(db, MODULES, today);
+    // Blocks on the wall (#116): the home board leaves these out; every block's data is still sent, for the doors.
+    // Read with the saves, before anything is awaited: the board lights the block that grew between two panels (#135),
+    // so a save of the blocks and the set it saved must arrive on the same one.
+    const hidden = hiddenBlocks(db);
     const blocks: Record<string, unknown> = {};
     for (const m of MODULES) {
       if (m.panel) blocks[m.id] = await m.panel({ db, userId: '', today, ip });
     }
     // The wall belongs to the house, not a guest surface: it wears the house season.
     const season = houseSeason(db, { userId: null, family: true, today });
-    // Blocks on the wall (#116): the home board leaves these out; every block's data is still sent, for the doors.
-    return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), hidden: hiddenBlocks(db), recentSaves: saves, blocks });
+    return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), hidden, recentSaves: saves, blocks });
   }
 
   // The wall stamp (#132): the newest audit row's id. Every mutation writes

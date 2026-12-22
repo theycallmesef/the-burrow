@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import type { WallDoor, WallPanel } from '../contract.ts';
 import { usePensieveTurn, wallSlides } from '../../screens/PensieveWall.tsx';
 import { WallHeader } from './WallHeader.tsx';
@@ -57,8 +57,8 @@ export function wallBoardPlaces(places: readonly WallPlaceId[], panel: WallPanel
  * column may hide one block (#117): a grown Verse fits its type to its box, and the
  * photo scales to its own. The note stays pinned on the stage when the Photo is hidden.
  *
- * A wall setting saved away from the wall lights its place for 15 seconds (#134,
- * WallLit.tsx), only while the board itself shows.
+ * A wall setting saved away from the wall lights its place or block for 15 seconds
+ * (#134, #135, WallLit.tsx), only while the board itself shows.
  */
 export function HomeBoard({
   panel,
@@ -92,6 +92,7 @@ export function HomeBoard({
   /** The places that are on: every lane's switch, unless a test names them. */
   places?: readonly WallPlaceId[];
 }) {
+  const board = useRef<HTMLDivElement>(null);
   const blocks = panel?.blocks;
   const turn = usePensieveTurn(wallSlides(blocks?.pensieve).length);
   const day = houseDay(now);
@@ -100,7 +101,7 @@ export function HomeBoard({
   const boxes = wallBlockBoxes(hidden, shown);
   return (
     <WallPlacesShown.Provider value={shown}>
-    <div className="wall-home" inert={under} style={wallBlockStyle(boxes)}>
+    <div ref={board} className="wall-home" inert={under} style={wallBlockStyle(boxes)}>
       <WallHeader now={now} lost={lost} weather={blocks?.map?.weather} places={shown} />
       {boxes.today ? <TodayBlock calendar={blocks?.calendar} now={now} height={boxes.today.height} /> : null}
       {shown.includes('dinner') ? <div className="wall-place" data-place="dinner"><DinnerLine dinner={blocks?.grocery?.dinner} day={day} /></div> : null}
@@ -110,7 +111,7 @@ export function HomeBoard({
       {boxes.photo ? <PhotoBlock pensieve={blocks?.pensieve} index={turn} onOpen={onMemories} /> : null}
       {boxes.verse ? <VerseBlock verse={blocks?.scriptorium?.verse} bread={blocks?.devotions} box={boxes.verse} /> : null}
       <Dock onDoor={onDoor} pat={pat} />
-      <WallLit panel={panel} showing={!under && !covered} places={shown} boxes={boxes} />
+      <WallLit board={board} panel={panel} showing={!under && !covered} places={shown} boxes={boxes} hidden={hidden} />
     </div>
     </WallPlacesShown.Provider>
   );

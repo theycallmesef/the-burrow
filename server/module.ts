@@ -86,7 +86,7 @@ export type WallSetting = {
   /** Who may see it besides a parent: the module's keeper scope (`<id>:keeper`, in `KEEPER_SCOPES`). */
   scope: string;
   /**
-   * The audit actions that save it (#134): the wall lights the setting's place after one. Each must be
+   * The audit actions that save it (#134): the wall lights where the setting shows after one (client/src/wall/home/lit.ts). Each must be
    * an action the module's own handlers audit. Omit when a save lights nothing.
    */
   saves?: readonly string[];

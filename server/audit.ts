@@ -30,10 +30,12 @@ export function newestAuditId(db: DB): number {
  */
 const WALL_ACTOR_REF = 'agent:panel';
 
-/** The rows since `since` (an ISO instant) not written by the wall actor, oldest first. */
-export function auditAwayFromWall(db: DB, since: string): { id: number; action: string }[] {
+type AwayRow = { id: number; action: string; child: string | null };
+
+/** The rows since `since` (an ISO instant) not written by the wall actor, oldest first; `child` is the person a row says it is `for`, when it names one. */
+export function auditAwayFromWall(db: DB, since: string): AwayRow[] {
   return db
-    .query<{ id: number; action: string }, [string, string]>('SELECT id, action FROM audit_log WHERE at >= ? AND actor <> ? ORDER BY id')
+    .query<AwayRow, [string, string]>("SELECT id, action, json_extract(meta, '$.for') AS child FROM audit_log WHERE at >= ? AND actor <> ? ORDER BY id")
     .all(since, WALL_ACTOR_REF);
 }
 

@@ -7,6 +7,7 @@
  *
  * Layout is not modelled: every size reads 0 and every computed style is empty,
  * so a component that measures itself sees nothing to fit and stays as drawn.
+ * A test may place an element by hand (`layout`), for code that reads its offsets.
  * Events are never dispatched. Nothing here reaches a network or a file.
  *
  *   const dom = installTinyDom();
@@ -116,9 +117,18 @@ export class TinyElement extends TinyNode {
   hasAttribute(name: string): boolean { return this.attributes.has(name); }
   removeAttribute(name: string): void { this.attributes.delete(name); }
   removeAttributeNS(_ns: string | null, name: string): void { this.attributes.delete(name); }
-  // No layout: every size reads 0.
-  get offsetWidth(): number { return 0; }
-  get offsetHeight(): number { return 0; }
+  /** Where a test puts this element inside its nearest placed ancestor; unset, it is not placed. */
+  layout: { left: number; top: number; width: number; height: number } | null = null;
+  get offsetParent(): TinyElement | null {
+    let node = this.parentElement;
+    while (node && !node.layout) node = node.parentElement;
+    return node;
+  }
+  get offsetLeft(): number { return this.layout?.left ?? 0; }
+  get offsetTop(): number { return this.layout?.top ?? 0; }
+  // No layout: every size reads 0, unless a test placed the element.
+  get offsetWidth(): number { return this.layout?.width ?? 0; }
+  get offsetHeight(): number { return this.layout?.height ?? 0; }
   get clientWidth(): number { return 0; }
   get clientHeight(): number { return 0; }
   get scrollWidth(): number { return 0; }
@@ -129,8 +139,10 @@ export class TinyElement extends TinyNode {
   closest(): null { return null; }
   /** No canvas paints here. */
   getContext(): null { return null; }
-  /** One simple selector only: a tag, `.class`, `[name]` or `[name="value"]`, alone or joined (`b.x[y="z"]`), or two or more of those apart by a space, each under the one before. */
+  /** One simple selector only: a tag, `.class`, `[name]` or `[name="value"]`, alone or joined (`b.x[y="z"]`), or two or more of those apart by a space, each under the one before; or a list of those apart by commas. */
   querySelectorAll(selector: string): TinyElement[] {
+    const either = selector.split(',');
+    if (either.length > 1) return [...new Set(either.flatMap((one) => this.querySelectorAll(one)))];
     const under = /^((?:[^\s"]|"[^"]*")+)\s+(.+)$/.exec(selector.trim());
     if (under) return [...new Set(this.querySelectorAll(under[1]!).flatMap((found) => found.querySelectorAll(under[2]!)))];
     const parts = /^([a-z][a-z0-9-]*)?((?:\.[\w-]+)*)((?:\[[\w-]+(?:="[^"]*")?\])*)$/i.exec(selector.trim());

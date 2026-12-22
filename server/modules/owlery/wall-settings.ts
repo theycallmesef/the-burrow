@@ -17,6 +17,8 @@ export function editedStatus(updatedAt: string, now: Date): WallStatus {
 export const wallSettings: WallSetting[] = [
   {
     id: 'note', label: 'wallLabelNote', icon: 'note', block: 'photo', place: 'note', scope: 'owlery:keeper',
+    // The wall clears the note under the same action; its own rows are left out by their actor.
+    saves: ['owlery.note.clear', 'owlery.note.restore'],
     summary: ({ db, now }): WallStatus => {
       const note = noteView(db);
       return !note || note.ink.strokes.length === 0

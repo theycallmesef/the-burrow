@@ -59,14 +59,15 @@ export const RECENT_SAVE_MS = 30_000;
 
 /**
  * The recent saves (#134 for #46): each audit row of the last RECENT_SAVE_MS whose action a wall
- * setting declares in `saves`, as that setting's id and the row's id, oldest first. The wall actor's
+ * setting, a module's or the house's own, declares in `saves`, as that setting's id and the row's id,
+ * oldest first, with the child a coin row names (#135). The wall actor's
  * writes are left out: whoever made one is standing there. Read from the audit log, so nothing is stored.
  */
 export function recentSaves(db: DB, mods: readonly BurrowModule[], now: Date): RecentSave[] {
-  const settings = mods.flatMap((module) => module.wallSettings ?? []);
+  const settings = [...mods.flatMap((module) => module.wallSettings ?? []), ...CORE_WALL_SETTINGS];
   const since = new Date(now.getTime() - RECENT_SAVE_MS).toISOString();
-  return auditAwayFromWall(db, since).flatMap(({ id, action }) => {
+  return auditAwayFromWall(db, since).flatMap(({ id, action, child }) => {
     const saved = settings.filter((setting) => setting.saves?.includes(action));
-    return saved.map((setting) => ({ setting: setting.id, id }));
+    return saved.map((setting) => ({ setting: setting.id, id, ...(child ? { child } : {}) }));
   });
 }

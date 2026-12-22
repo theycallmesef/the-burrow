@@ -96,7 +96,7 @@ The page where parents and keepers set what the kitchen wall shows and when. It 
 _Avoid_: wall admin, wall config
 
 **Recent save**:
-A wall setting saved away from the wall in the last 30 seconds. The kitchen wall lights the setting's place with the **highlight ring** for 15 seconds, once.
+A wall setting saved away from the wall in the last 30 seconds. The kitchen wall lights what it changed (its place, a child's balance, or a block) with the **highlight ring** for 15 seconds, once.
 _Avoid_: notification, flash
 
 **Night hours**:
