@@ -39,7 +39,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { ROOMS } from '../server/modules/map/rooms.ts';
 import { MAP_PLAN } from '../server/modules/map/plan.ts';
-import { normalizeFamilyRole } from '../server/seed.ts';
+import { normalizeFamilyRole, readVerses } from '../server/seed.ts';
 import ts from 'typescript';
 import { missingSkinKeys, SKIN_KEYS, SKINS } from '../shared/skin.ts';
 import { findSkinLiterals, scriptKindOf, SKIN_READERS } from './skin-literals.ts';
@@ -152,6 +152,15 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
       }
     }
   });
+
+  if (data.verses !== undefined) {
+    try {
+      if (typeof data.verses !== 'string') throw new Error('"verses" must be the name of a .md file in data/');
+      if (readVerses(data.verses).length === 0) throw new Error(`"verses" names data/${data.verses}, which holds no verse`);
+    } catch (error) {
+      issues.push({ check: 'family', message: `${labelName}: ${(error as Error).message}` });
+    }
+  }
 
   // Only a file of the right shape can be put to the app's validators.
   if (data.stress === true && issues.length === 0) {
