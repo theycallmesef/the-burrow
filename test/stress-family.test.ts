@@ -69,7 +69,7 @@ describe('the stress house', () => {
   type KoinPage = { people: { name: string; earns: boolean; balance: number }[]; shop: { name: string; price: number }[]; asks: { waiting: Ask[] } };
   const koinPage = () => house.get<KoinPage>('/api/m/tasks/koin/family', STRESS.parents[0]);
 
-  test('one child holds 99,999 and the other earners less than 10,000, for a parent and on the wall', async () => {
+  test('one child holds 99,999 and the other earners less than 10,000, on the parents\' page and in the wall\'s board data', async () => {
     const held = (await koinPage()).people.filter((p) => p.earns);
     expect(held.map((p) => [p.name, p.balance])).toEqual(STRESS.earners.map((child, i) => [child.name, STRESS.balances[i]!]));
     expect(held.filter((p) => p.balance === 99_999)).toHaveLength(1);

@@ -1,5 +1,5 @@
 /**
- * What a task pays in Burrow Koin, and who earns (run ISA wall-kit
+ * What a task pays in Burrow Koin, who earns, and the most one entry moves (run ISA wall-kit
  * F9, ISC-76, ISC-121, ISC-139, ISC-149). Kept apart from `koin.ts` so the task
  * list (`model.ts`) can say what an item pays without the ledger importing it back.
  *

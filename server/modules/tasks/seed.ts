@@ -38,8 +38,8 @@ function habitIdFor(name: string, index: number): string {
 
 /**
  * The stress family's coin at its extremes: every child who earns has as many asks waiting as the shop
- * allows, and holds her STRESS_BALANCES once they are set aside. A parent gave it by hand, in
- * entries no larger than the app takes. The first child asks for the dearest rewards.
+ * allows, and holds her STRESS_BALANCES once they are set aside. A parent gave by hand what her
+ * starter earns do not cover, in entries no larger than the app takes. The first child asks for the dearest rewards.
  */
 function seedStressKoin(db: DB, children: string[], parent: string, at: string): void {
   const items = shopItems(db);
@@ -47,11 +47,11 @@ function seedStressKoin(db: DB, children: string[], parent: string, at: string):
     const child = children[i];
     if (!child) return;
     const asks = i === 0 ? items.slice(-SHOP_MOST_WAITING) : items.slice(0, SHOP_MOST_WAITING);
-    let owed = balance + asks.reduce((sum, item) => sum + item.price, 0) - balanceOf(db, child);
-    for (let n = 0; owed > 0; n++) {
-      const amount = Math.min(owed, KOIN_MOST_BY_HAND);
+    const setAside = asks.reduce((sum, item) => sum + item.price, 0);
+    const toGive = balance + setAside - balanceOf(db, child);
+    for (let n = 0; n * KOIN_MOST_BY_HAND < toGive; n++) {
+      const amount = Math.min(toGive - n * KOIN_MOST_BY_HAND, KOIN_MOST_BY_HAND);
       addKoinRow(db, { user_id: child, kind: 'give', amount, reason: 'Made up for the stress family', request_key: `stress-give-${i}-${n}`, by_person: parent, actor: `user:${parent}`, via: 'phone', at });
-      owed -= amount;
     }
     asks.forEach((item, n) =>
       addKoinRow(db, { user_id: child, kind: 'hold', amount: -item.price, item_id: item.id, item_name: item.name, request_key: `stress-ask-${i}-${n}`, by_person: child, actor: `user:${child}`, via: 'wall', at }));

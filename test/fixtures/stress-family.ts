@@ -1,5 +1,5 @@
 // The stress family's values, for tests of how a screen holds up. Reads the family
-// file alone (no server code), so a component test can use it as cheaply as a literal.
+// file and shared/stress.ts (no server code), so a component test can use it as cheaply as a literal.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { STRESS_BALANCES } from '../../shared/stress.ts';
