@@ -1,18 +1,26 @@
 /* ============================================================
-   THE KITCHEN WALL — the highlight ring (#134 for #46;
+   THE KITCHEN WALL — the highlight ring (#134, #135 for #46;
    approved mockup design/mockups/wall-ring.html).
 
-   Round the place a parent just saved a setting for, for 15 seconds
+   Round the place or block a parent just saved a setting for, for 15 seconds
    (home/lit.ts, which also gives each ring its box). Drawn
    with a shadow alone, so it moves nothing; the pulse is opacity alone,
    and steady for anyone who asks for less motion.
    ============================================================ */
 
-/* Inside a block: the look's accent on its surface, with a soft edge. The corner is the look's, let out to the mockup's 10px. */
+/* Inside a block (home/lit.ts `on: 'surface'`): the look's accent on its surface, with a soft edge. The corner is the look's, let out to the mockup's 10px. */
 .wall-lit {
   position: absolute; pointer-events: none; border-radius: calc(var(--radius) + 6px);
   box-shadow: 0 0 0 5px var(--accent), 0 0 0 9px color-mix(in srgb, var(--accent) 28%, transparent);
 }
+/* The faces' rings are round, as the faces are. */
+.wall-lit[data-lit="people"] { border-radius: var(--radius-pill); }
+/* A balance's pill: no soft edge, because two five-digit pills stand 5 to 7 px apart. */
+.wall-lit-pill { border-radius: var(--radius-pill); box-shadow: 0 0 0 5px var(--accent); }
+/* Where a surface meets the ground: the accent just inside its edge, the accent for the ground just outside. No soft
+   edge: the note stands under 6 px from the photo. The corner is the look's, let out to the block's 8px (wall.css), or the slip's 6px (wall-note.css). */
+.wall-lit-edge { border-radius: calc(var(--radius) + 4px); box-shadow: inset 0 0 0 5px var(--accent), 0 0 0 5px var(--on-accent); }
+.wall-lit-edge[data-lit="note"] { border-radius: calc(var(--radius) + 2px); }
 @media (prefers-reduced-motion: no-preference) {
   .wall-lit { animation: wall-lit-pulse 2.5s ease-in-out infinite; }
 }

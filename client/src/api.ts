@@ -3727,7 +3727,7 @@ export const api = {
       badges?: Record<string, string>;
       /** Blocks on the wall (#116): the content blocks a parent hid from the home board; empty while every block shows. */
       hidden?: string[];
-      /** The wall settings saved away from the wall in the last 30 seconds (#134), oldest first; the home board lights each once. */
+      /** The wall settings saved away from the wall in the last 30 seconds (#134), oldest first; the home board lights what each changed, once. */
       recentSaves?: RecentSave[];
       blocks: {
         christmas?: ChristmasPanelBlock;

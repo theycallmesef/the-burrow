@@ -52,11 +52,13 @@ export type CoreWallSetting = {
   place?: string;
   /** Seen by parents only, never by a keeper scope. */
   parentsOnly: true;
+  /** The audit actions that save it, as a module setting's `saves` (module.ts); each is one server/app.ts audits. */
+  saves?: readonly string[];
   summary: (ctx: { db: DB; now: Date }) => WallStatus;
 };
 
 export const CORE_WALL_SETTINGS: readonly CoreWallSetting[] = [
-  { id: 'blocks', label: 'wallLabelBlocks', icon: 'menu', block: WHOLE_WALL, parentsOnly: true, summary: ({ db }) => blocksStatus(hiddenBlocks(db)) },
+  { id: 'blocks', label: 'wallLabelBlocks', icon: 'menu', block: WHOLE_WALL, parentsOnly: true, saves: ['wall.blocks'], summary: ({ db }) => blocksStatus(hiddenBlocks(db)) },
 ];
 
 /** The export's `wall.md`: the hidden blocks, one bullet, in plain words. */

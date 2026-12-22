@@ -82,7 +82,7 @@ function answerRoute(yes: boolean): BurrowModule['routes'][number] {
     return ctx.db.transaction(() => {
       const by = phoneParent(ctx);
       const result = answerRequest(ctx.db, seq, yes, { by, actor: actorRef(ctx.actor) });
-      audit(ctx.db, ctx.actor, `tasks.koin.${yes ? 'yes' : 'no'}`, String(seq), { for: result.user_id, seq, result: result.state === 'done' ? 'ok' : `already_${result.outcome}` });
+      audit(ctx.db, ctx.actor, yes ? 'tasks.koin.yes' : 'tasks.koin.no', String(seq), { for: result.user_id, seq, result: result.state === 'done' ? 'ok' : `already_${result.outcome}` });
       return result;
     }).immediate();
   } };

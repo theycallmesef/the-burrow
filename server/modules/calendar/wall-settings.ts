@@ -7,6 +7,8 @@ import { wallAddsLine } from './write/index.ts';
 export const wallSettings: WallSetting[] = [
   {
     id: 'countdowns', label: 'wallLabelCountdowns', icon: 'clock', block: 'tasks', place: 'countdown', scope: 'calendar:keeper',
+    // Not `calendar.countdown.voice`: that one is spoken to Pat, not saved by a parent on a phone.
+    saves: ['calendar.countdown.add', 'calendar.countdown.remove', 'calendar.countdown.hide', 'calendar.countdown.show'],
     summary: ({ db, now }) => {
       // What the wall shows: the panel's own list, so the count and the next one agree with the wall.
       const shown = panelCountdowns({ db, userId: '', today: now }) ?? [];
@@ -18,6 +20,7 @@ export const wallSettings: WallSetting[] = [
   },
   {
     id: 'calendar', label: 'wallLabelEvents', icon: 'calplus', block: 'today', scope: 'calendar:keeper',
+    saves: ['calendar.wall.switch'],
     summary: ({ db }) => {
       const line = wallAddsLine(db);
       return line === 'off' ? say('wallStatusEventsOff') : line === 'ready' ? say('wallStatusEventsReady') : say('wallStatusEventsCheck', {}, 'warning');

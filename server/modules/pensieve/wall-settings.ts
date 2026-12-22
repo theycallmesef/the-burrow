@@ -7,12 +7,14 @@ import { restSummary } from './front.ts';
 export const wallSettings: WallSetting[] = [
   {
     id: 'faces', label: 'wallLabelFaces', icon: 'face', block: 'today', place: 'people', scope: 'pensieve:keeper',
+    saves: ['pensieve.face.chosen', 'pensieve.face.cleared', 'pensieve.face.names'],
     summary: ({ db }) => {
       const { set, of } = faceCounts(db);
       return set === 0 ? unset('wallStatusFacesNone') : say('wallStatusFaces', { n: set, m: of });
     },
   },
   {
+    // No `saves`: nothing on the home board shows the night hours, so a save lights nothing.
     // Unset, the wall still rests by its default hours; the line says so rather than "any time".
     id: 'night', label: 'wallLabelNight', icon: 'moon', block: WHOLE_WALL, scope: 'pensieve:keeper',
     summary: ({ db }) => {

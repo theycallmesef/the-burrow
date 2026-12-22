@@ -62,8 +62,8 @@ export type WallSettingView = {
  */
 export type WallSettingsAnswer = { settings: WallSettingView[]; hidden: ContentBlock[] };
 
-/** One recent save the panel carries (#134): a wall setting saved away from the wall, and the audit row that says so. */
-export type RecentSave = { setting: string; id: number };
+/** One recent save the panel carries (#134): a wall setting saved away from the wall, and the audit row that says so. `child` is the one a coin save was for, when its row names one (#135). */
+export type RecentSave = { setting: string; id: number; child?: string };
 
 /** A skin word with its `{placeholders}` filled. */
 export function fillWords(template: string, values: Readonly<Record<string, string | number>>): string {
