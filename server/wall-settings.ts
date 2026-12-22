@@ -15,9 +15,10 @@
  */
 import type { DB } from './db.ts';
 import { isAdmin } from './actor.ts';
+import { auditAwayFromWall } from './audit.ts';
 import { keeperByProxy, type Actor } from './auth.ts';
 import type { BurrowModule } from './module.ts';
-import { say, type WallSettingView, type WallStatus } from '../shared/wall-settings.ts';
+import { say, type WallSave, type WallSettingView, type WallStatus } from '../shared/wall-settings.ts';
 import { CORE_WALL_SETTINGS, hiddenBlocks, type CoreWallSetting } from './wall-blocks.ts';
 import { readSkin } from './seed.ts';
 import { BLOCK_NAME_KEYS, hiddenHome, type ContentBlock } from '../shared/wall-blocks.ts';
@@ -51,4 +52,18 @@ export function wallSettingsFor(db: DB, actor: Actor, mods: readonly BurrowModul
   }
   if (isAdmin(actor)) for (const setting of core) views.push(viewOf(setting, db, now));
   return views;
+}
+
+/** How long a save stays on the panel: one the wall first sees later than this never lights. */
+export const RECENT_SAVE_MS = 30_000;
+
+/**
+ * The recent saves (#134 for #46): each audit row of the last RECENT_SAVE_MS whose action a wall
+ * setting declares in `saves`, as that setting's id and the row's id, oldest first. A write made at
+ * the wall is left out: whoever made it is standing there. Read from the audit log, so nothing is stored.
+ */
+export function recentSaves(db: DB, mods: readonly BurrowModule[], now: Date): WallSave[] {
+  const settings = mods.flatMap((module) => module.wallSettings ?? []);
+  return auditAwayFromWall(db, new Date(now.getTime() - RECENT_SAVE_MS).toISOString())
+    .flatMap(({ id, action }) => settings.filter((setting) => setting.saves?.includes(action)).map((setting) => ({ setting: setting.id, id })));
 }

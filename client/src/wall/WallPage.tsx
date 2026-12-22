@@ -168,6 +168,8 @@ function WallStage() {
   const [view, setViewState] = useState<WallBaseView>('home');
   const [memories, setMemories] = useState<WallMemoriesOpen | null>(null);
   const shown: WallView = memories ? 'memories' : view;
+  // The front page is drawn over the home board (it decides for itself when, front/FrontPage.tsx).
+  const [frontUp, setFrontUp] = useState(false);
   const [focusPerson, setFocusPerson] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   // What the home board and the doors are handed: none of another house day's blocks as today's (ISC-178).
@@ -365,6 +367,7 @@ function WallStage() {
               onMemories={openMemories}
               onNote={() => setView('note')}
               under={memories !== null}
+              covered={frontUp}
               pat={<PatButton />}
               places={placesOn}
             />
@@ -380,7 +383,7 @@ function WallStage() {
           )}
         {/* The Daily Burrow (lane F): a layer over the home board, only on home with the viewer closed, under Pat and the timers. */}
         {FRONT_PAGE_READY && view === 'home' && !memories
-          ? <FrontPage panel={panel} now={now} lost={lost} patActive={pat.active} openPhoto={openMemories} />
+          ? <FrontPage panel={panel} now={now} lost={lost} patActive={pat.active} openPhoto={openMemories} onUp={setFrontUp} />
           : null}
         {/* What Pat just added by voice, with Undo (lane H, H3): read with the panel the moment her turn ends. Its z-index
             (108) sets it over Pat (50) and under the timers' cards (110, 120), so it mounts here and the timers' layer stays last. */}

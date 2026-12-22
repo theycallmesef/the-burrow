@@ -8,6 +8,7 @@ import { TasksBlock } from './TasksBlock.tsx';
 import { PhotoBlock } from './PhotoBlock.tsx';
 import { VerseBlock } from './VerseBlock.tsx';
 import { Dock } from './Dock.tsx';
+import { WallLit } from './WallLit.tsx';
 import { wallPlacesBesideHidden, wallPlacesOn, wallPlacesToday, WallPlacesShown, type WallPlaceId } from './places.ts';
 import { wallBlockBoxes, wallBlockStyle, type WallBlockId } from './blocks.ts';
 import { checkHidden } from '../../../../shared/wall-blocks.ts';
@@ -55,6 +56,9 @@ export function wallBoardPlaces(places: readonly WallPlaceId[], panel: WallPanel
  * the front page and Memories read the same blocks' data and are unchanged. Either
  * column may hide one block (#117): a grown Verse fits its type to its box, and the
  * photo scales to its own. The note stays pinned on the stage when the Photo is hidden.
+ *
+ * A wall setting saved away from the wall lights its place for 15 seconds (#134,
+ * WallLit.tsx), only while the board itself shows.
  */
 export function HomeBoard({
   panel,
@@ -66,6 +70,7 @@ export function HomeBoard({
   onMemories,
   onNote,
   under = false,
+  covered = false,
   pat,
   places = wallPlacesOn(),
 }: {
@@ -81,6 +86,8 @@ export function HomeBoard({
   onNote?: () => void;
   /** True while the memories viewer covers the board: it stays mounted, hidden and inert. */
   under?: boolean;
+  /** True while the front page is drawn over the board. */
+  covered?: boolean;
   pat: ReactNode;
   /** The places that are on: every lane's switch, unless a test names them. */
   places?: readonly WallPlaceId[];
@@ -103,6 +110,7 @@ export function HomeBoard({
       {boxes.photo ? <PhotoBlock pensieve={blocks?.pensieve} index={turn} onOpen={onMemories} /> : null}
       {boxes.verse ? <VerseBlock verse={blocks?.scriptorium?.verse} bread={blocks?.devotions} box={boxes.verse} /> : null}
       <Dock onDoor={onDoor} pat={pat} />
+      <WallLit panel={panel} showing={!under && !covered} places={shown} boxes={boxes} />
     </div>
     </WallPlacesShown.Provider>
   );

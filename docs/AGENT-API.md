@@ -400,7 +400,7 @@ and LAN only; requests carrying untrusted reverse-proxy headers (`cf-connecting-
 |-------|-----------------|
 | `POST /api/session` | sign in with `{ username, secret }`; creates a person's cookie |
 | `DELETE /api/session` | end that cookie session |
-| `GET /api/panel` | ambient house panel payload (`tz`, `branding`, and all 8 module blocks) |
+| `GET /api/panel` | ambient house panel payload (`tz`, `branding`, `recentSaves` (the wall settings saved away from the wall in the last 30 seconds, as `{ setting, id }`), and all 8 module blocks) |
 | `GET /api/panel/stamp` | the wall stamp: `{ stamp }`, the newest audit row's id (0 when there is none); LAN only, writes nothing |
 | `ANY /api/panel/m/grocery/…` | grocery panel API prefix; LAN only |
 | `GET /api/panel/m/calendar/month?month=YYYY-MM` | the kitchen wall's whole month; LAN only, writes nothing |

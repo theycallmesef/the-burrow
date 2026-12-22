@@ -17,7 +17,7 @@
  * tap on the photograph opens the memories viewer on it, and closing the
  * viewer comes back to the home board (ISC-131). It never plays sound.
  */
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import type { WallFrontPageProps } from '../contract.ts';
 import { useWallHeld } from '../hold.ts';
 import { wallSlides } from '../../screens/PensieveWall.tsx';
@@ -43,7 +43,7 @@ export function FrontPage(props: WallFrontPageProps) {
   return <FrontTimerHoldsGate><FrontPageLayer {...props} /></FrontTimerHoldsGate>;
 }
 
-function FrontPageLayer({ panel, now, lost, patActive, openPhoto }: WallFrontPageProps) {
+function FrontPageLayer({ panel, now, lost, patActive, openPhoto, onUp }: WallFrontPageProps) {
   const held = useWallHeld();
   const timers = useFrontTimerHolds();
   const [state, apply] = useReducer((current: FrontState, input: FrontInput) => frontStep(current, input), Date.now(), frontStart);
@@ -210,7 +210,15 @@ function FrontPageLayer({ panel, now, lost, patActive, openPhoto }: WallFrontPag
     return () => window.clearTimeout(done);
   }, [turn.turning]);
 
-  if (!frontDrawn(state)) return null;
+  // The shell is told what is drawn, and that nothing is once this layer leaves the stage.
+  const drawn = frontDrawn(state);
+  useLayoutEffect(() => {
+    if (!drawn) { onUp?.(false); return undefined; }
+    onUp?.(true);
+    return () => onUp?.(false);
+  }, [drawn, onUp]);
+
+  if (!drawn) return null;
   return (
     <div className="wall-front-catch" onClick={letGo} onPointerUp={lifted} onPointerCancel={lifted}>
       <FrontPageView

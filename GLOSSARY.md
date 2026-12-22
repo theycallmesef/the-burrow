@@ -95,6 +95,10 @@ _Avoid_: slot, widget
 The page where parents and keepers set what the kitchen wall shows and when. It holds the settings modules declare (one per module that has one, seen by a parent or that module's keeper) and **core** settings that belong to the house, not a module, seen by parents only. **Blocks on the wall** is the first core setting: a parent hides a content block and the block in the same column grows into its space. Its front page shows a drawing of the wall with each setting's live state.
 _Avoid_: wall admin, wall config
 
+**Recent save**:
+A wall setting saved away from the wall in the last 30 seconds. The kitchen wall lights the setting's place with the **highlight ring** for 15 seconds, once.
+_Avoid_: notification, flash
+
 **Night hours**:
 The hours when the kitchen wall never opens the front page.
 _Avoid_: dark hours, sleep mode
