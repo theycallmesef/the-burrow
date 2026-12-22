@@ -12,6 +12,9 @@ import type { Part, Task } from './model.ts';
 /** The most one tick of one part can pay. */
 export const KOIN_MOST_PAY = 500;
 
+/** The most a parent gives or takes in one hand entry. */
+export const KOIN_MOST_BY_HAND = 1000;
+
 /**
  * What a task's `worth` pays, in whole Koin, or null for nothing. An older
  * export may hold a fraction or a number past the limit (the column was a free

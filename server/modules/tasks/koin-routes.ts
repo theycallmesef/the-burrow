@@ -24,11 +24,8 @@ import { isProvidedHabit } from '../../daily-habits.ts';
 import { ruleSignature } from '../../../shared/tasks-words.ts';
 import { family, objectBody, person, saveTask, taskById, taskParts, tasksIn, type Task } from './model.ts';
 import { addKoinRow, balanceOf, historyOf, koinVia, phoneParent } from './koin.ts';
-import { earnsKoin, payOf, validPay } from './koin-pay.ts';
+import { earnsKoin, KOIN_MOST_BY_HAND, payOf, validPay } from './koin-pay.ts';
 import { addItem, answerRequest, changeItem, itemFields, parentAsks, shopItems, takeOutItem, type ShopItem } from './koin-shop.ts';
-
-/** The most a parent gives or takes in one hand entry. */
-export const KOIN_MOST_BY_HAND = 1000;
 
 /** The parents' read: a signed-in parent, or a parent's agent holding tasks:keeper. Never the wall. */
 function koinReader(ctx: Ctx): string {

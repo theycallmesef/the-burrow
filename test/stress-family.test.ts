@@ -7,6 +7,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { STRESS, STRESS_FAMILY_FILE } from './fixtures/stress-family.ts';
 import { stressHouse } from './fixtures/stress-house.ts';
+import { openDb } from '../server/db.ts';
+import { allMigrations } from '../server/modules/index.ts';
+import { seedUsers } from '../server/seed.ts';
+import { KOIN_MOST_BY_HAND, KOIN_MOST_PAY } from '../server/modules/tasks/koin-pay.ts';
+import { SHOP_MOST_PRICE, SHOP_MOST_WAITING } from '../shared/koin-shop.ts';
 import { rebuildStressHouse, stressEnv, stressLook } from '../tools/stress.ts';
 import { verifyFamilyJson } from '../tools/verify-custom.ts';
 
@@ -60,6 +65,40 @@ describe('the stress house', () => {
     }
   }, 60_000);
 
+  type Ask = { name: string; item_name: string; price: number };
+  type KoinPage = { people: { name: string; earns: boolean; balance: number }[]; shop: { name: string; price: number }[]; asks: { waiting: Ask[] } };
+  const koinPage = () => house.get<KoinPage>('/api/m/tasks/koin/family', STRESS.parents[0]);
+
+  test('one child holds 99,999 and the other earners less than 10,000, for a parent and on the wall', async () => {
+    const held = (await koinPage()).people.filter((p) => p.earns);
+    expect(held.map((p) => [p.name, p.balance])).toEqual(STRESS.earners.map((child, i) => [child.name, STRESS.balances[i]!]));
+    expect(held.filter((p) => p.balance === 99_999)).toHaveLength(1);
+    expect(held.filter((p) => p.balance > 0 && p.balance < 10_000)).toHaveLength(5);
+    const lists = (await house.get<any>('/api/panel/m/tasks/today')).lists as { name: string; koin: { balance: number; waiting: number } | null }[];
+    for (const { name, balance } of held) expect(lists.find((list) => list.name === name)?.koin, name).toMatchObject({ balance, waiting: 3 });
+  });
+
+  test('the dearest reward costs 10,000, and 18 asks wait: three different ones for each earner', async () => {
+    const { shop, asks } = await koinPage();
+    expect(Math.max(...shop.map((item) => item.price))).toBe(10_000);
+    expect(SHOP_MOST_PRICE).toBe(10_000);
+    expect(asks.waiting).toHaveLength(18);
+    for (const child of STRESS.earners) {
+      const hers = asks.waiting.filter((ask) => ask.name === child.name);
+      expect(new Set(hers.map((ask) => ask.item_name)).size, child.name).toBe(SHOP_MOST_WAITING);
+      for (const ask of hers) expect(shop.find((item) => item.name === ask.item_name)?.price).toBe(ask.price);
+    }
+    expect(asks.waiting.some((ask) => ask.price === 10_000)).toBe(true);
+  });
+
+  test('no coin row is past what the app lets a tick pay or a parent give by hand', () => {
+    const most = (kind: string) => house.app.db.query<{ most: number }, [string]>('SELECT MAX(amount) AS most FROM tasks_koin WHERE kind = ?').get(kind)!.most;
+    expect(most('earn')).toBeLessThanOrEqual(KOIN_MOST_PAY);
+    expect(most('give')).toBeLessThanOrEqual(KOIN_MOST_BY_HAND);
+    const kinds = house.app.db.query<{ kind: string }, []>('SELECT DISTINCT kind FROM tasks_koin ORDER BY kind').all().map((r) => r.kind);
+    expect(kinds).toEqual(['earn', 'give', 'hold']);
+  });
+
   test('the child with nothing has no tasks, letters, deck or coin', async () => {
     const get = (path: string) => house.get<any>(path, STRESS.empty);
     expect((await get('/api/m/tasks/today')).items).toEqual([]);
@@ -70,6 +109,25 @@ describe('the stress house', () => {
     expect(lists.find((list) => list.name === STRESS.empty.name)?.koin ?? null).toBeNull();
   }, 60_000);
 });
+
+test('the demo family keeps its starter coin: small balances, its own three rewards, nothing asked for', () => {
+  const before = { config: process.env.BURROW_FAMILY_CONFIG, demo: process.env.BURROW_DEMO_MODE };
+  process.env.BURROW_FAMILY_CONFIG = join(import.meta.dir, '../data/family.json');
+  process.env.BURROW_DEMO_MODE = 'on';
+  const db = openDb(':memory:', allMigrations());
+  try {
+    seedUsers(db);
+    const held = db.query<{ n: number }, []>('SELECT SUM(k.amount) AS n FROM tasks_koin k JOIN users u ON u.id = k.user_id GROUP BY u.id ORDER BY u.sort').all().map((r) => r.n);
+    expect(held).toEqual([12, 18, 9, 15].slice(0, held.length));
+    expect(held.length).toBeGreaterThan(0);
+    expect(db.query<{ kind: string }, []>('SELECT DISTINCT kind FROM tasks_koin').all()).toEqual([{ kind: 'earn' }]);
+    expect(db.query<{ price: number }, []>('SELECT price FROM tasks_koin_items ORDER BY price').all().map((r) => r.price)).toEqual([15, 20, 35]);
+  } finally {
+    db.close();
+    if (before.config === undefined) delete process.env.BURROW_FAMILY_CONFIG; else process.env.BURROW_FAMILY_CONFIG = before.config;
+    if (before.demo === undefined) delete process.env.BURROW_DEMO_MODE; else process.env.BURROW_DEMO_MODE = before.demo;
+  }
+}, 60_000);
 
 describe('verify-custom holds the stress family file to the app\'s limits', () => {
   /** What verify-custom says of the stress family file after `change`. */

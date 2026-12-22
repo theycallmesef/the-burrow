@@ -59,14 +59,14 @@ export function balanceOf(db: DB, user: string): number {
   return db.query<{ n: number }, [string]>('SELECT COALESCE(SUM(amount), 0) AS n FROM tasks_koin WHERE user_id = ?').get(user)!.n;
 }
 
-type Row = { user_id: string; kind: KoinKind; amount: number; task_id?: string | null; day?: string | null; part?: Part | null; round?: number | null; event_seq?: number | null; item_id?: string | null; item_name?: string | null; decides?: number | null; reason?: string | null; request_key?: string | null; by_person: string; actor: string; via: KoinVia };
+type Row = { user_id: string; kind: KoinKind; amount: number; task_id?: string | null; day?: string | null; part?: Part | null; round?: number | null; event_seq?: number | null; item_id?: string | null; item_name?: string | null; decides?: number | null; reason?: string | null; request_key?: string | null; by_person: string; actor: string; via: KoinVia; /** Only the seed dates a row; any other is written now. */ at?: string };
 
-/** The one writer of ledger rows outside the restore. */
+/** The writer of ledger rows outside the restore and the demo family's starter earns. */
 export function addKoinRow(db: DB, row: Row): number {
   return Number(db.query(`INSERT INTO tasks_koin(user_id,kind,amount,task_id,day,part,round,event_seq,item_id,item_name,request_key,decides,reason,by_person,actor,via,at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
     row.user_id, row.kind, row.amount, row.task_id ?? null, row.day ?? null, row.part ?? null, row.round ?? null, row.event_seq ?? null,
-    row.item_id ?? null, row.item_name ?? null, row.request_key ?? null, row.decides ?? null, row.reason ?? null, row.by_person, row.actor, row.via, now(),
+    row.item_id ?? null, row.item_name ?? null, row.request_key ?? null, row.decides ?? null, row.reason ?? null, row.by_person, row.actor, row.via, row.at ?? now(),
   ).lastInsertRowid);
 }
 

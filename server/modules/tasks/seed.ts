@@ -5,6 +5,10 @@ import { instantOf, shiftDay } from '../calendar/time.ts';
 import { isDemoMode } from '../../demo/index.ts';
 import { readFamilyConfig } from '../../seed.ts';
 import { anyKoin } from './koin-restore.ts';
+import { addKoinRow, balanceOf } from './koin.ts';
+import { KOIN_MOST_BY_HAND } from './koin-pay.ts';
+import { SHOP_MOST_WAITING } from '../../../shared/koin-shop.ts';
+import { STRESS_BALANCES } from '../../../shared/stress.ts';
 
 export const ZONES: readonly [string, readonly string[]][] = readFamilyConfig().zones;
 
@@ -29,6 +33,28 @@ function habitIdFor(name: string, index: number): string {
   if (/teeth/i.test(name)) return 'task_seed_teeth';
   if (/read/i.test(name)) return 'task_seed_read';
   return `task_seed_habit_${index}`;
+}
+
+/**
+ * The stress family's coin at its extremes: every child has as many asks waiting as the shop
+ * allows, and holds her STRESS_BALANCES once they are set aside. A parent gave it by hand, in
+ * entries no larger than the app takes. The first child asks for the dearest rewards.
+ */
+function seedStressKoin(db: DB, children: string[], parent: string, at: string): void {
+  const items = db.query<{ id: string; name: string; price: number }, []>('SELECT id, name, price FROM tasks_koin_items ORDER BY price, id').all();
+  STRESS_BALANCES.forEach((balance, i) => {
+    const child = children[i];
+    if (!child) return;
+    const asks = i === 0 ? items.slice(-SHOP_MOST_WAITING) : items.slice(0, SHOP_MOST_WAITING);
+    let owed = balance + asks.reduce((sum, item) => sum + item.price, 0) - balanceOf(db, child);
+    for (let n = 0; owed > 0; n++) {
+      const amount = Math.min(owed, KOIN_MOST_BY_HAND);
+      addKoinRow(db, { user_id: child, kind: 'give', amount, reason: 'Made up for the stress family', request_key: `stress-give-${i}-${n}`, by_person: parent, actor: `user:${parent}`, via: 'phone', at });
+      owed -= amount;
+    }
+    asks.forEach((item, n) =>
+      addKoinRow(db, { user_id: child, kind: 'hold', amount: -item.price, item_id: item.id, item_name: item.name, request_key: `stress-ask-${i}-${n}`, by_person: child, actor: `user:${child}`, via: 'wall', at }));
+  });
 }
 
 /** A new empty schema waits for the family bootstrap; an existing family seeds on migration. */
@@ -142,6 +168,7 @@ export function seedTasks(db: DB): void {
           ).run(uid, amount, taskId, earnDay, eventSeq, uid, `user:${uid}`, created_at);
         }
       });
+      if (config.stress) seedStressKoin(db, earningKids.map((kid) => ids.get(kid.name)!), parentId, created_at);
     }
 
     db.query("INSERT INTO tasks_meta(key,value) VALUES ('seeded','1')").run();
