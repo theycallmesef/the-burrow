@@ -167,6 +167,8 @@ describe('how the ring is drawn', () => {
     const rule = /^\.wall-lit \{([^}]*)\}/m.exec(css)![1]!;
     expect(rule).toContain('position: absolute');
     expect(rule).toContain('pointer-events: none');
+    // The corner comes from the look (UX rule 9); 10px, as the mockup draws it, on the default 4px.
+    expect(rule).toContain('border-radius: calc(var(--radius) + 6px)');
     expect(rule).toMatch(/box-shadow: 0 0 0 5px var\(--accent\)/);
     expect(rule).not.toContain('animation');
     expect(css).not.toMatch(/transition|background|border:|outline/);

@@ -24,10 +24,13 @@ export function newestAuditId(db: DB): number {
   return db.query<{ id: number | null }, []>('SELECT MAX(id) AS id FROM audit_log').get()?.id ?? 0;
 }
 
-/** The actor of a write made at the wall itself: every module's wall writes are audited as the agent `panel`. */
+/**
+ * The wall actor: a write made at the wall with nobody signed in is audited as the agent `panel`. Not every
+ * write made there is: one behind a PIN (tasks, calendar) is audited as that person, and one spoken to Pat as her token.
+ */
 const WALL_ACTOR_REF = 'agent:panel';
 
-/** The rows since `since` (an ISO instant) that were not written at the wall, oldest first. */
+/** The rows since `since` (an ISO instant) not written by the wall actor, oldest first. */
 export function auditAwayFromWall(db: DB, since: string): { id: number; action: string }[] {
   return db
     .query<{ id: number; action: string }, [string, string]>('SELECT id, action FROM audit_log WHERE at >= ? AND actor <> ? ORDER BY id')

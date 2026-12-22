@@ -12,13 +12,11 @@ import { WALL_PLACES, type WallPlaceId } from './places.ts';
 /** How long a place stays lit after a save: six beats of the ring's pulse (wall-lit.css). */
 export const LIT_MS = 15_000;
 
-/** A ring's box on the stage and its corner, in CSS px. */
-export type LitRing = Omit<WallBox, 'rotate'> & { place: WallPlaceId; borderRadius: number };
+/** A ring's box on the stage, in CSS px. */
+export type LitRing = Omit<WallBox, 'rotate'> & { place: WallPlaceId };
 
 /** The dinner's ring: px outside its place on each side. Its top stands in, within the place's own padding, because a calendar notice ends where the place starts. */
 const DINNER_OUT = { top: -7, right: 8, bottom: 4, left: 8 } as const;
-/** The approved mockup's corner, the same in every look: it follows the ring's own box, not a surface's. */
-const DINNER_RADIUS = 10;
 
 /** The ring a setting's save lights on this board, or null when it has none or its place is not on the board. */
 export function litRing(setting: string, shown: readonly WallPlaceId[], boxes: Partial<Record<WallBlockId, WallBox>>): LitRing | null {
@@ -33,7 +31,6 @@ export function litRing(setting: string, shown: readonly WallPlaceId[], boxes: P
     top: top + drop - DINNER_OUT.top,
     width: width + DINNER_OUT.left + DINNER_OUT.right,
     height: height + DINNER_OUT.top + DINNER_OUT.bottom,
-    borderRadius: DINNER_RADIUS,
   };
 }
 
@@ -58,24 +55,28 @@ export function createSaveLights(deps: {
   let seen: Set<number> | null = null;
   const lit = new Map<string, number>();
   const timers = new Map<string, number>();
+  /** Lights a setting for LIT_MS, or starts its time again. */
+  const light = ({ setting, id }: RecentSave) => {
+    const running = timers.get(setting);
+    if (running !== undefined) deps.cancel(running);
+    lit.set(setting, id);
+    timers.set(setting, deps.schedule(() => {
+      timers.delete(setting);
+      lit.delete(setting);
+      deps.changed(new Map(lit));
+    }, LIT_MS));
+  };
   return {
     take(saves, may) {
-      const first = seen === null;
-      const met = seen ??= new Set();
+      if (seen === null) {
+        seen = new Set(saves.map(({ id }) => id));
+        return;
+      }
+      const met = seen;
       const fresh = saves.filter(({ id }) => !met.has(id));
       for (const { id } of fresh) met.add(id);
-      if (first) return;
       const lighting = fresh.filter(({ setting }) => may(setting));
-      for (const { setting, id } of lighting) {
-        const running = timers.get(setting);
-        if (running !== undefined) deps.cancel(running);
-        lit.set(setting, id);
-        timers.set(setting, deps.schedule(() => {
-          timers.delete(setting);
-          lit.delete(setting);
-          deps.changed(new Map(lit));
-        }, LIT_MS));
-      }
+      lighting.forEach(light);
       if (lighting.length) deps.changed(new Map(lit));
     },
     stop() {

@@ -59,11 +59,14 @@ export const RECENT_SAVE_MS = 30_000;
 
 /**
  * The recent saves (#134 for #46): each audit row of the last RECENT_SAVE_MS whose action a wall
- * setting declares in `saves`, as that setting's id and the row's id, oldest first. A write made at
- * the wall is left out: whoever made it is standing there. Read from the audit log, so nothing is stored.
+ * setting declares in `saves`, as that setting's id and the row's id, oldest first. The wall actor's
+ * writes are left out: whoever made one is standing there. Read from the audit log, so nothing is stored.
  */
 export function recentSaves(db: DB, mods: readonly BurrowModule[], now: Date): RecentSave[] {
   const settings = mods.flatMap((module) => module.wallSettings ?? []);
-  return auditAwayFromWall(db, new Date(now.getTime() - RECENT_SAVE_MS).toISOString())
-    .flatMap(({ id, action }) => settings.filter((setting) => setting.saves?.includes(action)).map((setting) => ({ setting: setting.id, id })));
+  const since = new Date(now.getTime() - RECENT_SAVE_MS).toISOString();
+  return auditAwayFromWall(db, since).flatMap(({ id, action }) => {
+    const saved = settings.filter((setting) => setting.saves?.includes(action));
+    return saved.map((setting) => ({ setting: setting.id, id }));
+  });
 }

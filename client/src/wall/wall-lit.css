@@ -3,14 +3,14 @@
    approved mockup design/mockups/wall-ring.html).
 
    Round the place a parent just saved a setting for, for 15 seconds
-   (home/lit.ts, which also gives each ring its box and corner). Drawn
+   (home/lit.ts, which also gives each ring its box). Drawn
    with a shadow alone, so it moves nothing; the pulse is opacity alone,
    and steady for anyone who asks for less motion.
    ============================================================ */
 
-/* Inside a block: the look's accent on its surface, with a soft edge. */
+/* Inside a block: the look's accent on its surface, with a soft edge. The corner is the look's, let out to the mockup's 10px. */
 .wall-lit {
-  position: absolute; pointer-events: none;
+  position: absolute; pointer-events: none; border-radius: calc(var(--radius) + 6px);
   box-shadow: 0 0 0 5px var(--accent), 0 0 0 9px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
