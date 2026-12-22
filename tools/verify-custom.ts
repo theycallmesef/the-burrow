@@ -153,7 +153,8 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
     }
   });
 
-  if (data.stress === true) {
+  // Only a file of the right shape can be put to the app's validators.
+  if (data.stress === true && issues.length === 0) {
     for (const problem of stressFamilyProblems(data)) issues.push({ check: 'family', message: `${labelName} ${problem}` });
   }
 

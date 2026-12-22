@@ -73,6 +73,10 @@ async function main(): Promise<void> {
   // Before the rebuild: a stress run still going holds the database open.
   refuseTakenPort(env.BURROW_HOST!);
 
+  // A missing file would fall back to the household's own family.
+  const { issueSecrets, readFamilyConfig, seed } = await import('../server/seed.ts');
+  if (!existsSync(env.BURROW_FAMILY_CONFIG!) || !readFamilyConfig().stress) throw new Error(`${env.BURROW_FAMILY_CONFIG} is not a stress family file.`);
+
   if (!existsSync(join(ROOT, 'client', 'dist', 'index.html'))) {
     console.log('No built client yet; building it.');
     const build = Bun.spawnSync(['bun', 'run', 'build'], { cwd: ROOT, stdout: 'inherit', stderr: 'inherit' });
@@ -82,7 +86,6 @@ async function main(): Promise<void> {
   rmSync(stressDir(ROOT), { recursive: true, force: true });
   const { openDb } = await import('../server/db.ts');
   const { allMigrations } = await import('../server/modules/index.ts');
-  const { issueSecrets, readFamilyConfig, seed } = await import('../server/seed.ts');
   const db = openDb(env.BURROW_DB, allMigrations());
   seed(db);
   await issueSecrets(db);
@@ -93,6 +96,7 @@ async function main(): Promise<void> {
   const host = ['0.0.0.0', '::'].includes(env.BURROW_HOST!) ? 'localhost' : env.BURROW_HOST!;
   console.log(`\nThe stress family: http://${host}:${PORT}  (wall: http://${host}:${PORT}/panel)`);
   console.log(`Look: ${look ?? 'the default'}. Database: ${env.BURROW_DB}, rebuilt at every start.\n`);
+  if (env.BURROW_HOST !== '127.0.0.1') console.log(`BURROW_HOST is ${env.BURROW_HOST}: other computers may reach this house, and its passwords are public.\n`);
   for (const m of readFamilyConfig().members) {
     const kind = m.role === 'admin' ? 'parent' : m.tasks === false ? 'child with nothing' : 'child';
     console.log(`  ${m.username.padEnd(40)}  ${m.password}  PIN ${m.pin}  ${kind}`);

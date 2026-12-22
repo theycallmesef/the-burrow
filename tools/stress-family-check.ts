@@ -38,17 +38,18 @@ export function stressFamilyProblems(file: any): string[] {
       });
     });
 
-    (file.zones ?? []).forEach(([room, owners]: [string, string[]], i: number) => attempt(`zones[${i}]`, () => {
+    (file.zones ?? []).forEach((zone: [string, string[]], i: number) => attempt(`zones[${i}]`, () => {
+      const [room, owners] = zone;
       const stranger = owners.find((name) => !ids.has(name));
       if (stranger !== undefined) throw new Error(`nobody in the family is called "${stranger}"`);
       // The seed names a zone's task "<room> zone".
       editedTask(db, { name: `${room} zone`, who: owners.map((name) => ids.get(name)!) });
     }));
-    (file.habits ?? []).forEach(([name, parts, worth]: [string, number, number], i: number) =>
-      attempt(`habits[${i}]`, () => { editedTask(db, { name, parts, worth, habit: true }); }));
+    (file.habits ?? []).forEach((habit: [string, number, number], i: number) =>
+      attempt(`habits[${i}]`, () => { const [name, parts, worth] = habit; editedTask(db, { name, parts, worth, habit: true }); }));
     // The seed picks the picture itself; any painted one will do here.
-    (file.shop ?? []).forEach(([name, price]: [string, number], i: number) =>
-      attempt(`shop[${i}]`, () => { itemFields({ name, price, picture: 'popcorn' }, false); }));
+    (file.shop ?? []).forEach((item: [string, number], i: number) =>
+      attempt(`shop[${i}]`, () => { const [name, price] = item; itemFields({ name, price, picture: 'popcorn' }, false); }));
   } finally {
     db.close();
   }

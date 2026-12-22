@@ -13,7 +13,7 @@ const length = (text: string) => [...text].length;
 
 describe('the stress house', () => {
   let house: Awaited<ReturnType<typeof stressHouse>>;
-  // Seventeen passwords and PINs are hashed for real: slow on a busy machine.
+  // Eighteen passwords and PINs are hashed for real: slow on a busy machine.
   beforeAll(async () => { house = await stressHouse(); }, 60_000);
   afterAll(() => house.close());
 
@@ -88,6 +88,8 @@ describe('verify-custom holds the stress family file to the app\'s limits', () =
   const cases: [string, (file: any) => void, string][] = [
     ['a name past 40', (f) => { f.members[0].name += 'x'; }, 'name'],
     ['a blurb past 40', (f) => { f.members[0].blurb += 'x'; }, 'blurb'],
+    ['a zone that is not a pair', (f) => { f.zones[0] = null; }, 'zones[0]'],
+    ['a member that is not a person', (f) => { f.members[0] = null; }, 'members[0]'],
     ['a title past 32', (f) => { f.members[0].title += 'x'; }, 'title'],
     ['a house name past 40', (f) => { f.houseName += 'x'; }, 'houseName'],
     ['a coin name past 40', (f) => { f.coinName += 'x'; }, 'coinName'],
@@ -140,6 +142,12 @@ describe('bun run stress', () => {
       BURROW_BACKUP: '/repo/var/stress/backups',
       BURROW_PENSIEVE_CACHE: '/repo/var/stress/pensieve-cache',
     });
+  });
+
+  test('no server module loads before the household\'s settings are gone', () => {
+    const source = readFileSync(join(import.meta.dir, '../tools/stress.ts'), 'utf8').replace(/^#!.*/, '');
+    const loadedFirst = new Bun.Transpiler({ loader: 'ts' }).scanImports(source).filter((i) => i.kind === 'import-statement').map((i) => i.path);
+    expect(loadedFirst.sort()).toEqual(['node:fs', 'node:path']);
   });
 
   test('--look picks the look; an unknown flag or a missing look is refused', () => {
