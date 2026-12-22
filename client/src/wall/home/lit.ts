@@ -1,4 +1,4 @@
-import type { WallSave } from '../../../../shared/wall-settings.ts';
+import type { RecentSave } from '../../../../shared/wall-settings.ts';
 import { wallBlockBox, type WallBlockId, type WallBox } from './blocks.ts';
 import { WALL_PLACES, type WallPlaceId } from './places.ts';
 
@@ -12,26 +12,23 @@ import { WALL_PLACES, type WallPlaceId } from './places.ts';
 /** How long a place stays lit after a save: six beats of the ring's pulse (wall-lit.css). */
 export const LIT_MS = 15_000;
 
-/** The place each wall setting lights, by setting id; a setting not named here lights nothing. */
-const LIT_PLACES: ReadonlyMap<string, WallPlaceId> = new Map([['dinner', 'dinner']]);
-
 /** A ring's box on the stage and its corner, in CSS px. */
-export type LitRing = { place: WallPlaceId; left: number; top: number; width: number; height: number; borderRadius: number };
+export type LitRing = Omit<WallBox, 'rotate'> & { place: WallPlaceId; borderRadius: number };
 
 /** The dinner's ring: px outside its place on each side. Its top stands in, within the place's own padding, because a calendar notice ends where the place starts. */
 const DINNER_OUT = { top: -7, right: 8, bottom: 4, left: 8 } as const;
+/** The approved mockup's corner, the same in every look: it follows the ring's own box, not a surface's. */
 const DINNER_RADIUS = 10;
 
-/** The ring a setting's save lights on this board, or null while its place is not on it. */
+/** The ring a setting's save lights on this board, or null when it has none or its place is not on the board. */
 export function litRing(setting: string, shown: readonly WallPlaceId[], boxes: Partial<Record<WallBlockId, WallBox>>): LitRing | null {
-  const place = LIT_PLACES.get(setting);
-  if (place !== 'dinner' || !shown.includes(place) || !boxes.today) return null;
+  if (setting !== 'dinner' || !shown.includes('dinner') || !boxes.today) return null;
   const { left, top, width, height } = WALL_PLACES.dinner;
   const usual = wallBlockBox('today');
   // The dinner keeps to Today's foot, wherever a grown Today puts it (wall-places.css).
   const drop = boxes.today.top + boxes.today.height - (usual.top + usual.height);
   return {
-    place,
+    place: 'dinner',
     left: left - DINNER_OUT.left,
     top: top + drop - DINNER_OUT.top,
     width: width + DINNER_OUT.left + DINNER_OUT.right,
@@ -46,7 +43,7 @@ export type SaveLights = {
    * saved before the board was up. After that each save new to the board lights
    * its setting when `may` allows it at that moment; one it does not is skipped for good.
    */
-  take: (saves: readonly WallSave[], may: (setting: string) => boolean) => void;
+  take: (saves: readonly RecentSave[], may: (setting: string) => boolean) => void;
   /** Ends every light. */
   stop: () => void;
 };

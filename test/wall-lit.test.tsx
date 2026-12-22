@@ -7,18 +7,18 @@ import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import type { WallPanel } from '../client/src/wall/contract.ts';
 import { HomeBoard } from '../client/src/wall/home/HomeBoard.tsx';
-import type { WallSave } from '../shared/wall-settings.ts';
+import type { RecentSave } from '../shared/wall-settings.ts';
 import { installTinyDom } from './fixtures/tiny-dom.ts';
 import { fakeClock, source } from './wall-note-rig.ts';
 
 /** 5:18 PM in the house on a made-up Sunday. */
 const NOW = new Date('2026-11-22T23:18:00Z');
 const TONIGHT = [{ day: '2026-11-22', dish: 'Made-up stew' }];
-const dinner = (id: number): WallSave => ({ setting: 'dinner', id });
+const dinner = (id: number): RecentSave => ({ setting: 'dinner', id });
 
 /** Music and the photo are hidden, so nothing on the board reaches for the network. */
-const panelOf = (recentSaves: WallSave[] | undefined, dishes: { day: string; dish: string }[] | undefined = TONIGHT, hidden = ['music', 'photo']) => ({
-  today: NOW.toISOString(), hidden, recentSaves, blocks: { grocery: { needs: 0, dinner: dishes } },
+const panelOf = (recentSaves: RecentSave[] | undefined, dishes: { day: string; dish: string }[] | null = TONIGHT, hidden = ['music', 'photo']) => ({
+  today: NOW.toISOString(), hidden, recentSaves, blocks: { grocery: dishes ? { needs: 0, dinner: dishes } : { needs: 0 } },
 } as unknown as WallPanel);
 
 type Shown = { under?: boolean; covered?: boolean };
@@ -108,8 +108,10 @@ describe('the ring on the home board', () => {
   }));
 
   test('no dinner tonight, or Today hidden: nothing lights, then or when the dinner comes back', () => wall(async (w) => {
-    await w.show(panelOf([], undefined));
-    await w.show(panelOf([dinner(7)], [{ day: '2026-11-23', dish: 'Tomorrow soup' }]));
+    await w.show(panelOf([], null));
+    await w.show(panelOf([dinner(6)], null));
+    expect(w.rings()).toEqual([]);
+    await w.show(panelOf([dinner(6), dinner(7)], [{ day: '2026-11-23', dish: 'Tomorrow soup' }]));
     expect(w.rings()).toEqual([]);
     await w.show(panelOf([dinner(7), dinner(8)], TONIGHT, ['today']));
     expect(w.rings()).toEqual([]);
