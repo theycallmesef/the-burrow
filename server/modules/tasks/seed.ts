@@ -87,7 +87,7 @@ export function seedTasks(db: DB): void {
     config.zones.forEach(([room, owners], i) =>
       add(`task_seed_zone_${i}`, `${room} zone`, owners.map((n) => ids.get(n)!).filter(Boolean), 5, false, 3),
     );
-    const allKids = kids.map((k) => ids.get(k.name)!);
+    const allKids = kids.filter((k) => k.tasks !== false).map((k) => ids.get(k.name)!);
     config.habits.forEach(([name, rawParts, worth], i) => {
       const parts = rawParts === 2 && /teeth/i.test(name) ? 5 : rawParts;
       add(habitIdFor(name, i), name, allKids, parts, true, worth ?? null);

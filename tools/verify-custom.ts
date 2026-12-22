@@ -6,6 +6,7 @@
  *   1. data/family.json (and data/family.local.json when present) schema
  *      (non-empty houseName, dailyTitle, coinName, members array with unique
  *      usernames and valid roles/PINs, accepting admin/member and parent/child).
+ *      data/family.stress.json too, with every value put to the app's own rules.
  *   2. Every room in ROOMS (server/modules/map/rooms.ts) has matching geometry
  *      in MAP_PLAN (server/modules/map/plan.ts) and an SVG file at
  *      client/public/map/plan/rooms/<id>.svg.
@@ -46,6 +47,7 @@ import { DEFAULT_LOOK_ID, loadLooks, lookIssues, LOOKS_DIR } from '../server/loo
 import { guideBlockOf, lookSettingsGuide, TYPE_ROLES } from '../shared/look-settings.ts';
 import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 import { runCensus } from './census.ts';
+import { stressFamilyProblems } from './stress-family-check.ts';
 
 const REPO_ROOT = resolve(import.meta.dir, '..');
 
@@ -151,6 +153,11 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
     }
   });
 
+  // Only a file of the right shape can be put to the app's validators.
+  if (data.stress === true && issues.length === 0) {
+    for (const problem of stressFamilyProblems(data)) issues.push({ check: 'family', message: `${labelName} ${problem}` });
+  }
+
   return issues;
 }
 
@@ -159,12 +166,29 @@ export function verifyFamilyJson(familyPath?: string, rootDir = REPO_ROOT): Veri
     return validateSingleFamilyFile(familyPath, relative(rootDir, familyPath) || 'data/family.json');
   }
   const issues: VerifyIssue[] = [];
-  const defaultPath = join(rootDir, 'data', 'family.json');
-  issues.push(...validateSingleFamilyFile(defaultPath, 'data/family.json'));
+  /** A household's file must never say it is the stress family: that would give its people fixed, public passwords. */
+  const householdIssues = (path: string, label: string): VerifyIssue[] => {
+    const found = validateSingleFamilyFile(path, label);
+    if (found.length === 0 && JSON.parse(readFileSync(path, 'utf8')).stress === true) {
+      found.push({ check: 'family', message: `${label}: "stress" belongs only in data/family.stress.json` });
+    }
+    return found;
+  };
+  issues.push(...householdIssues(join(rootDir, 'data', 'family.json'), 'data/family.json'));
 
   const localPath = join(rootDir, 'data', 'family.local.json');
   if (existsSync(localPath)) {
-    issues.push(...validateSingleFamilyFile(localPath, 'data/family.local.json'));
+    issues.push(...householdIssues(localPath, 'data/family.local.json'));
+  }
+
+  const stressPath = join(rootDir, 'data', 'family.stress.json');
+  if (existsSync(stressPath)) {
+    const stressIssues = validateSingleFamilyFile(stressPath, 'data/family.stress.json');
+    // Without the flag its values would go unchecked, and its fixed passwords unused.
+    if (stressIssues.length === 0 && JSON.parse(readFileSync(stressPath, 'utf8')).stress !== true) {
+      stressIssues.push({ check: 'family', message: 'data/family.stress.json: "stress" must be true' });
+    }
+    issues.push(...stressIssues);
   }
   return issues;
 }

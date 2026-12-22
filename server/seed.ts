@@ -72,9 +72,15 @@ export type SeedUser = {
   title?: string;
   pin?: string;
   earnsKoin?: boolean;
+  /** `false` leaves this child out of the seeded habits. */
+  tasks?: boolean;
+  /** A fixed sign-in, used only for a stress family; everyone else gets a generated one. */
+  password?: string;
 };
 
 export type FamilyConfig = {
+  /** The stress family says so in its file; no real household does. */
+  stress: boolean;
   houseName: string;
   dailyTitle: string;
   coinName: string;
@@ -96,6 +102,7 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
     members?: (Partial<SeedUser> & { role?: RawFamilyRole; pronoun?: string | null })[];
   };
   return {
+    stress: raw.stress === true,
     houseName: configWord(raw.houseName) || DEFAULT_SKIN.houseName,
     dailyTitle: configWord(raw.dailyTitle) || DEFAULT_SKIN.dailyTitle,
     coinName: configWord(raw.coinName) || DEFAULT_SKIN.coinName,
@@ -119,6 +126,8 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
         ...(typeof m.title === 'string' && m.title.trim() ? { title: m.title.trim() } : {}),
         ...(m.pin ? { pin: m.pin } : {}),
         ...(m.earnsKoin !== undefined ? { earnsKoin: m.earnsKoin } : {}),
+        ...(m.tasks !== undefined ? { tasks: m.tasks } : {}),
+        ...(m.password ? { password: m.password } : {}),
       };
     }),
     zones: raw.zones ?? [],
@@ -418,9 +427,12 @@ export const passphrase = (): string => {
  * generated here, hashed with argon2id into the database, and written in clear
  * to a gitignored mode-600 file so the operator can deliver the passwords — then
  * delete it. Accounts that already have a secret are left alone.
+ *
+ * The stress family is the exception: nobody lives there, so its made-up
+ * passwords are fixed in its tracked file.
  */
 export async function issueSecrets(db: DB): Promise<string[]> {
-  const members = readFamilyConfig().members;
+  const { members, stress } = readFamilyConfig();
   const lines: string[] = [];
   for (const u of members) {
     const id = userId(u.name);
@@ -428,7 +440,7 @@ export async function issueSecrets(db: DB): Promise<string[]> {
       .query<{ secret_hash: string | null }, [string]>('SELECT secret_hash FROM users WHERE id = ?')
       .get(id);
     if (row?.secret_hash) continue;
-    const secret = passphrase();
+    const secret = (stress && u.password) || passphrase();
     await setSecret(db, id, secret);
     lines.push(`${u.username.padEnd(16)} ${secret}`);
   }
