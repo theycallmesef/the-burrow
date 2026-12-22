@@ -1,6 +1,8 @@
 // A house where the stress family lives: seeded into a throwaway database, asked
 // through the app. Close it with `close()`: until then the family file and demo mode
-// stay set, because the app reads its house words again on every request.
+// stay set, because the app reads its house words again on every request. Not all of
+// it does: `FAMILY` (server/seed.ts) and `ZONES` (tasks/seed.ts) keep whichever family
+// was set when their module first loaded in this test process.
 import { createApp } from '../../server/app.ts';
 import { issueSecrets, seed } from '../../server/seed.ts';
 import { STRESS_FAMILY_FILE, type StressMember } from './stress-family.ts';
