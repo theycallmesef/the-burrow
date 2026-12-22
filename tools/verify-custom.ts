@@ -153,10 +153,9 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
     }
   });
 
-  if (data.verses !== undefined) {
+  if (data.versesFile !== undefined) {
     try {
-      if (typeof data.verses !== 'string') throw new Error('"verses" must be the name of a .md file in data/');
-      if (readVerses(data.verses).length === 0) throw new Error(`"verses" names data/${data.verses}, which holds no verse`);
+      if (readVerses(data.versesFile).length === 0) throw new Error(`"versesFile" names data/${data.versesFile}, which holds no verse`);
     } catch (error) {
       issues.push({ check: 'family', message: `${labelName}: ${(error as Error).message}` });
     }

@@ -3,7 +3,7 @@
   "houseName": "The Featherstonehaugh-Cholmondeley House",
   "dailyTitle": "The Daily Featherstonehaugh-Cholmondeley",
   "coinName": "Featherstonehaugh-Cholmondeley Doubloons",
-  "verses": "family-verses.stress.md",
+  "versesFile": "family-verses.stress.md",
   "members": [
     {
       "name": "Bartholomew Montgomery Featherstonehaugh",

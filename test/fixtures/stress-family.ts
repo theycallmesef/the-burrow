@@ -12,10 +12,10 @@ export type StressMember = {
 };
 
 const file = JSON.parse(readFileSync(STRESS_FAMILY_FILE, 'utf8')) as {
-  houseName: string; dailyTitle: string; coinName: string; verses: string; members: StressMember[];
+  houseName: string; dailyTitle: string; coinName: string; versesFile: string; members: StressMember[];
 };
 /** Every verse in the family's verses file: `## Reference`, then its words. */
-const verses = readFileSync(join(import.meta.dir, '..', '..', 'data', file.verses), 'utf8').split(/^## /m).slice(1).map((part) => {
+const verses = readFileSync(join(import.meta.dir, '..', '..', 'data', file.versesFile), 'utf8').split(/^## /m).slice(1).map((part) => {
   const [reference, ...words] = part.split('\n');
   return { reference: reference!.trim(), text: words.join(' ').replace(/\s+/g, ' ').trim() };
 });

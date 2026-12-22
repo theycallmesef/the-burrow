@@ -85,7 +85,7 @@ export type FamilyConfig = {
   dailyTitle: string;
   coinName: string;
   /** The file in data/ that fills the Family Verses deck. */
-  verses: string;
+  versesFile: string;
   members: SeedUser[];
   zones: [string, string[]][];
   habits: [string, number, number][];
@@ -109,7 +109,7 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
     dailyTitle: configWord(raw.dailyTitle) || DEFAULT_SKIN.dailyTitle,
     coinName: configWord(raw.coinName) || DEFAULT_SKIN.coinName,
     // Written here, not as a constant: tasks/seed.ts reads the config while this module is still loading.
-    verses: configWord(raw.verses) || 'family-verses.md',
+    versesFile: configWord(raw.versesFile) || 'family-verses.md',
     members: (raw.members ?? []).map((m, idx) => {
       // A roster with a malformed badge glyph or a bad title is refused, not half-seeded (verify-custom says the same).
       const bad = (typeof m.glyph === 'string' ? glyphProblem(m.glyph.trim()) : null) ?? (m.title === undefined ? null : titleProblem(m.title));
@@ -299,10 +299,10 @@ export function parseCatechism(markdown: string): { heading: string; body: strin
 }
 
 /** The verses in the file a family config names: a plain `.md` name in this repo's data/, never a path. */
-export function readVerses(file: string): { reference: string; text: string }[] {
-  if (!/^[\w-][\w.-]*\.md$/.test(file)) throw new Error(`"verses" must be the name of a .md file in data/, not "${file}"`);
+export function readVerses(file: unknown): { reference: string; text: string }[] {
+  if (typeof file !== 'string' || !/^[\w-][\w.-]*\.md$/.test(file)) throw new Error(`"versesFile" must be the name of a .md file in data/, not "${String(file)}"`);
   const path = join(repoRoot(), 'data', file);
-  if (!existsSync(path)) throw new Error(`"verses" names data/${file}, which does not exist`);
+  if (!existsSync(path)) throw new Error(`"versesFile" names data/${file}, which does not exist`);
   return parseSections(readFileSync(path, 'utf8'))
     .map((s) => ({ reference: s.heading, text: s.body.replace(/\s+/g, ' ').trim() }));
 }
@@ -311,7 +311,7 @@ export function readVerses(file: string): { reference: string; text: string }[] 
 export type SeedCounts = { verses: number; catechism: number };
 
 export function seedContent(db: DB): SeedCounts {
-  const { members, verses: versesFile } = readFamilyConfig();
+  const { members, versesFile } = readFamilyConfig();
   const verseDeck = upsertDeck(
     db,
     'Family Verses',
