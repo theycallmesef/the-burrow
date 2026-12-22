@@ -1,0 +1,153 @@
+// The stress family (#143): its members at their lengths, the child with nothing,
+// the fixture that seeds it, and the check that holds its file to the app's limits.
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { STRESS, STRESS_FAMILY_FILE } from './fixtures/stress-family.ts';
+import { stressHouse } from './fixtures/stress-house.ts';
+import { stressEnv, stressLook } from '../tools/stress.ts';
+import { verifyFamilyJson } from '../tools/verify-custom.ts';
+
+const length = (text: string) => [...text].length;
+
+describe('the stress house', () => {
+  let house: Awaited<ReturnType<typeof stressHouse>>;
+  // Seventeen passwords and PINs are hashed for real: slow on a busy machine.
+  beforeAll(async () => { house = await stressHouse(); }, 60_000);
+  afterAll(() => house.close());
+
+  type Person = { name: string; title: string | null; blurb: string | null; role: string };
+  const people = () => house.get<Person[]>('/api/admin/people', STRESS.parents[0]);
+
+  test('two parents and seven children, every name and blurb at 40 characters and every title at 32', async () => {
+    const all = await people();
+    expect(all.map((p) => p.role).sort()).toEqual([...Array(2).fill('admin'), ...Array(7).fill('member')]);
+    for (const p of all) expect([length(p.name), length(p.title!), length(p.blurb!)], p.name).toEqual([40, 32, 40]);
+    expect(new Set(all.map((p) => p.name)).size).toBe(9);
+  });
+
+  test('the house name, daily title and coin name are 40 characters on the portal and the wall', async () => {
+    for (const body of [await house.get<any>('/api/session', STRESS.parents[0]), await house.get<any>('/api/panel')]) {
+      const { houseName, dailyTitle, coinName } = body.branding;
+      expect([houseName, dailyTitle, coinName].map(length)).toEqual([40, 40, 40]);
+    }
+  });
+
+  test('every member signs in with the username and password in the file', async () => {
+    for (const member of STRESS.members) expect((await house.signIn(member)).status, member.name).toBe(200);
+  }, 60_000);
+
+  test('six children earn coin and have tasks', async () => {
+    expect(STRESS.earners).toHaveLength(6);
+    for (const child of STRESS.earners) {
+      expect((await house.get<any>('/api/m/tasks/today', child)).items.length, child.name).toBeGreaterThan(0);
+      expect((await house.get<any>('/api/m/tasks/koin', child)).balance, child.name).toBeGreaterThan(0);
+    }
+  }, 60_000);
+
+  test('the child with nothing has no tasks, letters, deck or coin', async () => {
+    const get = (path: string) => house.get<any>(path, STRESS.empty);
+    expect((await get('/api/m/tasks/today')).items).toEqual([]);
+    expect(await get('/api/m/tasks/koin')).toMatchObject({ balance: 0, rows: [] });
+    expect((await get('/api/m/scriptorium/decks')).filter((deck: { studying: number }) => deck.studying)).toEqual([]);
+    expect(await get('/api/m/owlery/mailbox')).toMatchObject({ sealed: [], broadcasts: [], flights_in: 0, chest_count: 0 });
+    const lists = (await house.get<any>('/api/panel/m/tasks/today')).lists as { name: string; koin: unknown }[];
+    expect(lists.find((list) => list.name === STRESS.empty.name)?.koin ?? null).toBeNull();
+  }, 60_000);
+});
+
+describe('verify-custom holds the stress family file to the app\'s limits', () => {
+  /** What verify-custom says of the stress family file after `change`. */
+  const problems = (change: (file: any) => void): string[] => {
+    const dir = mkdtempSync(join(tmpdir(), 'burrow-stress-verify-'));
+    try {
+      const data = JSON.parse(readFileSync(STRESS_FAMILY_FILE, 'utf8'));
+      change(data);
+      const path = join(dir, 'family.stress.json');
+      writeFileSync(path, JSON.stringify(data));
+      return verifyFamilyJson(path).map((issue) => issue.message);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  test('the tracked file passes, and is one of the files checked by default', () => {
+    expect(problems(() => {})).toEqual([]);
+    const root = mkdtempSync(join(tmpdir(), 'burrow-stress-root-'));
+    try {
+      mkdirSync(join(root, 'data'));
+      writeFileSync(join(root, 'data/family.json'), readFileSync(join(import.meta.dir, '../data/family.json')));
+      writeFileSync(join(root, 'data/family.stress.json'), '{}');
+      expect(verifyFamilyJson(undefined, root).map((issue) => issue.message).join('\n')).toContain('data/family.stress.json');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  const cases: [string, (file: any) => void, string][] = [
+    ['a name past 40', (f) => { f.members[0].name += 'x'; }, 'name'],
+    ['a blurb past 40', (f) => { f.members[0].blurb += 'x'; }, 'blurb'],
+    ['a title past 32', (f) => { f.members[0].title += 'x'; }, 'title'],
+    ['a house name past 40', (f) => { f.houseName += 'x'; }, 'houseName'],
+    ['a coin name past 40', (f) => { f.coinName += 'x'; }, 'coinName'],
+    ['a username the app refuses', (f) => { f.members[0].username += 'x'; }, 'username'],
+    ['a called word past 24', (f) => { f.members[0].called += 'x'; }, 'members[0]'],
+    ['a short password', (f) => { f.members[0].password = 'short'; }, 'password'],
+    ['two people with one name', (f) => { f.members[1].name = f.members[0].name; }, 'members[1]'],
+    ['a zone task past 120', (f) => { f.zones[0][0] += 'x'; }, 'zones[0]'],
+    ['a zone owner nobody knows', (f) => { f.zones[0][1] = ['Nobody']; }, 'Nobody'],
+    ['a habit past 120', (f) => { f.habits[0][0] += 'x'; }, 'habits[0]'],
+    ['a habit paying past 500', (f) => { f.habits[0][2] = 501; }, 'habits[0]'],
+    ['a reward name past 60', (f) => { f.shop[0][0] += 'x'; }, 'shop[0]'],
+    ['a reward dearer than 10,000', (f) => { f.shop[0][1] = 10_001; }, 'shop[0]'],
+  ];
+  for (const [what, change, says] of cases) {
+    test(`${what} is reported`, () => expect(problems(change).join('\n')).toContain(says));
+  }
+
+  test('the stress file must say it is one', () => {
+    const root = mkdtempSync(join(tmpdir(), 'burrow-stress-root-'));
+    try {
+      mkdirSync(join(root, 'data'));
+      const file = readFileSync(STRESS_FAMILY_FILE, 'utf8');
+      writeFileSync(join(root, 'data/family.json'), readFileSync(join(import.meta.dir, '../data/family.json')));
+      writeFileSync(join(root, 'data/family.stress.json'), file.replace('"stress": true', '"stress": false'));
+      expect(verifyFamilyJson(undefined, root).map((issue) => issue.message)).toEqual(['data/family.stress.json: "stress" must be true']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('bun run stress', () => {
+  test('nothing the household set reaches the stress run, and every path is under var/stress', () => {
+    const env = stressEnv({
+      PATH: '/bin', PORT: '7780', BURROW_PORT: '7780', BURROW_DB: '/home/real/burrow.sqlite', BURROW_MEDIA: '/home/real/media',
+      BURROW_HASS_TOKEN: 'live', BURROW_CAL_CLIENT_ID: 'live', BURROW_HOUSE_NAME: 'Real House', BURROW_THEME: 'starwars',
+      BURROW_DEMO_MODE: 'off', BURROW_FAMILY_CONFIG: '/home/real/family.json', BURROW_TZ: 'America/Chicago',
+    }, '/repo');
+    expect(env).toEqual({
+      PATH: '/bin',
+      BURROW_TZ: 'America/Chicago',
+      BURROW_HOST: '127.0.0.1',
+      BURROW_PORT: '7790',
+      BURROW_FAMILY_CONFIG: '/repo/data/family.stress.json',
+      BURROW_DEMO_MODE: 'on',
+      BURROW_DB: '/repo/var/stress/burrow.sqlite',
+      BURROW_MEDIA: '/repo/var/stress/media',
+      BURROW_EXPORT: '/repo/var/stress/export',
+      BURROW_BACKUP: '/repo/var/stress/backups',
+      BURROW_PENSIEVE_CACHE: '/repo/var/stress/pensieve-cache',
+    });
+  });
+
+  test('--look picks the look; an unknown flag or a missing look is refused', () => {
+    expect(stressLook([])).toBeUndefined();
+    expect(stressLook(['--look', 'starwars'])).toBe('starwars');
+    expect(stressLook(['--look=starwars'])).toBe('starwars');
+    expect(stressEnv({}, '/repo', 'starwars').BURROW_THEME).toBe('starwars');
+    expect(() => stressLook(['--look'])).toThrow('--look');
+    expect(() => stressLook(['--loook', 'x'])).toThrow('usage');
+  });
+});
