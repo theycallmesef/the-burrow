@@ -53,6 +53,24 @@ export function stressLook(args: string[]): string | undefined {
   return value;
 }
 
+/**
+ * Empties `dir` and seeds a new database at `dbPath` with the stress family. The
+ * environment must already be the stress run's: the seed reads the family file it names.
+ */
+export async function rebuildStressHouse(dir: string, dbPath: string): Promise<void> {
+  rmSync(dir, { recursive: true, force: true });
+  const { openDb } = await import('../server/db.ts');
+  const { allMigrations } = await import('../server/modules/index.ts');
+  const { issueSecrets, seed } = await import('../server/seed.ts');
+  const db = openDb(dbPath, allMigrations());
+  try {
+    seed(db);
+    await issueSecrets(db);
+  } finally {
+    db.close();
+  }
+}
+
 function refuseTakenPort(hostname: string): void {
   try {
     Bun.serve({ port: PORT, hostname, fetch: () => new Response() }).stop(true);
@@ -74,7 +92,7 @@ async function main(): Promise<void> {
   refuseTakenPort(env.BURROW_HOST!);
 
   // A missing file would fall back to the household's own family.
-  const { issueSecrets, readFamilyConfig, seed } = await import('../server/seed.ts');
+  const { readFamilyConfig } = await import('../server/seed.ts');
   if (!existsSync(env.BURROW_FAMILY_CONFIG!) || !readFamilyConfig().stress) throw new Error(`${env.BURROW_FAMILY_CONFIG} is not a stress family file.`);
 
   if (!existsSync(join(ROOT, 'client', 'dist', 'index.html'))) {
@@ -83,13 +101,7 @@ async function main(): Promise<void> {
     if (build.exitCode !== 0) throw new Error('The client did not build.');
   }
 
-  rmSync(stressDir(ROOT), { recursive: true, force: true });
-  const { openDb } = await import('../server/db.ts');
-  const { allMigrations } = await import('../server/modules/index.ts');
-  const db = openDb(env.BURROW_DB, allMigrations());
-  seed(db);
-  await issueSecrets(db);
-  db.close();
+  await rebuildStressHouse(stressDir(ROOT), env.BURROW_DB!);
 
   await import('../server/index.ts');
 

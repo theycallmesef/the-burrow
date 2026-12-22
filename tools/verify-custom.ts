@@ -166,12 +166,19 @@ export function verifyFamilyJson(familyPath?: string, rootDir = REPO_ROOT): Veri
     return validateSingleFamilyFile(familyPath, relative(rootDir, familyPath) || 'data/family.json');
   }
   const issues: VerifyIssue[] = [];
-  const defaultPath = join(rootDir, 'data', 'family.json');
-  issues.push(...validateSingleFamilyFile(defaultPath, 'data/family.json'));
+  /** A household's file must never say it is the stress family: that would give its people fixed, public passwords. */
+  const householdIssues = (path: string, label: string): VerifyIssue[] => {
+    const found = validateSingleFamilyFile(path, label);
+    if (found.length === 0 && JSON.parse(readFileSync(path, 'utf8')).stress === true) {
+      found.push({ check: 'family', message: `${label}: "stress" belongs only in data/family.stress.json` });
+    }
+    return found;
+  };
+  issues.push(...householdIssues(join(rootDir, 'data', 'family.json'), 'data/family.json'));
 
   const localPath = join(rootDir, 'data', 'family.local.json');
   if (existsSync(localPath)) {
-    issues.push(...validateSingleFamilyFile(localPath, 'data/family.local.json'));
+    issues.push(...householdIssues(localPath, 'data/family.local.json'));
   }
 
   const stressPath = join(rootDir, 'data', 'family.stress.json');

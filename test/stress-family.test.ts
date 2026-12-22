@@ -1,15 +1,29 @@
 // The stress family (#143): its members at their lengths, the child with nothing,
 // the fixture that seeds it, and the check that holds its file to the app's limits.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { Database } from 'bun:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { STRESS, STRESS_FAMILY_FILE } from './fixtures/stress-family.ts';
 import { stressHouse } from './fixtures/stress-house.ts';
-import { stressEnv, stressLook } from '../tools/stress.ts';
+import { rebuildStressHouse, stressEnv, stressLook } from '../tools/stress.ts';
 import { verifyFamilyJson } from '../tools/verify-custom.ts';
 
 const length = (text: string) => [...text].length;
+
+/** What verify-custom says of a repo root holding the demo family and `files` (name under data/ → contents). */
+const rootProblems = (files: Record<string, string>): string[] => {
+  const root = mkdtempSync(join(tmpdir(), 'burrow-stress-root-'));
+  try {
+    mkdirSync(join(root, 'data'));
+    writeFileSync(join(root, 'data/family.json'), readFileSync(join(import.meta.dir, '../data/family.json')));
+    for (const [name, body] of Object.entries(files)) writeFileSync(join(root, 'data', name), body);
+    return verifyFamilyJson(undefined, root).map((issue) => issue.message);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+};
 
 describe('the stress house', () => {
   let house: Awaited<ReturnType<typeof stressHouse>>;
@@ -74,15 +88,7 @@ describe('verify-custom holds the stress family file to the app\'s limits', () =
 
   test('the tracked file passes, and is one of the files checked by default', () => {
     expect(problems(() => {})).toEqual([]);
-    const root = mkdtempSync(join(tmpdir(), 'burrow-stress-root-'));
-    try {
-      mkdirSync(join(root, 'data'));
-      writeFileSync(join(root, 'data/family.json'), readFileSync(join(import.meta.dir, '../data/family.json')));
-      writeFileSync(join(root, 'data/family.stress.json'), '{}');
-      expect(verifyFamilyJson(undefined, root).map((issue) => issue.message).join('\n')).toContain('data/family.stress.json');
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
+    expect(rootProblems({ 'family.stress.json': '{}' }).join('\n')).toContain('data/family.stress.json');
   });
 
   const cases: [string, (file: any) => void, string][] = [
@@ -109,16 +115,14 @@ describe('verify-custom holds the stress family file to the app\'s limits', () =
   }
 
   test('the stress file must say it is one', () => {
-    const root = mkdtempSync(join(tmpdir(), 'burrow-stress-root-'));
-    try {
-      mkdirSync(join(root, 'data'));
-      const file = readFileSync(STRESS_FAMILY_FILE, 'utf8');
-      writeFileSync(join(root, 'data/family.json'), readFileSync(join(import.meta.dir, '../data/family.json')));
-      writeFileSync(join(root, 'data/family.stress.json'), file.replace('"stress": true', '"stress": false'));
-      expect(verifyFamilyJson(undefined, root).map((issue) => issue.message)).toEqual(['data/family.stress.json: "stress" must be true']);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
+    const file = readFileSync(STRESS_FAMILY_FILE, 'utf8');
+    expect(rootProblems({ 'family.stress.json': file.replace('"stress": true', '"stress": false') }))
+      .toEqual(['data/family.stress.json: "stress" must be true']);
+  });
+
+  test('a household\'s own file may not say it is the stress family (its passwords would be public)', () => {
+    expect(rootProblems({ 'family.local.json': readFileSync(STRESS_FAMILY_FILE, 'utf8') }))
+      .toEqual(['data/family.local.json: "stress" belongs only in data/family.stress.json']);
   });
 });
 
@@ -149,6 +153,27 @@ describe('bun run stress', () => {
     const loadedFirst = new Bun.Transpiler({ loader: 'ts' }).scanImports(source).filter((i) => i.kind === 'import-statement').map((i) => i.path);
     expect(loadedFirst.sort()).toEqual(['node:fs', 'node:path']);
   });
+
+  test('every start empties var/stress and seeds the stress family afresh', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'burrow-stress-run-'));
+    const before = process.env.BURROW_FAMILY_CONFIG;
+    process.env.BURROW_FAMILY_CONFIG = STRESS_FAMILY_FILE;
+    try {
+      writeFileSync(join(dir, 'left-from-last-run'), 'x');
+      await rebuildStressHouse(dir, join(dir, 'burrow.sqlite'));
+      expect(existsSync(join(dir, 'left-from-last-run'))).toBe(false);
+      const db = new Database(join(dir, 'burrow.sqlite'), { readonly: true });
+      try {
+        const names = db.query<{ name: string }, []>('SELECT name FROM users').all().map((u) => u.name).sort();
+        expect(names).toEqual(STRESS.members.map((m) => m.name).sort());
+      } finally {
+        db.close();
+      }
+    } finally {
+      if (before === undefined) delete process.env.BURROW_FAMILY_CONFIG; else process.env.BURROW_FAMILY_CONFIG = before;
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
 
   test('--look picks the look; an unknown flag or a missing look is refused', () => {
     expect(stressLook([])).toBeUndefined();
