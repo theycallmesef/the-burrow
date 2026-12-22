@@ -18,6 +18,7 @@ import { WALL_H, WALL_W, type WallDoor, type WallPanel, type WallView, type Wall
 import { HomeBoard, wallBoardPlaces, wallHidden } from './home/HomeBoard.tsx';
 import { CLOCK_TICK_MS, houseLostLine } from './home/header.ts';
 import { createPanelReader, todaysPanel } from './home/reader.ts';
+import { createStampWatch, STAMP_REQUEST_MS } from './home/stamp.ts';
 import { buildMark, createFreshWatch, documentBuildMark, FRESH_REQUEST_MS, type FreshReloaded } from './home/fresh.ts';
 import { WallViewHost, useWallAutoView } from './views/WallViewHost.tsx';
 import { PatButton, PatLayer, PatProvider, usePat, usePatNow } from './pat/Pat.tsx';
@@ -211,6 +212,18 @@ function WallStage() {
     void reader.read();
     return reader.start((run, ms) => window.setTimeout(run, ms), (id) => window.clearTimeout(id));
   }, [reader]);
+
+  // The wall stamp (#132): a change made anywhere reaches the wall in seconds; the 45 s read stays the backstop.
+  useEffect(() => createStampWatch({
+    fetchStamp: async () => {
+      const answer = await call<{ stamp: number }>('/api/panel/stamp', { signal: AbortSignal.timeout(STAMP_REQUEST_MS) });
+      return answer.stamp;
+    },
+    read: () => { void reload(); },
+    visible: () => document.visibilityState === 'visible',
+    schedule: (run, ms) => window.setTimeout(run, ms),
+    cancel: (id) => window.clearTimeout(id),
+  }).start(), [reload]);
 
   // When Pat's turn ends the house may hold something she just did (an event, a
   // dinner, a countdown): read the panel at once rather than at the next poll

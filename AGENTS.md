@@ -80,6 +80,7 @@ The kitchen wall (`/panel`) is a fixed **1920×1080** stage (`WALL_W = 1920`, `W
 - **Arm's-Length Touch Ergonomics**:
   - Interactive touch targets on the wall must be at least **`64×64px`**.
   - Readable body text on wall blocks must be at least **`20px`**.
+- **The Wall Stamp (#132)**: `GET /api/panel/stamp` answers the newest `audit_log` id; a visible wall checks it every 3 s (`client/src/wall/home/stamp.ts`) and reads `/api/panel` at once when it moves. The 45 s panel read stays the backstop. Every mutation audits, so its change shows on the wall in seconds with no extra wiring, as long as the audit row lands with or after the data; what a background sync brings in (Google Calendar, Immich) writes no audit row and waits for the 45 s read.
 - **LAN-Only Wall Security**:
   - Every `/api/panel` and `/api/panel/*` route returns **HTTP `404`** if the request carries untrusted reverse-proxy headers (`cf-connecting-ip`, `x-forwarded-for`, `x-real-ip`, `forwarded`, `true-client-ip`) unless `BURROW_TRUST_PROXY=1`.
   - Wall writes (such as Note pad saves, Timer starts, Burrow Koin reward requests, or wall calendar event adds) and full photo album reads require the client IP to match `BURROW_WALL_NETS` (which defaults to `127.0.0.1,::1` when unset).
