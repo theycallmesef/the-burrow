@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en" data-theme="base"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The highlight ring mockup (#133, for #46)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../looks/starwars/tokens.css">
+<style>
+/* The look's fonts by file path (the wall serves them at /look/fonts). */
+@font-face { font-family: 'Orbitron'; font-weight: 400 900; src: url('../looks/starwars/art/look/fonts/orbitron.woff2') format('woff2'); }
+@font-face { font-family: 'Exo 2'; font-weight: 400 700; src: url('../looks/starwars/art/look/fonts/exo2.woff2') format('woff2'); }
+@font-face { font-family: 'Source Serif 4'; font-style: italic; font-weight: 400 700; src: url('../looks/starwars/art/look/fonts/sourceserif4-italic.woff2') format('woff2'); }
+/*
+  The highlight ring (#133 for #46; AGENTS.md section 4). Awaiting a parent's approval on its PR.
+
+    wall-ring.html                                     the gallery: every state in two looks, contrast and fit
+    wall-ring.html?view=wall&look=base&lit=dinner      one wall at its real 1920 by 1080
+      look    base | starwars | any data-theme in design/tokens.css
+      lit     dinner, koin, koin:2 (one child, 0 to 5), people (the faces), countdown, note, or a block (today, music, photo, verse); commas for several
+      hidden  music | today | verse | photo             Blocks on the wall: its partner grows
+      day     short | notice                           five events, one under way; or a calendar not answering
+      note    none                                     the note cleared
+      motion  reduce                                    the steady ring, whatever this computer asks for
+
+  The proposal is the RING section below and the RINGS table in the script. Everything else copies the wall as it
+  is (wall.css, wall-places.css and the places' own CSS), so the ring is judged against the real boxes and clips.
+*/
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--on-bg); font-family: var(--body); font-size: 16px; line-height: 1.4; }
+
+/* ================= THE RING (the proposal) ================= */
+/* An element of its own over the lit box: it takes no room, takes no taps, says nothing. Shadows only. */
+:root { --lit-low: .82; }
+.lit { position: absolute; pointer-events: none; }
+/* Inside a block: the accent on its cream surface. */
+.lit-surface { box-shadow: 0 0 0 5px var(--accent), 0 0 0 9px color-mix(in srgb, var(--accent) 28%, transparent); }
+/* A balance's pill: no soft edge, because two five-digit pills stand 5 to 7 px apart. */
+.lit-pill { box-shadow: 0 0 0 5px var(--accent); }
+/* Where a surface meets the ground: the accent just inside its edge, the accent for the ground just outside. No soft
+   edge: the note's lower corner is under 6 px from the photo and about 8.5 px from a grown Verse. */
+.lit-edge { box-shadow: inset 0 0 0 5px var(--accent), 0 0 0 5px var(--on-accent); }
+/* The pulse is opacity alone, six beats of 2.5 s in the ring's 15 s. Steady for anyone who asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .lit { animation: lit-pulse 2.5s ease-in-out infinite; }
+}
+@keyframes lit-pulse { 50% { opacity: var(--lit-low); } }
+
+/* The wall's own motion, for the pulse to be judged beside: a finished child's ring shines (wall.css). */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .wall-girl[data-done] .wall-ring { animation: wall-shine 2.4s ease-in-out infinite; }
+}
+@keyframes wall-shine { 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--line) 12%, transparent); } }
+
+/* ================= gallery (outer page only) ================= */
+body.gallery { padding: 16px; overflow-x: clip; }
+.g-h { font: 400 18px var(--display); letter-spacing: .08em; text-transform: uppercase; margin: 28px 0 4px; }
+.g-sub { margin: 0 0 10px; color: var(--on-bg-2); max-width: 1100px; }
+.g-row { display: flex; gap: 24px; flex-wrap: wrap; }
+.g-cell h3 { font: 700 15px var(--body); margin: 0 0 6px; }
+.g-cell a { color: var(--on-bg-2); font-weight: 400; margin-left: 8px; }
+.g-fit { font-size: 14px; color: var(--on-bg-2); margin: 6px 0 0; }
+.g-wall { width: 960px; height: 540px; overflow: hidden; }
+.g-wall iframe { width: 1920px; height: 1080px; border: 0; transform: scale(.5); transform-origin: 0 0; display: block; }
+.g-notes { padding: 16px; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius); max-width: 1240px; }
+.g-notes h1, .g-notes h2 { font: 400 16px var(--display); text-transform: uppercase; letter-spacing: .08em; margin: 16px 0 8px; }
+.g-notes h1 { font-size: 20px; margin-top: 0; }
+.g-notes table { border-collapse: collapse; }
+.g-notes td, .g-notes th { text-align: left; padding: 5px 16px 5px 0; font-size: 15px; border-bottom: 1px solid var(--line-soft); }
+.g-notes code { font-family: var(--mono); font-size: 14px; }
+.g-notes li { margin: 4px 0; }
+
+/* ================= the wall as it is ================= */
+body.is-wall { width: 1920px; height: 1080px; }
+.wall { position: relative; width: 1920px; height: 1080px; overflow: clip; font-family: var(--body); line-height: normal; color: var(--on-bg); background-color: var(--bg);
+  background-image: radial-gradient(circle at 12% 18%, var(--wall-speck-1) 0 2px, transparent 3px), radial-gradient(circle at 70% 60%, var(--wall-speck-2) 0 3px, transparent 4px),
+    radial-gradient(circle at 40% 85%, var(--wall-speck-3) 0 2px, transparent 3px),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--line) 4.5%, transparent) 0 2px, transparent 2px 26px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--line) 4.5%, transparent) 0 2px, transparent 2px 26px),
+    radial-gradient(ellipse at 50% 0%, oklch(from var(--bg) calc(l + .05) c h) 0%, var(--bg) 45%, var(--bg-2) 100%);
+  background-size: 190px 170px, 260px 230px, 150px 210px, auto, auto, auto; background-position: 0 0, 40px 60px, 90px 20px, 0 0, 0 0, 0 0; }
+.wall p, .wall h2 { margin: 0; }
+
+.wall-header { position: absolute; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+.wall-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 2px; background: linear-gradient(90deg, transparent, var(--line) 12%, var(--line) 88%, transparent); }
+.wall-word { font: 600 46px/1.1 var(--display); letter-spacing: .34em; color: transparent; background: linear-gradient(180deg, var(--wall-foil), var(--line) 55%, var(--gold)); -webkit-background-clip: text; background-clip: text; }
+.h-pill { height: 80px; padding: 0 26px; border-radius: 999px; border: 2px solid var(--line); display: flex; align-items: center; font-size: 28px; white-space: nowrap; }
+.h-sky { font-size: 28px; color: var(--on-bg-2); } .h-sky b { font-size: 52px; font-weight: 500; color: var(--on-bg); }
+.wall-clock { font-size: 88px; line-height: 1; } .wall-clock span { font-size: 36px; color: var(--on-accent); margin-left: 8px; }
+
+.wall-block { position: absolute; margin: 0; overflow: hidden; background: var(--surface); color: var(--ink); border-radius: 8px; padding: 26px 32px; display: flex; flex-direction: column;
+  box-shadow: 0 0 0 2px var(--line), 0 0 0 8px var(--wall-shade-1), 0 18px 40px var(--wall-shade-2); }
+.wall-block::before { content: ""; position: absolute; inset: 9px; border: 1.5px solid var(--line-soft); border-radius: 4px; pointer-events: none; }
+.wall-label { flex: none; display: flex; justify-content: space-between; align-items: baseline; white-space: nowrap; font: 600 21px/1.25 var(--display); letter-spacing: .28em; text-transform: uppercase; color: var(--gold-ink); }
+.wall-label em { font: 400 22px var(--body); letter-spacing: .06em; text-transform: none; color: var(--ink-2); }
+.wall-place { display: block; min-width: 0; overflow: clip; overflow-clip-margin: 12px; }
+
+.wall-ev { flex: none; display: flex; align-items: center; gap: 16px; padding: 15px 0; border-bottom: 1.5px solid var(--surface-3); }
+/* The board's last row has no line under it. */
+.wall-ev:last-of-type { border-bottom: 0; }
+.wall-ev time { flex: none; width: 176px; white-space: nowrap; font-size: 36px; color: var(--gold-ink); }
+.wall-ev b { flex: 1; min-width: 0; font-size: 46px; font-weight: 500; line-height: 1.12; }
+.wall-ev b span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-ev-past time, .wall-ev-past b { color: color-mix(in srgb, var(--ink-2) 70%, var(--surface)); }
+.wall-ev-past time { font-size: 29px; } .wall-ev-past b { font-size: 33px; } .wall-ev-past b span { text-decoration: line-through; }
+.wall-ev-next { margin: 0 -32px; padding-left: 22px; padding-right: 32px; border-left: 10px solid var(--accent); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 85%); }
+.wall-ev-next small { display: block; margin-bottom: 2px; font-size: 22px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-ink); }
+.wall-ev-now { margin: 0 -32px; padding-left: 22px; padding-right: 32px; border-left: 10px solid var(--gold); background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 14%, transparent), transparent 85%); }
+.wall-today-notice { position: absolute; left: 32px; bottom: 92px; display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 34px; font-weight: 600; color: var(--accent-ink); }
+.wall-today-notice::before { content: ""; width: 13px; height: 13px; border: 2px solid currentColor; transform: rotate(45deg); }
+.wall-today-more { flex: none; padding-top: 8px; font-size: 26px; font-style: italic; color: var(--ink-2); }
+.wall-ev > .wall-place { flex: none; display: flex; align-items: center; width: 120px; height: 54px; }
+.wall-ev-past > .wall-place { height: 48px; }
+.wall-faces { display: inline-flex; align-items: center; flex: none; }
+.wall-ev-past .wall-faces { opacity: .55; }
+.wall-kring { --s: 54px; position: relative; flex: none; display: inline-grid; place-items: center; width: var(--s); height: var(--s); padding: calc(var(--s) * .065); border-radius: 50%;
+  background: linear-gradient(180deg, var(--wall-foil), var(--line) 55%, var(--gold)); box-shadow: 0 0 0 1.5px var(--kit-ring-dark), var(--shadow-sm); }
+.wall-kring + .wall-kring { margin-left: calc(var(--s) * -.28); }
+.wall-kring[data-small] { --s: 48px; }
+.wall-kring > i { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--surface); color: var(--ink); font: 600 32px/1 var(--body); box-shadow: inset 0 0 0 2px var(--line-soft); }
+.wall-kring[data-small] > i { font-size: 26px; }
+.wall-dinner-place { position: absolute; display: flex; align-items: center; padding-top: 12px; border-top: 1.5px solid var(--surface-3); }
+.wall-dinner { display: flex; align-items: center; gap: 14px; width: 100%; height: 54px; overflow: clip; color: var(--ink); font-size: 30px; font-weight: 600; white-space: nowrap; }
+.wall-dinner img { width: 50px; height: 50px; }
+.wall-dinner small { font-size: 21px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--gold-ink); }
+
+.wall-np { flex: 1; min-height: 0; display: flex; align-items: center; gap: 22px; }
+.wall-disc { flex: none; width: 88px; height: 88px; border-radius: 50%; box-shadow: 0 0 0 3px var(--line); background: radial-gradient(circle, var(--surface) 0 9px, var(--ink) 10px 14px, color-mix(in srgb, var(--ink) 88%, var(--surface)) 15px 44px, var(--ink) 45px); }
+.wall-np-words { flex: 1; min-width: 0; font-size: 24px; color: var(--ink-2); } .wall-np-words b { display: block; font-size: 33px; font-weight: 600; color: var(--ink); }
+.wall-ctl { flex: none; width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--line); background: var(--accent); color: var(--surface); display: grid; place-items: center; font-size: 32px; }
+.wall-chips { flex: none; display: flex; gap: 12px; margin-top: 12px; }
+.wall-chip { flex: 1 1 0; min-width: 0; height: 52px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--gold); background: var(--surface-2); font: 600 21px/48px var(--body); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.wall-tasks { padding: 24px 22px 20px; } .wall-tasks .wall-label { padding: 0 10px; }
+.wall-girls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 0; margin-top: 16px; }
+.wall-girl { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.wall-ring { position: relative; display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--surface-3) 0); }
+.wall-ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-soft); }
+.wall-ring i { position: relative; font: 600 64px/1 var(--body); }
+.wall-girl[data-done] .wall-ring { background: var(--gold); box-shadow: 0 0 0 5px color-mix(in srgb, var(--line) 35%, transparent); }
+.wall-girl-count { position: relative; z-index: 1; display: flex; align-items: center; height: 34px; margin-top: -22px; padding: 0 14px; border-radius: 6px; background: var(--surface); box-shadow: 0 0 0 2px var(--gold); font-size: 22px; line-height: 1; color: var(--ink-2); }
+.wall-girl b.n { margin-top: 6px; font-size: 34px; font-weight: 600; line-height: 1.1; }
+.wall-girl > .wall-place { display: flex; justify-content: center; align-items: center; width: 160px; height: 52px; margin-top: 6px; }
+.wall-koin { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; max-width: 160px; padding: 0 18px 0 7px; border-radius: 999px; color: var(--gold-ink); white-space: nowrap;
+  background: linear-gradient(180deg, var(--kit-koin-1), var(--kit-koin-2)); box-shadow: inset 0 -3px 0 var(--kit-koin-edge), 0 0 0 2px var(--gold); font-size: 34px; font-weight: 700; line-height: 1; }
+.wall-koin img { width: 38px; height: 38px; }
+.wall-koin[data-owes] { padding: 0 18px; gap: 8px; background: var(--surface); box-shadow: 0 0 0 2px var(--ink-2); color: var(--ink); font-size: 32px; } .wall-koin small { font-size: 22px; font-weight: 600; }
+.wall-tasks > .wall-place { flex: none; display: flex; align-items: center; height: 62px; margin-top: auto; padding-top: 14px; border-top: 1.5px solid var(--surface-3); }
+.wall-countdown { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; font-size: 32px; font-weight: 600; white-space: nowrap; }
+.wall-countdown img { width: 46px; height: 46px; } .wall-countdown strong { color: var(--gold-ink); }
+.wall-dots { display: flex; gap: 6px; margin-left: auto; } .wall-dots i { width: 12px; height: 12px; border-radius: 6px; border: 2px solid var(--gold-ink); } .wall-dots i:first-child { width: 26px; background: var(--gold-ink); }
+
+.wall-photo { padding: 14px; } .wall-photo::before { display: none; }
+.wall-pic { position: absolute; inset: 14px 14px 88px; border-radius: 3px; background: linear-gradient(135deg, var(--ink-2), var(--line-soft) 45%, var(--accent-2)); }
+.wall-cap { position: absolute; left: 18px; right: 14px; bottom: 14px; font-size: 22px; color: var(--ink-2); } .wall-cap b { display: block; font-size: 32px; line-height: 1.1; font-weight: 600; color: var(--ink); }
+.wall-verse { padding: 22px 28px; }
+.wall-v { flex: 1; min-height: 0; margin-top: 6px; overflow: hidden; font-family: var(--scripture); font-style: italic; line-height: 1.26; }
+.wall-verse[data-narrow] .wall-label { flex-wrap: wrap; }
+.wall-note-place { position: absolute; overflow-clip-margin: 24px; }
+.wall-note-slip { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: 30px 14px 12px; border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line), 0 12px 26px var(--wall-shade-2); }
+.wall-note-slip::before { content: ""; position: absolute; top: 6px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--kit-koin-1), var(--gold) 58%, var(--gold-ink)); }
+.wall-note-slip small { color: var(--gold-ink); font: 600 20px/1.2 var(--display); letter-spacing: .24em; }
+.wall-note-slip p { width: 200px; height: 122px; margin-top: 10px; padding: 6px; border: solid var(--line-soft); border-width: 1.5px 0; font: 28px/1.2 var(--hand); color: var(--kit-note-blue); }
+.wall-note-slip p.none { display: grid; place-content: center; border: 1.5px dashed var(--line-soft); font: 600 28px var(--body); color: var(--ink); }
+.wall-note-slip em { margin-top: auto; font: 600 22px var(--body); color: var(--accent-ink); }
+
+.wall-dock { position: absolute; display: flex; gap: 28px; }
+.wall-door { flex: 1; display: grid; place-content: center; text-align: center; border-radius: 14px; border: 2px solid var(--line); color: var(--on-bg-2); font-size: 22px;
+  background: linear-gradient(180deg, var(--wall-speck-1), var(--wall-shade-4)), var(--bg-2); box-shadow: inset 0 0 0 7px var(--wall-shade-3), 0 12px 26px var(--wall-shade-2); }
+.wall-door b { font-size: 36px; font-weight: 600; letter-spacing: .13em; color: var(--on-bg); } .wall-door.pat { flex: 1.25; }
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+// ───────────────────────── the boxes, as blocks.ts and places.ts answer them (nothing here is new) ─────────────────────────
+const BASE = {
+  header: { left: 44, top: 26, width: 1832, height: 104 },
+  today: { left: 44, top: 152, width: 700, height: 400 },
+  music: { left: 44, top: 580, width: 700, height: 260 },
+  tasks: { left: 772, top: 152, width: 540, height: 688 },
+  photo: { left: 1584, top: 156, width: 292, height: 376, rotate: 1.6 },
+  verse: { left: 1340, top: 560, width: 536, height: 280 },
+  dock: { left: 44, top: 868, width: 1832, height: 172 },
+};
+const PARTNER = { today: 'music', music: 'today', photo: 'verse', verse: 'photo' };
+/** Each block's box when its partner is hidden, the note on. */
+const GROWN = {
+  today: { left: 44, top: 152, width: 700, height: 688 },
+  music: { left: 44, top: 152, width: 700, height: 688 },
+  photo: { left: 1584, top: 156, width: 292, height: 684, rotate: 0.8 },
+  verse: { left: 1584, top: 152, width: 292, height: 688 },
+};
+const NOTE = { left: 1342, top: 182, width: 228, height: 270, rotate: -2.4 };
+const dinnerBox = (today) => ({ left: 76, top: today.top + today.height - 92, width: 636, height: 66 });
+function boxes(hidden) {
+  const out = {};
+  for (const id of Object.keys(BASE)) if (!hidden.includes(id)) out[id] = hidden.includes(PARTNER[id]) ? GROWN[id] : BASE[id];
+  return out;
+}
+
+// ───────────────────────── RINGS: which ring each place and block wears (the proposal) ─────────────────────────
+/**
+ * `on`: surface (inside a cream block), pill (a balance) or edge (its box meets the ground). `out`: px the ring's own box stands outside
+ * the lit box, [top, right, bottom, left]; the bands are drawn from there. `radius` in px.
+ */
+// The dinner's top stands in, within its own 12 px of padding: a calendar notice ends where its place starts.
+const RINGS = {
+  dinner: { on: 'surface', out: [-7, 8, 4, 8], radius: 10 },
+  countdown: { on: 'surface', out: [2, 3, 2, 3], radius: 10 },
+  // Three px inside the pill, so the ring lies on the pill's own 2 px gold line and reaches no further out than it does.
+  koin: { on: 'pill', out: [-3, -3, -3, -3], radius: 999 },
+  people: { on: 'surface', out: [2, 2, 2, 2], radius: 999 },
+  note: { on: 'edge', out: [0, 0, 0, 0], radius: 6 },
+  block: { on: 'edge', out: [0, 0, 0, 0], radius: 8 },
+};
+
+// ───────────────────────── fullest data ─────────────────────────
+const ROW = { allday: 84, past: 78, next: 114, later: 84 }, MORE = 44, CONTENT = 78, DINNER_H = 66;
+const EVENTS = [
+  ['allday', 'All day', 'Grandpa’s birthday', 'F'], ['past', '7:00 AM', 'Swim practice', 'ML'], ['next', '5:45 PM', 'Soccer pickup: Maya', 'MAS'],
+  ['later', '6:30 PM', 'Dinner at Grandma’s', 'F'], ['later', '7:30 PM', 'Piano recital', 'NE'], ['later', '8:00 PM', 'Homework hour', 'MLN'],
+  ['later', '8:30 PM', 'Bath and story time', 'E'], ['later', '9:00 PM', 'Movie night', 'AS'], ['later', '9:30 PM', 'Lock up', 'A'],
+];
+/** Five events, one of them under way: it started, so it comes before the next one. */
+const SHORT = [EVENTS[0], EVENTS[1], ['later', 'Now', 'Homework hour', 'MLN'], EVENTS[2], EVENTS[3]];
+/** todayBlock's order: next, later, all-day, past; a row that does not fit is skipped. */
+function todayRows(height, events, notice) {
+  const budget = height - CONTENT - DINNER_H - (notice ? 42 : 0);
+  const shown = new Set(); let used = 0;
+  for (const kind of ['next', 'later', 'allday', 'past']) for (const e of events.filter((x) => x[0] === kind)) {
+    if (used + ROW[kind] + (events.length - shown.size > 1 ? MORE : 0) > budget) continue;
+    shown.add(e); used += ROW[kind];
+  }
+  return { rows: events.filter((e) => shown.has(e)), more: events.length - shown.size };
+}
+/** Name, done, of, balance: five digits side by side (UX rule 7), and one who owes. */
+const KIDS = [['Maya', 4, 5, 12480], ['Leo', 5, 5, 21850], ['Nora', 2, 4, 10960], ['Eli', 3, 3, 17], ['Wren', 1, 4, -5], ['Rose', 0, 2, 208]];
+const LISTS = ['Kitchen mix', 'Saturday tidy', 'Dinner jazz', 'Road trip', 'Lullabies', 'Sunday worship', 'Movie songs', 'Rainy day', 'Classical focus', 'Dance party', 'Christmas', 'Camp songs', 'Broadway', 'Oldies', 'Bluegrass', 'Bedtime'];
+const VERSE = 'Trust in the Lord with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.';
+
+// ───────────────────────── one wall ─────────────────────────
+const at = (b) => `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;${b.rotate ? `transform:rotate(${b.rotate}deg);` : ''}`;
+function wall(hidden, look, day, blank) {
+  const events = day === 'short' ? SHORT : EVENTS, notice = day === 'notice';
+  const b = boxes(hidden);
+  const KIT = '../../client/public/wall/kit';
+  const koin = look === 'starwars' ? '../looks/starwars/art/wall/kit/koin.svg' : `${KIT}/koin.svg`;
+  const out = [`<header class="wall-header" style="${at(b.header)}"><span class="wall-word">THE BURROW</span><span class="h-pill">Pasta · 6:12</span><span class="h-pill">Laundry · 22:40</span><span class="h-sky"><b>72°</b> Clear</span><span class="wall-clock">5:18<span>PM</span></span></header>`];
+  if (b.today) {
+    const t = todayRows(b.today.height, events, notice);
+    out.push(`<section class="wall-block" data-block="today" style="${at(b.today)}"><h2 class="wall-label">Today<em>${events.length} things</em></h2>${t.rows.map(([kind, time, title, who]) => {
+      const small = kind === 'past' || who.length > 2 ? ' data-small' : '';
+      return `<div class="wall-ev wall-ev-${kind}${time === 'Now' ? ' wall-ev-now' : ''}"><time>${time}</time><span class="wall-place" data-place="people"><span class="wall-faces">${[...who].map((l) => `<span class="wall-kring"${small}><i>${l}</i></span>`).join('')}</span></span><b>${kind === 'next' ? '<small>Next up</small>' : ''}<span>${title}</span></b></div>`;
+    }).join('')}${t.more ? `<p class="wall-today-more">+${t.more} more</p>` : ''}${notice ? '<p class="wall-today-notice">Family calendar not answering</p>' : ''}</section>`);
+    out.push(`<div class="wall-place wall-dinner-place" data-place="dinner" style="${at(dinnerBox(b.today))}"><p class="wall-dinner"><img src="${KIT}/mark/dinner.svg" alt=""><small>Dinner</small>Chicken pot pie &amp; green beans</p></div>`);
+  }
+  if (b.music) {
+    const n = Math.floor((b.music.height - CONTENT - 88) / 64) * 2;
+    const rows = [];
+    for (let i = 0; i < n; i += 2) rows.push(LISTS.slice(i, i + 2));
+    out.push(`<section class="wall-block" data-block="music" style="${at(b.music)}"><h2 class="wall-label">Music<em>Kitchen</em></h2><div class="wall-np"><span class="wall-disc"></span><div class="wall-np-words"><b>Here Comes the Sun</b>The Beatles · Kitchen</div><span class="wall-ctl">❚❚</span></div>${rows.map((r) => `<div class="wall-chips">${r.map((l) => `<span class="wall-chip">${l}</span>`).join('')}</div>`).join('')}</section>`);
+  }
+  out.push(`<section class="wall-block wall-tasks" data-block="tasks" style="${at(b.tasks)}"><h2 class="wall-label">Tasks<em>Tap your name</em></h2><div class="wall-girls">${KIDS.map(([name, done, of, bal]) =>
+    `<div class="wall-girl"${done === of ? ' data-done' : ''}><span class="wall-ring" style="--p:${(100 * done) / of}"><i>${name[0]}</i></span><span class="wall-girl-count">${done} of ${of}</span><b class="n">${name}</b><span class="wall-place" data-place="koin">${bal < 0 ? `<span class="wall-koin" data-owes><small>owes</small>${-bal}</span>` : `<span class="wall-koin"><img src="${koin}" alt="">${bal}</span>`}</span></div>`).join('')}</div>
+    <div class="wall-place" data-place="countdown"><p class="wall-countdown"><img src="${KIT}/mark/countdown.svg" alt=""><span>Disneyland ·</span><strong>12 days</strong><span class="wall-dots"><i></i><i></i><i></i></span></p></div></section>`);
+  out.push(`<div class="wall-place wall-note-place" data-place="note" style="${at(NOTE)}"><div class="wall-note-slip"><small>THE NOTE</small>${blank ? '<p class="none">No note yet</p><em>+ Leave a note</em>' : '<p>Milk, eggs and bread before Sunday!</p><em>→ Tap to read</em>'}</div></div>`);
+  if (b.photo) out.push(`<figure class="wall-block wall-photo" data-block="photo" style="${at(b.photo)}"><div class="wall-pic"></div><figcaption class="wall-cap"><b>Two years ago</b>Lake Arrowhead</figcaption></figure>`);
+  if (b.verse) out.push(`<section class="wall-block wall-verse" data-block="verse" style="${at(b.verse)}"${b.verse.width < 400 ? ' data-narrow' : ''}><h2 class="wall-label">This week<em>Proverbs 3:5–6</em></h2><p class="wall-v">${VERSE}</p></section>`);
+  out.push(`<nav class="wall-dock" style="${at(b.dock)}"><span class="wall-door"><b>THE DAY</b>Calendar · week · month</span><span class="wall-door pat"><b>PAT</b>Hold to talk</span><span class="wall-door"><b>FAMILY</b>Letters · lists</span><span class="wall-door"><b>THE HOUSE</b>Map · lights</span></nav>`);
+  return `<div class="app panel wall">${out.join('')}</div>`;
+}
+function fitVerse() {
+  for (const v of document.querySelectorAll('.wall-v')) for (let px = 48; px >= 22; px -= 1) { v.style.fontSize = `${px}px`; if (v.scrollHeight <= v.clientHeight) break; }
+}
+
+// ───────────────────────── lighting it ─────────────────────────
+/** Puts the ring for one lit name (`koin:2` is one child) over its box. A lit name not on this wall lights nothing. */
+function light(name, hidden) {
+  const [id, which] = name.split(':');
+  const spec = RINGS[id] ?? RINGS.block;
+  const b = boxes(hidden);
+  // A block, the dinner and the note: their own box and tilt. The rest sit in a block's flow, so they are measured.
+  const known = { ...b, note: NOTE, dinner: b.today && dinnerBox(b.today) }[id];
+  const inFlow = () => [...document.querySelectorAll(id === 'koin' ? '.wall-koin' : `[data-place="${id}"]`)]
+    .filter((_, i) => which === undefined || i === Number(which))
+    .map((e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, width: q.width, height: q.height }; });
+  const [t, r, bt, l] = spec.out;
+  // Always on the board, never inside a place: a place clips what leaves it.
+  for (const box of known ? [known] : inFlow()) {
+    const el = document.createElement('i');
+    el.className = `lit lit-${spec.on}`;
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = `border-radius:${spec.radius}px;${at({ left: box.left - l, top: box.top - t, width: box.width + l + r, height: box.height + t + bt, rotate: box.rotate })}`;
+    document.querySelector('.wall').append(el);
+  }
+}
+/** Every block's, place's, row's and pill's box, to compare with the ring on and off. */
+const measure = () => [...document.querySelectorAll('.wall *:not(.lit)')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].join(); });
+
+// ───────────────────────── contrast ─────────────────────────
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const over = (top, under, alpha) => top.map((v, i) => v * alpha + under[i] * (1 - alpha));
+const LOW = Number(getComputedStyle(document.documentElement).getPropertyValue('--lit-low'));
+const PAINTS = [['Surface', '--accent', '--surface'], ['Surface, next event’s row', '--accent', 'next'], ['Surface, row under way', '--accent', 'now'], ['Ground', '--on-accent', '--bg'], ['Ground, darkest', '--on-accent', '--bg-2'], ['Ground, brightest speck', '--on-accent', '--wall-ground-peak']];
+/** The ring at its brightest and at the bottom of its pulse, against each thing it lies beside. */
+function contrasts(look) {
+  const html = document.documentElement, was = html.dataset.theme;
+  html.dataset.theme = look;
+  const css = getComputedStyle(html);
+  const out = PAINTS.map(([label, ink, under]) => {
+    const of = (token) => { const hex = css.getPropertyValue(token).trim(); return hex ? rgb(hex) : null; };
+    const tint = { next: '--accent', now: '--gold' }[under];
+    // The next event's row (accent) and the one under way (gold) fade from 14 parts in 100 at Today's edge to none at 85% across;
+    // the faces' ring starts 217 px into its 700, where 9 are left.
+    const i = of(ink), u = tint ? over(of(tint), of('--surface'), 0.14 * (1 - 217 / 700 / 0.85)) : of(under);
+    // A season names no brightest speck of its own.
+    return !u ? { label, full: null } : { label, full: ratio(i, u), low: ratio(over(i, u, LOW), u) };
+  });
+  html.dataset.theme = was;
+  return out;
+}
+
+// ───────────────────────── the gallery ─────────────────────────
+const LOOKS = [['base', 'The Burrow (default look)'], ['starwars', 'Mandalorian Covert']];
+const SEASONS = [['halloween', 'Halloween'], ['christmas', 'Christmas, fireside'], ['christmas-evergreen', 'Christmas, evergreen'], ['christmas-gingerbread', 'Christmas, gingerbread']];
+const STATES = [
+  ['Dinner', 'Tonight’s dinner was set.', { lit: 'dinner' }],
+  ['Dinner under a calendar notice', 'The closest any line of Today comes to the dinner’s ring.', { lit: 'dinner', day: 'notice' }],
+  ['Koin, one child', 'A child’s ask was answered: her balance only.', { lit: 'koin:1' }],
+  ['Koin, everyone', 'What jobs pay, or the shop, changed: every balance.', { lit: 'koin' }],
+  ['Faces', 'Faces were chosen: the faces on every Today row.', { lit: 'people' }],
+  ['Faces, every kind of row', 'A shorter day with Music hidden, so the all-day, past and under-way rows show: the past row’s ring is 48 px tall and does not fade with its faces.', { lit: 'people', hidden: 'music', day: 'short' }],
+  ['Countdown', 'A countdown was added or changed.', { lit: 'countdown' }],
+  ['The note, restored', 'The note was put back from the portal.', { lit: 'note' }],
+  ['The note, cleared', 'Its empty slip is still on the wall, so it lights. A cleared dinner or a last countdown removed leaves no place, so nothing lights.', { lit: 'note', note: 'none' }],
+  ['Today', 'Adding events at the wall was turned on or off: the whole block.', { lit: 'today' }],
+  ['Today grown', 'Music was hidden: the block that grew.', { lit: 'today', hidden: 'music' }],
+  ['Photo grown', 'The verse was hidden, beside the pinned note.', { lit: 'photo', hidden: 'verse' }],
+  ['Music grown', 'Today was hidden (its faces and dinner go with it).', { lit: 'music', hidden: 'today' }],
+  ['Verse grown', 'The photo was hidden: the tightest fit for a block’s ring. Verse stands about 8.5 px from the note’s corner and the ring takes 5 of them.', { lit: 'verse', hidden: 'photo' }],
+  ['Three at once', 'Three settings saved within 15 seconds: each has its own ring.', { lit: 'dinner,countdown,note' }],
+  ['Steady, for reduced motion', 'The same rings with no pulse, at full strength.', { lit: 'dinner,countdown,note', motion: 'reduce' }],
+  ['Steady on a block', 'The same, on a block.', { lit: 'today', motion: 'reduce' }],
+];
+const row = (cells, tag = 'td') => `<tr>${cells.map((c) => `<${tag}>${c}</${tag}>`).join('')}</tr>`;
+function gallery() {
+  const cell = (state, [look, name]) => {
+    const href = '?' + new URLSearchParams({ view: 'wall', look, ...state });
+    return `<div class="g-cell"><h3>${name}<a href="${href}" target="_blank">open at 1920 × 1080</a></h3><div class="g-wall"><iframe loading="lazy" src="${href}" title="${name}"></iframe></div><p class="g-fit">measuring…</p></div>`;
+  };
+  const table = [...LOOKS, ...SEASONS].map(([id, name]) => row([name, ...contrasts(id).map((c) => c.full === null ? '—' : `${c.full.toFixed(1)} · ${c.low.toFixed(1)}${c.low < 3 ? ' <b>✗ under 3</b>' : ''}`)]));
+  return `<div class="g-notes"><h1>The highlight ring · mockup for #46</h1>
+    <p>When a parent saves a wall setting, the place it changed is ringed on the kitchen wall for 15 seconds. This page asks you to approve how that ring looks. Every wall below is live: the rings pulse unless this computer asks for reduced motion.</p>
+    <h2>The ring</h2><ul>
+      <li><b>Inside a block</b> (dinner, koin, faces, countdown): 5 px of the look’s accent, <code>--accent</code>, with a 4 px soft edge (none on koin, whose pills stand too close).</li>
+      <li><b>Round a block or the note</b>, where the cream meets the dark ground: two bands, 5 px of <code>--accent</code> just inside the edge and 5 px of <code>--on-accent</code> just outside it. At its lower corner the note is under 6 px from the photo, so its ring touches the photo’s thin gold line there. Beside the next event’s row, whose own left bar is the accent, only the outer band tells the ring from the bar. The accent alone cannot be seen on the dark ground, about 1.5 : 1 in the default look; <code>--on-accent</code> is the look’s own accent for the ground.</li>
+      <li><b>The pulse:</b> opacity only, down to ${LOW} and back every 2.5 seconds, six beats in 15 seconds. Under reduced motion it holds at full strength.</li>
+      <li><b>It moves nothing:</b> an element of its own over the box, drawn with shadows, no taps, no words, no transition. The line under each wall compares every element’s box with the ring on and off.</li></ul>
+    <h2>Contrast</h2><p>At full strength, then at the bottom of the pulse. 3 : 1 or more is readable.</p>
+    <table>${row(['Look', ...PAINTS.map(([label, ink]) => `${label}<br><code>${ink}</code>`)], 'th')}${table.join('')}</table>
+    <h2>Questions for the approver</h2><ul>
+      <li>Two bands round a block and the note: right, or would you rather have one?</li>
+      <li>The koin ring lies on the edge of the balance’s pill, not round its 160 px place: a ring round each place would run into the next, the columns being 165 px wide. The faces’ ring keeps the full place, so the rings line up down the rows.</li>
+      <li>The pulse’s depth and speed: soft enough, and still seen from across the kitchen? A finished child’s ring (Leo, Eli) already shines on the wall every 2.4 seconds; that is not part of this proposal.</li></ul></div>
+    ${STATES.map(([name, why, state]) => `<h2 class="g-h">${name}</h2><p class="g-sub">${why}</p><div class="g-row">${LOOKS.map((l) => cell(state, l)).join('')}</div>`).join('')}`;
+}
+
+// ───────────────────────── routing ─────────────────────────
+const p = new URLSearchParams(location.search);
+const root = document.getElementById('root'), html = document.documentElement;
+const names = (key) => (p.get(key) ?? '').split(',').filter(Boolean);
+if (p.get('view') === 'wall') {
+  html.dataset.theme = p.get('look') ?? 'base';
+  if (p.get('motion')) html.dataset.motion = p.get('motion');
+  document.body.className = 'is-wall';
+  root.innerHTML = wall(names('hidden'), html.dataset.theme, p.get('day'), p.get('note') === 'none');
+  // The fonts first, then the boxes with the ring off, then on.
+  Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => {
+    fitVerse();
+    const before = measure();
+    for (const name of names('lit')) light(name, names('hidden'));
+    const after = measure();
+    html.dataset.moved = before.filter((r, i) => r !== after[i]).length;
+    html.dataset.rings = document.querySelectorAll('.lit').length;
+    html.dataset.fit = html.scrollWidth === 1920 && html.scrollHeight === 1080 ? 'yes' : `no (${html.scrollWidth} × ${html.scrollHeight})`;
+    html.dataset.ready = before.length;
+    parent.postMessage({ ring: { ...html.dataset } }, '*');
+  });
+} else {
+  document.body.className = 'gallery';
+  addEventListener('message', (e) => {
+    const d = e.data?.ring;
+    const frame = d && [...document.querySelectorAll('iframe')].find((f) => f.contentWindow === e.source);
+    if (frame) frame.closest('.g-cell').querySelector('.g-fit').textContent = `${d.moved === '0' ? '✓' : '✗'} ${d.rings} ring${d.rings === '1' ? '' : 's'} on · ${d.moved} of ${d.ready} elements moved · no scroll at 1920 × 1080: ${d.fit}`;
+  });
+  root.innerHTML = gallery();
+}
+</script>
+</body></html>
