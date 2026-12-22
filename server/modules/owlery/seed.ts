@@ -1,9 +1,10 @@
 import { hasTable, type DB } from '../../db.ts';
-import { readFamilyConfig, userId } from '../../seed.ts';
+import { readFamilyConfig, userId, type SeedUser } from '../../seed.ts';
 import { STRESS_LETTERS } from '../../../shared/stress.ts';
 import { claimOwl, MAX_POSITIONED_TEXT_LENGTH, MAX_POSITIONED_TEXTS, sendLetter, type LetterObjects } from './index.ts';
 
 const HOUR = 3_600_000;
+/** Far longer than a flight, so every owl is home before its next letter. */
 const HOURS_APART = 6;
 const FLIGHT_SECONDS = 600;
 
@@ -26,6 +27,21 @@ function longestLetter(n: number): LetterObjects {
   };
 }
 
+/** An owl for each of `people`, each with a name of the 40 characters an owl may have. */
+function claimOwls(db: DB, people: SeedUser[], at: Date): void {
+  people.forEach((m, i) =>
+    claimOwl(db, userId(m.name), (i % 4) + 1, `Ferdinand Hootington-Featherstonehaugh ${i + 1}`, at));
+}
+
+/** STRESS_LETTERS letters to `reader`, the senders taking turns, the first sent at `first`. */
+function sendLetters(db: DB, senders: SeedUser[], reader: SeedUser, first: number): void {
+  for (let n = 0; n < STRESS_LETTERS; n++) {
+    const letter = { audience: userId(reader.name), objects_json: JSON.stringify(longestLetter(n)) };
+    const sentAt = new Date(first + n * HOURS_APART * HOUR);
+    sendLetter(db, userId(senders[n % senders.length]!.name), letter, sentAt, FLIGHT_SECONDS);
+  }
+}
+
 /**
  * The stress family's mail: STRESS_LETTERS unread letters, each at its longest, to the first child who
  * earns coin, from everyone else who has something. They go through the app's own claim and send, so an
@@ -42,13 +58,8 @@ export function seedStressLetters(db: DB): void {
 
   const first = Date.now() - STRESS_LETTERS * HOURS_APART * HOUR;
   db.transaction(() => {
-    // Each name is the 40 characters an owl may have. The reader needs an owl too: without one the mailbox shows the claim page instead of the letters.
-    correspondents.forEach((m, i) =>
-      claimOwl(db, userId(m.name), (i % 4) + 1, `Ferdinand Hootington-Featherstonehaugh ${i + 1}`, new Date(first)));
-    for (let n = 0; n < STRESS_LETTERS; n++) {
-      const objects_json = JSON.stringify(longestLetter(n));
-      sendLetter(db, userId(senders[n % senders.length]!.name), { audience: userId(reader.name), objects_json },
-        new Date(first + n * HOURS_APART * HOUR), FLIGHT_SECONDS);
-    }
+    // The reader needs an owl too: without one the mailbox shows the claim page instead of the letters.
+    claimOwls(db, correspondents, new Date(first));
+    sendLetters(db, senders, reader, first);
   }).immediate();
 }

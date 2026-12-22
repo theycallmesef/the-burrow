@@ -5,7 +5,8 @@
  * Checks:
  *   1. data/family.json (and data/family.local.json when present) schema
  *      (non-empty houseName, dailyTitle, coinName, members array with unique
- *      usernames and valid roles/PINs, accepting admin/member and parent/child).
+ *      usernames and valid roles/PINs, accepting admin/member and parent/child,
+ *      and a versesFile, when set, that is a file in data/ with a verse in it).
  *      data/family.stress.json too, with every value put to the app's own rules.
  *   2. Every room in ROOMS (server/modules/map/rooms.ts) has matching geometry
  *      in MAP_PLAN (server/modules/map/plan.ts) and an SVG file at

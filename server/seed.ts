@@ -72,7 +72,7 @@ export type SeedUser = {
   title?: string;
   pin?: string;
   earnsKoin?: boolean;
-  /** `false` leaves this child out of the seeded habits. */
+  /** `false` leaves this child out of the seeded habits, and out of the stress family's mail. */
   tasks?: boolean;
   /** A fixed sign-in, used only for a stress family; everyone else gets a generated one. */
   password?: string;

@@ -6,7 +6,7 @@ import { Database } from 'bun:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { STRESS, STRESS_FAMILY_FILE } from './fixtures/stress-family.ts';
-import { stressHouse } from './fixtures/stress-house.ts';
+import { setEnv, stressHouse } from './fixtures/stress-house.ts';
 import { openDb } from '../server/db.ts';
 import { createApp } from '../server/app.ts';
 import { allMigrations } from '../server/modules/index.ts';
@@ -168,9 +168,7 @@ test('the demo family keeps its starter coin: small balances, its own three rewa
 }, 60_000);
 
 test('the demo family keeps its own verses, and has no letters or owls', () => {
-  const before = { config: process.env.BURROW_FAMILY_CONFIG, demo: process.env.BURROW_DEMO_MODE };
-  process.env.BURROW_FAMILY_CONFIG = join(import.meta.dir, '../data/family.json');
-  process.env.BURROW_DEMO_MODE = 'on';
+  const before = setEnv({ BURROW_FAMILY_CONFIG: join(import.meta.dir, '../data/family.json'), BURROW_DEMO_MODE: 'on' });
   const { db } = createApp(':memory:');
   try {
     seed(db);
@@ -181,8 +179,7 @@ test('the demo family keeps its own verses, and has no letters or owls', () => {
     for (const table of ['owlery_letters', 'owlery_owls']) expect(db.query<{ n: number }, []>(`SELECT COUNT(*) AS n FROM ${table}`).get()!.n, table).toBe(0);
   } finally {
     db.close();
-    if (before.config === undefined) delete process.env.BURROW_FAMILY_CONFIG; else process.env.BURROW_FAMILY_CONFIG = before.config;
-    if (before.demo === undefined) delete process.env.BURROW_DEMO_MODE; else process.env.BURROW_DEMO_MODE = before.demo;
+    setEnv(before);
   }
 }, 60_000);
 
