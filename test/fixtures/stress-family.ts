@@ -1,7 +1,8 @@
 // The stress family's values, for tests of how a screen holds up. Reads the family
-// file alone (no server code), so a component test can use it as cheaply as a literal.
+// file and shared/stress.ts (no server code), so a component test can use it as cheaply as a literal.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { STRESS_BALANCES } from '../../shared/stress.ts';
 
 export const STRESS_FAMILY_FILE = join(import.meta.dir, '..', '..', 'data', 'family.stress.json');
 
@@ -26,6 +27,8 @@ export const STRESS = {
   parents,
   /** The children who earn coin. */
   earners,
+  /** What each of `earners` holds, in the same order. */
+  balances: STRESS_BALANCES,
   /** The child with no tasks, letters, deck or coin. */
   empty: file.members.find((m) => m.tasks === false)!,
   longestName: longest(file.members.map((m) => m.name)),
