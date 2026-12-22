@@ -118,8 +118,7 @@ test('the demo family keeps its starter coin: small balances, its own three rewa
   try {
     seedUsers(db);
     const held = db.query<{ n: number }, []>('SELECT SUM(k.amount) AS n FROM tasks_koin k JOIN users u ON u.id = k.user_id GROUP BY u.id ORDER BY u.sort').all().map((r) => r.n);
-    expect(held).toEqual([12, 18, 9, 15].slice(0, held.length));
-    expect(held.length).toBeGreaterThan(0);
+    expect(held).toEqual([12, 18, 9, 15]);
     expect(db.query<{ kind: string }, []>('SELECT DISTINCT kind FROM tasks_koin').all()).toEqual([{ kind: 'earn' }]);
     expect(db.query<{ price: number }, []>('SELECT price FROM tasks_koin_items ORDER BY price').all().map((r) => r.price)).toEqual([15, 20, 35]);
   } finally {

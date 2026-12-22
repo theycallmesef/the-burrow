@@ -7,6 +7,7 @@ import { readFamilyConfig } from '../../seed.ts';
 import { anyKoin } from './koin-restore.ts';
 import { addKoinRow, balanceOf } from './koin.ts';
 import { KOIN_MOST_BY_HAND } from './koin-pay.ts';
+import { shopItems } from './koin-shop.ts';
 import { SHOP_MOST_WAITING } from '../../../shared/koin-shop.ts';
 import { STRESS_BALANCES } from '../../../shared/stress.ts';
 
@@ -36,12 +37,12 @@ function habitIdFor(name: string, index: number): string {
 }
 
 /**
- * The stress family's coin at its extremes: every child has as many asks waiting as the shop
+ * The stress family's coin at its extremes: every child who earns has as many asks waiting as the shop
  * allows, and holds her STRESS_BALANCES once they are set aside. A parent gave it by hand, in
  * entries no larger than the app takes. The first child asks for the dearest rewards.
  */
 function seedStressKoin(db: DB, children: string[], parent: string, at: string): void {
-  const items = db.query<{ id: string; name: string; price: number }, []>('SELECT id, name, price FROM tasks_koin_items ORDER BY price, id').all();
+  const items = shopItems(db);
   STRESS_BALANCES.forEach((balance, i) => {
     const child = children[i];
     if (!child) return;
