@@ -25,8 +25,8 @@ export function newestAuditId(db: DB): number {
 }
 
 /**
- * The wall actor: a write made at the wall with nobody signed in is audited as the agent `panel`. Not every
- * write made there is: one behind a PIN (tasks, calendar) is audited as that person, and one spoken to Pat as her token.
+ * The wall actor, the agent `panel`. Not every write made at the wall is audited as it: one behind a PIN
+ * (tasks, calendar) is audited as that person, one spoken to Pat as her token, and a few as `anon`.
  */
 const WALL_ACTOR_REF = 'agent:panel';
 
