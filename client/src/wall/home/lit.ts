@@ -58,7 +58,7 @@ export function litTargets({ setting, child }: Pick<RecentSave, 'setting' | 'chi
 export type LitEdge = 'surface' | 'pill' | 'edge';
 
 /** A ring: its box on the stage in CSS px, what it is drawn on, and the place or block it lights. */
-export type LitRing = WallBox & { on: LitEdge; lights: string };
+export type LitRing = WallBox & { on: LitEdge; lights: WallPlaceId | WallBlockId };
 
 type Out = { top: number; right: number; bottom: number; left: number };
 const all = (px: number): Out => ({ top: px, right: px, bottom: px, left: px });
@@ -73,8 +73,29 @@ const OUT = {
   people: all(2),
 } as const satisfies Record<string, Out>;
 
-function ringRound({ left, top, width, height }: WallBox, out: Out, on: LitEdge, lights: string): LitRing {
+function ringRound({ left, top, width, height }: WallBox, out: Out, on: LitEdge, lights: WallPlaceId): LitRing {
   return { left: left - out.left, top: top - out.top, width: width + out.left + out.right, height: height + out.top + out.bottom, on, lights };
+}
+
+/** A whole block's ring, on the block's own edge. */
+function blockRing(id: WallBlockId, { boxes }: Pick<LitBoard, 'boxes'>): LitRing[] {
+  const box = boxes[id];
+  return box ? [{ ...box, on: 'edge', lights: id }] : [];
+}
+
+/** The dinner's ring. It keeps to Today's foot, wherever a grown Today puts it (wall-places.css). */
+function dinnerRing({ places, boxes }: Pick<LitBoard, 'places' | 'boxes'>): LitRing[] {
+  if (!places.includes('dinner') || !boxes.today) return [];
+  const usual = wallBlockBox('today');
+  const drop = boxes.today.top + boxes.today.height - (usual.top + usual.height);
+  const { left, top, width, height } = WALL_PLACES.dinner;
+  return [ringRound({ left, top: top + drop, width, height }, OUT.dinner, 'surface', 'dinner')];
+}
+
+/** The note's ring, on the slip's own edge and tilted with it. */
+function noteRing({ places }: Pick<LitBoard, 'places'>): LitRing[] {
+  const { left, top, width, height, rotate } = WALL_PLACES.note;
+  return places.includes('note') ? [{ left, top, width, height, rotate, on: 'edge', lights: 'note' }] : [];
 }
 
 /**
@@ -84,26 +105,12 @@ function ringRound({ left, top, width, height }: WallBox, out: Out, on: LitEdge,
  */
 export function litRings(
   target: LitTarget,
-  { places, boxes }: Pick<LitBoard, 'places' | 'boxes'>,
+  board: Pick<LitBoard, 'places' | 'boxes'>,
   drawn: (target: LitTarget) => readonly WallBox[],
 ): LitRing[] {
-  if (target.startsWith('block:')) {
-    const id = target.slice('block:'.length) as WallBlockId;
-    const box = boxes[id];
-    return box ? [{ ...box, on: 'edge', lights: id }] : [];
-  }
-  if (target === 'dinner') {
-    if (!places.includes('dinner') || !boxes.today) return [];
-    const usual = wallBlockBox('today');
-    // The dinner keeps to Today's foot, wherever a grown Today puts it (wall-places.css).
-    const drop = boxes.today.top + boxes.today.height - (usual.top + usual.height);
-    const { left, top, width, height } = WALL_PLACES.dinner;
-    return [ringRound({ left, top: top + drop, width, height }, OUT.dinner, 'surface', 'dinner')];
-  }
-  if (target === 'note') {
-    const { left, top, width, height, rotate } = WALL_PLACES.note;
-    return places.includes('note') ? [{ left, top, width, height, rotate, on: 'edge', lights: 'note' }] : [];
-  }
+  if (target.startsWith('block:')) return blockRing(target.slice('block:'.length) as WallBlockId, board);
+  if (target === 'dinner') return dinnerRing(board);
+  if (target === 'note') return noteRing(board);
   const inFlow = drawn(target);
   if (target === 'countdown') return inFlow.map((box) => ringRound(box, OUT.countdown, 'surface', 'countdown'));
   if (target === 'people') return inFlow.map((box) => ringRound(box, OUT.people, 'surface', 'people'));

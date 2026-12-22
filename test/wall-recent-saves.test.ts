@@ -14,7 +14,9 @@ import { rid, sha256 } from '../server/lib/ids.ts';
 import { houseDayOf } from '../server/modules/grocery/dinner.ts';
 import { addKoinRow } from '../server/modules/tasks/koin.ts';
 import { addItem, askForItem } from '../server/modules/tasks/koin-shop.ts';
+import { syncPensieve } from '../server/modules/pensieve/sync.ts';
 import { seedUsers, userId } from '../server/seed.ts';
+import { fakeImmich, library, localToday, PEOPLE } from './fixtures/pensieve-immich.ts';
 
 type App = ReturnType<typeof createApp>;
 type Save = { setting: string; id: number; child?: string };
@@ -100,6 +102,20 @@ describe('each wall setting, saved from the portal (#135)', () => {
   test('faces: a face cleared, and the names a person goes by', async () => {
     const at = `/api/m/pensieve/faces/${userId('Maya')}`;
     expect(await saved({ method: 'PUT', path: `${at}/photo`, body: { personId: null } }, { method: 'PUT', path: `${at}/names`, body: { names: ['Mimi'] } })).toEqual(['faces', 'faces']);
+  });
+
+  test('faces: a face chosen from the photo library', async () => {
+    const vars = ['BURROW_IMMICH_URL', 'BURROW_IMMICH_KEY', 'BURROW_PENSIEVE_CACHE'] as const;
+    const before = vars.map((name) => process.env[name]);
+    const immich = fakeImmich({ key: 'made-up-key', assets: library(localToday()).assets });
+    try {
+      Object.assign(process.env, { BURROW_IMMICH_URL: immich.url, BURROW_IMMICH_KEY: 'made-up-key', BURROW_PENSIEVE_CACHE: join(tmp, 'faces-cache') });
+      expect((await syncPensieve(app.db)).result).toBe('synced');
+      expect(await saved({ method: 'PUT', path: `/api/m/pensieve/faces/${userId('Maya')}/photo`, body: { personId: PEOPLE.nora.id } })).toEqual(['faces']);
+    } finally {
+      vars.forEach((name, at) => { if (before[at] === undefined) delete process.env[name]; else process.env[name] = before[at]; });
+      immich.stop();
+    }
   });
 
   test('countdowns: one added, then removed', async () => {
