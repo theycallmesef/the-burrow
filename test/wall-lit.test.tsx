@@ -336,11 +336,11 @@ describe('how the ring is drawn', () => {
     expect(rule).not.toContain('animation');
     expect(css).not.toMatch(/transition|background|border:|outline/);
     // The faces and the balances are round; a balance has no soft edge, its neighbour stands too near.
-    expect(css).toContain('.wall-lit[data-lit="people"] { border-radius: 999px; }');
-    expect(css).toContain('.wall-lit-pill { border-radius: 999px; box-shadow: 0 0 0 5px var(--accent); }');
-    // Where cream meets the ground: a band inside in the accent, one outside in the ground's accent, at the block's own corner.
-    expect(css).toContain('.wall-lit-edge { border-radius: 8px; box-shadow: inset 0 0 0 5px var(--accent), 0 0 0 5px var(--on-accent); }');
-    expect(css).toContain('.wall-lit-edge[data-lit="note"] { border-radius: 6px; }');
+    expect(css).toContain('.wall-lit[data-lit="people"] { border-radius: var(--radius-pill); }');
+    expect(css).toContain('.wall-lit-pill { border-radius: var(--radius-pill); box-shadow: 0 0 0 5px var(--accent); }');
+    // Where cream meets the ground: a band inside in the accent, one outside in the ground's accent, at the block's corner (8px) or the slip's (6px) on the default 4px.
+    expect(css).toContain('.wall-lit-edge { border-radius: calc(var(--radius) + 4px); box-shadow: inset 0 0 0 5px var(--accent), 0 0 0 5px var(--on-accent); }');
+    expect(css).toContain('.wall-lit-edge[data-lit="note"] { border-radius: calc(var(--radius) + 2px); }');
     const [before, moving] = css.split('@media (prefers-reduced-motion: no-preference)');
     expect(before).not.toContain('animation');
     expect(moving).toContain('.wall-lit { animation: wall-lit-pulse 2.5s ease-in-out infinite; }');

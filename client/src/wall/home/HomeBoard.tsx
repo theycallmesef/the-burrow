@@ -101,7 +101,7 @@ export function HomeBoard({
   const boxes = wallBlockBoxes(hidden, shown);
   return (
     <WallPlacesShown.Provider value={shown}>
-    <div ref={board} className="wall-home" inert={under} style={wallBlockStyle(boxes)}>
+    <div className="wall-home" inert={under} ref={board} style={wallBlockStyle(boxes)}>
       <WallHeader now={now} lost={lost} weather={blocks?.map?.weather} places={shown} />
       {boxes.today ? <TodayBlock calendar={blocks?.calendar} now={now} height={boxes.today.height} /> : null}
       {shown.includes('dinner') ? <div className="wall-place" data-place="dinner"><DinnerLine dinner={blocks?.grocery?.dinner} day={day} /></div> : null}

@@ -109,6 +109,14 @@ describe('each wall setting, saved from the portal (#135)', () => {
     expect(await saved({ method: 'DELETE', path: `/api/m/calendar/countdowns/${id}` })).toEqual(['countdowns', 'countdowns']);
   });
 
+  test('countdowns: a birthday hidden, then shown again', async () => {
+    const soon = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(5, 10);
+    app.db.query('UPDATE users SET birthday = ? WHERE id = ?').run(`2016-${soon}`, userId('Maya'));
+    const page = (await (await send('/api/m/calendar/countdowns', { cookie: parentSession() })).json()) as { countdowns: { id: string; label: string }[] };
+    const path = `/api/m/calendar/countdowns/hidden/${encodeURIComponent(page.countdowns.find(({ label }) => label.startsWith('Maya'))!.id)}`;
+    expect(await saved({ method: 'PUT', path }, { method: 'DELETE', path })).toEqual(['countdowns', 'countdowns']);
+  });
+
   test('adding events at the wall: the switch', async () => {
     expect(await saved({ method: 'POST', path: '/api/m/calendar/wall/switch', body: { on: true } })).toEqual(['calendar']);
   });
@@ -151,6 +159,17 @@ describe('each wall setting, saved from the portal (#135)', () => {
       koin('POST', '/hand', { user_id: maya, amount: 3, reason: 'made up', request_key: 'hand-made-up-1' }),
       koin('POST', `/requests/${seqs[0]}/yes`), koin('POST', `/requests/${seqs[1]}/no`),
     )).toEqual([`coin:${maya}`, `coin:${maya}`, `coin:${leo}`, `coin:${leo}`]);
+  });
+
+  test('coin: a take she cannot afford and an ask answered twice changed nothing, so neither appears', async () => {
+    const leo = userId('Leo'), sam = userId('Sam');
+    const item = addItem(app.db, { name: 'Made-up campfire', picture: 'campfire', price: 5 });
+    addKoinRow(app.db, { user_id: leo, kind: 'give', amount: 5, reason: 'made up', request_key: 'give-made-up-1', by_person: sam, actor: `user:${sam}`, via: 'phone' });
+    const asked = askForItem(app.db, { user: leo, item_id: item.id, key: 'ask-made-up-1', price: 5, actor: `user:${leo}` });
+    if (!('seq' in asked)) throw new Error(`not held: ${asked.state}`);
+    const yes = koin('POST', `/requests/${asked.seq}/yes`);
+    expect(await saved(yes, yes, koin('POST', '/hand', { user_id: leo, amount: -50, reason: 'made up', request_key: 'hand-made-up-1' }))).toEqual([`coin:${leo}`]);
+    expect(app.db.query("SELECT COUNT(*) AS n FROM audit_log WHERE action IN ('tasks.koin.yes', 'tasks.koin.hand')").get()).toEqual({ n: 3 });
   });
 
   test('coin: the shop and what jobs pay name no child', async () => {

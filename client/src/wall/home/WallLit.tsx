@@ -74,8 +74,8 @@ export function WallLit({ board, panel, showing, places, boxes, hidden }: {
     setDrawn((before) => (JSON.stringify([...before]) === JSON.stringify([...next]) ? before : next));
   });
   if (!showing) return null;
-  return [...lit].flatMap(([target, id]) => litRings(target, { places, boxes }, (one) => drawn.get(one) ?? []).map(({ on, lights: place, rotate, ...box }, at) => (
+  return [...lit].flatMap(([target, id]) => litRings(target, { places, boxes }, (one) => drawn.get(one) ?? []).map(({ on, lights: what, rotate, ...box }, at) => (
     // Keyed by the save, so a repeat save starts the pulse again with its 15 seconds.
-    <i key={`${target}:${id}:${at}`} className={`wall-lit wall-lit-${on}`} data-lit={place} aria-hidden="true" style={{ ...box, ...(rotate ? { transform: `rotate(${rotate}deg)` } : {}) }} />
+    <i key={`${target}:${id}:${at}`} className={`wall-lit wall-lit-${on}`} data-lit={what} aria-hidden="true" style={{ ...box, ...(rotate ? { transform: `rotate(${rotate}deg)` } : {}) }} />
   )));
 }
