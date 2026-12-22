@@ -30,7 +30,8 @@ import { audit } from '../../audit.ts';
 import { agentPerson } from '../../actor.ts';
 import { badRequest } from '../../lib/http.ts';
 import { patDoor } from '../../lib/pat.ts';
-import { isDemoMode } from '../../demo/index.ts';
+import { isDemoMode, isStressDemo } from '../../demo/index.ts';
+import { stressDinners } from '../../demo/stress.ts';
 import { now } from '../../lib/ids.ts';
 import { encodeMarker } from '../../lib/marker.ts';
 import { exactKeys, markerRowsByLine, remapUser, validDay, validIso } from '../../lib/restore.ts';
@@ -145,6 +146,8 @@ export function saidBack(day: string, today: string, dish: string): string {
 
 type DinnerRow = { day: string; dish: string; via: DinnerVia; set_by: string; set_at: string };
 
+const anyDinner = (db: DB): boolean => db.query('SELECT 1 FROM grocery_dinners LIMIT 1').get() !== null;
+
 /** The dinners set for today and the next seven days, by day; a day with none is absent. */
 export function dinnersAhead(db: DB, today: string): GroceryDinner[] {
   const rows = db
@@ -153,8 +156,8 @@ export function dinnersAhead(db: DB, today: string): GroceryDinner[] {
     )
     .all(today, addDays(today, DINNER_DAYS_AHEAD));
   if (rows.length === 0 && isDemoMode()) {
-    const anyRow = db.query<{ one: number }, []>('SELECT 1 AS one FROM grocery_dinners LIMIT 1').get();
-    if (!anyRow) {
+    if (!anyDinner(db)) {
+      if (isStressDemo()) return stressDinners(dinnerWindow(today), DISH_MAX);
       return [
         { day: today, dish: 'Crispy beef tacos with cilantro lime rice' },
         { day: addDays(today, 1), dish: 'Wood-fired margherita pizza night' },
@@ -201,6 +204,9 @@ function dinnerState(db: DB, today: string) {
       .all(today, addDays(today, DINNER_DAYS_AHEAD))
       .map((row) => [row.day, row]),
   );
+  if (isStressDemo() && !anyDinner(db)) {
+    for (const row of stressDinners(dinnerWindow(today), DISH_MAX)) set.set(row.day, { ...row, via: 'phone' });
+  }
   const before = db
     .query<{ dish: string }, [string]>('SELECT dish FROM grocery_dinners WHERE day < ? ORDER BY day DESC')
     .all(today)

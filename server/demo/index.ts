@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DB } from '../db.ts';
+import { isStressFamily } from '../family-file.ts';
 import {
   currentHomeAssistant as rawCurrentHomeAssistant,
   sharedHomeAssistant as rawSharedHomeAssistant,
@@ -18,6 +19,14 @@ import { deriveMapKind, houseDisplayName, mapSeedAreas } from '../modules/map/se
 import { ROOM_NAMES as MUSIC_ROOM_NAMES, type MusicItem } from '../modules/music/store.ts';
 import { agoWords, type StoredItem } from '../modules/pensieve/items.ts';
 import type { LibraryYear } from '../modules/pensieve/sync.ts';
+import {
+  STRESS_PLAYLISTS,
+  STRESS_TRACKS,
+  STRESS_WEATHER,
+  stressCalendarEventRecords,
+  stressForecastDays,
+  stressSpeakerName,
+} from './stress.ts';
 
 const ROOT = join(import.meta.dir, '../..');
 const DEMO_DIR = join(ROOT, 'client/public/demo');
@@ -38,6 +47,15 @@ export function isDemoMode(): boolean {
   if (raw === 'on' || raw === '1' || raw === 'true') return true;
   if (raw === 'off' || raw === '0' || raw === 'false') return false;
   return process.env.NODE_ENV !== 'test';
+}
+
+/**
+ * Whether the demo data is the stress set (`stress.ts`): the stress family's file
+ * and demo mode on. Ask it only where a demo provider already answers, so live
+ * data, or a row the house has written, still comes first.
+ */
+export function isStressDemo(): boolean {
+  return isDemoMode() && isStressFamily();
 }
 
 const hasEnv = (...names: string[]): boolean =>
@@ -136,7 +154,9 @@ export type DemoCalendarEventRecord = {
 const HOUR_MS = 3_600_000;
 const MIN_MS = 60_000;
 
-export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCalendarEventRecord[] {
+/** The demo events around `at`; the stress set has its own for every day from `from` to `to`. */
+export function demoCalendarEventRecords(at: number, zone: string, from: string, to: string): DemoCalendarEventRecord[] {
+  if (isStressDemo()) return stressCalendarEventRecords(from, to, zone);
   const today = dayOf(at, zone);
   const tomorrow = shiftDay(today, 1);
   const day2 = shiftDay(today, 2);
@@ -493,14 +513,16 @@ export function demoImageResponse(path: string): Response {
 // 3. Map, Weather & Music In-Memory Home Assistant Demo Provider (ISC-17, ISC-18)
 // ---------------------------------------------------------------------------
 
-const DEMO_TRACKS = [
+type DemoTrack = { id: string; title: string; artist: string; album: string; duration: number };
+
+const DEMO_TRACKS: readonly DemoTrack[] = [
   { id: 'spotify:track:1111111111111111111111', title: 'Sunday Morning Jazz', artist: 'Warm Hearth Trio', album: 'Coffee & Sunlight', duration: 214 },
   { id: 'spotify:track:2222222222222222222222', title: 'Fireside Waltz', artist: 'Warm Hearth Trio', album: 'Coffee & Sunlight', duration: 198 },
   { id: 'spotify:track:3333333333333333333333', title: 'Maple Leaf Stroll', artist: 'Acoustic Pines', album: 'Autumn Trails', duration: 185 },
   { id: 'spotify:track:4444444444444444444444', title: 'Starlight Lullaby', artist: 'Evening Strings', album: 'Quiet Harbor', duration: 240 },
-] as const;
+];
 
-export const DEMO_MUSIC_PLAYLISTS: readonly MusicItem[] = [
+const DEMO_PLAYLISTS: readonly MusicItem[] = [
   {
     id: 'spotify:playlist:1111111111111111111111',
     type: 'playlist',
@@ -524,6 +546,10 @@ export const DEMO_MUSIC_PLAYLISTS: readonly MusicItem[] = [
   },
 ];
 
+export function demoMusicPlaylists(): readonly MusicItem[] {
+  return isStressDemo() ? STRESS_PLAYLISTS : DEMO_PLAYLISTS;
+}
+
 type DemoQueueState = {
   trackIndex: number;
   shuffle: boolean;
@@ -539,16 +565,20 @@ class InMemoryDemoHomeAssistant {
   private states = new Map<string, HAState>();
   private queues = new Map<string, DemoQueueState>();
 
-  constructor() {
-    this.reset();
+  private readonly tracks: readonly DemoTrack[];
+  private readonly playlists: readonly MusicItem[];
+
+  /** With `stress`, this house holds the stress set's music, speakers and weather. */
+  constructor(private readonly stress: boolean) {
+    this.tracks = stress ? STRESS_TRACKS : DEMO_TRACKS;
+    this.playlists = stress ? STRESS_PLAYLISTS : DEMO_PLAYLISTS;
+    this.fill();
   }
 
-  reset(): void {
-    this.states.clear();
-    this.queues.clear();
+  private fill(): void {
     const raw = JSON.parse(readFileSync(FIXTURE_STATES_PATH, 'utf8')) as HAState[];
     for (const s of raw) {
-      this.states.set(s.entity_id, structuredClone(s));
+      this.states.set(s.entity_id, this.stress ? this.stressed(s) : structuredClone(s));
     }
     for (const [room, label] of Object.entries(MUSIC_ROOM_NAMES)) {
       this.queues.set(room, { trackIndex: 0, shuffle: false, repeat: 'off', elapsed: 34, generation: 1 });
@@ -569,6 +599,22 @@ class InMemoryDemoHomeAssistant {
         });
       }
     }
+  }
+
+  /** A fixture state with the stress set's words in it. */
+  private stressed(state: HAState): HAState {
+    const s = structuredClone(state);
+    if (s.entity_id.startsWith('media_player.')) {
+      s.attributes.friendly_name = stressSpeakerName(String(s.attributes.friendly_name));
+      if (s.attributes.media_title) {
+        const track = this.tracks[0]!;
+        Object.assign(s.attributes, { media_title: track.title, media_artist: track.artist, media_album_name: track.album });
+      }
+    } else if (s.entity_id === 'weather.forecast_home') {
+      s.state = STRESS_WEATHER.condition;
+      s.attributes.temperature = STRESS_WEATHER.low;
+    }
+    return s;
   }
 
   knownMusicPlayer(id: string): string | null {
@@ -611,10 +657,10 @@ class InMemoryDemoHomeAssistant {
       q.generation += 1;
       q.elapsed = 0;
       const mediaId = typeof data.media_id === 'string' ? data.media_id : '';
-      const playlist = DEMO_MUSIC_PLAYLISTS.find((p) => p.id === mediaId);
-      const trackIdx = DEMO_TRACKS.findIndex((t) => t.id === mediaId);
+      const playlist = this.playlists.find((p) => p.id === mediaId);
+      const trackIdx = this.tracks.findIndex((t) => t.id === mediaId);
       if (trackIdx >= 0) q.trackIndex = trackIdx;
-      const track = DEMO_TRACKS[q.trackIndex]!;
+      const track = this.tracks[q.trackIndex]!;
       q.customTitle = playlist ? playlist.title : track.title;
       q.customArtist = playlist ? playlist.subtitle : track.artist;
       q.customUri = track.id;
@@ -735,7 +781,7 @@ class InMemoryDemoHomeAssistant {
 
       if (service === 'media_play') {
         state.state = 'playing';
-        const track = DEMO_TRACKS[q.trackIndex]!;
+        const track = this.tracks[q.trackIndex]!;
         state.attributes.media_title = state.attributes.media_title ?? track.title;
         state.attributes.media_artist = state.attributes.media_artist ?? track.artist;
       } else if (service === 'media_pause' || service === 'media_stop') {
@@ -743,9 +789,9 @@ class InMemoryDemoHomeAssistant {
       } else if (service === 'media_play_pause') {
         state.state = state.state === 'playing' ? 'paused' : 'playing';
       } else if (service === 'media_next_track') {
-        q.trackIndex = (q.trackIndex + 1) % DEMO_TRACKS.length;
+        q.trackIndex = (q.trackIndex + 1) % this.tracks.length;
         q.generation += 1;
-        const track = DEMO_TRACKS[q.trackIndex]!;
+        const track = this.tracks[q.trackIndex]!;
         q.customTitle = track.title;
         q.customArtist = track.artist;
         q.customUri = track.id;
@@ -755,9 +801,9 @@ class InMemoryDemoHomeAssistant {
         q.elapsed = 0;
         state.attributes.media_position = 0;
       } else if (service === 'media_previous_track') {
-        q.trackIndex = (q.trackIndex - 1 + DEMO_TRACKS.length) % DEMO_TRACKS.length;
+        q.trackIndex = (q.trackIndex - 1 + this.tracks.length) % this.tracks.length;
         q.generation += 1;
-        const track = DEMO_TRACKS[q.trackIndex]!;
+        const track = this.tracks[q.trackIndex]!;
         q.customTitle = track.title;
         q.customArtist = track.artist;
         q.customUri = track.id;
@@ -901,8 +947,8 @@ class InMemoryDemoHomeAssistant {
       const resp: Record<string, unknown> = {};
       for (const room of entityIds) {
         const q = this.queues.get(room) ?? { trackIndex: 0, shuffle: false, repeat: 'off', elapsed: 34, generation: 1 };
-        const current = DEMO_TRACKS[q.trackIndex]!;
-        const next = DEMO_TRACKS[(q.trackIndex + 1) % DEMO_TRACKS.length]!;
+        const current = this.tracks[q.trackIndex]!;
+        const next = this.tracks[(q.trackIndex + 1) % this.tracks.length]!;
         const curTitle = q.customTitle ?? current.title;
         const curArtist = q.customArtist ?? current.artist;
         const curUri = q.customUri ?? current.id;
@@ -910,7 +956,7 @@ class InMemoryDemoHomeAssistant {
           queue_id: `demo_${room}`,
           active: true,
           name: MUSIC_ROOM_NAMES[room] ?? room,
-          items: DEMO_TRACKS.length + q.generation,
+          items: this.tracks.length + q.generation,
           shuffle_enabled: q.shuffle,
           repeat_mode: q.repeat,
           current_index: q.trackIndex,
@@ -959,8 +1005,8 @@ class InMemoryDemoHomeAssistant {
           ? [data.entity_id]
           : [];
       const mediaId = typeof data.media_id === 'string' ? data.media_id : '';
-      const playlist = DEMO_MUSIC_PLAYLISTS.find((p) => p.id === mediaId);
-      const track = DEMO_TRACKS.find((t) => t.id === mediaId) ?? DEMO_TRACKS[0]!;
+      const playlist = this.playlists.find((p) => p.id === mediaId);
+      const track = this.tracks.find((t) => t.id === mediaId) ?? this.tracks[0]!;
       const nowIso = new Date().toISOString();
       for (const room of targets) {
         const s = this.states.get(room);
@@ -981,7 +1027,7 @@ class InMemoryDemoHomeAssistant {
     if (service === 'get_library') {
       return {
         service_response: {
-          items: DEMO_MUSIC_PLAYLISTS.map((p) => ({
+          items: this.playlists.map((p) => ({
             uri: p.id,
             media_type: 'playlist',
             name: p.title,
@@ -992,7 +1038,7 @@ class InMemoryDemoHomeAssistant {
       };
     }
     const q = String(data.name ?? '').toLowerCase();
-    const tracks = DEMO_TRACKS.filter(
+    const tracks = this.tracks.filter(
       (t) => !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q),
     ).map((t) => ({
       uri: t.id,
@@ -1002,7 +1048,7 @@ class InMemoryDemoHomeAssistant {
       artists: [{ name: t.artist, uri: 'spotify:artist:1111111111111111111111' }],
       album: { name: t.album, uri: 'spotify:album:1111111111111111111111' },
     }));
-    const playlists = DEMO_MUSIC_PLAYLISTS.filter(
+    const playlists = this.playlists.filter(
       (p) => !q || p.title.toLowerCase().includes(q) || p.subtitle.toLowerCase().includes(q),
     ).map((p) => ({
       uri: p.id,
@@ -1018,7 +1064,7 @@ class InMemoryDemoHomeAssistant {
           {
             uri: 'spotify:artist:1111111111111111111111',
             media_type: 'artist',
-            name: 'Warm Hearth Trio',
+            name: this.tracks[0]!.artist,
             image: null,
           },
         ],
@@ -1026,9 +1072,9 @@ class InMemoryDemoHomeAssistant {
           {
             uri: 'spotify:album:1111111111111111111111',
             media_type: 'album',
-            name: 'Coffee & Sunlight',
+            name: this.tracks[0]!.album,
             image: null,
-            artists: [{ name: 'Warm Hearth Trio', uri: 'spotify:artist:1111111111111111111111' }],
+            artists: [{ name: this.tracks[0]!.artist, uri: 'spotify:artist:1111111111111111111111' }],
           },
         ],
         playlists,
@@ -1045,6 +1091,7 @@ export function demoWeatherForecastDays(
   at = Date.now(),
 ): HAForecastDay[] {
   const today = dayOf(at, tz());
+  if (isStressDemo()) return stressForecastDays(today);
   const conditions = ['sunny', 'partlycloudy', 'sunny', 'cloudy', 'sunny'] as const;
   const highs = [72, 75, 74, 68, 71];
   const lows = [54, 56, 55, 51, 53];
@@ -1056,15 +1103,21 @@ export function demoWeatherForecastDays(
   }));
 }
 
-let sharedDemoHA: InMemoryDemoHomeAssistant | null = null;
+/** One in-memory house for the demo set and one for the stress set, each built when first asked for. */
+const demoHouses = new Map<boolean, InMemoryDemoHomeAssistant>();
 
 export function demoHomeAssistant(): HomeAssistantClient {
-  if (!sharedDemoHA) sharedDemoHA = new InMemoryDemoHomeAssistant();
-  return sharedDemoHA as unknown as HomeAssistantClient;
+  const stress = isStressDemo();
+  let house = demoHouses.get(stress);
+  if (!house) {
+    house = new InMemoryDemoHomeAssistant(stress);
+    demoHouses.set(stress, house);
+  }
+  return house as unknown as HomeAssistantClient;
 }
 
 export function resetDemoState(): void {
-  sharedDemoHA?.reset();
+  demoHouses.clear();
 }
 
 export function currentMapHomeAssistant(): HomeAssistantClient | undefined {
@@ -1148,10 +1201,13 @@ const DEMO_SPELLS: readonly DemoMapSpellRow[] = [
   },
 ];
 
-let cachedDemoEntities: DemoMapEntityRow[] | null = null;
+/** The placed entities of each demo house (`demoHouses`): their names come from its states. */
+const cachedDemoEntities = new Map<boolean, DemoMapEntityRow[]>();
 
 export function demoMapEntities(visibleOnly = false): DemoMapEntityRow[] {
-  if (!cachedDemoEntities) {
+  const stress = isStressDemo();
+  let placed = cachedDemoEntities.get(stress);
+  if (!placed) {
     const client = demoHomeAssistant();
     const states = client.getStates();
     const areas = mapSeedAreas();
@@ -1225,17 +1281,18 @@ export function demoMapEntities(visibleOnly = false): DemoMapEntityRow[] {
         drive_by: 'all',
       });
     }
-    cachedDemoEntities = rows.sort(
+    placed = rows.sort(
       (a, b) =>
         (a.floor ?? 9) - (b.floor ?? 9)
         || (a.room ?? '').localeCompare(b.room ?? '')
         || a.display_name.localeCompare(b.display_name)
         || a.entity_id.localeCompare(b.entity_id),
     );
+    cachedDemoEntities.set(stress, placed);
   }
   return visibleOnly
-    ? cachedDemoEntities.filter((r) => r.hidden === 0 && r.room !== null && r.floor !== null && r.x !== null && r.y !== null)
-    : [...cachedDemoEntities];
+    ? placed.filter((r) => r.hidden === 0 && r.room !== null && r.floor !== null && r.x !== null && r.y !== null)
+    : [...placed];
 }
 
 export function demoMapSpells(): DemoMapSpellRow[] {

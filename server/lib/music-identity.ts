@@ -1,3 +1,6 @@
+/** The longest title or artist line a music item may carry. */
+export const MUSIC_TEXT_MAX = 200;
+
 export function musicIdType(id: unknown): 'track' | 'album' | 'artist' | 'playlist' | null {
   if (typeof id !== 'string') return null;
   const spotify = /^spotify:(track|album|artist|playlist):[A-Za-z0-9]{22}$/.exec(id);

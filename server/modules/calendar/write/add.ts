@@ -18,7 +18,7 @@ import type { DB } from '../../../db.ts';
 import { badRequest } from '../../../lib/http.ts';
 import type { EventRow } from '../sync.ts';
 import { clockLabel, dayOf, instantOf, shiftDay, tz } from '../time.ts';
-import type { WallMonthEvent } from '../types.ts';
+import { EVENT_TITLE_MAX, type WallMonthEvent } from '../types.ts';
 import { toEvent, validDay } from '../view.ts';
 import * as wallEvents from '../wall-events.ts';
 import { WALL_KEY, WALL_SOURCE_TITLE, wallIdFor, wallSourceUrl } from './ids.ts';
@@ -64,7 +64,6 @@ export function isStandaloneCalendar(db?: DB): boolean {
 
 /** The forward edge of the mirror (`sync.ts`): a day the wall can add is a day it can show. */
 export const ADD_DAYS_AHEAD = 60;
-const TITLE_MAX = 120;
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export type AddFields = { key: string; title: string; day: string; allDay: boolean; start: string | null; end: string | null; days: number };
@@ -116,8 +115,8 @@ export function readEventFields(raw: unknown, at: number, opts?: { allowPastDay?
   const extra = Object.keys(body).filter((k) => !['title', 'day', 'all_day', 'start', 'end', 'days'].includes(k));
   if (extra.length) throw badRequest(`an event has no ${extra.join(', ')}`);
   const title = typeof body.title === 'string' ? body.title.trim() : '';
-  if (title === '' || [...title].length > TITLE_MAX || /[\u0000-\u001f\u007f\u2028\u2029]/.test(title)) {
-    throw badRequest(`a title is one line of 1 to ${TITLE_MAX} letters`);
+  if (title === '' || [...title].length > EVENT_TITLE_MAX || /[\u0000-\u001f\u007f\u2028\u2029]/.test(title)) {
+    throw badRequest(`a title is one line of 1 to ${EVENT_TITLE_MAX} letters`);
   }
   const day = validDay(body.day, 'day');
   const today = dayOf(at, tz());

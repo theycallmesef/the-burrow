@@ -1,7 +1,9 @@
 import type { DB } from '../../db.ts';
 import { badRequest } from '../../lib/http.ts';
 import { hasLineBreak } from '../../lib/text.ts';
-import { musicArtwork, musicIdType } from '../../lib/music-identity.ts';
+import { MUSIC_TEXT_MAX, musicArtwork, musicIdType } from '../../lib/music-identity.ts';
+import { isMusicDemo, isStressDemo } from '../../demo/index.ts';
+import { stressSpeakerName } from '../../demo/stress.ts';
 
 export const DEFAULT_MA_ENTRY = 'ma_default_entry';
 export const DEFAULT_MA_PROVIDER = 'spotify--default';
@@ -64,6 +66,7 @@ export function resolveRoomNames(raw = process.env.BURROW_MUSIC_SPEAKERS): Recor
       if (entries.length > 0) return Object.fromEntries(entries);
     }
   }
+  if (isMusicDemo() && isStressDemo()) return Object.fromEntries(Object.entries(DEFAULT_ROOM_NAMES).map(([id, name]) => [id, stressSpeakerName(name)]));
   return { ...DEFAULT_ROOM_NAMES };
 }
 
@@ -86,8 +89,8 @@ export type MusicItem = { id: string; type: 'track' | 'album' | 'artist' | 'play
 export function musicItem(value: unknown): MusicItem {
   const item = value as MusicItem;
   if (!item || !musicIdType(item.id)
-    || item.type !== musicIdType(item.id) || typeof item.title !== 'string' || !item.title.trim() || item.title.length > 200
-    || typeof item.subtitle !== 'string' || item.subtitle.length > 200 || hasLineBreak(item.title) || hasLineBreak(item.subtitle)
+    || item.type !== musicIdType(item.id) || typeof item.title !== 'string' || !item.title.trim() || item.title.length > MUSIC_TEXT_MAX
+    || typeof item.subtitle !== 'string' || item.subtitle.length > MUSIC_TEXT_MAX || hasLineBreak(item.title) || hasLineBreak(item.subtitle)
     || !(item.art === null || musicArtwork(item.art))) throw badRequest('Choose a Spotify song, album, artist or playlist.');
   return { id: item.id, type: item.type, title: item.title, subtitle: item.subtitle, art: item.art };
 }

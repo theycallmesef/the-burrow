@@ -137,6 +137,9 @@ export type CalendarRange = {
 };
 
 /** The two feeds, in the order every surface lists them. */
+/** The longest title the wall's Add sheet, or Pat, may give an event. */
+export const EVENT_TITLE_MAX = 120;
+
 export const FEED_IDS = ['family', 'work'] as const satisfies readonly CalendarFeedId[];
 
 /**

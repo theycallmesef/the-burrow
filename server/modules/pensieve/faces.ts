@@ -18,7 +18,8 @@
  */
 
 import { audit } from '../../audit.ts';
-import { demoFacePath, demoImageResponse, isPensieveDemo } from '../../demo/index.ts';
+import { demoFacePath, demoImageResponse, isPensieveDemo, isStressDemo } from '../../demo/index.ts';
+import { stressFaceNames } from '../../demo/stress.ts';
 import type { DB, Migration } from '../../db.ts';
 import { badRequest, HttpError, notFound } from '../../lib/http.ts';
 import type { PanelAnswer } from '../../lib/lane-seams.ts';
@@ -113,6 +114,16 @@ function faceRows(db: DB): Map<string, { personId: string | null; names: string[
   return new Map(rows.map((row) => [row.user_id, { personId: row.person_id, names: JSON.parse(row.names) as string[] }]));
 }
 
+/**
+ * The names each person is shown with: what a parent listed or, while the house
+ * has no row at all, the stress set's. Only for a view. A write reads `faceRows`,
+ * so a stress name is never put in the table.
+ */
+function shownNames(db: DB, rows: ReturnType<typeof faceRows>): (member: Member) => readonly string[] | undefined {
+  const stress = rows.size === 0 && isPensieveDemo(db) && isStressDemo();
+  return (member) => (stress ? stressFaceNames(firstName(member.name), MAX_NAMES, MAX_NAME) : rows.get(member.id)?.names);
+}
+
 /** Everyone in the family, in family order: enabled, never a guest. */
 function members(db: DB): Member[] {
   return db.query<Member, []>(
@@ -182,13 +193,14 @@ export function wallFaceSrc(userId: string, personId: string): string {
 export function panelPeople(ctx: ViewCtx): WallPersonView[] | undefined {
   const rows = faceRows(ctx.db);
   const demo = isPensieveDemo(ctx.db);
+  const listed = shownNames(ctx.db, rows);
   return members(ctx.db).map((member) => {
     const row = rows.get(member.id);
     const face = knownFace(ctx.db, row?.personId ?? null);
     return {
       id: member.id,
       name: nameFor(ctx.db, member.id, member.name, null),
-      names: namesOf(member, row?.names),
+      names: namesOf(member, listed(member)),
       face: face ? wallFaceSrc(member.id, face) : demo ? wallFaceSrc(member.id, '00000000') : null,
     };
   });
@@ -235,6 +247,7 @@ export type FacesPage = {
 function facesPage(db: DB, viewerId: string): FacesPage {
   const rows = faceRows(db);
   const library = peopleList(db, viewerId);
+  const listed = shownNames(db, rows);
   return {
     library_connected: Boolean(immichConfig() && storedPeople(db)),
     people: members(db).map((member) => {
@@ -243,8 +256,8 @@ function facesPage(db: DB, viewerId: string): FacesPage {
       return {
         id: member.id,
         name: nameFor(db, member.id, member.name, viewerId),
-        names: namesOf(member, row?.names),
-        first_name_only: firstNameOnly(member, row?.names),
+        names: namesOf(member, listed(member)),
+        first_name_only: firstNameOnly(member, listed(member)),
         photo,
         face: photo ? `/api/m/pensieve/person/${photo}/face` : null,
       };
