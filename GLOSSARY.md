@@ -158,3 +158,13 @@ _Avoid_: fixture, sample export
 **Restore drill**:
 A rehearsal that restores an export into a throwaway database and proves nothing was lost against the live one.
 _Avoid_: restore test, recovery check
+
+### Made-up households
+
+**Demo family**:
+The made-up household that ships with The Burrow, so it runs before anyone sets it up. Its content stops the moment the family's own takes its place.
+_Avoid_: sample family, default family
+
+**Stress family**:
+A made-up household at every extreme a screen must survive: the longest words allowed, the biggest numbers, empty lists, counts past their cap. It shows whether a screen holds up; nobody lives in it.
+_Avoid_: test family, fixture family
