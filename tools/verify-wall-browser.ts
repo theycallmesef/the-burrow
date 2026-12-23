@@ -9,8 +9,8 @@
  *   bun tools/verify-wall-browser.ts --all-views --screenshots
  *   bun tools/verify-wall-browser.ts --stress
  *
- * `--stress` opens every view against a stress run (`bun run stress --look <id>`, so port
- * 7790 must be free), once per look pack, and saves each view's screenshot in
+ * `--stress` runs the --all-views check against a stress run (`bun run stress --look <id>`, so port
+ * 7790 must be free), once per look pack, and saves a screenshot of each view it opens in
  * var/stress-shots/<look>/ (or $BURROW_EVIDENCE_DIR/<look>/).
  */
 
@@ -22,7 +22,7 @@ import { createApp } from '../server/app.ts';
 import { loadLooks } from '../server/looks.ts';
 import { seedTasks } from '../server/modules/tasks/seed.ts';
 import { issueSecrets, seed } from '../server/seed.ts';
-import { PORT as STRESS_PORT } from './stress.ts';
+import { refuseTakenPort, STRESS_PORT } from './stress.ts';
 
 const ROOT = resolve(import.meta.dir, '..');
 
@@ -216,14 +216,16 @@ async function launchChrome(userDataDir: string): Promise<{ proc: ReturnType<typ
     throw new Error('Timed out waiting for Chrome DevToolsActivePort');
   }
 
-  const targetsRes = await fetch(`http://127.0.0.1:${port}/json/list`);
-  const targets = (await targetsRes.json()) as { type: string; webSocketDebuggerUrl?: string }[];
-  const pageTarget = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
-  if (!pageTarget?.webSocketDebuggerUrl) {
+  try {
+    const targetsRes = await fetch(`http://127.0.0.1:${port}/json/list`);
+    const targets = (await targetsRes.json()) as { type: string; webSocketDebuggerUrl?: string }[];
+    const pageTarget = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
+    if (!pageTarget?.webSocketDebuggerUrl) throw new Error('No debuggable page target found in headless Chrome');
+    return { proc, wsUrl: pageTarget.webSocketDebuggerUrl };
+  } catch (error) {
     proc.kill();
-    throw new Error('No debuggable page target found in headless Chrome');
+    throw error;
   }
-  return { proc, wsUrl: pageTarget.webSocketDebuggerUrl };
 }
 
 async function startTempServer(tmpDir: string): Promise<{ url: string; stop: () => void }> {
@@ -597,6 +599,8 @@ async function withChrome(drive: (cdp: CdpSession) => Promise<void>): Promise<vo
 
 /** `bun run stress --look <look>`, up and answering on this computer. */
 async function startStressRun(look: string): Promise<{ url: string; stop: () => Promise<void> }> {
+  // A run someone else left there would answer for ours.
+  refuseTakenPort('127.0.0.1');
   const proc = Bun.spawn(['bun', 'tools/stress.ts', '--look', look], {
     cwd: ROOT,
     // The browser is on this computer, and the timer it starts is a wall write.
@@ -611,7 +615,6 @@ async function startStressRun(look: string): Promise<{ url: string; stop: () => 
   const url = `http://127.0.0.1:${STRESS_PORT}`;
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
-    // Its own exit first: a port someone else holds would answer for it.
     if (proc.exitCode !== null) throw new Error(`The stress run for "${look}" stopped before it answered.`);
     if (await fetch(`${url}/healthz`).then((res) => res.ok, () => false)) return { url, stop };
     await Bun.sleep(150);
