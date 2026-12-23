@@ -245,6 +245,8 @@ describe('ISC-17 tasks block: every roster up to twelve lists fits the home bloc
       + n(prop(rule(css, `${DENSE} .wall-girl b`), 'font-size')) * n(prop(rule(css, '.wall-girl b'), 'line-height'))
       + n(prop(title, 'font-size')) * n(prop(title, 'line-height'))
       + n(prop(count, 'font-size')) * n(prop(count, 'line-height'));
+    // A count that wrapped would add a line to its row.
+    expect(prop(count, 'white-space')).toBe('nowrap');
     const foot = rule(css, '.wall-tasks-foot');
     const footHeight = n(prop(rule(css, `${TITLED} .wall-tasks-foot`), 'margin-top')) + n(prop(foot, 'padding-top')) + n(prop(foot, 'border-top'))
       + n(prop(foot, 'font-size')) * n(prop(rule(css, `${DENSE} .wall-tasks-foot`), 'line-height'));

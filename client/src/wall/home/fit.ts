@@ -10,13 +10,19 @@ export const VERSE_SIZES = [26, 24, 22, 20] as const;
  */
 export const VERSE_GROWN_SIZES = [48, 44, 40, 36, 32, 30, 28, ...VERSE_SIZES] as const;
 
+/** The first step that fits; when none does, the last, marked cut. */
+function pickStep<T>(steps: readonly T[], fits: (step: T) => boolean): { step: T; cut: boolean } {
+  for (const step of steps) if (fits(step)) return { step, cut: false };
+  return { step: steps[steps.length - 1]!, cut: true };
+}
+
 /**
  * The first size that fits; when none does, the floor, marked cut. Nothing is
  * cut while a smaller size would still fit.
  */
 export function pickSize(sizes: readonly number[], fits: (size: number) => boolean): { size: number; cut: boolean } {
-  for (const size of sizes) if (fits(size)) return { size, cut: false };
-  return { size: sizes[sizes.length - 1]!, cut: true };
+  const { step: size, cut } = pickStep(sizes, fits);
+  return { size, cut };
 }
 
 /**
@@ -70,8 +76,8 @@ export const HOUSE_NAME_STEPS: readonly HouseNameStep[] = [
 
 /** The first step that fits; when none does, the last, marked cut (it ends in an ellipsis). */
 export function pickHouseNameStep(fits: (step: HouseNameStep) => boolean): HouseNameStep & { cut: boolean } {
-  const step = HOUSE_NAME_STEPS.find(fits);
-  return step ? { ...step, cut: false } : { ...HOUSE_NAME_STEPS[HOUSE_NAME_STEPS.length - 1]!, cut: true };
+  const { step, cut } = pickStep(HOUSE_NAME_STEPS, fits);
+  return { ...step, cut };
 }
 
 /**
