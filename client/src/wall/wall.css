@@ -89,7 +89,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
   background: linear-gradient(180deg, var(--wall-foil), var(--line) 55%, var(--gold));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-/* The house name gives way to the rest of the header's row. */
+/* The house name gives way to the rest of the header's row (wall-timers.css caps it beside the pills). */
 .wall-header > .wall-word { flex: 0 1 auto; min-width: 0; }
 .wall-word-name { display: block; white-space: nowrap; }
 /* A long house name: the header steps its size down (home/fit.ts), then sets it on two tighter lines; the

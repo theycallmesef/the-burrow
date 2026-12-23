@@ -109,6 +109,8 @@ describe('wall header · a long house name (#154)', () => {
     expect(css).toContain('.wall-header > .wall-word { flex: 0 1 auto; min-width: 0; }');
     expect(css).toContain('.wall-header > .wall-when { flex: none; }');
     expect(css).toMatch(/\.wall-header:has\(> \.wall-timer-pills\) > \.wall-word \{ max-width: \d+px; \}/);
+    // The two-line step's box is two lines of the name's 1.1 line height, so a third line shows in the height.
+    expect(css).toMatch(/\.wall-word-name\[data-lines="2"\] \{ max-height: 2\.2em; overflow: hidden; white-space: normal;/);
     expect(css).toMatch(/\.wall-word-name\[data-cut="true"\] \{[^}]*-webkit-line-clamp: 2;/);
   });
 

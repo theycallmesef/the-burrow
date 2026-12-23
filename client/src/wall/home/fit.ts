@@ -25,6 +25,14 @@ export function pickSize(sizes: readonly number[], fits: (size: number) => boole
   return { size, cut };
 }
 
+/** Fits now, and again once the wall's face has loaded; the answer is the effect's cleanup. */
+function fitNowAndOnceFaceLoads(fit: () => void): () => void {
+  fit();
+  let live = true;
+  void document.fonts?.ready.then(() => { if (live) fit(); });
+  return () => { live = false; };
+}
+
 /**
  * Steps an element's type down until its text fits its own box, measured by
  * the browser after layout (the only place fit can be known). Runs again when
@@ -55,10 +63,7 @@ export function useFitText(ref: RefObject<HTMLElement | null>, sizes: readonly n
       element.style.maxHeight = `${lines * line}px`;
       element.setAttribute('data-cut', 'true');
     };
-    fit();
-    let live = true;
-    void document.fonts?.ready.then(() => { if (live) fit(); });
-    return () => { live = false; };
+    return fitNowAndOnceFaceLoads(fit);
   }, [ref, sizes, text, layout]);
 }
 
@@ -98,9 +103,6 @@ export function useHouseNameFit(ref: RefObject<HTMLElement | null>, text: string
       });
       if (cut) element.setAttribute('data-cut', 'true');
     };
-    fit();
-    let live = true;
-    void document.fonts?.ready.then(() => { if (live) fit(); });
-    return () => { live = false; };
+    return fitNowAndOnceFaceLoads(fit);
   }, [ref, text, layout]);
 }
