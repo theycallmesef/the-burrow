@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { word } from '../../skin.ts';
 import type { MapWeather } from '../../api.ts';
 import { houseClock } from './header.ts';
+import { useHouseNameFit } from './fit.ts';
 import { houseShortDate } from '../timers/model.ts';
 import { TimerPills } from '../timers/Timers.tsx';
 import type { WallPlaceId } from './places.ts';
@@ -42,6 +44,10 @@ export type WallHeaderProps = {
  * only the last the house sent. While those lanes are off the header is as it
  * was.
  *
+ * A house name too long for the room the row leaves it steps down in size, then
+ * onto two lines, then ends in an ellipsis (fit.ts, #154), so it never pushes
+ * the timer, the weather, the date or the clock off the wall.
+ *
  * The timers change every second while one runs. The header reads none of it:
  * the pills are their own leaf, and the two facts the header lays out by come
  * from HeaderRoomGate, so the header draws again only when one of those changes
@@ -57,19 +63,24 @@ function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
   const timers = room.timers;
   const weatherOn = places.includes('weather') && room.weather && !(lost && timers);
   const dateUnder = weatherOn && timers && !lost;
+  const timerOn = places.includes('timer');
+  const date = timers ? houseShortDate(now) : clock.date;
+  const houseName = word('houseName').toUpperCase();
+  const name = useRef<HTMLSpanElement>(null);
+  useHouseNameFit(name, houseName, [timers, timerOn, weatherOn, dateUnder, lost, date, clock.time, clock.half].join('|'));
   return (
     <header className="wall-header" data-wall-block="header">
       <div className="wall-word">
-        {word('houseName').toUpperCase()}
+        <span ref={name} className="wall-word-name">{houseName}</span>
         {lost
           ? <small className="wall-lost" role="alert"><span className="wall-lost-mark" aria-hidden="true">!</span>{lost}</small>
           : <small>{dateUnder ? clock.date : 'FAMILY PORTAL'}</small>}
       </div>
       {timers ? <TimerPills /> : null}
-      {places.includes('timer') ? <div className="wall-place" data-place="timer"><TimerControl /></div> : null}
+      {timerOn ? <div className="wall-place" data-place="timer"><TimerControl /></div> : null}
       {weatherOn ? <div className="wall-place" data-place="weather"><HeaderWeather weather={weather} now={now} /></div> : null}
       <div className="wall-when">
-        {dateUnder ? null : <div className="wall-date">{timers ? houseShortDate(now) : clock.date}</div>}
+        {dateUnder ? null : <div className="wall-date">{date}</div>}
         <div className="wall-clock">{clock.time}<span>{clock.half}</span></div>
       </div>
     </header>
