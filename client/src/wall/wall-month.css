@@ -13,7 +13,8 @@
 
 /* ── the bar: Home, THE DAY, the months, the pages, on one line ── */
 .wall-view-bar.has-extra { gap: 18px; }
-.wall-view-bar.has-extra .wall-home-btn { min-width: 200px; padding: 0 22px; }
+/* Home gives up its spare width first (down to 200 px), before the door's name is cut by a pixel. */
+.wall-view-bar.has-extra .wall-home-btn { flex-shrink: 100000; min-width: 200px; padding: 0 22px; }
 .wall-view-bar.has-extra .wall-view-name { flex: 0 1 auto; gap: 18px; }
 /* When a look's type is too wide for the line, the door's name gives way, so the pages stay on the wall. */
 .wall-view-bar.has-extra .wall-view-name > div { min-width: 0; }
