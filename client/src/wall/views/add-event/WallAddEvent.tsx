@@ -255,7 +255,7 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
                         <button type="button" key={one.id} className={`wall-add-face${person?.id === one.id ? ' is-on' : ''}`} aria-pressed={person?.id === one.id}
                           onClick={() => { pinSeq.current += 1; setPerson(one); setPin(''); setPinWords(''); }}>
                           <WhoMark person={one} />
-                          <span>{one.name}{person?.id === one.id ? ' · picked' : ''}</span>
+                          <span><span className="wall-add-name">{one.name}</span>{person?.id === one.id ? <span className="wall-add-picked"> · picked</span> : null}</span>
                         </button>
                       ))}
                     </div>

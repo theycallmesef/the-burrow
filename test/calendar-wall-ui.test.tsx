@@ -240,6 +240,20 @@ describe('the screens', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
     expect(css).not.toMatch(/:hover|transition/);
   });
+
+  test('Who keeps four columns whatever the names, a long name ends in an ellipsis, and a third row fits the body (#157)', () => {
+    const css = readFileSync(join(ROOT, 'client/src/wall/views/add-event/wall-add-event.css'), 'utf8');
+    expect(css).toMatch(/\.wall-add-faces \{[^}]*repeat\(4, minmax\(0, 1fr\)\)/);
+    expect(css).toMatch(/\.wall-add-name \{[^}]*min-width: 0;[^}]*text-overflow: ellipsis/);
+    expect(css).toMatch(/\.wall-add-picked \{ flex: none; \}/);
+    // Three rows, their gaps, the question (32), the button (96) and the note (32), in the body's box.
+    const third = (part: string, rule: RegExp) => Number(css.match(new RegExp(`\\.wall-add-people:has\\(\\.wall-add-face:nth-child\\(9\\)\\)${part} \\{[^}]*?${rule.source}`))![1]);
+    const gap = third('', /gap: (\d+)px/);
+    const rowGap = third(' \\.wall-add-faces', /gap: (\d+)px/);
+    const row = third(' \\.wall-add-face', /min-height: (\d+)px/);
+    const body = Number(css.match(/\.wall-add-body \{[^}]*height: (\d+)px/)![1]);
+    expect(32 + 3 * row + 2 * rowGap + 96 + 32 + 3 * gap).toBeLessThanOrEqual(body);
+  });
 });
 
 describe('the Add page, driven (fix round of 2026-11-23)', () => {
@@ -288,6 +302,20 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     const faces = () => dom.container.querySelectorAll('button.wall-add-face');
     return { tap, tapNode, key, text, addPie, done, buttons, faces };
   }
+  test('Who draws every person of the stress family, and "picked" stands outside the name that may be cut (#157)', async () => {
+    const { members } = JSON.parse(readFileSync(join(ROOT, 'data/family.stress.json'), 'utf8')) as { members: { name: string }[] };
+    const page = await mountAdd({ people: async () => ({ people: members.map(({ name }, i) => ({ id: `u-${i}`, name, initial: name[0]!, parent: i < 2 })) }) });
+    try {
+      expect(page.faces()).toHaveLength(members.length);
+      await page.tapNode(page.faces()[8]!);
+      const face = page.faces()[8]!;
+      expect(face.querySelector('.wall-add-name')!.textContent).toBe(members[8]!.name);
+      expect(face.querySelector('.wall-add-picked')!.textContent).toBe(' · picked');
+      expect(page.faces()[0]!.querySelector('.wall-add-picked')).toBeNull();
+    } finally {
+      await page.done();
+    }
+  });
   const saved = { state: 'saved', id: 'family:b0cccccccccccccccccccccccccccccccc', words: 'Added to the family calendar.', event: { ...event, id: 'family:b0cccccccccccccccccccccccccccccccc', title: 'Pie', added_by: { name: 'Alma' } } } as const;
 
   test('a lost answer to an add says "not sure yet", never "nothing changed", and Check again sends the same sheet\'s key', async () => {
