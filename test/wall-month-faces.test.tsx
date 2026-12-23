@@ -110,7 +110,7 @@ describe('forecast on the Month page (ISC-31)', () => {
   test('forecast: a high and low too wide for the date row stack, the low under the high, inside its 42 px', () => {
     // Measured in Chrome with the stress family (#155): on one line, today's -199° was cut by 13 px, 23 px in Mandalorian Covert.
     const css = source('client/src/wall/wall-month.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(css).toMatch(/\.wall-month-wx, \.wall-month-wx > \.wall-dwx \{ flex: 0 1 auto; \}/);
+    expect(css).toMatch(/\.wall-month-wx > \.wall-dwx \{ flex: 0 1 auto; \}/);
     expect(css).toMatch(/\.wall-month-wx \.wall-dwx\[data-size="month"\] \.wall-dwx-nums \{ flex-wrap: wrap; row-gap: 0;/);
     expect(css).toMatch(/\.wall-month-wx \.wall-dwx\[data-size="month"\] \.wall-dwx-nums > \* \{ line-height: 1; \}/);
   });

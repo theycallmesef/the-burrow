@@ -48,7 +48,7 @@
 .wall-dwx[data-size="week"] b { font-size: 27px; line-height: 25px; }
 .wall-dwx[data-size="week"] small { font-size: 21px; line-height: 21px; margin-top: 5px; }
 
-/* The Month page: a small mark, the high then the low on one line. */
+/* The Month page: a small mark, the high then the low on one line (stacked when a tile is too narrow: wall-month.css). */
 .wall-dwx[data-size="month"] { gap: 3px; }
 .wall-dwx[data-size="month"] .wall-dwx-mark { width: 34px; height: 34px; }
 .wall-dwx[data-size="month"] .wall-dwx-nums { display: flex; align-items: baseline; gap: 3px; }

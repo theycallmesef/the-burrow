@@ -356,10 +356,10 @@
 .wall-month-wx { display: flex; margin-left: auto; }
 /* The high and low share a line while they fit; when they do not (today's tile, a three-figure low), the low
    drops under the high. Their two lines, 22 and 20 px, are the date row's 42. */
-.wall-month-wx, .wall-month-wx > .wall-dwx { flex: 0 1 auto; }
+.wall-month-wx > .wall-dwx { flex: 0 1 auto; }
 .wall-month-wx .wall-dwx[data-size="month"] .wall-dwx-nums { flex-wrap: wrap; row-gap: 0; }
 .wall-month-wx .wall-dwx[data-size="month"] .wall-dwx-nums > * { line-height: 1; }
-/* Today on the 1st, or seen from the next month, has no room for its month's short name as well: TODAY says which day it is. */
+/* Today on the 1st, or seen from a neighbouring month, has no room for its month's short name as well: TODAY says which day it is. */
 .wall-month-num.is-today:has(.wall-dwx) > i:not(.wall-month-today-word) { display: none; }
 .wall-month-row.has-faces { grid-template-columns: 236px minmax(0, 1fr) auto; }
 .wall-month-rows.cols-2 .wall-month-row.has-faces, .wall-month-rows.cols-3 .wall-month-row.has-faces { grid-template-columns: 170px minmax(0, 1fr) auto; }
@@ -375,7 +375,7 @@
 .wall-month-nav { gap: 10px; }
 .wall-month-title { min-width: 320px; }
 .wall-month-title b { letter-spacing: .01em; }
-/* today's tile: its date, the word TODAY and the forecast on one line; with no forecast on it, TODAY is drawn as before (22 px) */
+/* today's tile: its date, the word TODAY and the forecast side by side; with no forecast on it, TODAY is drawn as before (22 px) */
 .wall-month-num.is-today:has(.wall-dwx) { gap: 6px; }
 .wall-month-num.is-today:has(.wall-dwx) .wall-month-today-word { font-size: 20px; letter-spacing: .12em; }
 .wall-month-num { min-width: 0; overflow: clip; }
