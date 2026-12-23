@@ -9,7 +9,7 @@
  *   6. Tears down only the server it started and verifies evidence persists
  */
 
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -98,12 +98,7 @@ async function main() {
       ok: true,
       target: BASE_URL,
       timestamp: new Date().toISOString(),
-      files: [
-        'wall-home-1920x1080.png',
-        'wall-map-1920x1080.png',
-        'daily-burrow-1920x1080.png',
-        'portal-390x844.png',
-      ],
+      files: readdirSync(EVIDENCE_DIR).filter((name) => name.endsWith('.png')).sort(),
     };
     writeFileSync(join(EVIDENCE_DIR, 'harness-report.json'), JSON.stringify(report, null, 2) + '\n');
   } finally {

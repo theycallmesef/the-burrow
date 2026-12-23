@@ -258,10 +258,19 @@ async function startTempServer(tmpDir: string): Promise<{ url: string; stop: () 
 type House = { person: string; pin: string; theme?: string };
 type DriveOptions = { allViews: boolean; writeScreenshots: boolean; evidenceDir: string | null };
 
+/** Each element a finger could scroll now, as `tag.class width/visible x height/visible`. The page itself hides its overflow, so its own size cannot tell. */
+const SCROLLERS = `Array.from(document.querySelectorAll('body *')).filter((el) => {
+  const { overflowX, overflowY } = getComputedStyle(el);
+  const scrolls = (overflow) => overflow === 'auto' || overflow === 'scroll';
+  return (scrolls(overflowX) && el.scrollWidth > el.clientWidth) || (scrolls(overflowY) && el.scrollHeight > el.clientHeight);
+}).map((el) => el.tagName.toLowerCase() + '.' + el.className + ' ' + el.scrollWidth + '/' + el.clientWidth + ' x ' + el.scrollHeight + '/' + el.clientHeight)`;
+
 /** The wall as it stands: 1920×1080 with nothing to scroll, and no error heard since the page opened. */
 async function assertWall(cdp: CdpSession, context: string): Promise<void> {
   const [width, height] = await cdp.eval<[number, number]>('[document.documentElement.scrollWidth, document.documentElement.scrollHeight]');
   if (width !== 1920 || height !== 1080) throw new Error(`[${context}] Expected a 1920x1080 no-scroll wall stage, got ${width}x${height}`);
+  const scrollers = await cdp.eval<string[]>(SCROLLERS);
+  if (scrollers.length > 0) throw new Error(`[${context}] The wall can scroll inside:\n  ${scrollers.join('\n  ')}`);
   cdp.assertClean(context);
 }
 
@@ -371,6 +380,8 @@ async function driveHouse(cdp: CdpSession, baseUrl: string, house: House, { allV
       btn.click();
     })()`);
     await Bun.sleep(600);
+    await evidence('wall-family-board-1920x1080');
+    await assertWall(cdp, 'family-board');
     await cdp.eval(`(() => {
       const name = ${JSON.stringify(house.person)};
       const personBtn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes(name) || (b.getAttribute('aria-label') || '').includes(name));
@@ -381,6 +392,9 @@ async function driveHouse(cdp: CdpSession, baseUrl: string, house: House, { allV
       `Array.from(document.querySelectorAll('button')).some(b => (b.textContent || '').trim() === '1')`,
       5_000,
     );
+    await Bun.sleep(400);
+    await evidence('wall-pin-pad-1920x1080');
+    await assertWall(cdp, 'pin-pad');
     for (const digit of house.pin) {
       await cdp.eval(`(() => {
         const key = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim() === '${digit}');
