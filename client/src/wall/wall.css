@@ -89,8 +89,15 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
   background: linear-gradient(180deg, var(--wall-foil), var(--line) 55%, var(--gold));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+/* The house name gives way to the rest of the header's row (wall-timers.css caps it beside the pills). */
+.wall-header > .wall-word { flex: 0 1 auto; min-width: 0; }
+.wall-word-name { display: block; white-space: nowrap; }
+/* A long house name: the header steps its size down (home/fit.ts), then sets it on two tighter lines; the
+   clip's box is two lines tall. Past the smallest step it breaks anywhere and ends in an ellipsis. */
+.wall-word-name[data-lines="2"] { max-height: 2.2em; overflow: hidden; white-space: normal; letter-spacing: .1em; }
+.wall-word-name[data-cut="true"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .wall-word small {
-  display: block; margin-top: 6px; font-size: 20px; font-weight: 400; letter-spacing: .3em;
+  display: block; margin-top: 6px; font-size: 20px; font-weight: 400; letter-spacing: .3em; white-space: nowrap;
   color: var(--on-bg-2); -webkit-text-fill-color: var(--on-bg-2);
 }
 .wall-word .wall-lost {
@@ -329,8 +336,15 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-ring::before { inset: 10px; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-ring i { font-size: 46px; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-girl b { font-size: 32px; }
-.wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-girl-count { font-size: 22px; line-height: 1.2; }
+.wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-girl-count { max-width: 100%; font-size: 22px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The bold "all done" words keep to their one line in a look's longer words too ("Missions done!"). */
+.wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-girl[data-done="true"] .wall-girl-count { font-size: 21px; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-tasks-foot { line-height: 1.2; }
+/* With a title under some name (25.3 px a row) the rings give that room back: 27.5 label + 12 +
+   3 x 168.9 rings + 2 x 10 gaps + 63.9 foot = 630.1 of the 636; the countdown in the foot's place is 62. */
+.wall-tasks:is([data-rows="3"], [data-rows="4"]):has(.wall-person-title) .wall-ring { width: 76px; height: 76px; }
+.wall-tasks:is([data-rows="3"], [data-rows="4"]):has(.wall-person-title) .wall-ring i { font-size: 40px; }
+.wall-tasks:is([data-rows="3"], [data-rows="4"]):has(.wall-person-title) .wall-tasks-foot { margin-top: 12px; }
 
 /* ---------- photo ---------- */
 .wall-photo { left: var(--wall-photo-left); top: var(--wall-photo-top); width: var(--wall-photo-width); height: var(--wall-photo-height); padding: 14px; transform: rotate(var(--wall-photo-rotate)); }

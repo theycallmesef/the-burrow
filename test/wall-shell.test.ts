@@ -13,6 +13,7 @@ import type { WallDoor, WallPanel, WallViewHostProps } from '../client/src/wall/
 import { createPanelReader } from '../client/src/wall/home/reader.ts';
 import { TasksBlock } from '../client/src/wall/home/TasksBlock.tsx';
 import { wallBlockBoxes } from '../client/src/wall/home/blocks.ts';
+import { WALL_PLACES } from '../client/src/wall/home/places.ts';
 import { createWallHouseMap } from '../client/src/wall/views/WallHouse.tsx';
 import { WallViewHost } from '../client/src/wall/views/WallViewHost.tsx';
 import { runWallMedia } from '../client/src/wall/WallPage.tsx';
@@ -230,6 +231,32 @@ describe('ISC-17 tasks block: every roster up to twelve lists fits the home bloc
     // Ten to twelve lists go four across, so they still make three rows, and a ring fits its column.
     expect(prop(rule(css, '.wall-tasks[data-rows="4"] .wall-girls'), 'grid-template-columns')).toBe('repeat(4, minmax(0, 1fr))');
     expect((contentWidth - 3 * columnGap) / 4).toBeGreaterThanOrEqual(n(prop(ring, 'width')));
+  });
+
+  test('tasks block: three rows of titled names keep the foot, or the countdown in its place, inside the block (#154)', () => {
+    const css = source('client/src/wall/wall.css');
+    const TITLED = `${DENSE}:has(.wall-person-title)`;
+    const padY = parseFloat(prop(rule(css, '.wall-block'), 'padding')!);
+    const label = n(prop(rule(css, '.wall-label em'), 'font-size')) * parseFloat(/\/([\d.]+)/.exec(prop(rule(css, '.wall-label'), 'font')!)![1]!);
+    const girls = rule(css, `${DENSE} .wall-girls`);
+    const title = rule(css, '.wall-person-title');
+    const count = rule(css, `${DENSE} .wall-girl-count`);
+    const girl = n(prop(rule(css, `${TITLED} .wall-ring`), 'height')) + n(prop(rule(css, `${DENSE} .wall-ring`), 'margin-bottom'))
+      + n(prop(rule(css, `${DENSE} .wall-girl b`), 'font-size')) * n(prop(rule(css, '.wall-girl b'), 'line-height'))
+      + n(prop(title, 'font-size')) * n(prop(title, 'line-height'))
+      + n(prop(count, 'font-size')) * n(prop(count, 'line-height'));
+    // A count that wrapped would add a line to its row.
+    expect(prop(count, 'white-space')).toBe('nowrap');
+    // The bold "all done" words are a step smaller, so a look's longer words keep to that line; never under 20 px.
+    const done = n(prop(rule(css, `${DENSE} .wall-girl[data-done="true"] .wall-girl-count`), 'font-size'));
+    expect(done).toBeLessThan(n(prop(count, 'font-size')));
+    expect(done).toBeGreaterThanOrEqual(20);
+    const foot = rule(css, '.wall-tasks-foot');
+    const footHeight = n(prop(rule(css, `${TITLED} .wall-tasks-foot`), 'margin-top')) + n(prop(foot, 'padding-top')) + n(prop(foot, 'border-top'))
+      + n(prop(foot, 'font-size')) * n(prop(rule(css, `${DENSE} .wall-tasks-foot`), 'line-height'));
+    const rows = label + n(prop(girls, 'margin-top')) + 3 * girl + 2 * parseFloat(prop(girls, 'gap')!);
+    expect(rows + Math.max(footHeight, WALL_PLACES.countdown.height)).toBeLessThanOrEqual(wallBlockBoxes().tasks!.height - 2 * padY);
+    expect(girl).toBeGreaterThanOrEqual(64);
   });
 
   test('tasks block: the block names its rows from its lists, so seven to nine read 3 and ten to twelve read 4', () => {

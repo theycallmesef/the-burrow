@@ -23,8 +23,9 @@
 .wall-timers { position: absolute; inset: 0; pointer-events: none; }
 
 /* ---------- the pills in the header (ISC-113 to ISC-115) ---------- */
-.wall-header > .wall-word,
 .wall-header > .wall-when { flex: none; }
+/* The pills take only what is left over, so beside them a long house name takes no more than this. */
+.wall-header:has(> .wall-timer-pills) > .wall-word { max-width: 520px; }
 /* The strip cannot clip what it draws: after each draw the page measures the row and gives up a pill until what is
    left fits (nextPillFit), and at the narrowest room the real header leaves it (the lost-the-house line, the widest
    date and clock: 786 px inside on the Mac's face, 827 on the Pi's) the quiet notice at its 440 px cap and the count

@@ -266,6 +266,11 @@ describe('the header\'s weather fits its place (ISC-102, by the mockup\'s number
     expect(px('.wall-wx-age', 'font-size')).toBeGreaterThanOrEqual(20);
   });
 
+  test('a two-word sky beside the widest temperature may take two lines, which fit under the age too (#154)', () => {
+    expect(css).toMatch(/\.wall-wx-words > span:not\(\.wall-wx-age\) \{ white-space: normal;/);
+    expect((2 * px('.wall-wx-words', 'font-size') + px('.wall-wx-age', 'font-size')) * 1.15).toBeLessThanOrEqual(WALL_PLACES.weather.height);
+  });
+
   test('the widest reading fits its width at a generous half an em a letter', () => {
     // An estimate only; the lead measures the real face on the Mac and P052 on the Pi.
     const em = 0.5;

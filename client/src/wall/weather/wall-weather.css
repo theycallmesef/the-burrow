@@ -28,6 +28,8 @@
   font-size: 24px; color: var(--on-bg-2);
 }
 .wall-wx-words > span { overflow: clip; }
+/* A sky of two words beside the widest temperature takes two lines: "Partly cloudy" at -199° in a wide face. */
+.wall-wx-words > span:not(.wall-wx-age) { white-space: normal; text-overflow: ellipsis; }
 .wall-wx-age { font-size: 20px; font-style: italic; }
 
 /* ---------- a day's forecast ---------- */
