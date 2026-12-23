@@ -217,6 +217,19 @@ describe('never over anything else', () => {
     expect(await stressed()).toEqual({ ...none, dinner: true, groceries: true });
   });
 
+  test('a parent\'s Map refresh stores everyday names, never a stress one', async () => {
+    const cookie = (await house.signIn(parent)).headers.get('set-cookie')!.split(';')[0]!;
+    const speakers = (await house.get<any>('/api/panel')).blocks.map.devices.filter((d: { kind: string }) => d.kind === 'media');
+    expect(speakers.some((d: { display_name: string }) => length(d.display_name) === STRESS_TEXT)).toBe(true);
+    const refreshed = await house.app.fetch(new Request('http://burrow.local/api/m/map/mapping/refresh', {
+      method: 'POST', headers: { host: 'burrow.local', origin: 'http://burrow.local', 'content-type': 'application/json', cookie }, body: '{}',
+    }));
+    expect(refreshed.status).toBe(200);
+    const stored = house.app.db.query<{ display_name: string }, []>('SELECT display_name FROM map_entities').all();
+    expect(stored.length).toBeGreaterThan(0);
+    for (const { display_name } of stored) expect(length(display_name), display_name).toBeLessThan(STRESS_TEXT);
+  });
+
   test('what the house writes itself takes the stress list\'s place', async () => {
     const added = await house.app.fetch(new Request('http://burrow.local/api/panel/m/grocery/items', {
       method: 'POST',

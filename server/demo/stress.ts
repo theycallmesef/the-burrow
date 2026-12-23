@@ -3,8 +3,9 @@
  * (`isStressDemo()` in `index.ts`), each value at the app's own limit and never
  * past it. A field the app sets no limit for is `STRESS_TEXT` characters.
  *
- * Values only: nothing here reads or writes the database. A limit a module owns
- * is passed in by that module, so the two cannot drift.
+ * Values only: nothing here reads or writes the database. A limit is the app's own
+ * constant, imported or passed in; the few written out here (how many countdowns,
+ * how far ahead, the temperatures) are held to the app's by test/stress-set.test.ts.
  */
 import { STRESS_TEXT } from '../../shared/stress.ts';
 import { HA_FORECAST_MAX_DAYS, type HAForecastDay } from '../ha.ts';
@@ -32,21 +33,20 @@ const ALL_DAY = [
 ];
 
 /** Start and end by the wall clock. The first is over soon after midnight and the last starts late, so nearly any hour has both past and coming ones. */
-const TIMED: readonly (readonly [start: string, end: string, title: string])[] = [
+const TIMED: readonly (readonly [start: string, end: string, title: string, feed?: 'work'])[] = [
   ['00:00', '00:10', 'Wind the grandfather clock in the hallway at the stroke of midnight'],
   ['06:15', '07:00', 'Anastasia has early swimming practice at the pool across the river'],
   ['07:30', '08:15', 'Walk both of the dogs around the lake before anybody has breakfast'],
   ['08:30', '10:45', 'Nathaniel plays the trombone at the school assembly in the great hall'],
-  ['10:00', '11:30', 'Quarterly planning meeting with the whole department in the big room'],
+  ['10:00', '11:30', 'Quarterly planning meeting with the whole department in the big room', 'work'],
   ['10:00', '12:45', 'Gwendolyn sees the orthodontist about the braces and the retainer'],
   ['12:15', '13:15', 'Lunch with the neighbours from the yellow house on the corner'],
   ['12:30', '22:45', 'Christopherson and Leopold build the garden shed with their uncle'],
-  ['14:00', '15:30', 'Interview the three candidates for the head librarian position'],
+  ['14:00', '15:30', 'Interview the three candidates for the head librarian position', 'work'],
   ['16:45', '18:15', 'Maximiliana rehearses the second act of the winter play in costume'],
   ['19:30', '21:00', 'Parents evening in the gymnasium with every teacher on the list'],
   ['23:30', '23:59', 'Bring the washing in and lock the greenhouse before the frost comes'],
 ];
-const WORK = new Set(['10:00 11:30', '14:00 15:30']);
 
 /** Fifteen events on every day from `from` to `to`, all-day ones first. */
 export function stressCalendarEventRecords(from: string, to: string, zone: string): DemoCalendarEventRecord[] {
@@ -63,9 +63,9 @@ export function stressCalendarEventRecords(from: string, to: string, zone: strin
       start_date: day,
       end_date: shiftDay(day, 1),
     })),
-    ...TIMED.map(([start, end, title], i): DemoCalendarEventRecord => ({
+    ...TIMED.map(([start, end, title, feed], i): DemoCalendarEventRecord => ({
       id: `demo-stress-${day}-${i}`,
-      feed_id: WORK.has(`${start} ${end}`) ? 'work' : 'family',
+      feed_id: feed ?? 'family',
       title: fill(title, EVENT_TITLE_MAX),
       location,
       all_day: 0,

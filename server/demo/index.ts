@@ -16,7 +16,7 @@ import type { CalendarFeed } from '../modules/calendar/types.ts';
 import { WALL_EXPANSION_PLACEMENTS } from '../modules/map/placement-migration.ts';
 import { ROOM_BY_ID } from '../modules/map/rooms.ts';
 import { deriveMapKind, houseDisplayName, mapSeedAreas } from '../modules/map/seed.ts';
-import { ROOM_NAMES as MUSIC_ROOM_NAMES, type MusicItem } from '../modules/music/store.ts';
+import { DEFAULT_ROOM_NAMES, ROOM_NAMES as MUSIC_ROOM_NAMES, type MusicItem } from '../modules/music/store.ts';
 import { agoWords, type StoredItem } from '../modules/pensieve/items.ts';
 import type { LibraryYear } from '../modules/pensieve/sync.ts';
 import {
@@ -587,7 +587,7 @@ class InMemoryDemoHomeAssistant {
           entity_id: room,
           state: 'idle',
           attributes: {
-            friendly_name: label,
+            friendly_name: this.stress ? DEFAULT_ROOM_NAMES[room] ?? label : label,
             device_class: 'speaker',
             volume_level: 0.3,
             is_volume_muted: false,
@@ -601,15 +601,15 @@ class InMemoryDemoHomeAssistant {
     }
   }
 
-  /** A fixture state with the stress set's words in it. */
+  /**
+   * A fixture state with the stress set's track or weather in it. Its `friendly_name` stays
+   * the everyday one: a parent's Map refresh copies that into `map_entities`.
+   */
   private stressed(state: HAState): HAState {
     const s = structuredClone(state);
-    if (s.entity_id.startsWith('media_player.')) {
-      s.attributes.friendly_name = stressSpeakerName(String(s.attributes.friendly_name));
-      if (s.attributes.media_title) {
-        const track = this.tracks[0]!;
-        Object.assign(s.attributes, { media_title: track.title, media_artist: track.artist, media_album_name: track.album });
-      }
+    if (s.attributes.media_title) {
+      const track = this.tracks[0]!;
+      Object.assign(s.attributes, { media_title: track.title, media_artist: track.artist, media_album_name: track.album });
     } else if (s.entity_id === 'weather.forecast_home') {
       s.state = STRESS_WEATHER.condition;
       s.attributes.temperature = STRESS_WEATHER.low;
@@ -1201,7 +1201,7 @@ const DEMO_SPELLS: readonly DemoMapSpellRow[] = [
   },
 ];
 
-/** The placed entities of each demo house (`demoHouses`): their names come from its states. */
+/** The placed entities of each demo house (`demoHouses`): their names come from its states, a stress speaker's made long here. */
 const cachedDemoEntities = new Map<boolean, DemoMapEntityRow[]>();
 
 export function demoMapEntities(visibleOnly = false): DemoMapEntityRow[] {
@@ -1270,7 +1270,7 @@ export function demoMapEntities(visibleOnly = false): DemoMapEntityRow[] {
         x,
         y,
         kind,
-        display_name: houseDisplayName(state),
+        display_name: stress && kind === 'media' ? stressSpeakerName(houseDisplayName(state)) : houseDisplayName(state),
         hidden: 0,
         placed_by: null,
         updated_at: '2026-11-01T12:00:00.000Z',

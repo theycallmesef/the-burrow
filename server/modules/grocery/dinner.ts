@@ -148,6 +148,11 @@ type DinnerRow = { day: string; dish: string; via: DinnerVia; set_by: string; se
 
 const anyDinner = (db: DB): boolean => db.query('SELECT 1 FROM grocery_dinners LIMIT 1').get() !== null;
 
+/** The stress set's dinners while the house has never set one of its own; null otherwise. */
+function stressWindow(db: DB, today: string): GroceryDinner[] | null {
+  return isStressDemo() && !anyDinner(db) ? stressDinners(dinnerWindow(today), DISH_MAX) : null;
+}
+
 /** The dinners set for today and the next seven days, by day; a day with none is absent. */
 export function dinnersAhead(db: DB, today: string): GroceryDinner[] {
   const rows = db
@@ -157,8 +162,7 @@ export function dinnersAhead(db: DB, today: string): GroceryDinner[] {
     .all(today, addDays(today, DINNER_DAYS_AHEAD));
   if (rows.length === 0 && isDemoMode()) {
     if (!anyDinner(db)) {
-      if (isStressDemo()) return stressDinners(dinnerWindow(today), DISH_MAX);
-      return [
+      return stressWindow(db, today) ?? [
         { day: today, dish: 'Crispy beef tacos with cilantro lime rice' },
         { day: addDays(today, 1), dish: 'Wood-fired margherita pizza night' },
         { day: addDays(today, 2), dish: 'Lemon herb roast chicken and potatoes' },
@@ -204,9 +208,7 @@ function dinnerState(db: DB, today: string) {
       .all(today, addDays(today, DINNER_DAYS_AHEAD))
       .map((row) => [row.day, row]),
   );
-  if (isStressDemo() && !anyDinner(db)) {
-    for (const row of stressDinners(dinnerWindow(today), DISH_MAX)) set.set(row.day, { ...row, via: 'phone' });
-  }
+  for (const row of stressWindow(db, today) ?? []) set.set(row.day, { ...row, via: 'phone' });
   const before = db
     .query<{ dish: string }, [string]>('SELECT dish FROM grocery_dinners WHERE day < ? ORDER BY day DESC')
     .all(today)

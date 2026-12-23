@@ -116,8 +116,8 @@ function faceRows(db: DB): Map<string, { personId: string | null; names: string[
 
 /**
  * The names each person is shown with: what a parent listed or, while the house
- * has no row at all, the stress set's. Only for a view. A write reads `faceRows`,
- * so a stress name is never put in the table.
+ * has no row at all, the stress set's. Only for a view: a write starts from
+ * `faceRows`, so it never carries a stress name into the table by itself.
  */
 function shownNames(db: DB, rows: ReturnType<typeof faceRows>): (member: Member) => readonly string[] | undefined {
   const stress = rows.size === 0 && isPensieveDemo(db) && isStressDemo();

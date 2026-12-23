@@ -20,14 +20,14 @@ export function resolveFamilyConfigPath(): string {
   return join(import.meta.dir, '../data/family.json');
 }
 
-let read: { path: string; mtimeMs: number; stress: boolean } | null = null;
+let lastRead: { path: string; mtimeMs: number; stress: boolean } | null = null;
 
 /** Whether the family file says `"stress": true`. Asked on every demo read, so the file is parsed again only when it changed. */
 export function isStressFamily(): boolean {
   const path = resolveFamilyConfigPath();
   const { mtimeMs } = statSync(path);
-  if (read?.path !== path || read.mtimeMs !== mtimeMs) {
-    read = { path, mtimeMs, stress: (JSON.parse(readFileSync(path, 'utf8')) as { stress?: unknown }).stress === true };
+  if (lastRead?.path !== path || lastRead.mtimeMs !== mtimeMs) {
+    lastRead = { path, mtimeMs, stress: (JSON.parse(readFileSync(path, 'utf8')) as { stress?: unknown }).stress === true };
   }
-  return read.stress;
+  return lastRead.stress;
 }

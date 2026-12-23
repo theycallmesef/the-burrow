@@ -70,8 +70,8 @@ const FLOORS = ([1, 2] as const).map((floor) => ({
   ),
 }));
 
-/** The rooms or zones as they are shown: the stress set gives one of them a long name. */
-function shownPlaces<T extends { id: string; label: string }>(places: readonly T[]): T[] {
+/** Rooms or spell zones as a view shows them: the stress set gives one room a long name. */
+function withStressRoom<T extends { id: string; label: string }>(places: readonly T[]): T[] {
   const stress = isMapDemo() && isStressDemo();
   return places.map((place) => (stress && place.id === STRESS_ROOM.id ? { ...place, label: STRESS_ROOM.label } : place));
 }
@@ -744,7 +744,7 @@ function state(
 
   const floors = FLOORS.map(({ floor, rooms }) => ({
     floor,
-    rooms: shownPlaces(rooms).map((room) => {
+    rooms: withStressRoom(rooms).map((room) => {
       const roomEntities = byRoom.get(room.id) ?? [];
       const temperature = roomEntities
         .filter((entity) => entity.kind === 'temp')
@@ -771,7 +771,7 @@ function state(
       includeAdultSpells,
     )),
     spells: visibleMapSpells(db, includeAdultSpells),
-    spellZones: shownPlaces(SPELL_ZONES),
+    spellZones: withStressRoom(SPELL_ZONES),
     dogs: dogPresence(db, client, at),
   };
 }
@@ -803,14 +803,14 @@ function anonymousPanelState(
 
 function mapping(db: DB, client: HomeAssistantClient | undefined) {
   return {
-    floors: FLOORS.map(({ floor, rooms }) => ({ floor, rooms: shownPlaces(rooms) })),
+    floors: FLOORS.map(({ floor, rooms }) => ({ floor, rooms: withStressRoom(rooms) })),
     roomArt: ROOM_ART,
     devices: mapEntities(db).map((entity) => ({
       ...entity,
       hidden: entity.hidden === 1,
     })),
     spells: mapSpells(db).filter(spell => !isDinnerScript(spell.entity_id)),
-    spellZones: shownPlaces(SPELL_ZONES),
+    spellZones: withStressRoom(SPELL_ZONES),
     spellEntities: spellCandidates(client),
   };
 }

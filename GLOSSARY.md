@@ -168,3 +168,7 @@ _Avoid_: sample family, default family
 **Stress family**:
 A made-up household at every extreme a screen must survive: the longest words allowed, the biggest numbers, empty lists, counts past their cap. It shows whether a screen holds up; nobody lives in it.
 _Avoid_: test family, fixture family
+
+**Stress set**:
+The demo data served to the stress family in place of the demo family's: a full day of events, twelve countdowns, dinner, groceries, faces, music, the map and the weather, each at its limit. It lives in memory only and gives way to live data.
+_Avoid_: stress data, stress mode
