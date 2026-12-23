@@ -60,7 +60,11 @@
 .wall-kit-pad::before {
   content: ""; position: absolute; inset: 9px; border: 1.5px solid var(--line-soft); border-radius: 4px; pointer-events: none;
 }
-.wall-kit-pad-head { margin: 0; font-size: 46px; font-weight: 600; line-height: 1.1; white-space: nowrap; color: var(--ink); }
+.wall-kit-pad-head { flex: none; align-self: stretch; margin: 0; font-size: 46px; font-weight: 600; line-height: 1.1; text-align: center; white-space: nowrap; color: var(--ink); }
+/* A long name: the heading steps its size down (home/fit.ts), then sets it on two lines in a box two lines tall.
+   Past the smallest step it breaks anywhere and ends in an ellipsis. */
+.wall-kit-pad-head[data-lines="2"] { max-height: 2.2em; overflow: hidden; white-space: normal; text-wrap: balance; }
+.wall-kit-pad-head[data-cut="true"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .wall-kit-dots { display: flex; gap: 30px; margin: 22px 0 24px; }
 .wall-kit-dots i { box-sizing: border-box; width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--ink-2); }
 .wall-kit-dots i.is-on { background: var(--ink); border-color: var(--ink); }

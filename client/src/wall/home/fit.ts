@@ -67,35 +67,44 @@ export function useFitText(ref: RefObject<HTMLElement | null>, sizes: readonly n
   }, [ref, sizes, text, layout]);
 }
 
-/** One way to set the house name in the header: its type, and on how many lines. */
-export type HouseNameStep = { size: number; lines: 1 | 2 };
+/** One way to set a line of names: its type, and on how many lines. */
+export type LineStep = { size: number; lines: 1 | 2 };
+
+const lineSteps = (one: readonly number[], two: readonly number[]): readonly LineStep[] => [
+  ...one.map((size) => ({ size, lines: 1 as const })),
+  ...two.map((size) => ({ size, lines: 2 as const })),
+];
 
 /**
  * The house name's steps, the everyday one first (wall.css `.wall-word`, 46 px): one line down to 34 px, then two
  * tighter lines, the largest of which still fits the header's 104 px with the lost-the-house line under it.
  */
-export const HOUSE_NAME_STEPS: readonly HouseNameStep[] = [
-  ...[46, 44, 42, 40, 38, 36, 34].map((size) => ({ size, lines: 1 as const })),
-  ...[30, 28, 26, 24, 22].map((size) => ({ size, lines: 2 as const })),
-];
+export const HOUSE_NAME_STEPS = lineSteps([46, 44, 42, 40, 38, 36, 34], [30, 28, 26, 24, 22]);
+
+/**
+ * The number pad's heading (#158), the everyday one first (wall-kit.css `.wall-kit-pad-head`, 46 px): one line down
+ * to 32 px, then two lines, which the pad's 668 px still hold above its keys.
+ */
+export const PAD_HEAD_STEPS = lineSteps([46, 44, 42, 40, 38, 36, 34, 32], [32, 30, 28, 26, 24, 22]);
 
 /** The first step that fits; when none does, the last, marked cut (it ends in an ellipsis). */
-export function pickHouseNameStep(fits: (step: HouseNameStep) => boolean): HouseNameStep & { cut: boolean } {
-  const { step, cut } = pickStep(HOUSE_NAME_STEPS, fits);
+export function pickLineStep(steps: readonly LineStep[], fits: (step: LineStep) => boolean): LineStep & { cut: boolean } {
+  const { step, cut } = pickStep(steps, fits);
   return { ...step, cut };
 }
 
 /**
- * Steps the house name down until it fits the room the header's row leaves it (#154). The name's box gives way to
- * the timer, the weather, the date and the clock, so `layout` names whatever changes their widths.
+ * Steps an element's type down, then onto two lines, until its text fits the width it is given. The stylesheet
+ * draws `data-lines="2"` as a box two lines tall and ends `data-cut="true"` in an ellipsis. `layout` names whatever
+ * else changes the room it has: the house name (#154) gives way to the timer, the weather, the date and the clock.
  */
-export function useHouseNameFit(ref: RefObject<HTMLElement | null>, text: string, layout: string): void {
+export function useLineFit(ref: RefObject<HTMLElement | null>, steps: readonly LineStep[], text: string, layout = ''): void {
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
     const fit = () => {
       element.removeAttribute('data-cut');
-      const { cut } = pickHouseNameStep(({ size, lines }) => {
+      const { cut } = pickLineStep(steps, ({ size, lines }) => {
         element.style.fontSize = `${size}px`;
         element.setAttribute('data-lines', String(lines));
         // A word too long for its line shows in the width, a third line in the height.
@@ -104,5 +113,5 @@ export function useHouseNameFit(ref: RefObject<HTMLElement | null>, text: string
       if (cut) element.setAttribute('data-cut', 'true');
     };
     return fitNowAndOnceFaceLoads(fit);
-  }, [ref, text, layout]);
+  }, [ref, steps, text, layout]);
 }

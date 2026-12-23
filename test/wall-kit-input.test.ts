@@ -10,7 +10,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DAY_PICKER_BOX, DayPickerView } from '../client/src/wall/kit/DayPicker.tsx';
 import { KEYBOARD_BOX, KeyboardView } from '../client/src/wall/kit/Keyboard.tsx';
@@ -23,7 +23,10 @@ import {
   dayPage, daysBetween, DEFAULT_TIME, handAngles, hourSpot, lengthWords, pageOf, timeParts, timeWords, weekStart, withHalf, withHour, withMinute,
   type WallTime,
 } from '../client/src/wall/kit/pickers.ts';
+import { PAD_HEAD_STEPS } from '../client/src/wall/home/fit.ts';
 import { HOUR_RADIUS, TIME_PICKER_BOX, TimePicker } from '../client/src/wall/kit/TimePicker.tsx';
+import { STRESS } from './fixtures/stress-family.ts';
+import { installTinyDom, TinyElement } from './fixtures/tiny-dom.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const KIT = 'client/src/wall/kit';
@@ -191,6 +194,66 @@ describe('the number pad, as drawn', () => {
     const html = pad('', PIN, { disabled: true, heading: 'Tap your face first' });
     expect(count(html, /disabled=""/g)).toBe(12);
     expect(html).toContain('Tap your face first');
+  });
+});
+
+describe('the number pad · a long name in the heading (#158)', () => {
+  test('the everyday type first, one line before two, never under 20 px', () => {
+    expect(PAD_HEAD_STEPS[0]).toEqual({ size: px('.wall-kit-pad-head', 'font-size'), lines: 1 });
+    const sizes = PAD_HEAD_STEPS.map((step) => step.size);
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(20);
+    expect(PAD_HEAD_STEPS.map((step) => step.lines)).toEqual([...PAD_HEAD_STEPS.map((step) => step.lines)].sort());
+  });
+
+  test('the heading keeps to the card\'s width, and two lines of it still leave the keys and the note their room', () => {
+    const rule = (selector: string) => RULES.find((one) => one.selector === selector)?.body ?? '';
+    expect(rule('.wall-kit-pad-head')).toMatch(/align-self: stretch/);
+    expect(rule('.wall-kit-pad-head[data-lines="2"]')).toMatch(/max-height: 2\.2em; overflow: hidden; white-space: normal/);
+    expect(rule('.wall-kit-pad-head[data-cut="true"]')).toMatch(/-webkit-line-clamp: 2/);
+    const tallest = Math.max(...PAD_HEAD_STEPS.filter((step) => step.lines === 2).map((step) => step.size));
+    const dots = 22 + px('.wall-kit-dots i', 'height') + 24;
+    const keys = 4 * px('.wall-kit-pad-key', 'height') + 3 * px('.wall-kit-pad-keys', 'row-gap');
+    expect(2 * 30 + tallest * 2.2 + dots + keys + px('.wall-kit-pad-note', 'min-height')).toBeLessThanOrEqual(NUMBER_PAD_BOX.height);
+  });
+
+  test('mounted: a stress name steps down, two of them take two lines, a short one keeps the everyday type, markup is left alone', async () => {
+    const dom = installTinyDom();
+    // A stand-in for layout: the card's 762 px of room, a letter .42 em wide.
+    const room = 762;
+    const wide = (el: TinyElement) => String(el.textContent).length * parseFloat(String(el.style.fontSize)) * .42;
+    const twoLines = (el: TinyElement) => el.getAttribute('data-lines') === '2';
+    const sizes: PropertyDescriptorMap = {
+      clientWidth: { configurable: true, get: () => room },
+      scrollWidth: { configurable: true, get(this: TinyElement) { return twoLines(this) ? room : Math.max(room, wide(this)); } },
+      clientHeight: { configurable: true, get: () => 100 },
+      scrollHeight: { configurable: true, get(this: TinyElement) { return Math.ceil(wide(this) / room) * 50; } },
+    };
+    const before = Object.fromEntries(Object.keys(sizes).map((key) => [key, Object.getOwnPropertyDescriptor(TinyElement.prototype, key)]));
+    const { createRoot } = await import('react-dom/client');
+    const { act } = await import('react');
+    const root = createRoot(dom.container as unknown as HTMLElement);
+    const draw = async (heading: ReactNode) => {
+      await act(async () => { root.render(createElement(NumberPadView, { value: '', rule: PIN, refused: null, heading, onPress: noop })); });
+      const head = dom.container.querySelectorAll('.wall-kit-pad-head')[0]!;
+      return { size: head.style.fontSize, lines: head.getAttribute('data-lines'), cut: head.hasAttribute('data-cut') };
+    };
+    try {
+      Object.defineProperties(TinyElement.prototype, sizes);
+      const long = await draw(`${STRESS.longestName}, your PIN`);
+      expect(long).toMatchObject({ lines: '1', cut: false });
+      expect(parseFloat(String(long.size))).toBeLessThan(46);
+      expect(await draw(`${STRESS.parents[0]!.name}, your parent PIN · open ${STRESS.longestName}’s list`)).toMatchObject({ lines: '2', cut: false });
+      expect(await draw('Cora, your PIN')).toEqual({ size: '46px', lines: '1', cut: false });
+      expect((await draw(createElement('span', null, 'Or type it'))).lines).toBeNull();
+    } finally {
+      await act(async () => { root.unmount(); });
+      for (const [key, was] of Object.entries(before)) {
+        if (was) Object.defineProperty(TinyElement.prototype, key, was);
+        else delete (TinyElement.prototype as unknown as Record<string, unknown>)[key];
+      }
+      dom.restore();
+    }
   });
 });
 

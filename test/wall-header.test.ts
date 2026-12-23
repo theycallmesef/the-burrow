@@ -9,7 +9,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { houseClock, houseLostLine, HOUSE_TZ, LOST_AFTER_MS, CLOCK_TICK_MS } from '../client/src/wall/home/header.ts';
 import { WallHeader } from '../client/src/wall/home/WallHeader.tsx';
-import { HOUSE_NAME_STEPS, pickHouseNameStep } from '../client/src/wall/home/fit.ts';
+import { HOUSE_NAME_STEPS, pickLineStep } from '../client/src/wall/home/fit.ts';
 import { wallBlockBox } from '../client/src/wall/home/blocks.ts';
 import { createPanelReader } from '../client/src/wall/home/reader.ts';
 import { setSkin } from '../client/src/skin.ts';
@@ -93,9 +93,9 @@ describe('wall header · a long house name (#154)', () => {
     const sizes = HOUSE_NAME_STEPS.map((step) => step.size);
     expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(20);
-    expect(pickHouseNameStep(() => true)).toEqual({ size: 46, lines: 1, cut: false });
-    expect(pickHouseNameStep((step) => step.lines === 2)).toEqual({ size: 30, lines: 2, cut: false });
-    expect(pickHouseNameStep(() => false)).toEqual({ size: 22, lines: 2, cut: true });
+    expect(pickLineStep(HOUSE_NAME_STEPS, () => true)).toEqual({ size: 46, lines: 1, cut: false });
+    expect(pickLineStep(HOUSE_NAME_STEPS, (step) => step.lines === 2)).toEqual({ size: 30, lines: 2, cut: false });
+    expect(pickLineStep(HOUSE_NAME_STEPS, () => false)).toEqual({ size: 22, lines: 2, cut: true });
   });
 
   test('two lines and the lost-the-house line under them fit the header', () => {

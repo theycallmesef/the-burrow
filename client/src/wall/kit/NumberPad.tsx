@@ -11,7 +11,8 @@
  * `disabled` every key is off and the holder's heading says why ("Tap your
  * face first", the pad resting after wrong PINs).
  */
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { PAD_HEAD_STEPS, useLineFit } from '../home/fit.ts';
 import { KitIcon } from './KitIcon.tsx';
 import { PAD_KEYS, padComplete, padRefusalWords, pinWords, PIN_LENGTH, pressPad, type PadKey, type PadKind, type PadRefusal, type PadRule } from './keys.ts';
 import './wall-kit.css';
@@ -60,11 +61,18 @@ export type NumberPadViewProps = Pick<NumberPadProps, 'heading' | 'unit' | 'note
   onPress: (key: PadKey) => void;
 };
 
+/** A heading in plain words may hold a long name, so it steps down to fit the card (#158); a holder's own markup keeps its own type. */
+function FittedHead({ text }: { text: string }) {
+  const head = useRef<HTMLHeadingElement>(null);
+  useLineFit(head, PAD_HEAD_STEPS, text);
+  return <h2 className="wall-kit-pad-head" ref={head}>{text}</h2>;
+}
+
 export function NumberPadView({ value, rule, refused, heading, unit, note, disabled = false, onPress }: NumberPadViewProps) {
   const said = padRefusalWords(refused, rule);
   return (
     <div className="wall-kit-pad" role="group" aria-label={typeof heading === 'string' ? heading : 'Number pad'} data-kind={rule.kind}>
-      <h2 className="wall-kit-pad-head">{heading}</h2>
+      {typeof heading === 'string' ? <FittedHead text={heading} /> : <h2 className="wall-kit-pad-head">{heading}</h2>}
       {rule.kind === 'pin' ? (
         <div className="wall-kit-dots" role="img" aria-label={pinWords(value, rule.length)}>
           {Array.from({ length: rule.length }, (_, index) => <i key={index} className={index < value.length ? 'is-on' : undefined} />)}
