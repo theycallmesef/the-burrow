@@ -18,15 +18,14 @@ import {
   capitalDue, keyboardFull, padComplete, padRefusalWords, pinWords, PIN_LENGTH, pressKey, pressPad, shiftOn, TYPE_MAX,
   type KeyboardState, type KeyPress, type PadRule,
 } from '../client/src/wall/kit/keys.ts';
-import { NUMBER_PAD_BOX, NumberPadView } from '../client/src/wall/kit/NumberPad.tsx';
+import { NUMBER_PAD_BOX, NumberPadView, PAD_HEAD_STEPS } from '../client/src/wall/kit/NumberPad.tsx';
 import {
   dayPage, daysBetween, DEFAULT_TIME, handAngles, hourSpot, lengthWords, pageOf, timeParts, timeWords, weekStart, withHalf, withHour, withMinute,
   type WallTime,
 } from '../client/src/wall/kit/pickers.ts';
-import { PAD_HEAD_STEPS } from '../client/src/wall/home/fit.ts';
 import { HOUR_RADIUS, TIME_PICKER_BOX, TimePicker } from '../client/src/wall/kit/TimePicker.tsx';
 import { STRESS } from './fixtures/stress-family.ts';
-import { installTinyDom, TinyElement } from './fixtures/tiny-dom.ts';
+import { fakeLineLayout, installTinyDom } from './fixtures/tiny-dom.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const KIT = 'client/src/wall/kit';
@@ -206,7 +205,7 @@ describe('the number pad · a long name in the heading (#158)', () => {
     expect(PAD_HEAD_STEPS.map((step) => step.lines)).toEqual([...PAD_HEAD_STEPS.map((step) => step.lines)].sort());
   });
 
-  test('the heading keeps to the card\'s width, and two lines of it still leave the keys and the note their room', () => {
+  test('the heading keeps to the pad\'s width, and two lines of it still leave the keys and the note their room', () => {
     const rule = (selector: string) => RULES.find((one) => one.selector === selector)?.body ?? '';
     expect(rule('.wall-kit-pad-head')).toMatch(/align-self: stretch/);
     expect(rule('.wall-kit-pad-head[data-lines="2"]')).toMatch(/max-height: 2\.2em; overflow: hidden; white-space: normal/);
@@ -217,19 +216,10 @@ describe('the number pad · a long name in the heading (#158)', () => {
     expect(2 * 30 + tallest * 2.2 + dots + keys + px('.wall-kit-pad-note', 'min-height')).toBeLessThanOrEqual(NUMBER_PAD_BOX.height);
   });
 
-  test('mounted: a stress name steps down, two of them take two lines, a short one keeps the everyday type, markup is left alone', async () => {
+  test('mounted: a longer heading steps down, a stress name takes two lines, two of them smaller still, a short one keeps the everyday type, markup is left alone', async () => {
     const dom = installTinyDom();
-    // A stand-in for layout: the card's 762 px of room, a letter .42 em wide.
-    const room = 762;
-    const wide = (el: TinyElement) => String(el.textContent).length * parseFloat(String(el.style.fontSize)) * .42;
-    const twoLines = (el: TinyElement) => el.getAttribute('data-lines') === '2';
-    const sizes: PropertyDescriptorMap = {
-      clientWidth: { configurable: true, get: () => room },
-      scrollWidth: { configurable: true, get(this: TinyElement) { return twoLines(this) ? room : Math.max(room, wide(this)); } },
-      clientHeight: { configurable: true, get: () => 100 },
-      scrollHeight: { configurable: true, get(this: TinyElement) { return Math.ceil(wide(this) / room) * 50; } },
-    };
-    const before = Object.fromEntries(Object.keys(sizes).map((key) => [key, Object.getOwnPropertyDescriptor(TinyElement.prototype, key)]));
+    // The pad's 762 px of room, a letter .5 em wide.
+    const restoreLayout = fakeLineLayout(762, () => .5);
     const { createRoot } = await import('react-dom/client');
     const { act } = await import('react');
     const root = createRoot(dom.container as unknown as HTMLElement);
@@ -239,19 +229,14 @@ describe('the number pad · a long name in the heading (#158)', () => {
       return { size: head.style.fontSize, lines: head.getAttribute('data-lines'), cut: head.hasAttribute('data-cut') };
     };
     try {
-      Object.defineProperties(TinyElement.prototype, sizes);
-      const long = await draw(`${STRESS.longestName}, your PIN`);
-      expect(long).toMatchObject({ lines: '1', cut: false });
-      expect(parseFloat(String(long.size))).toBeLessThan(46);
-      expect(await draw(`${STRESS.parents[0]!.name}, your parent PIN · open ${STRESS.longestName}’s list`)).toMatchObject({ lines: '2', cut: false });
+      expect(await draw('Alex, your parent PIN · open Maya’s list')).toEqual({ size: '38px', lines: '1', cut: false });
+      expect(await draw(`${STRESS.longestName}, your PIN`)).toEqual({ size: '32px', lines: '2', cut: false });
+      expect(await draw(`${STRESS.parents[0]!.name}, your parent PIN · open ${STRESS.longestName}’s list`)).toEqual({ size: '26px', lines: '2', cut: false });
       expect(await draw('Cora, your PIN')).toEqual({ size: '46px', lines: '1', cut: false });
       expect((await draw(createElement('span', null, 'Or type it'))).lines).toBeNull();
     } finally {
       await act(async () => { root.unmount(); });
-      for (const [key, was] of Object.entries(before)) {
-        if (was) Object.defineProperty(TinyElement.prototype, key, was);
-        else delete (TinyElement.prototype as unknown as Record<string, unknown>)[key];
-      }
+      restoreLayout();
       dom.restore();
     }
   });

@@ -16,7 +16,7 @@ import { setSkin } from '../client/src/skin.ts';
 import { WALL_DOCK } from '../client/src/wall/contract.ts';
 import { WALL_VIEW_TITLE } from '../client/src/wall/views/WallViewBar.tsx';
 import { STRESS } from './fixtures/stress-family.ts';
-import { installTinyDom, TinyElement } from './fixtures/tiny-dom.ts';
+import { fakeLineLayout, installTinyDom } from './fixtures/tiny-dom.ts';
 
 describe('wall header · clock', () => {
   test('the clock and the date are the house\'s, America/Chicago, whatever zone the device is in', () => {
@@ -116,16 +116,8 @@ describe('wall header · a long house name (#154)', () => {
 
   test('mounted: the stress name steps down to two lines, and goes back to the everyday type when it is short again', async () => {
     const dom = installTinyDom();
-    // A stand-in for layout: 518 px of room, a letter .72 em wide with its line's tracking.
-    const room = 518;
-    const wide = (el: TinyElement) => String(el.textContent).length * parseFloat(String(el.style.fontSize)) * (el.getAttribute('data-lines') === '2' ? .82 : 1.06);
-    const sizes: PropertyDescriptorMap = {
-      clientWidth: { configurable: true, get: () => room },
-      scrollWidth: { configurable: true, get(this: TinyElement) { return this.getAttribute('data-lines') === '2' ? room : Math.max(room, wide(this)); } },
-      clientHeight: { configurable: true, get: () => 100 },
-      scrollHeight: { configurable: true, get(this: TinyElement) { return Math.ceil(wide(this) / room) * 50; } },
-    };
-    const before = Object.fromEntries(Object.keys(sizes).map((key) => [key, Object.getOwnPropertyDescriptor(TinyElement.prototype, key)]));
+    // 518 px of room, a letter .72 em wide with its line's tracking.
+    const restoreLayout = fakeLineLayout(518, (lines) => (lines === '2' ? .82 : 1.06));
     const { createRoot } = await import('react-dom/client');
     const { act } = await import('react');
     const root = createRoot(dom.container as unknown as HTMLElement);
@@ -136,16 +128,12 @@ describe('wall header · a long house name (#154)', () => {
       return { size: name.style.fontSize, lines: name.getAttribute('data-lines'), cut: name.hasAttribute('data-cut') };
     };
     try {
-      Object.defineProperties(TinyElement.prototype, sizes);
       expect(await draw(STRESS.houseName)).toEqual({ size: '30px', lines: '2', cut: false });
       expect(await draw(`${STRESS.houseName} ${STRESS.houseName}`)).toEqual({ size: '22px', lines: '2', cut: true });
       expect(await draw('The Burrow')).toEqual({ size: '46px', lines: '1', cut: false });
     } finally {
       await act(async () => { root.unmount(); });
-      for (const [key, was] of Object.entries(before)) {
-        if (was) Object.defineProperty(TinyElement.prototype, key, was);
-        else delete (TinyElement.prototype as unknown as Record<string, unknown>)[key];
-      }
+      restoreLayout();
       setSkin(null);
       dom.restore();
     }

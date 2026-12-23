@@ -348,3 +348,26 @@ export function renderCounter(container: TinyElement): RenderCounter {
   hook.listeners.add(listener);
   return { totals: () => ({ ...totals }), commits: () => commits, stop: () => { hook.listeners.delete(listener); } };
 }
+
+/**
+ * A stand-in for layout, for a text that steps its type down (home/fit.ts `useLineFit`): `room` px across, and
+ * letters `em(lines)` em wide. Answers what puts the elements back.
+ */
+export function fakeLineLayout(room: number, em: (lines: string | null) => number): () => void {
+  const lines = (el: TinyElement) => el.getAttribute('data-lines');
+  const wide = (el: TinyElement) => String(el.textContent).length * parseFloat(String(el.style.fontSize)) * em(lines(el));
+  const sizes: PropertyDescriptorMap = {
+    clientWidth: { configurable: true, get: () => room },
+    scrollWidth: { configurable: true, get(this: TinyElement) { return lines(this) === '2' ? room : Math.max(room, wide(this)); } },
+    clientHeight: { configurable: true, get: () => 100 },
+    scrollHeight: { configurable: true, get(this: TinyElement) { return Math.ceil(wide(this) / room) * 50; } },
+  };
+  const before = Object.keys(sizes).map((key) => [key, Object.getOwnPropertyDescriptor(TinyElement.prototype, key)] as const);
+  Object.defineProperties(TinyElement.prototype, sizes);
+  return () => {
+    for (const [key, was] of before) {
+      if (was) Object.defineProperty(TinyElement.prototype, key, was);
+      else delete (TinyElement.prototype as unknown as Record<string, unknown>)[key];
+    }
+  };
+}

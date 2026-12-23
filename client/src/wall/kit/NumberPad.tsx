@@ -12,13 +12,19 @@
  * face first", the pad resting after wrong PINs).
  */
 import { useRef, useState, type ReactNode } from 'react';
-import { PAD_HEAD_STEPS, useLineFit } from '../home/fit.ts';
+import { lineSteps, useLineFit } from '../home/fit.ts';
 import { KitIcon } from './KitIcon.tsx';
 import { PAD_KEYS, padComplete, padRefusalWords, pinWords, PIN_LENGTH, pressPad, type PadKey, type PadKind, type PadRefusal, type PadRule } from './keys.ts';
 import './wall-kit.css';
 
 /** The room the pad's card takes on the stage, in px: the mockup's PIN card. */
 export const NUMBER_PAD_BOX = { width: 842, height: 668 } as const;
+
+/**
+ * The heading's steps for a long name (#158), the everyday one first (wall-kit.css `.wall-kit-pad-head`, 46 px): one
+ * line down to 32 px, then two lines, which the pad's height still holds above its keys.
+ */
+export const PAD_HEAD_STEPS = lineSteps([46, 44, 42, 40, 38, 36, 34, 32], [32, 30, 28, 26, 24, 22]);
 
 export type NumberPadProps = {
   value: string;
@@ -61,7 +67,7 @@ export type NumberPadViewProps = Pick<NumberPadProps, 'heading' | 'unit' | 'note
   onPress: (key: PadKey) => void;
 };
 
-/** A heading in plain words may hold a long name, so it steps down to fit the card (#158); a holder's own markup keeps its own type. */
+/** A heading in plain words may hold a long name, so it steps down to fit the pad (#158); a holder's own markup keeps its own type. */
 function FittedHead({ text }: { text: string }) {
   const head = useRef<HTMLHeadingElement>(null);
   useLineFit(head, PAD_HEAD_STEPS, text);

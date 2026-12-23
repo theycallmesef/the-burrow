@@ -67,10 +67,11 @@ export function useFitText(ref: RefObject<HTMLElement | null>, sizes: readonly n
   }, [ref, sizes, text, layout]);
 }
 
-/** One way to set a line of names: its type, and on how many lines. */
+/** One way to set a short text: its type, and on how many lines. */
 export type LineStep = { size: number; lines: 1 | 2 };
 
-const lineSteps = (one: readonly number[], two: readonly number[]): readonly LineStep[] => [
+/** The sizes to try on one line, then those on two, largest first. */
+export const lineSteps = (one: readonly number[], two: readonly number[]): readonly LineStep[] => [
   ...one.map((size) => ({ size, lines: 1 as const })),
   ...two.map((size) => ({ size, lines: 2 as const })),
 ];
@@ -80,12 +81,6 @@ const lineSteps = (one: readonly number[], two: readonly number[]): readonly Lin
  * tighter lines, the largest of which still fits the header's 104 px with the lost-the-house line under it.
  */
 export const HOUSE_NAME_STEPS = lineSteps([46, 44, 42, 40, 38, 36, 34], [30, 28, 26, 24, 22]);
-
-/**
- * The number pad's heading (#158), the everyday one first (wall-kit.css `.wall-kit-pad-head`, 46 px): one line down
- * to 32 px, then two lines, which the pad's 668 px still hold above its keys.
- */
-export const PAD_HEAD_STEPS = lineSteps([46, 44, 42, 40, 38, 36, 34, 32], [32, 30, 28, 26, 24, 22]);
 
 /** The first step that fits; when none does, the last, marked cut (it ends in an ellipsis). */
 export function pickLineStep(steps: readonly LineStep[], fits: (step: LineStep) => boolean): LineStep & { cut: boolean } {
