@@ -203,7 +203,7 @@ function panelItems(db: DB): GroceryPanelItem[] {
     )
     .all();
   if (rows.length === 0 && isDemoMode()) {
-    if (!anyItem(db)) return [...(stressItems(db) ?? DEMO_GROCERY_ITEMS)];
+    if (!anyItem(db)) return [...(isStressDemo() ? STRESS_GROCERIES : DEMO_GROCERY_ITEMS)];
   }
   return rows;
 }

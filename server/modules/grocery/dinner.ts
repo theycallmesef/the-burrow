@@ -162,7 +162,7 @@ export function dinnersAhead(db: DB, today: string): GroceryDinner[] {
     .all(today, addDays(today, DINNER_DAYS_AHEAD));
   if (rows.length === 0 && isDemoMode()) {
     if (!anyDinner(db)) {
-      return stressWindow(db, today) ?? [
+      return isStressDemo() ? stressDinners(dinnerWindow(today), DISH_MAX) : [
         { day: today, dish: 'Crispy beef tacos with cilantro lime rice' },
         { day: addDays(today, 1), dish: 'Wood-fired margherita pizza night' },
         { day: addDays(today, 2), dish: 'Lemon herb roast chicken and potatoes' },
