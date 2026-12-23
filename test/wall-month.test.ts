@@ -738,6 +738,13 @@ describe('marks: today, the past, several days and the two calendars, never by c
     expect(CSS()).toMatch(/\.wall-month-dow span\.is-now \{[^}]*text-decoration: underline/);
   });
 
+  test('the bar never pushes its pages off the wall: the door\'s name gives way, ending in an ellipsis', () => {
+    // Measured in Chrome (#155): "September 2027" in Mandalorian Covert put the Month button 73 px past the bar.
+    expect(CSS()).toMatch(/\.wall-view-bar\.has-extra \.wall-view-name \{ flex: 0 1 auto;/);
+    expect(CSS()).toMatch(/\.wall-view-bar\.has-extra \.wall-view-name > div \{ min-width: 0; \}/);
+    expect(CSS()).toMatch(/\.wall-view-name :is\(h1, p\) \{ overflow-x: clip; text-overflow: ellipsis; \}/);
+  });
+
   test('marks: today is the house day the wall\'s header names, whatever zone the read reports', () => {
     // 9 PM on Saturday 21 November in the house is already Sunday 22 in UTC.
     const late = Date.parse('2026-11-22T03:00:00Z');

@@ -14,7 +14,10 @@
 /* ── the bar: Home, THE DAY, the months, the pages, on one line ── */
 .wall-view-bar.has-extra { gap: 18px; }
 .wall-view-bar.has-extra .wall-home-btn { min-width: 200px; padding: 0 22px; }
-.wall-view-bar.has-extra .wall-view-name { flex: none; gap: 18px; }
+.wall-view-bar.has-extra .wall-view-name { flex: 0 1 auto; gap: 18px; }
+/* When a look's type is too wide for the line, the door's name gives way, so the pages stay on the wall. */
+.wall-view-bar.has-extra .wall-view-name > div { min-width: 0; }
+.wall-view-bar.has-extra .wall-view-name :is(h1, p) { overflow-x: clip; text-overflow: ellipsis; }
 .wall-view-bar.has-extra .wall-view-name p { font-size: 20px; letter-spacing: .06em; }
 .wall-view-bar.has-extra .wall-view-pages { margin-left: 0; gap: 12px; flex: none; }
 .wall-view-bar.has-extra .wall-page-btn { min-width: 150px; padding: 0 16px; }
@@ -136,6 +139,7 @@
 .wall-month-num.is-unread.is-other em { color: var(--on-bg-2); }
 .wall-month-num.is-today > b {
   display: grid;
+  flex: none;
   place-items: center;
   width: 42px;
   height: 42px;
@@ -349,7 +353,14 @@
 .wall-month-chip > .wall-erings { align-self: flex-start; margin: -1px 0 0 auto; }
 .wall-month-list.is-past .wall-month-chip > .wall-erings, .wall-month-chip.is-done > .wall-erings { opacity: .6; }
 .wall-month-bar > .wall-erings { margin: -3px 0 -3px auto; }
-.wall-month-wx { display: flex; flex: none; margin-left: auto; }
+.wall-month-wx { display: flex; margin-left: auto; }
+/* The high and low share a line while they fit; when they do not (today's tile, a three-figure low), the low
+   drops under the high. Their two lines, 22 and 20 px, are the date row's 42. */
+.wall-month-wx, .wall-month-wx > .wall-dwx { flex: 0 1 auto; }
+.wall-month-wx .wall-dwx[data-size="month"] .wall-dwx-nums { flex-wrap: wrap; row-gap: 0; }
+.wall-month-wx .wall-dwx[data-size="month"] .wall-dwx-nums > * { line-height: 1; }
+/* Today on the 1st, or seen from the next month, has no room for its month's short name as well: TODAY says which day it is. */
+.wall-month-num.is-today:has(.wall-dwx) > i:not(.wall-month-today-word) { display: none; }
 .wall-month-row.has-faces { grid-template-columns: 236px minmax(0, 1fr) auto; }
 .wall-month-rows.cols-2 .wall-month-row.has-faces, .wall-month-rows.cols-3 .wall-month-row.has-faces { grid-template-columns: 170px minmax(0, 1fr) auto; }
 .wall-month-row-faces { align-self: center; display: flex; }
