@@ -14,7 +14,7 @@ import { existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dir, '..');
-const PORT = 7790;
+export const STRESS_PORT = 7790;
 const USAGE = 'usage: bun run stress [--look <id>]';
 
 /** The household's settings a stress run may keep: where and when it is, never what it holds. */
@@ -32,7 +32,7 @@ export function stressEnv(inherited: Env, root = ROOT, look?: string): Env {
     // Its passwords are public, so only this computer may reach it unless BURROW_HOST says otherwise.
     BURROW_HOST: '127.0.0.1',
     ...Object.fromEntries(kept),
-    BURROW_PORT: String(PORT),
+    BURROW_PORT: String(STRESS_PORT),
     BURROW_FAMILY_CONFIG: join(root, 'data', 'family.stress.json'),
     BURROW_DEMO_MODE: 'on',
     BURROW_DB: join(dir, 'burrow.sqlite'),
@@ -71,11 +71,12 @@ export async function rebuildStressHouse(dir: string, dbPath: string): Promise<v
   }
 }
 
-function refuseTakenPort(hostname: string): void {
+/** Throws when something already answers on the stress port. */
+export function refuseTakenPort(hostname: string): void {
   try {
-    Bun.serve({ port: PORT, hostname, fetch: () => new Response() }).stop(true);
+    Bun.serve({ port: STRESS_PORT, hostname, fetch: () => new Response() }).stop(true);
   } catch {
-    throw new Error(`Port ${PORT} is taken. Is another stress run still going? Stop it first.`);
+    throw new Error(`Port ${STRESS_PORT} is taken. Is another stress run still going? Stop it first.`);
   }
 }
 
@@ -106,7 +107,7 @@ async function main(): Promise<void> {
   await import('../server/index.ts');
 
   const host = ['0.0.0.0', '::'].includes(env.BURROW_HOST!) ? 'localhost' : env.BURROW_HOST!;
-  console.log(`\nThe stress family: http://${host}:${PORT}  (wall: http://${host}:${PORT}/panel)`);
+  console.log(`\nThe stress family: http://${host}:${STRESS_PORT}  (wall: http://${host}:${STRESS_PORT}/panel)`);
   console.log(`Look: ${look ?? 'the default'}. Database: ${env.BURROW_DB}, rebuilt at every start.\n`);
   if (env.BURROW_HOST !== '127.0.0.1') console.log(`BURROW_HOST is ${env.BURROW_HOST}: other computers may reach this house, and its passwords are public.\n`);
   for (const m of readFamilyConfig().members) {
