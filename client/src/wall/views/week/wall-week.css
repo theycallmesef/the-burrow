@@ -15,7 +15,7 @@
 /* ── the bar: Home, whose week, the weeks, the pages, on one line ── */
 .wall-view-bar.has-extra:has(.wall-week-bar) { gap: 10px; }
 .wall-view-bar.has-extra:has(.wall-week-bar) .wall-view-name { display: none; }
-.wall-view-bar.has-extra:has(.wall-week-bar) .wall-home-btn { min-width: 0; padding: 0 18px 0 12px; gap: 8px; font-size: 32px; letter-spacing: .08em; }
+.wall-view-bar.has-extra:has(.wall-week-bar) .wall-home-btn { flex: none; min-width: 0; padding: 0 18px 0 12px; gap: 8px; font-size: 32px; letter-spacing: .08em; }
 .wall-view-bar.has-extra:has(.wall-week-bar) .wall-home-btn .wall-door-icon { width: 44px; height: 44px; }
 .wall-view-bar.has-extra:has(.wall-week-bar) .wall-view-pages { margin-left: 0; gap: 8px; flex: none; }
 .wall-view-bar.has-extra:has(.wall-week-bar) .wall-page-btn { min-width: 118px; padding: 0 10px; gap: 2px; }
@@ -24,14 +24,15 @@
 /* With the Add event control in the bar too (lane H), the pages not showing keep their names and drop "tap to show". */
 .wall-view-bar.has-extra:has(.wall-week-bar):has(.wall-add-open) .wall-page-btn:not(.is-on) small { display: none; }
 .wall-view-bar.has-extra:has(.wall-week-bar) .wall-add-open span { font-size: 22px; letter-spacing: 0; }
-.wall-view-bar.has-extra:has(.wall-week-bar):has(.wall-add-open) .wall-ppl-btn { min-width: 64px; }
+.wall-view-bar.has-extra:has(.wall-week-bar):has(.wall-add-open) .wall-ppl { --ppl-min: 64px; }
 .wall-view-bar.has-extra:has(.wall-week-bar):has(.wall-add-open) .wall-week-title { min-width: 276px; }
 .wall-view-bar.has-extra:has(.wall-week-bar):has(.wall-add-open), .wall-view-bar.has-extra:has(.wall-week-bar):has(.wall-add-open) .wall-week-bar { gap: 6px; }
 .wall-view-bar.has-extra:has(.wall-week-bar):has(.wall-add-open) .wall-ppl { gap: 0; }
-.wall-view-bar.has-extra:has(.wall-week-bar) .wall-add-open { min-width: 0; padding: 0 12px; }
+.wall-view-bar.has-extra:has(.wall-week-bar) .wall-add-open { flex: none; min-width: 0; padding: 0 12px; }
 
 .wall-week-bar { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
-.wall-week-nav { display: flex; align-items: center; gap: 10px; margin-left: auto; flex: none; }
+/* The names give up their spare width first (people-row.css), then the two steps, and the week's title last. */
+.wall-week-nav { display: flex; align-items: center; gap: 10px; margin-left: auto; flex: 0 1 auto; min-width: 0; }
 .wall-week-step,
 .wall-week-title {
   display: flex;
@@ -52,12 +53,18 @@
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
-.wall-week-step { gap: 0; padding: 0 8px; }
+.wall-week-step { gap: 0; flex: 0 1000 auto; width: 96px; min-width: 76px; padding: 0 2px; }
 .wall-week-step span { color: var(--on-bg-2); font-size: 20px; font-weight: 600; white-space: nowrap; }
 .wall-week-step .wall-week-ico { width: 40px; height: 40px; stroke-width: 4; }
 .wall-week-title { gap: 0; min-width: 300px; padding: 0 16px; border-width: 3px; border-color: var(--on-accent); }
 .wall-week-title b { font-family: var(--display); font-size: 42px; font-weight: 600; line-height: 1.25; color: var(--on-accent); white-space: nowrap; }
 .wall-week-title small { color: var(--on-bg); font-size: 20px; font-weight: 600; letter-spacing: .12em; line-height: 1.15; text-transform: uppercase; white-space: nowrap; }
+.wall-week-title > :is(b, small) { max-width: 100%; overflow-x: clip; text-overflow: ellipsis; }
+/* A long name in "Name + family" ends in an ellipsis rather than widening the title over the people row. */
+.wall-week-title > small { max-width: min(100%, 300px); }
+/* Eight people or more leave the title less room: its dates are set small enough to stay whole in every look. */
+.wall-week-bar:has(.wall-ppl-btn:nth-child(9)) .wall-week-title b { font-size: 32px; }
+.wall-week-bar:has(.wall-ppl-btn:nth-child(9)) .wall-week-title > small { max-width: min(100%, 240px); }
 .wall-week-title.is-across b { font-size: 36px; }
 .wall-week-title.is-paged b { font-size: 34px; line-height: 1.15; }
 .wall-week-title.is-paged small { line-height: 1.2; }
@@ -199,7 +206,7 @@
 }
 .wall-week-bandmore:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 2px; }
 
-/* an event's block: [time ........ faces] over [title] */
+/* an event's block: [time ........ faces] over [title]; the page sets how many of the title's lines fit, the last ending in an ellipsis */
 .wall-week-blk {
   position: absolute;
   z-index: 2;
@@ -227,7 +234,7 @@
 .wall-week-bh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 30px; }
 .wall-week-bh > .wall-erings { margin-left: auto; }
 .wall-week-blk time { color: var(--on-accent); font-size: 22px; font-weight: 700; letter-spacing: -.015em; line-height: 26px; white-space: nowrap; font-variant-numeric: lining-nums; }
-.wall-week-bt { min-width: 0; font-size: 24px; font-weight: 600; line-height: 26px; overflow-wrap: break-word; }
+.wall-week-bt { flex: none; min-width: 0; font-size: 24px; font-weight: 600; line-height: 26px; overflow-wrap: break-word; overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; }
 .wall-week-blk .wall-month-case { width: 24px; height: 24px; margin-right: 4px; stroke: var(--on-accent); }
 .wall-week-blk.is-half { padding-right: 4px; padding-left: 14px; }
 .wall-week-blk.is-half .wall-week-bt { font-size: 21px; line-height: 24px; hyphens: auto; -webkit-hyphens: auto; }

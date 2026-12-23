@@ -49,11 +49,15 @@ import {
   eventFacts,
   houseMinutes,
   layoutDay,
+  leastHeight,
   moveWeek,
   rangeClock,
   shortClock,
   splitWeek,
   thisWeekFrom,
+  TITLE_LINES,
+  titleLines,
+  wantHeight,
   WEEK_BAR_LANES,
   weekDayCard,
   weekOf,
@@ -240,7 +244,7 @@ describe('blocks: seven days as columns, each event from its start to its end (I
     expect(m.days.map((d) => `${d.name} ${d.date}`)).toEqual(['SUN 22', 'MON 23', 'TUE 24', 'WED 25', 'THU 26', 'FRI 27', 'SAT 28']);
     expect(m.timed.map((list) => list.length)).toEqual([0, 0, 1, 1, 0, 0, 0]);
     expect([m.hours.from, m.hours.to]).toEqual([DAY_FROM, DAY_TO]);
-    const [block] = layoutDay({ items: [{ id: 'x', start: 600, end: 720 }], y: Y, bottom: 9999, wordsHeight: words(), moreHeight: words(64) });
+    const [block] = layoutDay({ items: [{ id: 'x', start: 600, end: 720 }], y: Y, top: 0, bottom: 9999, leastHeight: words(20), wordsHeight: words(), moreHeight: words(64) });
     expect(block).toMatchObject({ kind: 'event', top: 60, realTop: 60, realHeight: 120, height: 120 - BLOCK_GAP, lanes: 1 });
     // The page's geometry: every hour the same height, and minutes map to px in order.
     const geo = weekGeometry(m, 1832, 910);
@@ -257,7 +261,7 @@ describe('overlap: side by side, then "+N more" (ISC-21)', () => {
       { id: 'a', start: 780, end: 840 }, { id: 'b', start: 780, end: 810 }, { id: 'c', start: 795, end: 825 },
       { id: 'd', start: 800, end: 830 }, { id: 'e', start: 900, end: 960 },
     ];
-    const out = layoutDay({ items, y: Y, bottom: 9999, wordsHeight: words(), moreHeight: words(64) });
+    const out = layoutDay({ items, y: Y, top: 0, bottom: 9999, leastHeight: words(20), wordsHeight: words(), moreHeight: words(64) });
     const drawn = out.filter((b) => b.kind === 'event').map((b) => (b as { id: string }).id);
     const counted = out.flatMap((b) => (b.kind === 'more' ? b.ids : []));
     expect([...drawn, ...counted].sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
@@ -270,7 +274,7 @@ describe('overlap: side by side, then "+N more" (ISC-21)', () => {
   test('overlap: a thirteen-event day never overlaps, and every event is drawn or counted', () => {
     const starts = [540, 540, 645, 660, 765, 780, 795, 870, 900, 1005, 1035, 1140];
     const items = starts.map((start, i) => ({ id: `e${i}`, start, end: start + (i % 3 === 0 ? 15 : 60) }));
-    const out = layoutDay({ items, y: Y, bottom: 9999, wordsHeight: words(56), moreHeight: words(70) });
+    const out = layoutDay({ items, y: Y, top: 0, bottom: 9999, leastHeight: words(20), wordsHeight: words(56), moreHeight: words(70) });
     const all = out.flatMap((b) => (b.kind === 'more' ? b.ids : [b.id]));
     expect(all.sort()).toEqual(items.map((i) => i.id).sort());
     expect(overlaps(out)).toEqual([]);
@@ -520,7 +524,7 @@ describe('sheet: an event opened large, closed in one tap (ISC-29)', () => {
 describe('short: every block at least 64 px tall with its time on it (ISC-104)', () => {
   test('short events: 5, 15 and 30 minute events are 64 px or more, and each block\'s words carry its time', () => {
     for (const minutes of [5, 15, 30]) {
-      const [block] = layoutDay({ items: [{ id: 'x', start: 600, end: 600 + minutes }], y: Y, bottom: 9999, wordsHeight: words(20), moreHeight: words(20) });
+      const [block] = layoutDay({ items: [{ id: 'x', start: 600, end: 600 + minutes }], y: Y, top: 0, bottom: 9999, leastHeight: words(20), wordsHeight: words(20), moreHeight: words(20) });
       expect(block!.height).toBeGreaterThanOrEqual(BLOCK_MIN);
       expect(block!.kind === 'event' ? block!.realHeight : NaN).toBe(minutes);
     }
@@ -533,25 +537,74 @@ describe('short: every block at least 64 px tall with its time on it (ISC-104)',
     expect(page).toContain('<time>{shortClock(part.start)}</time>');
     expect(page).toContain('<time>{rangeClock(part.start, part.end)}</time>');
     // A late block is moved up to stay on the paper, never shortened.
-    const [late] = layoutDay({ items: [{ id: 'z', start: 1195, end: 1200 }], y: Y, bottom: 660, wordsHeight: words(20), moreHeight: words(20) });
+    const [late] = layoutDay({ items: [{ id: 'z', start: 1195, end: 1200 }], y: Y, top: 0, bottom: 660, leastHeight: words(20), wordsHeight: words(20), moreHeight: words(20) });
     expect(late!.height).toBe(BLOCK_MIN);
     expect(late!.top + late!.height).toBeLessThanOrEqual(660);
   });
 
   test('late blocks moved up to stay on the paper stack above each other, never over one (#18)', () => {
     // Two full-width events close to the grid's last hour: the second is moved up, and the first above it.
-    const two = layoutDay({ items: [{ id: 'a', start: 1100, end: 1105 }, { id: 'b', start: 1170, end: 1175 }], y: Y, bottom: 660, wordsHeight: words(20), moreHeight: words(20) });
+    const two = layoutDay({ items: [{ id: 'a', start: 1100, end: 1105 }, { id: 'b', start: 1170, end: 1175 }], y: Y, top: 0, bottom: 660, leastHeight: words(20), wordsHeight: words(20), moreHeight: words(20) });
     expect(two.map((b) => b.lanes)).toEqual([1, 1]);
     expect(overlaps(two)).toEqual([]);
     for (const b of two) expect(b.top + b.height).toBeLessThanOrEqual(660);
     expect(two[0]!.top + two[0]!.height + BLOCK_GAP).toBeLessThanOrEqual(two[1]!.top);
     // Side by side, then one full-width after: each lane keeps its order.
-    const mixed = layoutDay({ items: [{ id: 'c', start: 1100, end: 1160 }, { id: 'd', start: 1110, end: 1120 }, { id: 'e', start: 1190, end: 1195 }], y: Y, bottom: 660, wordsHeight: words(20), moreHeight: words(20) });
+    const mixed = layoutDay({ items: [{ id: 'c', start: 1100, end: 1160 }, { id: 'd', start: 1110, end: 1120 }, { id: 'e', start: 1190, end: 1195 }], y: Y, top: 0, bottom: 660, leastHeight: words(20), wordsHeight: words(20), moreHeight: words(20) });
     expect(overlaps(mixed)).toEqual([]);
     for (const b of mixed) expect(b.top + b.height).toBeLessThanOrEqual(660);
     // A day nowhere near the bottom is laid out exactly as before.
-    const early = layoutDay({ items: [{ id: 'f', start: 600, end: 660 }, { id: 'g', start: 670, end: 680 }, { id: 'h', start: 690, end: 760 }], y: Y, bottom: 9999, wordsHeight: words(20), moreHeight: words(20) });
+    const early = layoutDay({ items: [{ id: 'f', start: 600, end: 660 }, { id: 'g', start: 670, end: 680 }, { id: 'h', start: 690, end: 760 }], y: Y, top: 0, bottom: 9999, leastHeight: words(20), wordsHeight: words(20), moreHeight: words(20) });
     expect(early.map((b) => [b.top, b.height])).toEqual([[60, 64], [130, 64], [150, 67]]);
+  });
+});
+
+describe('long titles and long names stay in their place (#156)', () => {
+  /** A title of `lines` lines under its time, at half width (24 px a line). */
+  const size = (lines: number) => ({ head: 38, title: lines * 24, line: 24 });
+
+  test('a title asks for a few lines at most, and a block shows whole lines only', () => {
+    expect(wantHeight(size(17), true)).toBe(38 + TITLE_LINES.half * 24);
+    expect(wantHeight(size(17), false)).toBe(38 + TITLE_LINES.full * 24);
+    expect(wantHeight(size(2), true)).toBe(38 + 48);
+    expect(leastHeight(size(17))).toBe(BLOCK_MIN);
+    // Two rows of faces over the title: the least block still holds a whole line.
+    expect(leastHeight({ head: 72, title: 240, line: 24 })).toBe(96);
+    expect(titleLines(size(17), 38 + 24 * 3 + 23)).toBe(3);
+    expect(titleLines(size(17), 20)).toBe(1);
+  });
+
+  test('a crowded day of long titles never climbs over the all-day bars, runs off the paper or overlaps', () => {
+    const top = 390, bottom = 830;
+    const y = (minutes: number) => top + (minutes - 420) * ((bottom - 6 - top) / 840);
+    // The stress day: ten events and more, every title at its limit; then the same with an even later evening.
+    for (const last of [1170, 1290]) {
+      const starts = [450, 510, 600, 660, 735, 840, 930, 1005, 1080, last];
+      const items = starts.map((start, i) => ({ id: `s${i}`, start, end: start + 30 }));
+      for (const lines of [1, 5, 17]) {
+        const out = layoutDay({ items, y, top, bottom, wordsHeight: () => 38 + lines * 24, leastHeight: () => leastHeight(size(lines)), moreHeight: () => 92 });
+        expect(out.flatMap((b) => (b.kind === 'more' ? b.ids : [b.id])).sort()).toEqual(items.map((i) => i.id).sort());
+        expect(overlaps(out)).toEqual([]);
+        for (const b of out) {
+          expect(b.top).toBeGreaterThanOrEqual(top);
+          expect(b.top + b.height).toBeLessThanOrEqual(bottom + 0.01);
+          expect(b.height).toBeGreaterThanOrEqual(BLOCK_MIN);
+        }
+      }
+    }
+  });
+
+  test('the bar: names give way first and end in an ellipsis; Home, the steps and the dates keep their words', () => {
+    const css = CSS().replace(/\/\*[\s\S]*?\*\//g, '');
+    const row = source('client/src/wall/people/people-row.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(row).toMatch(/\.wall-ppl \{[^}]*flex: 0 100000 auto;/);
+    expect(row).toMatch(/\.wall-ppl-name \{[^}]*max-width: 100%; overflow-x: clip; text-overflow: ellipsis;/);
+    expect(css).toMatch(/:has\(\.wall-week-bar\) \.wall-home-btn \{ flex: none;/);
+    expect(css).toMatch(/\.wall-week-step \{[^}]*width: 96px; min-width: 76px;/);
+    expect(css).toMatch(/\.wall-week-title > :is\(b, small\) \{ max-width: 100%; overflow-x: clip; text-overflow: ellipsis; \}/);
+    // A block's title is clamped to the lines the page counts for it.
+    expect(css).toMatch(/\.wall-week-bt \{[^}]*overflow: clip; display: -webkit-box; -webkit-box-orient: vertical;/);
+    expect(source('client/src/wall/views/week/WallWeek.tsx')).toContain('lines={titleLines(sizeOf(block.id, block.lanes === 2), block.height)}');
   });
 });
 

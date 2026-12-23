@@ -90,7 +90,8 @@ describe('filter: one person\'s week plus the whole family\'s, said in words (IS
     expect(sizes.length).toBeGreaterThan(4);
     expect(sizes.filter((px) => px < 20)).toEqual([]);
     // Each control is a finger's size.
-    expect(css).toMatch(/\.wall-ppl-btn \{[^}]*min-width: 66px; height: 104px/);
+    expect(css).toMatch(/\.wall-ppl \{ --ppl-min: 66px; [^}]*grid-auto-columns: minmax\(var\(--ppl-min\), auto\)/);
+    expect(css).toMatch(/\.wall-ppl-btn \{[^}]*height: 104px/);
     // With no family on the panel there is no row to filter by.
     expect(renderToStaticMarkup(createElement(PeopleRow, { people: [], chosen: null, onChoose: () => {} }))).toBe('');
   });
