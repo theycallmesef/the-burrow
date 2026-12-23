@@ -27,8 +27,10 @@ import {
   demoMapEntities,
   demoMapSpells,
   isMapDemo,
+  isStressDemo,
   sharedMapHomeAssistant as homeAssistant,
 } from '../../demo/index.ts';
+import { STRESS_ROOM } from '../../demo/stress.ts';
 import { ROOM_ART } from './roomart.ts';
 import {
   MAP_LAYOUT_VERSION,
@@ -67,6 +69,12 @@ const FLOORS = ([1, 2] as const).map((floor) => ({
     ({ floor: _floor, ...room }) => room,
   ),
 }));
+
+/** Rooms or spell zones as a view shows them: the stress set gives one room a long name. */
+function withStressRoom<T extends { id: string; label: string }>(places: readonly T[]): T[] {
+  const stress = isMapDemo() && isStressDemo();
+  return places.map((place) => (stress && place.id === STRESS_ROOM.id ? { ...place, label: STRESS_ROOM.label } : place));
+}
 
 const MOTION_RECENT_MS = 30_000;
 const DOG_RESTING_MS = 20 * 60 * 1_000;
@@ -736,7 +744,7 @@ function state(
 
   const floors = FLOORS.map(({ floor, rooms }) => ({
     floor,
-    rooms: rooms.map((room) => {
+    rooms: withStressRoom(rooms).map((room) => {
       const roomEntities = byRoom.get(room.id) ?? [];
       const temperature = roomEntities
         .filter((entity) => entity.kind === 'temp')
@@ -763,7 +771,7 @@ function state(
       includeAdultSpells,
     )),
     spells: visibleMapSpells(db, includeAdultSpells),
-    spellZones: SPELL_ZONES,
+    spellZones: withStressRoom(SPELL_ZONES),
     dogs: dogPresence(db, client, at),
   };
 }
@@ -795,14 +803,14 @@ function anonymousPanelState(
 
 function mapping(db: DB, client: HomeAssistantClient | undefined) {
   return {
-    floors: FLOORS,
+    floors: FLOORS.map(({ floor, rooms }) => ({ floor, rooms: withStressRoom(rooms) })),
     roomArt: ROOM_ART,
     devices: mapEntities(db).map((entity) => ({
       ...entity,
       hidden: entity.hidden === 1,
     })),
     spells: mapSpells(db).filter(spell => !isDinnerScript(spell.entity_id)),
-    spellZones: SPELL_ZONES,
+    spellZones: withStressRoom(SPELL_ZONES),
     spellEntities: spellCandidates(client),
   };
 }

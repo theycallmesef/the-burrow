@@ -141,7 +141,7 @@ export function eventsBetween(db: DB, from: string, to: string, zone = tz(), vie
     .all(toMsExclusive, fromMs, toExclusiveDate, from);
 
   if (rows.length === 0 && isCalendarDemo(db)) {
-    rows = demoCalendarEventRecords(Date.now(), zone) as EventRecord[];
+    rows = demoCalendarEventRecords(Date.now(), zone, from, to) as EventRecord[];
   }
 
   const events = sortEvents(

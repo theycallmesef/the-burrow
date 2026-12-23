@@ -124,7 +124,7 @@ bun run dev                      # Start with hot reload
 bun run build                    # Build the React client (client/dist)
 bun run seed                     # Seed initial database from data/family.local.json or data/family.json
 bun run reset-family --yes       # Checkpoint WAL, archive var/burrow.sqlite, and reseed cleanly
-bun run stress [--look <id>]     # Start on http://127.0.0.1:7790 with the stress family (every name and word at its longest, coin at its extremes)
+bun run stress [--look <id>]     # Start on http://127.0.0.1:7790 with the stress family (every name and word at its longest, coin at its extremes, calendar, dinner, groceries, music and map at their fullest)
 bun run verify-custom            # Validate family config, Map rooms/SVGs, CSS tokens, AGENTS.md, and TypeScript
 bunx tsc --noEmit                # Typecheck server, client, shared, and tools
 bun test                         # Run the test suite

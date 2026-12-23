@@ -91,7 +91,7 @@ function mergeDemoEvents<T extends { events: CalendarEvent[] }>(
   if (!isCalendarDemo(db)) return view;
   const zone = tz();
   const existingIds = new Set(view.events.map((e) => e.id));
-  const demoEvents = demoCalendarEventRecords(at, zone)
+  const demoEvents = demoCalendarEventRecords(at, zone, from, to)
     .map((row) => toEvent(row, zone))
     .filter((event) => !existingIds.has(event.id) && event.days.some((d) => d >= from && d <= to));
   if (demoEvents.length === 0) return view;

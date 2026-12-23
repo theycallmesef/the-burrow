@@ -1,7 +1,7 @@
 import type { Actor } from '../../auth.ts';
 import { audit } from '../../audit.ts';
 import type { DB } from '../../db.ts';
-import { DEMO_MUSIC_PLAYLISTS, isMusicDemo, sharedMusicHomeAssistant as sharedHomeAssistant } from '../../demo/index.ts';
+import { demoMusicPlaylists, isMusicDemo, sharedMusicHomeAssistant as sharedHomeAssistant } from '../../demo/index.ts';
 import { badRequest, json, notFound } from '../../lib/http.ts';
 import { inNets, wallNets } from '../../lib/nets.ts';
 import type { Ctx, PanelApiCtx } from '../../module.ts';
@@ -74,7 +74,7 @@ export function wallLists(db: DB): WallList[] {
     lists.push({ id: item.id, type: item.type, title: item.title, subtitle: item.subtitle });
   }
   if (lists.length === 0 && isMusicDemo()) {
-    return DEMO_MUSIC_PLAYLISTS.map((p) => ({
+    return demoMusicPlaylists().map((p) => ({
       id: p.id,
       type: p.type as 'playlist' | 'album',
       title: p.title,

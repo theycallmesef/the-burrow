@@ -40,7 +40,8 @@ import * as faces from '../pensieve/faces.ts';
 import { dayOf, daySpan, shiftDay, tz } from './time.ts';
 import type { CalendarCountdown } from './types.ts';
 import { eventsBetween, toEvent, validDay } from './view.ts';
-import { isCalendarDemo } from '../../demo/index.ts';
+import { isCalendarDemo, isStressDemo } from '../../demo/index.ts';
+import { stressCountdowns } from '../../demo/stress.ts';
 
 export const READY: boolean = true;
 
@@ -178,6 +179,8 @@ type Item = {
   added_by: string | null;
   via: 'phone' | 'voice' | null;
   event: string | null;
+  /** One of the demo data's stress set; absent on any other. */
+  stress?: true;
 };
 
 /** The next time a month and day comes round, today included. February 29 falls on February 28 in other years. */
@@ -251,6 +254,11 @@ function eventLabel(title: string, people: readonly Member[]): string {
 function addedItems(db: DB, today: string, people: readonly Member[]): Item[] {
   const rows = db.query<CountdownRow, []>('SELECT id, kind, event_id, name, day, added_by, via FROM calendar_countdowns ORDER BY day, id').all();
   if (rows.length === 0 && isCalendarDemo(db)) {
+    if (isStressDemo()) {
+      return stressCountdowns(today, NAME_MAX).map((item) => ({
+        ...item, source: 'date', person: null, added_by: people[0]?.id ?? null, via: 'phone', event: null, stress: true,
+      }));
+    }
     return [
       {
         id: 'demo-cd-roadtrip',
@@ -300,7 +308,10 @@ function rawItems(db: DB, at: number): { today: string; people: Member[]; hidden
   const today = houseDay(at);
   const people = family(db, at);
   const hidden = hiddenIds(db);
-  return { today, people, hidden, items: [...addedItems(db, today, people), ...autoItems(db, today, people)] };
+  const added = addedItems(db, today, people);
+  // The stress set fills the wall's countdowns by itself: one that came by itself would push out a long name.
+  const auto = added.some((item) => item.stress) ? [] : autoItems(db, today, people);
+  return { today, people, hidden, items: [...added, ...auto] };
 }
 
 /** Everything coming from `today`, hidden ones marked, nearest first. */

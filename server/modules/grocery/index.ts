@@ -5,7 +5,8 @@ import type { Actor } from '../../auth.ts';
 import { audit } from '../../audit.ts';
 import type { DB } from '../../db.ts';
 import { maskGuest, guestVisible } from '../../lib/guests.ts';
-import { isDemoMode } from '../../demo/index.ts';
+import { isDemoMode, isStressDemo } from '../../demo/index.ts';
+import { STRESS_GROCERIES } from '../../demo/stress.ts';
 import { badRequest, json, notFound } from '../../lib/http.ts';
 import { now, rid } from '../../lib/ids.ts';
 import { encodeMarker } from '../../lib/marker.ts';
@@ -130,7 +131,16 @@ function intakeItem(db: DB, id: string, viewerId: string) {
   return item ? withRequesters(db, item, viewerId) : null;
 }
 
+const anyItem = (db: DB): boolean => db.query('SELECT 1 FROM grocery_items LIMIT 1').get() !== null;
+
+/** The stress set's list while the house has never written an item of its own; null otherwise. */
+function stressItems(db: DB): typeof STRESS_GROCERIES | null {
+  return isStressDemo() && !anyItem(db) ? STRESS_GROCERIES : null;
+}
+
 function intake(db: DB, viewerId: string) {
+  const stress = stressItems(db);
+  if (stress) return stress.map((item) => ({ ...item, created_at: now(), added_by_name: 'the house', requesters: [] }));
   return db
     // guests: filtered by helper: guest identities are visible only to their own viewer
     .query<IntakeRow, []>(
@@ -165,7 +175,7 @@ function state(ctx: Ctx) {
 }
 
 function widget(ctx: ViewCtx) {
-  const needs = ctx.db
+  const needs = stressItems(ctx.db)?.length ?? ctx.db
     .query<{ n: number }, []>("SELECT COUNT(*) AS n FROM grocery_items WHERE state = 'active'")
     .get()!.n;
   return { needs };
@@ -193,8 +203,7 @@ function panelItems(db: DB): GroceryPanelItem[] {
     )
     .all();
   if (rows.length === 0 && isDemoMode()) {
-    const anyRow = db.query<{ one: number }, []>('SELECT 1 AS one FROM grocery_items LIMIT 1').get();
-    if (!anyRow) return DEMO_GROCERY_ITEMS;
+    if (!anyItem(db)) return [...(isStressDemo() ? STRESS_GROCERIES : DEMO_GROCERY_ITEMS)];
   }
   return rows;
 }

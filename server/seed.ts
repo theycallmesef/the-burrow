@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { openDb, defaultDbPath, hasTable, type DB } from './db.ts';
+import { resolveFamilyConfigPath } from './family-file.ts';
 import { allMigrations } from './modules/index.ts';
 import {
   addMember,
@@ -38,18 +39,7 @@ export function normalizePronoun(pronoun: unknown): 'her' | 'him' | null {
   return null;
 }
 
-export function resolveFamilyConfigPath(): string {
-  const envPath = process.env.BURROW_FAMILY_CONFIG?.trim();
-  if (envPath && existsSync(envPath)) return envPath;
-  const dbLocalPath = join(
-    dirname(process.env.BURROW_DB || join(import.meta.dir, '../var/burrow.sqlite')),
-    'family.local.json',
-  );
-  if (existsSync(dbLocalPath)) return dbLocalPath;
-  const dataLocalPath = join(import.meta.dir, '../data/family.local.json');
-  if (existsSync(dataLocalPath)) return dataLocalPath;
-  return join(import.meta.dir, '../data/family.json');
-}
+export { resolveFamilyConfigPath };
 
 export function familyConfigPath(): string {
   return resolveFamilyConfigPath();

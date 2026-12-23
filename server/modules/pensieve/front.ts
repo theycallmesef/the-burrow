@@ -32,7 +32,8 @@ import type { TextNormalization } from '../../lib/text.ts';
 import type { ExportFile, RestorePeople, Route, ViewCtx } from '../../module.ts';
 import { requireParent } from './mapping.ts';
 import * as motion from './motion.ts';
-import { isPensieveDemo } from '../../demo/index.ts';
+import { isPensieveDemo, isStressDemo } from '../../demo/index.ts';
+import { STRESS_FRONT_WEATHER } from '../../demo/stress.ts';
 
 export const READY: boolean = true;
 
@@ -96,7 +97,7 @@ export function panelFront(ctx: ViewCtx): FrontView | undefined {
     return {
       rest: restOf(ctx.db),
       live: motion.motionLive(ctx.db),
-      weather: { temp: 72, summary: 'Clear skies', high: 75, low: 54 },
+      weather: isStressDemo() ? STRESS_FRONT_WEATHER : { temp: 72, summary: 'Clear skies', high: 75, low: 54 },
     };
   }
   if (ctx.ip && inNets(ctx.ip, process.env.BURROW_WALL_NETS)) {
