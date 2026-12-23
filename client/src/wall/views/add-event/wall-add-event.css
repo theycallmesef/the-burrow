@@ -70,7 +70,7 @@
 .wall-add-face > span { display: flex; max-width: 100%; font-size: 30px; font-weight: 600; white-space: pre; }
 .wall-add-name { min-width: 0; overflow: clip; text-overflow: ellipsis; }
 .wall-add-picked { flex: none; }
-/* Nine or more people take a third row: smaller rings and gaps, so three rows, the button and the note fit the body's 668. */
+/* Nine to twelve people take a third row: smaller rings and gaps, so three rows, the button and the note fit the body's 668. */
 .wall-add-people:has(.wall-add-face:nth-child(9)) { gap: 12px; }
 .wall-add-people:has(.wall-add-face:nth-child(9)) .wall-add-faces { gap: 8px 16px; }
 .wall-add-people:has(.wall-add-face:nth-child(9)) .wall-add-face { gap: 4px; min-height: 144px; padding: 6px; }

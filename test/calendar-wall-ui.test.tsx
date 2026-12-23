@@ -25,6 +25,7 @@ import { CalendarSection, READY as SECTION_READY, WRITER_WORDS } from '../client
 import { WALL_KEY, wallIdFor } from '../server/modules/calendar/write/ids.ts';
 import { userId } from '../server/seed.ts';
 import { WALL_IP, cleanupWall, dayAhead, keyOf, picnic, removeWallDir, wallHouse } from './fixtures/calendar-wall.ts';
+import { STRESS } from './fixtures/stress-family.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const TODAY = '2026-11-22';
@@ -303,7 +304,7 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     return { tap, tapNode, key, text, addPie, done, buttons, faces };
   }
   test('Who draws every person of the stress family, and "picked" stands outside the name that may be cut (#157)', async () => {
-    const { members } = JSON.parse(readFileSync(join(ROOT, 'data/family.stress.json'), 'utf8')) as { members: { name: string }[] };
+    const { members } = STRESS;
     const page = await mountAdd({ people: async () => ({ people: members.map(({ name }, i) => ({ id: `u-${i}`, name, initial: name[0]!, parent: i < 2 })) }) });
     try {
       expect(page.faces()).toHaveLength(members.length);
