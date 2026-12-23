@@ -14,7 +14,7 @@ import { existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dir, '..');
-const PORT = 7790;
+export const PORT = 7790;
 const USAGE = 'usage: bun run stress [--look <id>]';
 
 /** The household's settings a stress run may keep: where and when it is, never what it holds. */
