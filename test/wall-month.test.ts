@@ -738,6 +738,21 @@ describe('marks: today, the past, several days and the two calendars, never by c
     expect(CSS()).toMatch(/\.wall-month-dow span\.is-now \{[^}]*text-decoration: underline/);
   });
 
+  test('the bar never pushes its pages off the wall: the door\'s name gives way, ending in an ellipsis', () => {
+    // Measured in Chrome (#155): "September 2027" in Mandalorian Covert put the Month button 73 px past the bar.
+    expect(CSS()).toMatch(/\.wall-view-bar\.has-extra \.wall-home-btn \{ flex-shrink: 100000; min-width: 200px;/);
+    expect(CSS()).toMatch(/\.wall-view-bar\.has-extra \.wall-view-name \{ flex: 0 1 auto;/);
+    expect(CSS()).toMatch(/\.wall-view-bar\.has-extra \.wall-view-name > div \{ min-width: 0; \}/);
+    expect(CSS()).toMatch(/\.wall-view-name :is\(h1, p\) \{ overflow-x: clip; text-overflow: ellipsis; \}/);
+  });
+
+  test('the bar in Mandalorian Covert: its wide type is set small enough to keep the door\'s whole name beside "September 2027"', () => {
+    // Measured in Chrome with Add event in the bar (#155): at 34 px, THE DAY was a pixel too wide for its room.
+    const look = readFileSync(join(import.meta.dir, '../design/looks/starwars/tokens.css'), 'utf8');
+    expect(look).toContain('.wall-month-title b { font-size: 33px; }');
+    expect(look).toContain('.wall-view-bar.has-extra .wall-view-name p { letter-spacing: 0; }');
+  });
+
   test('marks: today is the house day the wall\'s header names, whatever zone the read reports', () => {
     // 9 PM on Saturday 21 November in the house is already Sunday 22 in UTC.
     const late = Date.parse('2026-11-22T03:00:00Z');
