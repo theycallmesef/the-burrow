@@ -15,7 +15,7 @@ import { chooseFace, showsFor } from '../client/src/wall/people/filter.ts';
 import { EVENT_RING_PX, ringsFor } from '../client/src/wall/people/EventRings.tsx';
 import { PeopleRow } from '../client/src/wall/people/PeopleRow.tsx';
 import { buildWeek, weekDayCard, type WallCalendarWeek } from '../client/src/wall/views/week/week.ts';
-import { createWeekStore, WEEK_START } from '../client/src/wall/views/week/state.ts';
+import { createWeekStore, WEEK_START, weekStore } from '../client/src/wall/views/week/state.ts';
 import { WallWeekNav } from '../client/src/wall/views/week/WallWeek.tsx';
 
 const ROOT = join(import.meta.dir, '..');
@@ -64,6 +64,21 @@ describe('filter: one person\'s week plus the whole family\'s, said in words (IS
     expect(buildWeek({ from: '2026-11-22', data: week(EVENTS), now: NOW, failed: false, person: null, people: PEOPLE }).whose).toBe("everyone's week");
     expect(weekDayCard('2026-11-25', m, week(EVENTS), NOW, 'u-bea', PEOPLE).sub).toBe('3 things · Beatrix and the whole family');
     expect(withFaces(createElement(WallWeekNav))).toContain('<small data-week-whose="">everyone&#x27;s week</small>');
+  });
+
+  test('filter: a long chosen name is cut on its own, so "+ family" stays in the title (#156)', () => {
+    const long = person('u-long', 'Bartholomew-Maximilian Featherstonehaugh');
+    weekStore.set({ person: long.id });
+    try {
+      expect(withFaces(createElement(WallWeekNav), [...PEOPLE, long])).toContain(`<small data-week-whose=""><span>${long.name}</span><i> + family</i></small>`);
+    } finally {
+      weekStore.set({ person: null });
+    }
+    const css = source('client/src/wall/views/week/wall-week.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).toMatch(/\.wall-week-title > small > span \{ min-width: 0; overflow-x: clip; text-overflow: ellipsis; \}/);
+    expect(css).toMatch(/\.wall-week-title > small > i \{ flex: none;/);
+    // Eight people and All: the dates are set smaller, so they stay whole.
+    expect(css).toMatch(/:has\(\.wall-ppl-btn:nth-child\(9\)\) \.wall-week-title b \{ font-size: 32px; \}/);
   });
 
   test('filter: a tap chooses a face, the same face again or All shows everyone', () => {
