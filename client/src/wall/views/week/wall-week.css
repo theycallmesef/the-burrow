@@ -60,8 +60,11 @@
 .wall-week-title b { font-family: var(--display); font-size: 42px; font-weight: 600; line-height: 1.25; color: var(--on-accent); white-space: nowrap; }
 .wall-week-title small { color: var(--on-bg); font-size: 20px; font-weight: 600; letter-spacing: .12em; line-height: 1.15; text-transform: uppercase; white-space: nowrap; }
 .wall-week-title > :is(b, small) { max-width: 100%; overflow-x: clip; text-overflow: ellipsis; }
-/* A long name in "Name + family" ends in an ellipsis rather than widening the title over the people row. */
+/* A long name in "Name + family" ends in an ellipsis rather than widening the title over the people row; "+ family" stays. */
 .wall-week-title > small { max-width: min(100%, 300px); }
+.wall-week-title > small:has(> span) { display: flex; }
+.wall-week-title > small > span { min-width: 0; overflow-x: clip; text-overflow: ellipsis; }
+.wall-week-title > small > i { flex: none; font-style: normal; white-space: pre; }
 /* Eight people or more leave the title less room: its dates are set small enough to stay whole in every look. */
 .wall-week-bar:has(.wall-ppl-btn:nth-child(9)) .wall-week-title b { font-size: 32px; }
 .wall-week-bar:has(.wall-ppl-btn:nth-child(9)) .wall-week-title > small { max-width: min(100%, 240px); }

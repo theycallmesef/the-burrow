@@ -27,6 +27,7 @@ import { DayForecast } from '../../weather/DayForecast.tsx';
 import { LONG_EVENT_DAYS, wallToday } from '../month.ts';
 import { coverBehind, WallDaySheet, WorkCase } from '../WallMonth.tsx';
 import {
+  FAMILY_TOO,
   buildWeek,
   clockWords,
   createWeekReader,
@@ -95,6 +96,8 @@ export function WallWeekNav() {
   const from = moveWeek(thisWeekFrom(Date.now()), state.offset);
   const model = buildWeek({ from, data: null, now: Date.now(), failed: false, person: state.person, people });
   const paged = state.offset !== 0;
+  // A long name is cut before the words after it, so the title still says the family's events show too.
+  const family = model.whose.endsWith(FAMILY_TOO) ? FAMILY_TOO : '';
   return (
     <div className="wall-week-bar" data-week-bar="">
       <PeopleRow people={people} chosen={state.person} onChoose={(person) => weekStore.set({ person })} />
@@ -110,7 +113,7 @@ export function WallWeekNav() {
           onClick={() => weekStore.set({ offset: 0 })}
         >
           <b>{model.title}</b>
-          <small data-week-whose="">{model.whose}</small>
+          <small data-week-whose="">{family ? <><span>{model.whose.slice(0, -family.length)}</span><i>{family}</i></> : model.whose}</small>
           {paged ? <small className="wall-week-back">tap for this week</small> : null}
         </button>
         <button type="button" className="wall-week-step" data-week-move="1" aria-label={`The week after: ${model.next}`} onClick={() => weekStore.set({ offset: state.offset + 1 })}>

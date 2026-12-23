@@ -256,10 +256,13 @@ function houseClockOf(iso: string | null, zone: string): string | null {
   return new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit' }).format(new Date(at)).replace(/ /g, ' ');
 }
 
+/** What follows a person's name while their week shows. */
+export const FAMILY_TOO = ' + family';
+
 /** "everyone's week", or "Beatrix + family" while one person's week shows (ISC-17). */
 export function whoseWeek(person: string | null, people: readonly WallPerson[]): string {
   const name = person ? people.find((one) => one.id === person)?.name : null;
-  return name ? `${name} + family` : "everyone's week";
+  return name ? `${name}${FAMILY_TOO}` : "everyone's week";
 }
 
 /**
@@ -514,7 +517,8 @@ export type DayLayoutInput = {
  * while both lanes are busy joins a "+N more" tile in the lane that frees
  * first, which names the first one's time. Every placement waits for its lane,
  * so no two blocks overlap; drawn plus counted is every item (ISC-21). Blocks
- * moved up from the paper's bottom give up height before one climbs over `top` (#156).
+ * moved up from the paper's bottom give up height before one climbs over `top`,
+ * and a day too full even for their least heights ends in a "+N more" tile (#156).
  */
 export function layoutDay({ items, y, top: ceiling, bottom, wordsHeight, leastHeight, moreHeight }: DayLayoutInput): Placed[] {
   const sorted = [...items].sort((a, b) => a.start - b.start || b.end - a.end);
@@ -523,55 +527,70 @@ export function layoutDay({ items, y, top: ceiling, bottom, wordsHeight, leastHe
     const size = (half: boolean) => Math.max(BLOCK_MIN, Math.round(real) - BLOCK_GAP, Math.ceil(wordsHeight(item.id, half)));
     return { item, top, real, full: size(false), half: size(true) };
   });
-  const free = [0, 0];
-  const out: Placed[] = [];
-  let tile: PlacedMore | null = null;
-  rows.forEach((row, index) => {
-    const at = row.top, next = rows[index + 1];
-    const open0 = free[0]! <= at + 1, open1 = free[1]! <= at + 1;
-    const place = (lane: 0 | 1, lanes: 1 | 2, height: number) => {
-      out.push({ kind: 'event', id: row.item.id, start: row.item.start, top: at, height, realTop: at, realHeight: row.real, lane, lanes });
-      if (lanes === 1) free[0] = free[1] = at + height + BLOCK_GAP;
-      else free[lane] = at + height + BLOCK_GAP;
+  const tileHeight = (count: number) => Math.max(BLOCK_MIN, Math.ceil(moreHeight(count)));
+  // The day with its last `folded` events counted in one tile at its end, and whether all of it fits the paper.
+  const layout = (folded: number): { blocks: Placed[]; fits: boolean } => {
+    const free = [0, 0];
+    const out: Placed[] = [];
+    let tile: PlacedMore | null = null;
+    const addTile = (ids: string[], start: number, at: number) => {
+      const lane: 0 | 1 = free[0]! <= free[1]! ? 0 : 1;
+      tile = { kind: 'more', ids, start, top: Math.max(at, free[lane]!), height: tileHeight(ids.length), lane, lanes: 2 };
+      free[lane] = tile.top + tile.height + BLOCK_GAP;
+      out.push(tile);
     };
-    if (open0 && open1) {
-      const meets = next !== undefined && next.top < at + row.full + BLOCK_GAP - 1;
-      if (!meets) return place(0, 1, row.full);
-      return place(0, 2, row.half);
+    const shown = rows.length - folded;
+    rows.slice(0, shown).forEach((row, index) => {
+      const at = row.top, next = rows[index + 1];
+      const open0 = free[0]! <= at + 1, open1 = free[1]! <= at + 1;
+      const place = (lane: 0 | 1, lanes: 1 | 2, height: number) => {
+        out.push({ kind: 'event', id: row.item.id, start: row.item.start, top: at, height, realTop: at, realHeight: row.real, lane, lanes });
+        if (lanes === 1) free[0] = free[1] = at + height + BLOCK_GAP;
+        else free[lane] = at + height + BLOCK_GAP;
+      };
+      if (open0 && open1) {
+        const meets = next !== undefined && next.top < at + row.full + BLOCK_GAP - 1;
+        if (!meets) return place(0, 1, row.full);
+        return place(0, 2, row.half);
+      }
+      if (open0 || open1) return place(open0 ? 0 : 1, 2, row.half);
+      if (tile && tile.top + tile.height + BLOCK_GAP > at) { tile.ids.push(row.item.id); return; }
+      addTile([row.item.id], row.item.start, at);
+    });
+    const rest = rows.slice(shown);
+    if (rest.length) addTile(rest.map((row) => row.item.id), rest[0]!.item.start, rest[0]!.top);
+    // A late block's words stay on the paper; its stripe still marks the real time. Swept from the bottom up,
+    // each lane's lowest reach is the paper's bottom or the block below's new top, so a moved block never
+    // lands on one above it (the 1 px is the sweep's own tolerance: an unmoved lane is never nudged).
+    const sized = out.map((placed) => ({ ...placed, height: placed.kind === 'more' ? tileHeight(placed.ids.length) : placed.height }));
+    // `highest` is how far up each block may go: under the least heights of all the blocks above it in its lanes.
+    const lanesOf = (placed: Placed) => (placed.lanes === 1 ? [0, 1] : [placed.lane]);
+    const nextTop = [ceiling, ceiling];
+    let fits = true;
+    const highest = sized.map((placed) => {
+      const lanes = lanesOf(placed);
+      const at = Math.max(...lanes.map((lane) => nextTop[lane]!));
+      const least = placed.kind === 'more' ? placed.height : Math.min(placed.height, leastHeight(placed.id, placed.lanes === 2));
+      if (at + least > bottom) fits = false;
+      for (const lane of lanes) nextTop[lane] = at + least + BLOCK_GAP;
+      return at;
+    });
+    const reach = [bottom, bottom];
+    for (let i = sized.length - 1; i >= 0; i--) {
+      const placed = sized[i]!, lanes = lanesOf(placed);
+      const limit = Math.min(...lanes.map((lane) => reach[lane]!));
+      if (placed.top + placed.height > limit + (limit === bottom ? 0 : 1)) {
+        placed.top = Math.max(highest[i]!, limit - placed.height);
+        placed.height = Math.min(placed.height, limit - placed.top);
+      }
+      for (const lane of lanes) reach[lane] = Math.min(reach[lane]!, placed.top - BLOCK_GAP);
     }
-    if (open0 || open1) return place(open0 ? 0 : 1, 2, row.half);
-    if (tile && tile.top + tile.height + BLOCK_GAP > at) { tile.ids.push(row.item.id); return; }
-    const lane: 0 | 1 = free[0]! <= free[1]! ? 0 : 1;
-    tile = { kind: 'more', ids: [row.item.id], start: row.item.start, top: Math.max(at, free[lane]!), height: 0, lane, lanes: 2 };
-    tile.height = Math.max(BLOCK_MIN, Math.ceil(moreHeight(1)));
-    free[lane] = tile.top + tile.height + BLOCK_GAP;
-    out.push(tile);
-  });
-  // A late block's words stay on the paper; its stripe still marks the real time. Swept from the bottom up,
-  // each lane's lowest reach is the paper's bottom or the block below's new top, so a moved block never
-  // lands on one above it (the 1 px is the sweep's own tolerance: an unmoved lane is never nudged).
-  const sized = out.map((placed) => ({ ...placed, height: placed.kind === 'more' ? Math.max(placed.height, Math.ceil(moreHeight(placed.ids.length))) : placed.height }));
-  // `highest` is how far up each block may go: under the least heights of all the blocks above it in its lanes.
-  const lanesOf = (placed: Placed) => (placed.lanes === 1 ? [0, 1] : [placed.lane]);
-  const floor = [ceiling, ceiling];
-  const highest = sized.map((placed) => {
-    const lanes = lanesOf(placed);
-    const at = Math.max(...lanes.map((lane) => floor[lane]!));
-    const least = placed.kind === 'more' ? placed.height : Math.min(placed.height, leastHeight(placed.id, placed.lanes === 2));
-    for (const lane of lanes) floor[lane] = at + least + BLOCK_GAP;
-    return at;
-  });
-  const reach = [bottom, bottom];
-  for (let i = sized.length - 1; i >= 0; i--) {
-    const placed = sized[i]!, lanes = lanesOf(placed);
-    const limit = Math.min(...lanes.map((lane) => reach[lane]!));
-    if (placed.top + placed.height > limit + (limit === bottom ? 0 : 1)) {
-      placed.top = Math.max(highest[i]!, limit - placed.height);
-      placed.height = Math.min(placed.height, limit - placed.top);
-    }
-    for (const lane of lanes) reach[lane] = Math.min(reach[lane]!, placed.top - BLOCK_GAP);
-  }
-  return sized;
+    return { blocks: sized, fits };
+  };
+  let folded = 0;
+  let day = layout(folded);
+  while (!day.fits && folded < rows.length) day = layout(folded += 1);
+  return day.blocks;
 }
 
 // ── an event, opened (ISC-29) ──
@@ -682,7 +701,7 @@ export function weekDayCard(day: string, model: WeekModel, data: WallCalendarWee
   ];
   const work = rows.filter((row) => row.work).length;
   const owner = workOwner(data.work_label);
-  const whose = person ? whoseWeek(person, people).replace(' + family', ' and the whole family') : null;
+  const whose = person ? whoseWeek(person, people).replace(FAMILY_TOO, ' and the whole family') : null;
   const sub = [
     rows.length ? `${rows.length} ${rows.length === 1 ? 'thing' : 'things'}` : model.unread ? 'Not sure what is on' : 'Nothing on',
     work ? `${work} on ${owner ? `${owner}'s` : 'the'} work calendar` : null,

@@ -536,7 +536,7 @@ describe('short: every block at least 64 px tall with its time on it (ISC-104)',
     const page = source('client/src/wall/views/week/WallWeek.tsx');
     expect(page).toContain('<time>{shortClock(part.start)}</time>');
     expect(page).toContain('<time>{rangeClock(part.start, part.end)}</time>');
-    // A late block is moved up to stay on the paper, never shortened.
+    // A late block is moved up to stay on the paper, never under 64 px.
     const [late] = layoutDay({ items: [{ id: 'z', start: 1195, end: 1200 }], y: Y, top: 0, bottom: 660, leastHeight: words(20), wordsHeight: words(20), moreHeight: words(20) });
     expect(late!.height).toBe(BLOCK_MIN);
     expect(late!.top + late!.height).toBeLessThanOrEqual(660);
@@ -578,8 +578,13 @@ describe('long titles and long names stay in their place (#156)', () => {
     const top = 390, bottom = 830;
     const y = (minutes: number) => top + (minutes - 420) * ((bottom - 6 - top) / 840);
     // The stress day: ten events and more, every title at its limit; then the same with an even later evening.
-    for (const last of [1170, 1290]) {
-      const starts = [450, 510, 600, 660, 735, 840, 930, 1005, 1080, last];
+    // Then two days whose least heights do not all fit: the last events are counted in a tile instead.
+    for (const starts of [
+      [450, 510, 600, 660, 735, 840, 930, 1005, 1080, 1170],
+      [450, 510, 600, 660, 735, 840, 930, 1005, 1080, 1290],
+      [420, 550, 680, 810, 940, 1070, 1200],
+      [420, 435, 435, 765, 855, 900, 900, 990, 1050, 1185, 1215, 1275],
+    ]) {
       const items = starts.map((start, i) => ({ id: `s${i}`, start, end: start + 30 }));
       for (const lines of [1, 5, 17]) {
         const out = layoutDay({ items, y, top, bottom, wordsHeight: () => 38 + lines * 24, leastHeight: () => leastHeight(size(lines)), moreHeight: () => 92 });
