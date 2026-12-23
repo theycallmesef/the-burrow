@@ -354,11 +354,8 @@
 .wall-month-list.is-past .wall-month-chip > .wall-erings, .wall-month-chip.is-done > .wall-erings { opacity: .6; }
 .wall-month-bar > .wall-erings { margin: -3px 0 -3px auto; }
 .wall-month-wx { display: flex; margin-left: auto; }
-/* The high and low share a line while they fit; when they do not (today's tile, a three-figure low), the low
-   drops under the high. Their two lines, 22 and 20 px, are the date row's 42. */
+/* The forecast may narrow to the room the date leaves it, so its low can drop under its high (wall-weather.css). */
 .wall-month-wx > .wall-dwx { flex: 0 1 auto; }
-.wall-month-wx .wall-dwx[data-size="month"] .wall-dwx-nums { flex-wrap: wrap; row-gap: 0; }
-.wall-month-wx .wall-dwx[data-size="month"] .wall-dwx-nums > * { line-height: 1; }
 /* Today on the 1st, or seen from a neighbouring month, has no room for its month's short name as well: TODAY says which day it is. */
 .wall-month-num.is-today:has(.wall-dwx) > i:not(.wall-month-today-word) { display: none; }
 .wall-month-row.has-faces { grid-template-columns: 236px minmax(0, 1fr) auto; }

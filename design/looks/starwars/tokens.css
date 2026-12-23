@@ -124,7 +124,7 @@
 :root[data-theme="starwars"] .wall-door-words > span { font-size: 20px; letter-spacing: 0; }
 
 /* Orbitron and Exo 2 are wide: at these sizes the longest month ("September 2027") leaves the Month page's bar room for its page buttons and the door's whole name. */
-:root[data-theme="starwars"] .wall-month-title b { font-size: 34px; }
+:root[data-theme="starwars"] .wall-month-title b { font-size: 33px; }
 :root[data-theme="starwars"] .wall-view-bar.has-extra .wall-view-name p { letter-spacing: 0; }
 
 /* the helper droid: drawn beside a finished day and an empty list (client/src/wall/mascot/Mascot.tsx). The words carry the meaning; the droid is only company. */

@@ -48,12 +48,13 @@
 .wall-dwx[data-size="week"] b { font-size: 27px; line-height: 25px; }
 .wall-dwx[data-size="week"] small { font-size: 21px; line-height: 21px; margin-top: 5px; }
 
-/* The Month page: a small mark, the high then the low on one line (stacked when a tile is too narrow: wall-month.css). */
+/* The Month page: a small mark, the high then the low on one line while they fit; when they do not (today's tile,
+   a three-figure low), the low drops under the high. Their two lines, 22 and 20 px, are the date row's 42. */
 .wall-dwx[data-size="month"] { gap: 3px; }
 .wall-dwx[data-size="month"] .wall-dwx-mark { width: 34px; height: 34px; }
-.wall-dwx[data-size="month"] .wall-dwx-nums { display: flex; align-items: baseline; gap: 3px; }
-.wall-dwx[data-size="month"] b { font-size: 22px; line-height: 1.2; }
-.wall-dwx[data-size="month"] small { font-size: 20px; line-height: 1.2; }
+.wall-dwx[data-size="month"] .wall-dwx-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 3px; }
+.wall-dwx[data-size="month"] b { font-size: 22px; line-height: 1; }
+.wall-dwx[data-size="month"] small { font-size: 20px; line-height: 1; }
 
 /* The day sheet and the front page: the mark, the sky, its high and low in words. */
 .wall-dwx[data-size="line"] { gap: 10px; font-size: 28px; line-height: 1.2; }
