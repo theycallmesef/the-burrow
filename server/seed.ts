@@ -15,6 +15,7 @@ import { brandingOf, DEFAULT_SKIN, resolveSkin, type HouseBranding, type Skin } 
 import { setSecret } from './auth.ts';
 import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 import { seedTasks } from './modules/tasks/seed.ts';
+import { seedStressLetters } from './modules/owlery/seed.ts';
 
 function repoRoot(): string {
   return resolve(import.meta.dir, '..');
@@ -54,7 +55,6 @@ export function familyConfigPath(): string {
   return resolveFamilyConfigPath();
 }
 
-const VERSES = join(repoRoot(), 'data', 'family-verses.md');
 const CATECHISM = join(repoRoot(), 'data', 'family-catechism.md');
 
 export type SeedUser = {
@@ -72,7 +72,7 @@ export type SeedUser = {
   title?: string;
   pin?: string;
   earnsKoin?: boolean;
-  /** `false` leaves this child out of the seeded habits. */
+  /** `false` leaves this child out of the seeded habits, and out of the stress family's mail. */
   tasks?: boolean;
   /** A fixed sign-in, used only for a stress family; everyone else gets a generated one. */
   password?: string;
@@ -84,6 +84,8 @@ export type FamilyConfig = {
   houseName: string;
   dailyTitle: string;
   coinName: string;
+  /** The file in data/ that fills the Family Verses deck. */
+  versesFile: string;
   members: SeedUser[];
   zones: [string, string[]][];
   habits: [string, number, number][];
@@ -106,6 +108,8 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
     houseName: configWord(raw.houseName) || DEFAULT_SKIN.houseName,
     dailyTitle: configWord(raw.dailyTitle) || DEFAULT_SKIN.dailyTitle,
     coinName: configWord(raw.coinName) || DEFAULT_SKIN.coinName,
+    // Written here, not as a constant: tasks/seed.ts reads the config while this module is still loading.
+    versesFile: configWord(raw.versesFile) || 'family-verses.md',
     members: (raw.members ?? []).map((m, idx) => {
       // A roster with a malformed badge glyph or a bad title is refused, not half-seeded (verify-custom says the same).
       const bad = (typeof m.glyph === 'string' ? glyphProblem(m.glyph.trim()) : null) ?? (m.title === undefined ? null : titleProblem(m.title));
@@ -294,23 +298,31 @@ export function parseCatechism(markdown: string): { heading: string; body: strin
   return out;
 }
 
+/** The verses in the file a family config names: a plain `.md` name in this repo's data/, never a path. */
+export function readVerses(file: unknown): { reference: string; text: string }[] {
+  if (typeof file !== 'string' || !/^[\w-][\w.-]*\.md$/.test(file)) throw new Error(`"versesFile" must be the name of a .md file in data/, not "${String(file)}"`);
+  const path = join(repoRoot(), 'data', file);
+  if (!existsSync(path)) throw new Error(`"versesFile" names data/${file}, which does not exist`);
+  return parseSections(readFileSync(path, 'utf8'))
+    .map((s) => ({ reference: s.heading, text: s.body.replace(/\s+/g, ' ').trim() }));
+}
+
 /** How many verses and catechism questions a seed put into the shared decks. */
 export type SeedCounts = { verses: number; catechism: number };
 
 export function seedContent(db: DB): SeedCounts {
-  const members = readFamilyConfig().members;
+  const { members, versesFile } = readFamilyConfig();
   const verseDeck = upsertDeck(
     db,
     'Family Verses',
     'What the family is memorising together.',
   );
-  const sections = parseSections(readFileSync(VERSES, 'utf8'));
-  sections.forEach((s, i) => {
+  const verses = readVerses(versesFile);
+  verses.forEach((verse, i) => {
     upsertNote(db, verseDeck, {
-      reference: s.heading,
-      text: s.body.replace(/\s+/g, ' ').trim(),
+      ...verse,
       kind: 'verse',
-      source: 'family-verses.md',
+      source: versesFile,
       sort: i,
     });
   });
@@ -349,11 +361,12 @@ export function seedContent(db: DB): SeedCounts {
     ensureVerseStates(db, userId(u.name));
   }
 
-  return { verses: sections.length, catechism };
+  return { verses: verses.length, catechism };
 }
 
 export function seed(db: DB): SeedCounts {
   seedUsers(db);
+  seedStressLetters(db);
   // A house that removed the scriptorium module never ran its migrations, so
   // there are no decks to fill: seed the family and skip the verses.
   if (!hasScriptorium(db)) return { verses: 0, catechism: 0 };

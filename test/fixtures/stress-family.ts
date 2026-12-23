@@ -2,7 +2,7 @@
 // file and shared/stress.ts (no server code), so a component test can use it as cheaply as a literal.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { STRESS_BALANCES } from '../../shared/stress.ts';
+import { STRESS_BALANCES, STRESS_LETTERS } from '../../shared/stress.ts';
 
 export const STRESS_FAMILY_FILE = join(import.meta.dir, '..', '..', 'data', 'family.stress.json');
 
@@ -12,8 +12,13 @@ export type StressMember = {
 };
 
 const file = JSON.parse(readFileSync(STRESS_FAMILY_FILE, 'utf8')) as {
-  houseName: string; dailyTitle: string; coinName: string; members: StressMember[];
+  houseName: string; dailyTitle: string; coinName: string; versesFile: string; members: StressMember[];
 };
+/** Every verse in the family's verses file: `## Reference`, then its words. */
+const verses = readFileSync(join(import.meta.dir, '..', '..', 'data', file.versesFile), 'utf8').split(/^## /m).slice(1).map((part) => {
+  const [reference, ...words] = part.split('\n');
+  return { reference: reference!.trim(), text: words.join(' ').replace(/\s+/g, ' ').trim() };
+});
 const longest = (words: string[]) => words.reduce((most, word) => ([...word].length > [...most].length ? word : most));
 
 const parents = file.members.filter((m) => m.role === 'admin');
@@ -34,5 +39,11 @@ export const STRESS = {
   longestName: longest(file.members.map((m) => m.name)),
   longestTitle: longest(file.members.map((m) => m.title)),
   longestBlurb: longest(file.members.map((m) => m.blurb)),
+  /** The child with the unread letters, and how many. */
+  reader: earners[0]!,
+  letters: STRESS_LETTERS,
+  /** The one verse, as long as the wall's Verse block should fit. */
+  verse: verses[0]!,
+  verses,
   counts: { members: file.members.length, parents: parents.length, earners: earners.length },
 };

@@ -6,10 +6,11 @@ import { Database } from 'bun:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { STRESS, STRESS_FAMILY_FILE } from './fixtures/stress-family.ts';
-import { stressHouse } from './fixtures/stress-house.ts';
+import { setEnv, stressHouse } from './fixtures/stress-house.ts';
 import { openDb } from '../server/db.ts';
+import { createApp } from '../server/app.ts';
 import { allMigrations } from '../server/modules/index.ts';
-import { seedUsers } from '../server/seed.ts';
+import { seed, seedUsers } from '../server/seed.ts';
 import { KOIN_MOST_BY_HAND, KOIN_MOST_PAY } from '../server/modules/tasks/koin-pay.ts';
 import { SHOP_MOST_PRICE, SHOP_MOST_WAITING } from '../shared/koin-shop.ts';
 import { rebuildStressHouse, stressEnv, stressLook } from '../tools/stress.ts';
@@ -99,6 +100,44 @@ describe('the stress house', () => {
     expect(kinds).toEqual(['earn', 'give', 'hold']);
   });
 
+  type Mail = { owl: { name: string } | null; sealed: { sender: string; body_text: string; objects: { objects: { type: string; text: string }[] } }[]; flights_in: number };
+  const mailbox = (member: (typeof STRESS.members)[number]) => house.get<Mail>('/api/m/owlery/mailbox', member);
+
+  test('one child has 120 unread letters, landed, each with eight text boxes of 2,000 characters', async () => {
+    const box = await mailbox(STRESS.reader);
+    expect(STRESS.letters).toBe(120);
+    expect(box.sealed).toHaveLength(120);
+    expect(box.flights_in).toBe(0);
+    // Without an owl of her own the mailbox shows the claim page, not her letters.
+    expect(length(box.owl!.name)).toBe(40);
+    for (const letter of box.sealed) {
+      expect(letter.objects.objects.map((o) => [o.type, length(o.text)])).toEqual(Array(8).fill(['text', 2_000]));
+    }
+    expect(new Set(box.sealed.map((letter) => letter.body_text)).size).toBe(120);
+    expect(new Set(box.sealed.map((letter) => letter.sender)).size).toBe(STRESS.members.length - 2);
+  }, 60_000);
+
+  test('nobody else has a letter waiting, and seeding again sends no more', async () => {
+    for (const member of STRESS.members.filter((m) => m !== STRESS.reader)) expect((await mailbox(member)).sealed, member.name).toEqual([]);
+    seed(house.app.db);
+    expect((await mailbox(STRESS.reader)).sealed).toHaveLength(120);
+  }, 60_000);
+
+  test('the stress verses fill the verse deck, and the wall shows the longest', async () => {
+    const { notes } = await house.get<{ notes: { reference: string; text: string }[] }>('/api/m/scriptorium/decks/family-verses/notes', STRESS.parents[0]);
+    expect(notes.map(({ reference, text }) => ({ reference, text }))).toEqual(STRESS.verses);
+    const { verse } = (await house.get<any>('/api/panel')).blocks.scriptorium;
+    expect(verse).toEqual(STRESS.verse);
+  });
+
+  test('every member but the child with nothing is in both decks', async () => {
+    for (const member of STRESS.members) {
+      const decks = await house.get<{ slug: string; studying: number }[]>('/api/m/scriptorium/decks', member);
+      const studying = decks.filter((deck) => deck.studying).map((deck) => deck.slug).sort();
+      expect(studying, member.name).toEqual(member === STRESS.empty ? [] : ['catechism', 'family-verses']);
+    }
+  }, 60_000);
+
   test('the child with nothing has no tasks, letters, deck or coin', async () => {
     const get = (path: string) => house.get<any>(path, STRESS.empty);
     expect((await get('/api/m/tasks/today')).items).toEqual([]);
@@ -125,6 +164,22 @@ test('the demo family keeps its starter coin: small balances, its own three rewa
     db.close();
     if (before.config === undefined) delete process.env.BURROW_FAMILY_CONFIG; else process.env.BURROW_FAMILY_CONFIG = before.config;
     if (before.demo === undefined) delete process.env.BURROW_DEMO_MODE; else process.env.BURROW_DEMO_MODE = before.demo;
+  }
+}, 60_000);
+
+test('the demo family keeps its own verses, and has no letters or owls', () => {
+  const before = setEnv({ BURROW_FAMILY_CONFIG: join(import.meta.dir, '../data/family.json'), BURROW_DEMO_MODE: 'on' });
+  const { db } = createApp(':memory:');
+  try {
+    seed(db);
+    const verses = db.query<{ reference: string; source: string }, []>("SELECT reference, source FROM notes WHERE kind = 'verse' ORDER BY sort").all();
+    expect(verses).toHaveLength(12);
+    expect(verses[0]).toEqual({ reference: 'Psalm 23:1-6', source: 'family-verses.md' });
+    expect(new Set(verses.map((v) => v.source)).size).toBe(1);
+    for (const table of ['owlery_letters', 'owlery_owls']) expect(db.query<{ n: number }, []>(`SELECT COUNT(*) AS n FROM ${table}`).get()!.n, table).toBe(0);
+  } finally {
+    db.close();
+    setEnv(before);
   }
 }, 60_000);
 
@@ -160,6 +215,9 @@ describe('verify-custom holds the stress family file to the app\'s limits', () =
     ['a called word past 24', (f) => { f.members[0].called += 'x'; }, 'members[0]'],
     ['a short password', (f) => { f.members[0].password = 'short'; }, 'password'],
     ['two people with one name', (f) => { f.members[1].name = f.members[0].name; }, 'members[1]'],
+    ['a verses file that is not there', (f) => { f.versesFile = 'nowhere.md'; }, 'data/nowhere.md'],
+    ['a verses file outside data/', (f) => { f.versesFile = '../README.md'; }, '"versesFile" must be the name'],
+    ['a verses file with no verse in it', (f) => { f.versesFile = 'family-catechism.md'; }, 'holds no verse'],
     ['a zone task past 120', (f) => { f.zones[0][0] += 'x'; }, 'zones[0]'],
     ['a zone owner nobody knows', (f) => { f.zones[0][1] = ['Nobody']; }, 'Nobody'],
     ['a habit past 120', (f) => { f.habits[0][0] += 'x'; }, 'habits[0]'],

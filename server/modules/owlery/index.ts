@@ -77,8 +77,9 @@ const MAX_INK_BYTES = 100 * 1024;
 const MAX_OBJECT_BYTES = 100 * 1024;
 const MAX_OBJECT_ID_LENGTH = 64;
 const MAX_POSITIONED_STAMPS = 10;
-const MAX_POSITIONED_TEXTS = 8;
-const MAX_POSITIONED_TEXT_LENGTH = 2_000;
+/** The most text boxes one letter carries, and the most characters in each. */
+export const MAX_POSITIONED_TEXTS = 8;
+export const MAX_POSITIONED_TEXT_LENGTH = 2_000;
 const MAX_VOICE_BYTES = 5 * 1024 * 1024;
 
 function isRecord(value: unknown): value is Record<string, unknown> {

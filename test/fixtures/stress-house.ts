@@ -17,15 +17,17 @@ const HOUSE_ENV: Record<string, string | undefined> = {
   BURROW_THEME: undefined,
 };
 
-function setEnv(values: Record<string, string | undefined>): void {
+/** Sets each variable, or removes it when its value is undefined; answers what they held before, to set back. */
+export function setEnv(values: Record<string, string | undefined>): Record<string, string | undefined> {
+  const before = Object.fromEntries(Object.keys(values).map((key) => [key, process.env[key]]));
   for (const [key, value] of Object.entries(values)) {
     if (value === undefined) delete process.env[key]; else process.env[key] = value;
   }
+  return before;
 }
 
 export async function stressHouse() {
-  const before = Object.fromEntries(Object.keys(HOUSE_ENV).map((key) => [key, process.env[key]]));
-  setEnv(HOUSE_ENV);
+  const before = setEnv(HOUSE_ENV);
   const app = createApp(':memory:');
   const close = () => { app.db.close(); setEnv(before); };
   try {

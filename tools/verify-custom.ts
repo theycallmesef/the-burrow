@@ -5,7 +5,8 @@
  * Checks:
  *   1. data/family.json (and data/family.local.json when present) schema
  *      (non-empty houseName, dailyTitle, coinName, members array with unique
- *      usernames and valid roles/PINs, accepting admin/member and parent/child).
+ *      usernames and valid roles/PINs, accepting admin/member and parent/child,
+ *      and a versesFile, when set, that is a file in data/ with a verse in it).
  *      data/family.stress.json too, with every value put to the app's own rules.
  *   2. Every room in ROOMS (server/modules/map/rooms.ts) has matching geometry
  *      in MAP_PLAN (server/modules/map/plan.ts) and an SVG file at
@@ -39,7 +40,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { ROOMS } from '../server/modules/map/rooms.ts';
 import { MAP_PLAN } from '../server/modules/map/plan.ts';
-import { normalizeFamilyRole } from '../server/seed.ts';
+import { normalizeFamilyRole, readVerses } from '../server/seed.ts';
 import ts from 'typescript';
 import { missingSkinKeys, SKIN_KEYS, SKINS } from '../shared/skin.ts';
 import { findSkinLiterals, scriptKindOf, SKIN_READERS } from './skin-literals.ts';
@@ -152,6 +153,14 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
       }
     }
   });
+
+  if (data.versesFile !== undefined) {
+    try {
+      if (readVerses(data.versesFile).length === 0) throw new Error(`"versesFile" names data/${data.versesFile}, which holds no verse`);
+    } catch (error) {
+      issues.push({ check: 'family', message: `${labelName}: ${(error as Error).message}` });
+    }
+  }
 
   // Only a file of the right shape can be put to the app's validators.
   if (data.stress === true && issues.length === 0) {
