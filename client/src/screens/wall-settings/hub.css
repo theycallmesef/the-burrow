@@ -26,6 +26,11 @@
 .coin-count { min-width: 24px; padding: 0 7px; border-radius: var(--radius-pill); background-color: var(--accent); color: var(--surface); font-size: 14px; font-weight: 700; text-align: center; line-height: 24px; }
 .coin-sr { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
 .coin-panel { padding: var(--sp-4); }
+/* On a phone the tabs wrap, so every one is in sight: a strip that scrolled gave no sign of the rest (#164). */
+@media (max-width: 640px) {
+  .coin-tabs { flex-wrap: wrap; }
+  .coin-tab { padding: 0 8px; }
+}
 
 /* The hub: the drawing above the rows, side by side where there is room (#50). */
 .wall-settings-hub { display: grid; gap: var(--sp-4); }
@@ -67,6 +72,7 @@
 .wall-shell-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .wall-shell-back:hover { text-decoration: underline; }
 .wall-shell-title { margin: 4px 0 0; font: 400 26px var(--display); letter-spacing: var(--track); text-transform: uppercase; color: var(--on-bg); overflow-wrap: anywhere; }
+@media (max-width: 640px) { .wall-shell-title[data-long] { font-size: 20px; letter-spacing: .06em; } } /* a long word in one line (#164) */
 .wall-shell-status { margin: 6px 0 0; font-size: 20px; color: var(--on-bg); }
 .wall-shell-warn { color: var(--on-accent); font-weight: 700; }
 .wall-shell-warn::before { content: "\26A0\FE0E  "; }
