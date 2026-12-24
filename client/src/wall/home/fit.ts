@@ -110,3 +110,33 @@ export function useLineFit(ref: RefObject<HTMLElement | null>, steps: readonly L
     return fitNowAndOnceFaceLoads(fit);
   }, [ref, steps, text, layout]);
 }
+
+/**
+ * Closes up an element's letter-spacing (in em) until its longest word fits its width, for a text already at its
+ * smallest type. A word too wide even then is marked `data-cut="true"`, which the stylesheet ends in an ellipsis.
+ * Fits again when the width changes: the side menu has none in a narrow window, until it is widened or turned.
+ */
+export function useTrackingFit(ref: RefObject<HTMLElement | null>, steps: readonly number[], text: string): void {
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const fit = () => {
+      element.removeAttribute('data-cut');
+      const { cut } = pickStep(steps, (tracking) => {
+        element.style.letterSpacing = `${tracking}em`;
+        return element.scrollWidth <= element.clientWidth;
+      });
+      if (cut) element.setAttribute('data-cut', 'true');
+    };
+    let width = element.clientWidth;
+    let stop = fitNowAndOnceFaceLoads(fit);
+    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      if (element.clientWidth === width) return;
+      width = element.clientWidth;
+      stop();
+      stop = fitNowAndOnceFaceLoads(fit);
+    });
+    resized?.observe(element);
+    return () => { resized?.disconnect(); stop(); };
+  }, [ref, steps, text]);
+}

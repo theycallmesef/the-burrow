@@ -1,7 +1,8 @@
 import { word } from './skin.ts';
 import { badgeLabel } from './badges.ts';
+import { useTrackingFit } from './wall/home/fit.ts';
 import { parseGlyph } from '../../shared/glyph.ts';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Icon, type IconName } from './icons.tsx';
 
 /** The four printed corner ornaments. Chrome only — never on a work surface. */
@@ -37,6 +38,16 @@ export function Wordmark({ name, emphasis }: { name: string; emphasis: 'bold' | 
       {emphasis === 'bold' ? <b>{last}</b> : <span className="drop">{last}</span>}
     </>
   );
+}
+
+/** The side menu's letter-spacing in em, the everyday one first (app.css `.side .wordmark`). The type is already at its 12 px floor. */
+export const SIDE_WORDMARK_TRACKING = [.34, .26, .2, .14, .1, .06, .04, .02, 0] as const;
+
+/** The house name over the side menu: a long word closes up its letters until it fits the menu, and ends in an ellipsis only when that is not enough (#163). */
+export function SideWordmark({ name }: { name: string }) {
+  const mark = useRef<HTMLParagraphElement>(null);
+  useTrackingFit(mark, SIDE_WORDMARK_TRACKING, name);
+  return <p ref={mark} className="wordmark"><Wordmark name={name} emphasis="drop" /></p>;
 }
 
 export function Masthead({ title, sub, small }: { title?: ReactNode; sub?: string; small?: boolean }) {

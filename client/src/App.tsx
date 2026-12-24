@@ -1,6 +1,6 @@
 import { setSkin, word, Word, wordInSentence } from './skin.ts';
 import { setBadges } from './badges.ts';
-import { Wordmark } from './ui.tsx';
+import { SideWordmark } from './ui.tsx';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -485,9 +485,7 @@ export function App() {
       ) : null}
       <div className="shell">
         <aside className="side desk-only">
-          <p className="wordmark">
-            <Wordmark name={houseName} emphasis="drop" />
-          </p>
+          <SideWordmark name={houseName} />
           <nav aria-label={houseName} ref={sideDoors}>
             {navGroups.map((group) => (
               <SideGroup key={group.id} group={group} active={active} go={go} />
