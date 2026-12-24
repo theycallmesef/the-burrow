@@ -8,7 +8,7 @@ type BoardItem=TasksBoard['lists'][number]['items'][number];
 type BoardPerson=TasksBoard['lists'][number];
 type BoardActions={onFace:(person:TaskPerson)=>void;onParent:(person:TaskPerson)=>void};
 function BoardRow({item,showPart=false,crowded=false}:{item:BoardItem;showPart?:boolean;crowded?:boolean}) {
-  // A crowded card cuts a long name, so its part of the day stands beside the name, where the cut cannot take it.
+  // A crowded board cuts a long name, so its part of the day stands beside the name, where the cut cannot take it.
   const part=showPart?<small className="tasks-meta">{TASK_PART_LABEL[item.part]}</small>:null;
   return <div className={`tasks-board-row${item.done?' is-done':''}`} data-done={item.done}>
     <span className="tasks-box" data-tick={item.done?'':undefined} aria-label={item.done?'done':'to do'}/><TaskPictureMark picture={item.picture} name={item.name} size={40}/><span className="tasks-name">{item.name}{crowded?null:part}</span>{crowded?part:null}
@@ -22,12 +22,13 @@ function BoardCard({person,board,onFace,fit=false,crowded=false}:{person:BoardPe
   const items=useRef<HTMLDivElement>(null),{hiddenRows,hiddenDone,more}=useFitRows(items,BOARD_FIT,fit);
   const left=person.items.filter(item=>!item.done).length;
   const open=taskPartGroups(person.items.filter(item=>!item.done),board.current_part),done=taskPartGroups(person.items.filter(item=>item.done),board.current_part);
+  // On a crowded board a list all done leaves out "Done today" over its rows (0 left and the ticks say it), so a task keeps room for its chips.
   const shown=new Set(open.map(group=>group.part));
   return <article className="card tasks-board-card">
     <button className="btn btn-quiet tasks-who" aria-label={`Open ${person.name}’s list with a PIN`} onClick={()=>onFace(person)}><TaskPersonMark id={person.id} name={person.name} size={56}/><span className="tasks-who-name">{person.name}</span><span className="tasks-own-count"><b>{left} left</b><small>of {person.items.length} today</small></span></button>
     <div className="tasks-board-items" ref={items} tabIndex={fit?undefined:0} aria-label={`${person.name}’s tasks`}>
       {open.map(group=><section key={group.part} className="tasks-board-part"><p className={`label tasks-part${group.part===board.current_part?' tasks-part-now':''}`}>{TASK_PART_LABEL[group.part]}{group.part===board.current_part?' · now':''}</p>{group.items.map(item=><BoardRow key={taskKey(item)} item={item}/>)}</section>)}
-      {done.length?<section className="tasks-board-done" aria-label="Done today"><p className="label">Done today</p>{done.map(group=><div key={group.part}>{!shown.has(group.part)?<p className="label tasks-part">{TASK_PART_LABEL[group.part]}</p>:null}{group.items.map(item=><BoardRow key={taskKey(item)} item={item} showPart={shown.has(group.part)} crowded={crowded}/>)}</div>)}</section>:null}
+      {done.length?<section className="tasks-board-done" aria-label="Done today">{crowded&&!open.length?null:<p className="label">Done today</p>}{done.map(group=><div key={group.part}>{!shown.has(group.part)?<p className="label tasks-part">{TASK_PART_LABEL[group.part]}</p>:null}{group.items.map(item=><BoardRow key={taskKey(item)} item={item} showPart={shown.has(group.part)} crowded={crowded}/>)}</div>)}</section>:null}
       {!person.items.length?<p className="tasks-meta">Nothing on your list today.</p>:null}
     </div><button className="btn btn-quiet tasks-tap" onClick={()=>onFace(person)}>{hiddenRows?`${moreWords(hiddenRows-hiddenDone,hiddenDone)} · tap my face ›`:more?'More below · tap my face ›':'Tap my face to open ›'}</button>
   </article>;
@@ -37,12 +38,12 @@ function BoardSummary({board,onFace}:{board:TasksBoard;onFace:BoardActions['onFa
     {board.lists.map(person=>{const open=taskPartGroups(person.items.filter(item=>!item.done),board.current_part).flatMap(group=>group.items);return <button key={person.id} className="card btn btn-quiet tasks-summary-person" onClick={()=>onFace(person)}><TaskPersonMark id={person.id} name={person.name} size={48}/><span className="tasks-summary-copy"><span className="tasks-summary-name">{person.name}<b>{open.length} left</b></span><span className="tasks-summary-next">{open[0]?<><TaskPictureMark picture={open[0].picture} name={open[0].name} size={32}/>{open[0].name}</>:'All done today'}</span></span></button>;})}
   </div></section>;
 }
-/** The board's grid holds six lists, three a row in two rows. */
-const BOARD_LISTS=6;
-/** The most columns wall-views.css draws (4, 5 or 6): a card narrower than that has no room for a name. */
+/** The most lists the plain grid holds: three a row in two rows. */
+const MAX_PLAIN_LISTS=6;
+/** The most columns wall-views.css draws (4, 5 or 6): a list narrower than that has no room for a name. */
 const MAX_COLUMNS=6;
-/** On the wall seven to twelve lists stay in two rows, on more columns: a third row leaves a card no room for a task. Past twelve a third row comes back. Null: the grid as it is. */
-export function crowdedColumns(lists:number):number|null{return lists>BOARD_LISTS?Math.min(MAX_COLUMNS,Math.ceil(lists/2)):null;}
+/** On the wall seven to twelve lists stay in two rows, on more columns: a third row leaves a list no room for a task. Past twelve a third row comes back. Null: the grid as it is. */
+export function crowdedColumns(lists:number):number|null{return lists>MAX_PLAIN_LISTS?Math.min(MAX_COLUMNS,Math.ceil(lists/2)):null;}
 /** `fit`: drawn on the wall behind FAMILY, where no card scrolls; everywhere else the board is as it was. */
 export function TasksBoardView({board,compact=false,clock,onFace,onParent,fit=false}:{board:TasksBoard;compact?:boolean;clock?:string;fit?:boolean}&BoardActions) {
   if(compact)return <BoardSummary board={board} onFace={onFace}/>;

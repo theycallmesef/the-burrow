@@ -146,13 +146,14 @@ describe('empty', () => {
 });
 
 describe('seven lists or more (#159)', () => {
-  const draw = (lists: number, fit = true) => renderToStaticMarkup(createElement(TasksBoardView, {
+  const draw = (lists: number, { fit = true, items = [] as object[] } = {}) => renderToStaticMarkup(createElement(TasksBoardView, {
     board: {
       day: '2026-09-12', current_part: 'evening',
-      lists: Array.from({ length: lists }, (_, k) => ({ id: `u${k}`, name: STRESS.longestName, glyph: '🦊', items: [] })),
-    },
+      lists: Array.from({ length: lists }, (_, k) => ({ id: `u${k}`, name: STRESS.longestName, glyph: '🦊', items: k ? [] : items })),
+    } as unknown as TasksBoard,
     onFace: () => {}, onParent: () => {}, fit,
   }));
+  const item = (id: string, done: boolean) => ({ id, name: 'Practise the trombone', picture: null, part: 'evening', done, flame: true, your_turn: true });
 
   test('up to six lists keep the grid as it is; seven to twelve stay in two rows on more columns', () => {
     expect([1, 4, 6, 7, 8, 9, 12, 14].map(crowdedColumns)).toEqual([null, null, null, 4, 4, 5, 6, 6]);
@@ -166,23 +167,28 @@ describe('seven lists or more (#159)', () => {
     }
   });
 
-  test('on a crowded card the part of the day of a done task stands outside its cut name', () => {
-    const item = (id: string, done: boolean) => ({ id, name: 'Practise the trombone', picture: null, part: 'evening', done, flame: true, your_turn: true });
-    const card = (lists: number) => renderToStaticMarkup(createElement(TasksBoardView, {
-      board: { day: '2026-09-12', current_part: 'evening', lists: Array.from({ length: lists }, (_, k) => ({ id: `u${k}`, name: STRESS.longestName, glyph: '🦊', items: k ? [] : [item('a', false), item('b', true)] })) } as unknown as TasksBoard,
-      onFace: () => {}, onParent: () => {}, fit: true,
-    }));
-    expect(card(7)).toContain('</span><small class="tasks-meta">Evening</small>');
-    expect(card(6)).toContain('<small class="tasks-meta">Evening</small></span>');
+  test('on a crowded board the part of the day of a done task stands outside its cut name', () => {
+    const items = [item('a', false), item('b', true)];
+    expect(draw(7, { items })).toContain('</span><small class="tasks-meta">Evening</small>');
+    expect(draw(6, { items })).toContain('<small class="tasks-meta">Evening</small></span>');
+  });
+
+  test('on a crowded board a list all done leaves out its "Done today" line, so its first task keeps its chips', () => {
+    const heading = '<p class="label">Done today</p>';
+    expect(draw(7, { items: [item('a', true)] })).not.toContain(heading);
+    expect(draw(7, { items: [item('a', false), item('b', true)] })).toContain(heading);
+    expect(draw(6, { items: [item('a', true)] })).toContain(heading);
+    expect(rule('.tasks-wall-hosted [data-crowded] .tasks-board-done:first-child')).toContain('padding-top: 0;');
   });
 
   test('only the wall behind FAMILY crowds its grid', () => {
-    expect(draw(7, false)).not.toContain('data-crowded');
+    expect(draw(7, { fit: false })).not.toContain('data-crowded');
   });
 
-  test('a name takes three lines and a task two, then an ellipsis', () => {
+  test('a name takes three lines (two on six columns) and a task two, then an ellipsis', () => {
     expect(rule('.tasks-wall-hosted [data-crowded] :is(.tasks-who-name, .tasks-board-row .tasks-name)')).toContain('display: -webkit-box;');
     expect(rule('.tasks-wall-hosted [data-crowded] .tasks-who-name')).toContain('-webkit-line-clamp: 3;');
+    expect(rule('.tasks-wall-hosted [data-crowded="6"] .tasks-who-name')).toContain('-webkit-line-clamp: 2;');
     expect(rule('.tasks-wall-hosted [data-crowded] .tasks-board-row .tasks-name')).toContain('-webkit-line-clamp: 2;');
   });
 });
@@ -202,6 +208,10 @@ describe('small print', () => {
       '.wall-view .wall-pane .telly-panel .telly-warning',
     ]) expect(size(selector) * 0.85, selector).toBeGreaterThanOrEqual(20);
   });
+});
+
+test('small print: "Nothing on your list today." is at least 20 px on the wall, however many lists', () => {
+  expect(rule('.tasks-wall-hosted .tasks-board-items > .tasks-meta')).toContain('font-size: 20px;');
 });
 
 describe('streak', () => {

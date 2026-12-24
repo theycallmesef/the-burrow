@@ -265,8 +265,8 @@ const SCROLLERS = `Array.from(document.querySelectorAll('body *')).filter((el) =
   return (scrolls(overflowX) && el.scrollWidth > el.clientWidth) || (scrolls(overflowY) && el.scrollHeight > el.clientHeight);
 }).map((el) => el.tagName.toLowerCase() + '.' + el.className + ' ' + el.scrollWidth + '/' + el.clientWidth + ' x ' + el.scrollHeight + '/' + el.clientHeight)`;
 
-/** Whose card on the FAMILY board has tasks but shows none of them whole (#159). */
-const CARDS_WITH_NO_TASK = `Array.from(document.querySelectorAll('.tasks-board-card')).filter((card) => {
+/** Whose list on the FAMILY board has tasks but shows none of them whole (#159). */
+const LISTS_WITH_NO_TASK = `Array.from(document.querySelectorAll('.tasks-board-card')).filter((card) => {
   const box = card.querySelector('.tasks-board-items').getBoundingClientRect();
   const rows = Array.from(card.querySelectorAll('.tasks-board-row'));
   return rows.length > 0 && !rows.some((row) => {
@@ -392,8 +392,8 @@ async function driveHouse(cdp: CdpSession, baseUrl: string, house: House, { allV
     await Bun.sleep(600);
     await evidence('wall-family-board-1920x1080');
     await assertWall(cdp, 'family-board');
-    const bare = await cdp.eval<string[]>(CARDS_WITH_NO_TASK);
-    if (bare.length > 0) throw new Error(`[family-board] No whole task shows on the card of: ${bare.join(', ')}`);
+    const namesWithNoTask = await cdp.eval<string[]>(LISTS_WITH_NO_TASK);
+    if (namesWithNoTask.length > 0) throw new Error(`[family-board] No whole task shows on the list of: ${namesWithNoTask.join(', ')}`);
     await cdp.eval(`(() => {
       const name = ${JSON.stringify(house.person)};
       const personBtn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes(name) || (b.getAttribute('aria-label') || '').includes(name));
