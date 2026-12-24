@@ -18,6 +18,7 @@ import type { WallPanel } from '../client/src/wall/contract.ts';
 import type { WallAutoView } from '../client/src/wall/views/auto-view.ts';
 import { shareWallZone, WallFamily } from '../client/src/wall/views/WallFamily.tsx';
 import { WallViewHost } from '../client/src/wall/views/WallViewHost.tsx';
+import { STRESS } from './fixtures/stress-family.ts';
 
 const CSS = readFileSync(join(import.meta.dir, '../client/src/wall/wall-views.css'), 'utf8');
 /** The declarations of the rule whose selector list is exactly `selector`. */
@@ -148,12 +149,12 @@ describe('seven lists or more (#159)', () => {
   const draw = (lists: number, fit = true) => renderToStaticMarkup(createElement(TasksBoardView, {
     board: {
       day: '2026-09-12', current_part: 'evening',
-      lists: Array.from({ length: lists }, (_, k) => ({ id: `u${k}`, name: `Child ${k}`, glyph: '🦊', items: [] })),
+      lists: Array.from({ length: lists }, (_, k) => ({ id: `u${k}`, name: STRESS.longestName, glyph: '🦊', items: [] })),
     },
     onFace: () => {}, onParent: () => {}, fit,
   }));
 
-  test('up to six lists keep the grid as it is; more stay in two rows on more columns', () => {
+  test('up to six lists keep the grid as it is; seven to twelve stay in two rows on more columns', () => {
     expect([1, 4, 6, 7, 8, 9, 12, 14].map(crowdedColumns)).toEqual([null, null, null, 4, 4, 5, 6, 6]);
     expect(draw(6)).not.toContain('data-crowded');
     expect(draw(7)).toContain('data-crowded="4"');
@@ -163,6 +164,16 @@ describe('seven lists or more (#159)', () => {
     for (const columns of [4, 5, 6]) {
       expect(rule(`.tasks-wall-hosted .tasks-board-grid[data-crowded="${columns}"]`)).toContain(`repeat(${columns}, minmax(0, 1fr))`);
     }
+  });
+
+  test('on a crowded card the part of the day of a done task stands outside its cut name', () => {
+    const item = (id: string, done: boolean) => ({ id, name: 'Practise the trombone', picture: null, part: 'evening', done, flame: true, your_turn: true });
+    const card = (lists: number) => renderToStaticMarkup(createElement(TasksBoardView, {
+      board: { day: '2026-09-12', current_part: 'evening', lists: Array.from({ length: lists }, (_, k) => ({ id: `u${k}`, name: STRESS.longestName, glyph: '🦊', items: k ? [] : [item('a', false), item('b', true)] })) } as unknown as TasksBoard,
+      onFace: () => {}, onParent: () => {}, fit: true,
+    }));
+    expect(card(7)).toContain('</span><small class="tasks-meta">Evening</small>');
+    expect(card(6)).toContain('<small class="tasks-meta">Evening</small></span>');
   });
 
   test('only the wall behind FAMILY crowds its grid', () => {
