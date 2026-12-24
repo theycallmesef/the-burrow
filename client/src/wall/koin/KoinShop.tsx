@@ -26,8 +26,8 @@ type Answered = WallShop['answered'][number];
 
 /** The purse's coin, a prize's picture and the coin by its price, in CSS px (koin-wall.css). */
 const PURSE_PX = 120, PRIZE_PX = 104, PRICE_PX = 40;
-/** The most things, waiting and answered together, her purse card has room for above its closing note. */
-const PURSE_ROWS = 4;
+/** The most rows, waiting and answered together, her purse has room for above its closing note; and the most of them answered. */
+const PURSE_ROWS = 4, ANSWERED_ROWS = 2;
 
 /** The page as drawn: pure, so a test renders every state. */
 export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, onPage, onSheet, kit = KIT }: {
@@ -41,8 +41,8 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
   const pages = Math.max(1, Math.ceil(shop.items.length / SHOP_PAGE)), shown = Math.min(page, pages - 1);
   const owes = shop.balance < 0, held = shop.waiting.reduce((sum, w) => sum + w.price, 0);
   const said = sheet ? answerWords(sheet) : null;
-  // Her purse holds four things asked for: with three waiting, one answer; and from four on, each name keeps to one line.
-  const answered = shop.answered.slice(0, Math.max(0, Math.min(2, PURSE_ROWS - shop.waiting.length)));
+  // With three waiting, one answer has room; when all the rows are taken, each name keeps to one line.
+  const answered = shop.answered.slice(0, Math.min(ANSWERED_ROWS, PURSE_ROWS - shop.waiting.length));
   const full = shop.waiting.length + answered.length >= PURSE_ROWS;
   return (
     <div className="koin-story koin-shop">
