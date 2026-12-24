@@ -167,11 +167,12 @@ describe('her own story behind her PIN (ISC-87)', () => {
     expect(EMOJI.test(bare)).toBe(false);
   });
 
-  test('five digits or more lay her number out to fit her purse card; four are as they were (#160)', () => {
+  test('four digits or more lay her number out to fit her purse; three are as they were (#160)', () => {
     const purse = (balance: number) => /<div class="koin-purse-head"[^>]*>/.exec(render(createElement(KoinStoryView, { story: { ...STORY, balance }, today: '2026-11-22', page: 0, onNewer: noop, onOlder: noop })))![0];
     expect(purse(STRESS.balances[0])).toBe('<div class="koin-purse-head" data-long="">');
-    expect(purse(STRESS.balances[1])).toBe('<div class="koin-purse-head">');
-    // The card's 340 px less the coin and its gap leave 200: five digits of the widest face (.7 of the size each) fit.
+    expect(purse(STRESS.balances[1])).toBe('<div class="koin-purse-head" data-long="">');
+    expect(purse(STRESS.balances[4])).toBe('<div class="koin-purse-head">');
+    // The panel's 340 px less the coin and its gap leave 200: five digits of the widest face (.7 of the size each) fit.
     const css = readFileSync(join(import.meta.dir, '../client/src/wall/koin/koin-wall.css'), 'utf8');
     const size = Number(/\.koin-purse-head\[data-long\] b \{ font-size: (\d+)px/.exec(css)![1]);
     expect(size * .7 * 5).toBeLessThanOrEqual(200);

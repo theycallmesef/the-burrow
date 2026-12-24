@@ -78,11 +78,12 @@ describe('the shop behind her PIN (ISC-82, ISC-84, ISC-122, ISC-126)', () => {
     expect(itemWords(full.items[0]!, full)).toBe('3 are waiting already');
   });
 
-  test('five digits or more lay her number out to fit her purse card, owed or held; a smaller balance is as it was (#160)', () => {
+  test('four digits or more lay her number out to fit her purse, owed or held; a smaller balance is as it was (#160)', () => {
     const long = '<div class="koin-purse-head" data-long="">';
     expect(shopView({ shop: { ...SHOP, balance: STRESS.balances[0] } })).toContain(long);
     expect(shopView({ shop: { ...SHOP, balance: -STRESS.balances[0] } })).toContain(long);
-    expect(shopView({ shop: { ...SHOP, balance: STRESS.balances[1] } })).toContain('<div class="koin-purse-head">');
+    expect(shopView({ shop: { ...SHOP, balance: STRESS.balances[1] } })).toContain(long);
+    expect(shopView({ shop: { ...SHOP, balance: STRESS.balances[4] } })).toContain('<div class="koin-purse-head">');
   });
 
   test('her purse shows four asks at most, waiting first, and one-line names when it is full, so its closing note is never cut (#160)', () => {
@@ -99,6 +100,13 @@ describe('the shop behind her PIN (ISC-82, ISC-84, ISC-122, ISC-126)', () => {
     const css = readFileSync(join(import.meta.dir, '../client/src/wall/koin/koin-wall.css'), 'utf8');
     expect(css).toMatch(/\.koin-wait b, \.koin-answered b \{[^}]*-webkit-line-clamp: 2; overflow: hidden/);
     expect(css).toMatch(/\.card\[data-full\] :is\(\.koin-wait, \.koin-answered\) b \{ -webkit-line-clamp: 1; \}/);
+  });
+
+  test('an answered row keeps to one line: a long name ends in an ellipsis, what was said is never cut (#160)', () => {
+    const css = readFileSync(join(import.meta.dir, '../client/src/wall/koin/koin-wall.css'), 'utf8');
+    expect(css).toMatch(/\.koin-said \{ display: flex;[^}]*white-space: pre/);
+    expect(css).toMatch(/\.koin-said > :first-child \{ min-width: 0; overflow: hidden; text-overflow: ellipsis; \}/);
+    expect(css).toMatch(/\.koin-said > :last-child \{ flex: none; \}/);
   });
 
   test('a parent\'s PIN opening her list sees her shop and asks for nothing', () => {
@@ -207,8 +215,8 @@ describe('both answers show on the wall (ISC-83)', () => {
     expect(yes).toContain('The A made-up board game is yours.');
     expect(yes).toContain('>Hooray</button>');
     const list = shopView();
-    expect(list).toContain('<b>A made-up late night</b><span>Daddy said not this time</span>');
-    expect(list).toContain('<b>A made-up board game</b><span>Mommy said yes!</span>');
+    expect(list).toContain('<b>A made-up late night</b><span class="koin-said"><span>Daddy</span><span> said not this time</span></span>');
+    expect(list).toContain('<b>A made-up board game</b><span class="koin-said"><span>Mommy</span><span> said yes!</span></span>');
   });
 });
 

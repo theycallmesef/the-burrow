@@ -42,7 +42,7 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
   const owes = shop.balance < 0, held = shop.waiting.reduce((sum, w) => sum + w.price, 0);
   const said = sheet ? answerWords(sheet) : null;
   // With three waiting, one answer has room; when all the rows are taken, each name keeps to one line.
-  const answered = shop.answered.slice(0, Math.min(ANSWERED_ROWS, PURSE_ROWS - shop.waiting.length));
+  const answered = shop.answered.slice(0, Math.max(0, Math.min(ANSWERED_ROWS, PURSE_ROWS - shop.waiting.length)));
   const full = shop.waiting.length + answered.length >= PURSE_ROWS;
   return (
     <div className="koin-story koin-shop">
@@ -61,7 +61,10 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
         ) : <p className="koin-quiet">Nothing waiting. Tap Ask for it on anything that says You can get this.</p>}
         {answered.length ? (
           <ul className="koin-rows koin-answered" aria-label="Answered">
-            {answered.map((a) => <li key={a.seq}><b>{a.item_name}</b><span>{answerWords(a).title}</span></li>)}
+            {answered.map((a) => {
+              const { who, said } = answerWords(a);
+              return <li key={a.seq}><b>{a.item_name}</b><span className="koin-said"><span>{who}</span><span>{` ${said}`}</span></span></li>;
+            })}
           </ul>
         ) : null}
         <p className="koin-quiet koin-foot">Mom or Dad answer on their phone. If they say no, your {word('coin')} come back to you.</p>

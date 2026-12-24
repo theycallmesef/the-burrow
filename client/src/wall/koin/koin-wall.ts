@@ -76,8 +76,8 @@ export function storyWords(row: KoinStoryRow): { what: string; detail: string | 
   }
 }
 
-/** Five digits or more: a purse lays the number out to fit its card (`data-long`). */
-export const longBalance = (balance: number): boolean => Math.abs(balance) >= 10_000;
+/** Four digits or more: a purse lays the number out to fit its panel (`data-long`). */
+export const longBalance = (balance: number): boolean => Math.abs(balance) >= 1_000;
 
 /** What the purse says about her newest take-back (ISC-88, ISC-136), or null when it left her owing nothing and gave nothing back. */
 export function noticeWords(notice: KoinNotice | null): string | null {
@@ -158,12 +158,14 @@ export function askWords(answer: Pick<AskAnswer, 'state' | 'more' | 'price'>, it
   }
 }
 
-/** A request's answer, as the wall says it (ISC-83): who said yes, who said not this time, or given back by a take-back. */
-export function answerWords(a: WallShop['answered'][number]): { title: string; line: string } {
+/** A request's answer, as the wall says it (ISC-83): who said yes, who said not this time, or given back by a take-back.
+ * `title` is `who` and `said` together; her purse draws them apart, so a long name is cut and never the answer. */
+export function answerWords(a: WallShop['answered'][number]): { who: string; said: string; title: string; line: string } {
+  const words = (who: string, said: string, line: string) => ({ who, said, title: `${who} ${said}`, line });
   const who = a.by ?? 'A parent';
-  if (a.outcome === 'yes') return { title: `${who} said yes!`, line: `The ${a.item_name} is yours.` };
-  if (a.outcome === 'no') return { title: `${who} said not this time`, line: `Your ${a.price} ${word('coin')} came back to you.` };
-  return { title: `${a.item_name} came back`, line: `A task was taken back, so your ${a.price} ${word('coin')} came back first.` };
+  if (a.outcome === 'yes') return words(who, 'said yes!', `The ${a.item_name} is yours.`);
+  if (a.outcome === 'no') return words(who, 'said not this time', `Your ${a.price} ${word('coin')} came back to you.`);
+  return words(a.item_name, 'came back', `A task was taken back, so your ${a.price} ${word('coin')} came back first.`);
 }
 
 /**

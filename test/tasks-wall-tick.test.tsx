@@ -52,10 +52,11 @@ describe('the purse number: the server\'s balance, counted up only for her own f
     expect(purseAt(43, 48, -1)).toBe(43);
   });
 
-  test('five digits or more put the word under her number, so neither leaves her card; four are as they were (#160)', () => {
+  test('four digits or more put the word under her number, so neither leaves her panel; three are as they were (#160)', () => {
     expect(list(today(HALF), 4, STRESS.balances[0])).toContain('<div class="twl-purse" data-long="" role="img"');
     expect(list(today(HALF), 4, -STRESS.balances[0])).toContain('<div class="twl-purse" data-long="" role="img"');
-    expect(list(today(HALF), 4, STRESS.balances[1])).toContain('<div class="twl-purse" role="img"');
+    expect(list(today(HALF), 4, STRESS.balances[1])).toContain('<div class="twl-purse" data-long="" role="img"');
+    expect(list(today(HALF), 4, STRESS.balances[4])).toContain('<div class="twl-purse" role="img"');
     const css = readFileSync(join(import.meta.dir, '../client/src/screens/tasks-wall-list.css'), 'utf8');
     expect(css).toMatch(/\.twl-purse\[data-long\] \{ display: grid; grid-template-columns: 118px minmax\(0, 1fr\)/);
   });
