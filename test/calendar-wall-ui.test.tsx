@@ -25,6 +25,7 @@ import { CalendarSection, READY as SECTION_READY, WRITER_WORDS } from '../client
 import { WALL_KEY, wallIdFor } from '../server/modules/calendar/write/ids.ts';
 import { userId } from '../server/seed.ts';
 import { WALL_IP, cleanupWall, dayAhead, keyOf, picnic, removeWallDir, wallHouse } from './fixtures/calendar-wall.ts';
+import { STRESS } from './fixtures/stress-family.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const TODAY = '2026-11-22';
@@ -240,6 +241,21 @@ describe('the screens', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
     expect(css).not.toMatch(/:hover|transition/);
   });
+
+  test('Who keeps four columns whatever the names, a long name ends in an ellipsis, and a third row fits the body (#157)', () => {
+    const css = readFileSync(join(ROOT, 'client/src/wall/views/add-event/wall-add-event.css'), 'utf8');
+    expect(css).toMatch(/\.wall-add-faces \{[^}]*repeat\(4, minmax\(0, 1fr\)\)/);
+    expect(css).toMatch(/\.wall-add-name \{[^}]*min-width: 0;[^}]*text-overflow: ellipsis/);
+    expect(css).toMatch(/\.wall-add-picked \{ flex: none; \}/);
+    // Three rows, their gaps, the question (32), the button and the note (32), in the body's box.
+    const third = (part: string, rule: RegExp) => Number(css.match(new RegExp(`\\.wall-add-people\\[data-tight='true'\\]${part} \\{[^}]*?${rule.source}`))![1]);
+    const gap = third('', /gap: (\d+)px/);
+    const rowGap = third(' \\.wall-add-faces', /gap: (\d+)px/);
+    const row = third(' \\.wall-add-face', /min-height: (\d+)px/);
+    const button = Number(css.match(/\.wall-add-btn \{[^}]*min-height: (\d+)px/)![1]);
+    const body = Number(css.match(/\.wall-add-body \{[^}]*height: (\d+)px/)![1]);
+    expect(32 + 3 * row + 2 * rowGap + button + 32 + 3 * gap).toBeLessThanOrEqual(body);
+  });
 });
 
 describe('the Add page, driven (fix round of 2026-11-23)', () => {
@@ -286,8 +302,27 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     };
     const done = async () => { await act(() => { root.unmount(); }); dom.restore(); Object.assign(wallCalls, before); setSystemTime(); };
     const faces = () => dom.container.querySelectorAll('button.wall-add-face');
-    return { tap, tapNode, key, text, addPie, done, buttons, faces };
+    const tight = () => dom.container.querySelector('.wall-add-people')!.getAttribute('data-tight');
+    return { tap, tapNode, key, text, addPie, done, buttons, faces, tight };
   }
+
+  test('Who draws every person of the stress family, and "picked" stands outside the name that may be cut (#157)', async () => {
+    const { members } = STRESS;
+    const page = await mountAdd({ people: async () => ({ people: members.map(({ name, role }, i) => ({ id: `u-${i}`, name, initial: name[0]!, parent: role === 'admin' })) }) });
+    try {
+      expect(page.faces()).toHaveLength(members.length);
+      expect(page.tight()).toBe('true');
+      // The ninth is the first of the third row.
+      await page.tapNode(page.faces()[8]!);
+      const face = page.faces()[8]!;
+      expect(face.querySelector('.wall-add-name')!.textContent).toBe(members[8]!.name);
+      expect(face.querySelector('.wall-add-picked')!.textContent).toBe(' · picked');
+      expect(page.faces()[0]!.querySelector('.wall-add-picked')).toBeNull();
+    } finally {
+      await page.done();
+    }
+  });
+
   const saved = { state: 'saved', id: 'family:b0cccccccccccccccccccccccccccccccc', words: 'Added to the family calendar.', event: { ...event, id: 'family:b0cccccccccccccccccccccccccccccccc', title: 'Pie', added_by: { name: 'Alma' } } } as const;
 
   test('a lost answer to an add says "not sure yet", never "nothing changed", and Check again sends the same sheet\'s key', async () => {

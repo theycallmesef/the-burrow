@@ -248,14 +248,14 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
             : phase.kind === 'confirm' ? <Confirm title={target?.title ?? ''} onRemove={() => void send('remove')} onKeep={() => setPhase({ kind: 'choose' })} />
               : step === 'who' ? (
                 <div className="wall-add-who">
-                  <div className="wall-add-people" role="group" aria-label="Who is adding it?">
+                  <div className="wall-add-people" data-tight={(people?.length ?? 0) > TWO_ROWS} role="group" aria-label="Who is adding it?">
                     <span className="wall-kit-ask">{target ? 'Who added it, or a parent?' : 'Who is adding it?'}</span>
                     <div className="wall-add-faces">
                       {(people ?? []).map((one) => (
                         <button type="button" key={one.id} className={`wall-add-face${person?.id === one.id ? ' is-on' : ''}`} aria-pressed={person?.id === one.id}
                           onClick={() => { pinSeq.current += 1; setPerson(one); setPin(''); setPinWords(''); }}>
                           <WhoMark person={one} />
-                          <span>{one.name}{person?.id === one.id ? ' · picked' : ''}</span>
+                          <span><span className="wall-add-name">{one.name}</span>{person?.id === one.id ? <span className="wall-add-picked"> · picked</span> : null}</span>
                         </button>
                       ))}
                     </div>
@@ -282,6 +282,9 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
     </section>
   );
 }
+
+/** People who fit in two rows of four; more take a third row, drawn smaller (wall-add-event.css). */
+const TWO_ROWS = 8;
 
 /** Rows on one page of the list: four and the foot fit the body (668 px; five and the foot measured 691). */
 const LIST_PAGE = 4;
