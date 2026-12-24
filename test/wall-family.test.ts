@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { TaskItem, TasksBoard, ZoneModeView } from '../client/src/api.ts';
-import { TasksBoardView } from '../client/src/screens/TasksBoard.tsx';
+import { crowdedColumns, TasksBoardView } from '../client/src/screens/TasksBoard.tsx';
 import { TaskStreak } from '../client/src/screens/TaskList.tsx';
 import { OpenWallList } from '../client/src/screens/TasksWall.tsx';
 import { ZoneTrack } from '../client/src/screens/ZoneMode.tsx';
@@ -141,6 +141,38 @@ describe('empty', () => {
     const html = renderToStaticMarkup(createElement(TasksBoardView, { board: one, onFace: () => {}, onParent: () => {}, fit: true }));
     expect(html).toContain('Alma');
     expect(html).not.toContain('No task lists today.');
+  });
+});
+
+describe('seven lists or more (#159)', () => {
+  const draw = (lists: number, fit = true) => renderToStaticMarkup(createElement(TasksBoardView, {
+    board: {
+      day: '2026-09-12', current_part: 'evening',
+      lists: Array.from({ length: lists }, (_, k) => ({ id: `u${k}`, name: `Child ${k}`, glyph: '🦊', items: [] })),
+    },
+    onFace: () => {}, onParent: () => {}, fit,
+  }));
+
+  test('up to six lists keep the grid as it is; more stay in two rows on more columns', () => {
+    expect([1, 4, 6, 7, 8, 9, 12, 14].map(crowdedColumns)).toEqual([null, null, null, 4, 4, 5, 6, 6]);
+    expect(draw(6)).not.toContain('data-crowded');
+    expect(draw(7)).toContain('data-crowded="4"');
+  });
+
+  test('each count of columns the board asks for has its rule', () => {
+    for (const columns of [4, 5, 6]) {
+      expect(rule(`.tasks-wall-hosted .tasks-board-grid[data-crowded="${columns}"]`)).toContain(`repeat(${columns}, minmax(0, 1fr))`);
+    }
+  });
+
+  test('only the wall behind FAMILY crowds its grid', () => {
+    expect(draw(7, false)).not.toContain('data-crowded');
+  });
+
+  test('a name takes three lines and a task two, then an ellipsis', () => {
+    expect(rule('.tasks-wall-hosted [data-crowded] :is(.tasks-who-name, .tasks-board-row .tasks-name)')).toContain('display: -webkit-box;');
+    expect(rule('.tasks-wall-hosted [data-crowded] .tasks-who-name')).toContain('-webkit-line-clamp: 3;');
+    expect(rule('.tasks-wall-hosted [data-crowded] .tasks-board-row .tasks-name')).toContain('-webkit-line-clamp: 2;');
   });
 });
 
