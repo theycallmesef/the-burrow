@@ -84,13 +84,16 @@ export function placeRoomName({ text, at, outline, size, measure, drawn }: {
   const top = Math.min(...outline.map((p) => p.y)) + ROOM_NAME_CLEAR;
   const bottom = Math.max(...outline.map((p) => p.y)) - ROOM_NAME_CLEAR;
   const reach = Math.floor((bottom - top) / STEP);
-  let best: (RoomNameSpot & { over: number }) | null = null;
+  let best: (RoomNameSpot & { over: number; whole: boolean }) | null = null;
   for (const scale of SCALES) {
     const wide = (line: string) => measure(line) * scale;
     const tall = size * scale * ROOM_NAME_LINE_EM;
     const most = Math.max(1, Math.min(MAX_LINES, Math.floor((bottom - top) / tall)));
     const lines = wrapName(text, half * 2, most, wide);
-    best ??= { lines, y: at.y, scale, over: Infinity };
+    const whole = !lines.at(-1)!.endsWith('…') || text.endsWith('…');
+    // A whole name beats a cut one; between equals, the clearer spot wins.
+    if (!best || (whole && !best.whole)) best = { lines, y: at.y, scale, over: Infinity, whole };
+    else if (best.whole && !whole) continue;
     // Nearest first, so of two equally clear spots the one closer to the plan's wins.
     for (let i = 0; i <= reach * 2; i++) {
       const y = at.y + Math.ceil(i / 2) * STEP * (i % 2 ? 1 : -1);
@@ -98,9 +101,9 @@ export function placeRoomName({ text, at, outline, size, measure, drawn }: {
       if (boxes[0]!.y - tall / 2 < top || boxes.at(-1)!.y + tall / 2 > bottom) continue;
       if (boxes.some((box) => halfWidthAt(outline, box) * 2 < box.w)) continue;
       const over = boxes.reduce((sum, box) => sum + drawn.reduce((part, item) => part + overlap(box, item), 0), 0);
-      if (over < best.over) best = { lines, y, scale, over };
+      if (over < best.over) best = { lines, y, scale, over, whole };
     }
-    if (best.over === 0) break;
+    if (best.over === 0 && best.whole) break;
   }
   const { lines, y, scale } = best!;
   return { lines, y, scale };

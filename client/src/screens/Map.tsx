@@ -955,11 +955,12 @@ function ResponsiveFloorPlan(props: ComponentProps<typeof FloorPlan>) {
   return <FloorPlan {...props} pinBounds={pinCanvas.bounds} pinRef={pinCanvas.ref} />;
 }
 
-/** Sizes on the floor in CSS pixels, near enough to keep a name off them: a mark's art (its touch target is
- *  larger), the two dogs, and a temperature chip with the gap around it. */
-const MAP_MARK_PX = { w: 26, h: 30 };
+/** Sizes on the floor in CSS pixels, near enough to keep a name off them (app.css and map-batch.css draw them): a
+ *  lit candle, any other mark's art, the two dogs and a temperature chip with the gap around it. */
+const MAP_CANDLE_PX = { w: 14, h: 38 };
+const MAP_MARK_PX = { w: 26, h: 28 };
 const MAP_DOGS_PX = { w: 34, h: 20 };
-const MAP_CHIP_PX = { w: 32, h: 20 };
+const MAP_CHIP_PX = { w: 38, h: 20 };
 /** A scribble's type and a letter's width, in canvas units. */
 const MAP_SCRIBBLE_SIZE = 20;
 const MAP_SCRIBBLE_LETTER = 10;
@@ -982,11 +983,12 @@ function mapDrawn(
   const unit = canvas.width / width;
   for (const mark of marks) {
     const fan = fans.get(mark.entity_id);
+    const art = mark.kind === 'light' ? MAP_CANDLE_PX : MAP_MARK_PX;
     drawn.push({
       x: mapPixelX(mark.x!) + (fan?.x ?? 0) * unit,
       y: mapPixelY(mark.y!) + (fan?.y ?? 0) * unit,
-      w: MAP_MARK_PX.w * unit,
-      h: MAP_MARK_PX.h * unit,
+      w: art.w * unit,
+      h: art.h * unit,
     });
   }
   for (const room of floor.rooms) {

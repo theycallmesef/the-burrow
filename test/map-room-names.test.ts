@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { placeRoomName, ROOM_NAME_CLEAR, ROOM_NAME_LINE_EM, roomOutline, wrapName } from '../client/src/screens/map-room-names.ts';
+import { MAP_PLAN } from '../server/modules/map/plan.ts';
 import { ROOMS } from '../server/modules/map/rooms.ts';
 import { STRESS_ROOM } from '../server/demo/stress.ts';
 
 /** Every letter as wide as the widest face prints one: 15 units, at 20 units of type. */
 const measure = (line: string) => [...line].length * 15;
 const size = 20;
-const kitchen = { at: { x: 514, y: 294, scale: 1 }, outline: roomOutline('kitchen'), size, measure };
+const kitchen = { at: { x: 514, y: 294 }, outline: roomOutline('kitchen'), size, measure };
 
 /** The box a placed name prints in. */
 const box = ({ lines, y, scale }: { lines: string[]; y: number; scale: number }, x: number) => {
@@ -54,7 +55,7 @@ describe('room names on the portal Map (#168)', () => {
   test('the longest name stays inside every room of the plan, and a cut one ends in an ellipsis', () => {
     for (const room of ROOMS) {
       const outline = roomOutline(room.id);
-      const at = { x: room.cx * 10.67, y: room.cy * 10.67 };
+      const at = { x: room.cx * MAP_PLAN.canvas.width / 100, y: room.cy * MAP_PLAN.canvas.height / 100 };
       const spot = placeRoomName({ text: STRESS_ROOM.label, at, outline, size, measure, drawn: [] });
       const { left, right, top, bottom } = box(spot, at.x);
       const xs = outline.map((p) => p.x), ys = outline.map((p) => p.y);
@@ -62,6 +63,11 @@ describe('room names on the portal Map (#168)', () => {
       expect(`${room.id} ${inside}`).toBe(`${room.id} true`);
       if (spot.lines.join(' ') !== STRESS_ROOM.label) expect(spot.lines.at(-1)).toEndWith('…');
     }
+  });
+
+  test('a name that is whole only in the smaller type is not cut', () => {
+    expect(placeRoomName({ ...kitchen, text: 'Conservatory Observatories', measure: (line) => [...line].length * 21, drawn: [] }))
+      .toMatchObject({ lines: ['Conservatory', 'Observatories'], scale: .85 });
   });
 
   test('one word wider than the room is cut with an ellipsis', () => {
