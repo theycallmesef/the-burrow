@@ -1,6 +1,7 @@
 /**
  * The head of each person's panel on Family lists (#167): a long name and title take a line each,
- * and the done count is never broken. What a browser lays out was measured by hand.
+ * and the done count is never broken. What a browser lays out was measured by hand
+ * with the stress and demo families, in every look, at 320, 390 and 1280 px.
  */
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
@@ -37,7 +38,7 @@ test('a person with no title keeps just the name and the count', () => {
 });
 
 test('what does not fit beside the name moves to its own line, and the count stays in one piece', () => {
-  expect(rule('.tasks-family-who')).toMatch(/display: flex;.*flex-wrap: wrap;.*flex: 1;.*min-width: 0;/);
+  for (const part of ['display: flex;', 'flex-wrap: wrap;', 'flex: 1;', 'min-width: 0;']) expect(rule('.tasks-family-who')).toContain(part);
   expect(rule('.tasks-family-count')).toContain('white-space: nowrap;');
   expect(rule('.tasks-family-count')).toContain('margin-left: auto;');
 });
