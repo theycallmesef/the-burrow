@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { TaskTransport } from '../../tasks-client.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
 import { KIT, type KitLists } from '../kit/kit.ts';
-import { noticeWords, signed, storyDay, storyPicture, storyTime, storyWords, type KoinStory } from './koin-wall.ts';
+import { longBalance, noticeWords, signed, storyDay, storyPicture, storyTime, storyWords, type KoinStory } from './koin-wall.ts';
 import './koin-wall.css';
 
 /** The purse's coin and a row's picture, in CSS px (koin-wall.css). */
@@ -31,7 +31,7 @@ export function KoinStoryView({ story, today, page, onNewer, onOlder, kit = KIT 
     <div className="koin-story">
       <section className="card" aria-label="My purse">
         <h2 className="label">My purse <em>only mine</em></h2>
-        <div className="koin-purse-head">
+        <div className="koin-purse-head" data-long={longBalance(story.balance) ? '' : undefined}>
           <span className="koin-purse-coin" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={PURSE_PX} kit={kit} /></span>
           <div>{owes ? <><span>You owe</span><b>{-story.balance}</b><span>{word('coin')}</span></> : <><b>{story.balance}</b><span>{word('coin')} to spend</span></>}</div>
         </div>

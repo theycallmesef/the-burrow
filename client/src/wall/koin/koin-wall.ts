@@ -76,6 +76,9 @@ export function storyWords(row: KoinStoryRow): { what: string; detail: string | 
   }
 }
 
+/** Five digits or more: a purse lays the number out to fit its card (`data-long`). */
+export const longBalance = (balance: number): boolean => Math.abs(balance) >= 10_000;
+
 /** What the purse says about her newest take-back (ISC-88, ISC-136), or null when it left her owing nothing and gave nothing back. */
 export function noticeWords(notice: KoinNotice | null): string | null {
   if (!notice) return null;

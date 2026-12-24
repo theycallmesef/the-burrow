@@ -76,6 +76,9 @@
 .koin-purse-coin { flex: none; width: 120px; height: 120px; border-radius: 50%; }
 .koin-purse-head { display: flex; align-items: center; gap: 20px; margin-top: 16px; }
 .koin-purse-head b { display: block; font-size: 88px; line-height: 1; font-weight: 700; color: var(--gold-ink); font-variant-numeric: lining-nums tabular-nums; }
+.koin-purse-head > div { min-width: 0; }
+/* Five digits or more: small enough to stay beside the coin in the widest face a look or the wall's computer brings. */
+.koin-purse-head[data-long] b { font-size: 56px; }
 .koin-purse-head span { display: block; font-size: 26px; line-height: 1.2; }
 .koin-notice { margin-top: 16px; padding: 14px 16px; border-left: 6px solid var(--gold-ink); background: var(--surface-2); font-size: 22px; line-height: 1.35; }
 .koin-week { margin-top: 18px; }
@@ -100,6 +103,9 @@
 .koin-wait { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1.5px solid var(--surface-3); }
 .koin-wait b, .koin-answered b { font-size: 28px; }
 .koin-wait span, .koin-answered span { font-size: 22px; color: var(--ink-2); }
+/* A long name ends in an ellipsis after two lines, or after one when her purse is full, so the closing note keeps its room. */
+.koin-wait b, .koin-answered b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.card[data-full] :is(.koin-wait, .koin-answered) b { -webkit-line-clamp: 1; }
 .koin-answered li { display: grid; gap: 2px; padding: 8px 0; }
 .koin-quiet { margin: 10px 0 0; font-size: 22px; line-height: 1.35; color: var(--ink-2); }
 .koin-foot { margin-top: auto; }

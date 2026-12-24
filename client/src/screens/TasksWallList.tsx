@@ -31,6 +31,7 @@ import { TASK_PART_LABEL, taskKey, taskPays, wallListPages, type TaskPerson, typ
 import { tapPoint, type TapPoint } from '../tick.ts';
 import { fitPageWords, useFitRows, type FitSelectors } from '../wall/views/fit-rows.ts';
 import { KitPicture } from '../wall/kit/KitPicture.tsx';
+import { longBalance } from '../wall/koin/koin-wall.ts';
 import { Mascot } from '../wall/mascot/Mascot.tsx';
 import { PersonTitle } from '../ui.tsx';
 import { TaskPersonMark, TaskPictureMark } from './TaskMarks.tsx';
@@ -177,7 +178,7 @@ function HerCard({ person, today, koin, canGet, onShop, shown, purse, celebrate 
       {koin ? <>
         <div className="twl-rule" />
         <p className="label twl-label">My {word('coinName')} <em>only mine</em></p>
-        <div className="twl-purse" role="img" aria-label={koin.balance < 0 ? `${person.name} owes ${-koin.balance} ${word('coinName')}` : `${person.name} has ${koin.balance} ${word('coinName')} to spend`}>
+        <div className="twl-purse" data-long={longBalance(koin.balance) ? '' : undefined} role="img" aria-label={koin.balance < 0 ? `${person.name} owes ${-koin.balance} ${word('coinName')}` : `${person.name} has ${koin.balance} ${word('coinName')} to spend`}>
           <span className="twl-purse-coin" data-picture="koin" ref={purse}><KitPicture place="root" name="koin" on="card" size={118} /></span>
           {koin.balance < 0
             ? <span className="twl-owes"><small>owes</small><b>{-koin.balance}</b></span>
