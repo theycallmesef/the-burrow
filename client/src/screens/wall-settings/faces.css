@@ -60,7 +60,7 @@
   border: 0; background: transparent; font: inherit; color: var(--ink); text-align: left; cursor: pointer;
 }
 /* As wide as the name's widest word asks: when that word needs the button's room, the button takes the line under it. */
-.wsf-face { flex: 1 1 min-content; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.wsf-ident { flex: 1 1 min-content; min-width: 0; display: flex; align-items: center; gap: 12px; }
 .wsf-row .wsf-btn { margin-left: auto; }
 .wsf-who { flex: 1; min-width: 0; }
 .wsf-who b { display: block; font-size: 24px; font-weight: 600; line-height: 1.15; overflow-wrap: break-word; }
