@@ -24,7 +24,7 @@ function FamilyCard({ girl, go, onEdit }: { girl: FamilyGirl; go: (href: string)
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); go(href);
   }}>
-      <PersonGlyph className="tasks-family-glyph" glyph={girl.glyph} /><h2>{girl.name}</h2><PersonTitle title={girl.title} as="span" /><span className="tasks-family-count">{girl.done} of {girl.total} done <span aria-hidden="true">›</span></span>
+      <PersonGlyph className="tasks-family-glyph" glyph={girl.glyph} /><div className="tasks-family-who"><h2>{girl.name}</h2><PersonTitle title={girl.title} as="span" /><span className="tasks-family-count">{girl.done} of {girl.total} done <span aria-hidden="true">›</span></span></div>
     </a>
     {!girl.total ? <p className="tasks-family-finished">Nothing due today</p> : finished ? <p className="tasks-family-finished">✓ All done today</p> : null}
     {girl.habits.length ? <section className="tasks-family-section" aria-label={`${girl.name}’s habits`}><h3 className="label">Habits</h3><ul>{girl.habits.map(habit => <li key={habit.id}>

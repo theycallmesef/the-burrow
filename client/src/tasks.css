@@ -195,8 +195,10 @@
 .tasks-family-person { display: flex; align-items: center; gap: var(--sp-2); border-bottom: 1px solid var(--line-soft); padding-bottom: var(--sp-3); color: var(--ink); text-decoration: none; }
 .tasks-family-person:hover h2 { text-decoration: underline; }
 .tasks-family-glyph { font-size: 30px; line-height: 1; flex: none; }
+/* A long name takes a line of its own; the title and the count follow it, each whole. */
+.tasks-family-who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); flex: 1; min-width: 0; }
 .tasks-family-person h2 { margin: 0; color: var(--ink); font: 400 26px/1.2 var(--display); }
-.tasks-family-count { margin-left: auto; color: var(--ink-2); font-size: 14px; text-align: end; }
+.tasks-family-count { margin-left: auto; color: var(--ink-2); font-size: 14px; white-space: nowrap; }
 .tasks-family-finished { margin: 0; font-size: 17px; }
 .tasks-family-section { display: grid; grid-template-columns: 52px minmax(0,1fr); gap: var(--sp-2); }
 .tasks-family-section .label { font-size: 11px; letter-spacing: .07em; margin: 3px 0 0; }
