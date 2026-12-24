@@ -326,6 +326,34 @@
 .tasks-wall-hosted .tasks-board-row .chip { font-size: 20px; }
 .tasks-wall-hosted .tasks-board-row .tasks-meta { display: inline; margin-left: 10px; font-size: 20px; }
 .tasks-wall-hosted .tasks-own-count, .tasks-wall-hosted .tasks-own-count small { font-size: 20px; }
+.tasks-wall-hosted .tasks-board-items > .tasks-meta { margin-top: 12px; font-size: 20px; }
+/* Seven to twelve lists (#159): two rows still, on more columns (crowdedColumns in TasksBoard.tsx), so each list keeps
+   the height its tasks need. A name takes three lines (two on six columns) and a task's title two; a longer one ends in an ellipsis. */
+.tasks-wall-hosted .tasks-board-grid[data-crowded="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tasks-wall-hosted .tasks-board-grid[data-crowded="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tasks-wall-hosted .tasks-board-grid[data-crowded="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tasks-wall-hosted [data-crowded] .tasks-who.btn { font-size: 24px; text-align: start; }
+.tasks-wall-hosted [data-crowded] :is(.tasks-who-name, .tasks-board-row .tasks-name) {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: clip;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+}
+.tasks-wall-hosted [data-crowded] .tasks-who-name { line-height: 1.2; -webkit-line-clamp: 3; }
+.tasks-wall-hosted [data-crowded] .tasks-board-row .tasks-name { -webkit-line-clamp: 2; }
+/* A title keeps at least 210 px, or the row's width; a chip or part of the day that no longer fits beside it goes under it
+   (94 px: the box, the picture, their gaps). */
+.tasks-wall-hosted [data-crowded] .tasks-board-row .tasks-name { flex: 1 1 min(210px, calc(100% - 94px)); }
+/* Six columns: the count goes under the name, on one line, so the name has the list's width; two lines
+   of it, so a task keeps room for its chips. */
+.tasks-wall-hosted [data-crowded="6"] .tasks-who.btn { flex-wrap: wrap; }
+.tasks-wall-hosted [data-crowded="6"] .tasks-who-name { flex: 1 1 calc(100% - 64px); -webkit-line-clamp: 2; }
+.tasks-wall-hosted [data-crowded="6"] .tasks-board-card { gap: 8px; }
+.tasks-wall-hosted [data-crowded="6"] .tasks-board-row .chip { padding-inline: 8px; letter-spacing: 0; }
+.tasks-wall-hosted [data-crowded="6"] .tasks-own-count :is(b, small) { display: inline; margin-left: 8px; }
+.tasks-wall-hosted [data-crowded] .tasks-part.label { margin-top: 0; }
+.tasks-wall-hosted [data-crowded] .tasks-board-done:first-child { padding-top: 0; }
 .tasks-wall-hosted .tasks-board-foot .tasks-key { font-size: 20px; gap: 18px; }
 
 /* Her list, opened with her PIN: it fills the door and never scrolls. */
