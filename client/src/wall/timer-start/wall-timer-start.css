@@ -129,7 +129,7 @@
   width: 100%; height: auto; padding: 0; align-items: stretch; border-radius: 0; background: none; box-shadow: none;
 }
 .wall-ts-right .wall-kit-pad::before { display: none; }
-.wall-ts-right .wall-kit-pad-head { font-size: 24px; line-height: 1.2; }
+.wall-ts-right .wall-kit-pad-head { font-size: 24px; line-height: 1.2; text-align: start; }
 .wall-ts-right .wall-kit-number {
   justify-content: center; height: 108px; margin: 12px 0 0; padding-top: 6px; box-sizing: border-box; align-items: center;
   border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--gold);

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { word } from '../../skin.ts';
 import type { MapWeather } from '../../api.ts';
 import { houseClock } from './header.ts';
-import { useHouseNameFit } from './fit.ts';
+import { HOUSE_NAME_STEPS, useLineFit } from './fit.ts';
 import { houseShortDate } from '../timers/model.ts';
 import { TimerPills } from '../timers/Timers.tsx';
 import type { WallPlaceId } from './places.ts';
@@ -67,7 +67,7 @@ function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
   const date = timers ? houseShortDate(now) : clock.date;
   const houseName = word('houseName').toUpperCase();
   const name = useRef<HTMLSpanElement>(null);
-  useHouseNameFit(name, houseName, [timers, timerOn, weatherOn, dateUnder, lost, date, clock.time, clock.half].join('|'));
+  useLineFit(name, HOUSE_NAME_STEPS, houseName, [timers, timerOn, weatherOn, dateUnder, lost, date, clock.time, clock.half].join('|'));
   return (
     <header className="wall-header" data-wall-block="header">
       <div className="wall-word">
