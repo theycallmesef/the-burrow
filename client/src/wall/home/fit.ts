@@ -25,7 +25,7 @@ export function pickSize(sizes: readonly number[], fits: (size: number) => boole
   return { size, cut };
 }
 
-/** Fits now, and again once the wall's face has loaded; the answer is the effect's cleanup. */
+/** Fits now, and again once the look's face has loaded; the answer is the effect's cleanup. */
 function fitNowAndOnceFaceLoads(fit: () => void): () => void {
   fit();
   let live = true;

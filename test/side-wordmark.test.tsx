@@ -6,7 +6,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { SIDE_WORDMARK_TRACKING, SideWordmark } from '../client/src/ui.tsx';
 import { STRESS } from './fixtures/stress-family.ts';
-import { installTinyDom, TinyElement } from './fixtures/tiny-dom.ts';
+import { fakeSizes, installTinyDom, type TinyElement } from './fixtures/tiny-dom.ts';
 
 const css = readFileSync(new URL('../client/src/app.css', import.meta.url), 'utf8');
 
@@ -36,7 +36,7 @@ describe('the side menu’s house name (#163)', () => {
         },
       },
     };
-    const before = Object.fromEntries(Object.keys(sizes).map((key) => [key, Object.getOwnPropertyDescriptor(TinyElement.prototype, key)]));
+    const restoreLayout = fakeSizes(sizes);
     const observerBefore = globalThis.ResizeObserver;
     let resize = () => {};
     const { createRoot } = await import('react-dom/client');
@@ -51,7 +51,6 @@ describe('the side menu’s house name (#163)', () => {
       return read();
     };
     try {
-      Object.defineProperties(TinyElement.prototype, sizes);
       globalThis.ResizeObserver = class {
         constructor(told: () => void) { resize = told; }
         observe() {}
@@ -67,10 +66,7 @@ describe('the side menu’s house name (#163)', () => {
       expect(read()).toEqual({ tracking: '0.34em', cut: false });
     } finally {
       await act(async () => { root.unmount(); });
-      for (const [key, was] of Object.entries(before)) {
-        if (was) Object.defineProperty(TinyElement.prototype, key, was);
-        else delete (TinyElement.prototype as unknown as Record<string, unknown>)[key];
-      }
+      restoreLayout();
       globalThis.ResizeObserver = observerBefore;
       dom.restore();
     }
