@@ -9,13 +9,15 @@
 .koin-girls { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 /* `.btn.koin-…`: button.btn sets a flex row and would win over one class, squeezing the words to a letter a line. */
 .btn.koin-girl { display: grid; align-content: center; justify-items: center; gap: 2px; min-height: 96px; padding: 8px 4px; border: 2px solid var(--line); border-radius: var(--radius); }
-.btn.koin-girl[aria-pressed="true"] { border: 4px solid var(--gold); }
+.btn.koin-girl[aria-pressed="true"] { padding: 6px 2px; border: 4px solid var(--gold); } /* the heavier border takes its room from the padding, never from the words */
 .koin-ring { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-pill); border: 2px solid var(--gold); font-weight: 700; }
 .koin-girl-note, .koin-picked { font: 400 20px/1.2 var(--body); letter-spacing: 0; text-transform: none; }
 .koin-picked { font-weight: 700; }
 /* One long word in a name makes every button wide, its words beside the ring. */
 .koin-girls[data-long] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
 .koin-girls[data-long] .koin-girl { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; justify-items: start; padding: 8px; text-align: left; }
+.koin-girls[data-long] .koin-girl[aria-pressed="true"] { padding: 6px; }
+.koin-girls[data-long] .koin-girl b { letter-spacing: .04em; }
 .koin-girls[data-long] .koin-ring { grid-row: 1 / span 3; align-self: center; }
 
 .koin-card { display: grid; gap: 12px; }
@@ -79,6 +81,7 @@
 /* A narrow phone sets a kid's name closer, so its longest word stays whole. */
 @media (max-width: 389px) {
   .koin-girls[data-long] .koin-girl { column-gap: 6px; padding: 8px 4px; }
+  .koin-girls[data-long] .koin-girl[aria-pressed="true"] { padding: 6px 2px; }
   .koin-girls[data-long] .koin-girl b, .koin-switch > span { letter-spacing: 0; }
   .btn.koin-switch { gap: 6px; padding: 8px 4px; }
   .koin-ask-card .koin-choice .btn { padding: 8px; }
