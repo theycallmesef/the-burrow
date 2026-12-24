@@ -120,7 +120,7 @@ const WHO_SIZES = [30, 28, 26, 24] as const;
 const STOP_SIZES = [34, 32, 30, 28, 26] as const;
 const COUNT_NAME_SIZES = [28, 26, 24, 22] as const;
 const GIRL_SIZES = [32, 30, 28, 26, 24, 22] as const;
-/** The chore report's columns: six, and one more for each child past the sixth, in a tighter row (#162). */
+/** The chore report's columns: six, and one more for each child past the sixth, in a tighter row (#162). A new count draws the row anew, so every name is fitted to its new column. */
 const GIRL_COLUMNS = 6;
 const TIGHT_GIRL_SIZES = [24, 22] as const;
 const GIRL_COUNT_SIZES = [22, 20] as const;
@@ -380,7 +380,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
             <div className="wall-front-chores" data-front-item="chores">
               <div className="wall-front-kick">The chore report {board ? <em>{`${tasksPartLine(board)}, as of ${clock.time} ${clock.half}`}</em> : null}</div>
               {rings.length ? (
-                <div className="wall-front-girls" data-count={rings.length} data-tight={tight || undefined} style={{ '--girls': Math.max(GIRL_COLUMNS, rings.length) } as CSSProperties} ref={girlsRef}>
+                <div key={rings.length} className="wall-front-girls" data-count={rings.length} data-tight={tight || undefined} style={{ '--girls': Math.max(GIRL_COLUMNS, rings.length) } as CSSProperties} ref={girlsRef}>
                   {rings.map((ring) => (
                     <div key={ring.id} className="wall-front-girl" data-done={ring.finished ? 'true' : 'false'}>
                       <span className="wall-ring" style={{ '--p': ring.finished ? 100 : ring.pct } as CSSProperties}>

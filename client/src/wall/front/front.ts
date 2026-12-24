@@ -168,7 +168,7 @@ export function fillIssue(template: string, now: Date): string {
 }
 
 /** The most characters of highs and lows the weather ear holds on one line, in every look. */
-const HIGH_LOW_MAX = 19;
+const HIGH_LOW_MAX = 18;
 
 /** The weather ear's one line for the day's high and low: whole words, or their first letters when those run too long (#162). */
 export function highLow(high: string | null, low: string | null): string | null {

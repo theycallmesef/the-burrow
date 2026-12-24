@@ -24,6 +24,7 @@ import { LeadPhoto } from '../client/src/wall/front/LeadPhoto.tsx';
 import { frontTimerHolds } from '../client/src/wall/front/timers-read.ts';
 import { initialTimersState, type TimersState, type WallTimer } from '../client/src/wall/timers/model.ts';
 import { TimersShow } from '../client/src/wall/timers/Timers.tsx';
+import { STRESS } from './fixtures/stress-family.ts';
 import { installTinyDom, renderCounter, TinyElement } from './fixtures/tiny-dom.ts';
 import { timersFront, type TimerFront } from '../client/src/wall/timers/front.ts';
 import {
@@ -1169,16 +1170,17 @@ describe('the fullest page (#162)', () => {
 
   test('the day\'s high and low keep to one line of the weather ear: whole words while they fit, then their first letters', () => {
     expect(highLow('72°', '54°')).toBe('High 72° · Low 54°');
-    expect(highLow('102°', '78°')).toBe('High 102° · Low 78°');
+    // Nineteen characters run past the ear in the Holonet's wider face.
+    expect(highLow('44°', '-44°')).toBe('H 44° · L -44°');
     expect(highLow('-198°', '-199°')).toBe('H -198° · L -199°');
     expect(highLow(null, '-199°')).toBe('Low -199°');
     expect(highLow(null, null)).toBeNull();
   });
 
   test('a long house title gives way in the foot, and keeps "Page one"', () => {
-    setSkin({ dailyTitle: 'The Daily Featherstonehaugh-Cholmondeley' });
+    setSkin({ dailyTitle: STRESS.dailyTitle });
     try {
-      expect(draw()).toContain('<span class="wall-front-mid"><span class="wall-front-midname">The Daily Featherstonehaugh-Cholmondeley</span><span> · Page one</span></span>');
+      expect(draw()).toContain(`<span class="wall-front-mid"><span class="wall-front-midname">${STRESS.dailyTitle}</span><span> · Page one</span></span>`);
     } finally { setSkin(null); }
     expect(source(`${FRONT_DIR}/wall-front.css`)).toMatch(/\.wall-front-midname \{[^}]*text-overflow: ellipsis/);
   });
