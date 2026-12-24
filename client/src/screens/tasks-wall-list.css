@@ -94,6 +94,13 @@
 .twl-owes b { font-size: 80px; line-height: 1; }
 .twl-purse-word { font-size: 26px; line-height: 1.2; color: var(--ink-2); }
 .twl-purse-word b { display: block; font-size: 30px; color: var(--ink); }
+/* Four digits or more: the word goes under the number, as in the shop's purse, so neither leaves her panel; the two
+   together stand no taller than the coin. */
+.twl-purse[data-long] { display: grid; grid-template-columns: 118px minmax(0, 1fr); row-gap: 0; max-width: 100%; }
+.twl-purse[data-long] .twl-purse-coin { grid-row: 1 / 3; }
+.twl-purse[data-long] .twl-balance { font-size: 88px; line-height: .9; }
+.twl-purse[data-long] .twl-owes b { font-size: 72px; }
+.twl-purse[data-long] .twl-purse-word b { display: inline; margin-right: .25em; }
 .twl-earned { margin: 10px 0 0; font-size: 28px; color: var(--ink-2); white-space: nowrap; }
 .twl-earned b { color: var(--ink); }
 .twl-teaser.btn { display: flex; align-items: center; gap: 16px; align-self: stretch; margin-top: auto; min-height: 120px; padding: 12px 18px; border-radius: 18px;

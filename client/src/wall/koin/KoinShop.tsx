@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { TaskTransport } from '../../tasks-client.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
 import { KIT, type KitLists } from '../kit/kit.ts';
-import { answerWords, askWords, itemWords, markAnswerShown, randomKoinKey, SHOP_PAGE, shownAnswers, storyTime, unseenAnswer, type AskAnswer, type WallShop } from './koin-wall.ts';
+import { answerWords, askWords, itemWords, longBalance, markAnswerShown, randomKoinKey, SHOP_PAGE, shownAnswers, storyTime, unseenAnswer, type AskAnswer, type WallShop } from './koin-wall.ts';
 import { shopPictureKey } from '../../../../shared/koin-shop.ts';
 import './koin-wall.css';
 
@@ -26,6 +26,8 @@ type Answered = WallShop['answered'][number];
 
 /** The purse's coin, a prize's picture and the coin by its price, in CSS px (koin-wall.css). */
 const PURSE_PX = 120, PRIZE_PX = 104, PRICE_PX = 40;
+/** The most rows, waiting and answered together, her purse has room for above its closing note; and the most of them answered. */
+const PURSE_ROWS = 4, ANSWERED_ROWS = 2;
 
 /** The page as drawn: pure, so a test renders every state. */
 export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, onPage, onSheet, kit = KIT }: {
@@ -39,11 +41,14 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
   const pages = Math.max(1, Math.ceil(shop.items.length / SHOP_PAGE)), shown = Math.min(page, pages - 1);
   const owes = shop.balance < 0, held = shop.waiting.reduce((sum, w) => sum + w.price, 0);
   const said = sheet ? answerWords(sheet) : null;
+  // With three waiting, one answer has room; when all the rows are taken, each name keeps to one line.
+  const answered = shop.answered.slice(0, Math.max(0, Math.min(ANSWERED_ROWS, PURSE_ROWS - shop.waiting.length)));
+  const full = shop.waiting.length + answered.length >= PURSE_ROWS;
   return (
     <div className="koin-story koin-shop">
-      <section className="card" aria-label="My purse">
+      <section className="card" aria-label="My purse" data-full={full ? '' : undefined}>
         <h2 className="label">My purse <em>only mine</em></h2>
-        <div className="koin-purse-head">
+        <div className="koin-purse-head" data-long={longBalance(shop.balance) ? '' : undefined}>
           <span className="koin-purse-coin" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={PURSE_PX} kit={kit} /></span>
           <div>{owes ? <><span>You owe</span><b>{-shop.balance}</b><span>{word('coin')}</span></> : <><b>{shop.balance}</b><span>{word('coin')} to spend</span></>}</div>
         </div>
@@ -54,9 +59,12 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
             {shop.waiting.map((w) => <li key={w.seq} className="koin-wait"><b>{w.item_name}</b><span>Waiting for Mom or Dad · asked at {storyTime(w.at)}</span></li>)}
           </ul>
         ) : <p className="koin-quiet">Nothing waiting. Tap Ask for it on anything that says You can get this.</p>}
-        {shop.answered.length ? (
+        {answered.length ? (
           <ul className="koin-rows koin-answered" aria-label="Answered">
-            {shop.answered.slice(0, 2).map((a) => <li key={a.seq}><b>{a.item_name}</b><span>{answerWords(a).title}</span></li>)}
+            {answered.map((a) => {
+              const { who, said } = answerWords(a);
+              return <li key={a.seq}><b>{a.item_name}</b><span className="koin-said"><span>{who}</span><span>{` ${said}`}</span></span></li>;
+            })}
           </ul>
         ) : null}
         <p className="koin-quiet koin-foot">Mom or Dad answer on their phone. If they say no, your {word('coin')} come back to you.</p>

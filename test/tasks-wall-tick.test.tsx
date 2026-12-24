@@ -16,6 +16,7 @@ import { allDone, flyCoins, purseAt, purseCounts, TasksWallList, TICK_FLIGHT, WA
 import { OpenWallList } from '../client/src/screens/TasksWall.tsx';
 import { TaskEditor } from '../client/src/screens/TaskEditor.tsx';
 import { installTinyDom, TinyElement } from './fixtures/tiny-dom.ts';
+import { STRESS } from './fixtures/stress-family.ts';
 
 const NOOP = () => {};
 const DAY = '2026-11-22';
@@ -49,6 +50,15 @@ describe('the purse number: the server\'s balance, counted up only for her own f
     for (const [i, n] of seen.entries()) { expect(Number.isInteger(n)).toBe(true); if (i) expect(n).toBeGreaterThanOrEqual(seen[i - 1]!); }
     expect(purseAt(43, 48, 7)).toBe(48);
     expect(purseAt(43, 48, -1)).toBe(43);
+  });
+
+  test('four digits or more put the word under her number, so neither leaves her panel; three are as they were (#160)', () => {
+    expect(list(today(HALF), 4, STRESS.balances[0])).toContain('<div class="twl-purse" data-long="" role="img"');
+    expect(list(today(HALF), 4, -STRESS.balances[0])).toContain('<div class="twl-purse" data-long="" role="img"');
+    expect(list(today(HALF), 4, STRESS.balances[1])).toContain('<div class="twl-purse" data-long="" role="img"');
+    expect(list(today(HALF), 4, STRESS.balances[4])).toContain('<div class="twl-purse" role="img"');
+    const css = readFileSync(join(import.meta.dir, '../client/src/screens/tasks-wall-list.css'), 'utf8');
+    expect(css).toMatch(/\.twl-purse\[data-long\] \{ display: grid; grid-template-columns: 118px minmax\(0, 1fr\)/);
   });
 
   test('the card draws the balance the board sent, and never a number of its own', () => {

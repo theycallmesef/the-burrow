@@ -15,6 +15,7 @@ import { TaskRow } from '../client/src/screens/TaskList.tsx';
 import { KoinTabs } from '../client/src/screens/TasksWall.tsx';
 import { KIT, kitPicture, type KitPlace } from '../client/src/wall/kit/kit.ts';
 import { storyPicture, taskPictureKey } from '../client/src/wall/koin/koin-wall.ts';
+import { STRESS } from './fixtures/stress-family.ts';
 
 const render = (node: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(node);
 const noop = () => {};
@@ -164,6 +165,17 @@ describe('her own story behind her PIN (ISC-87)', () => {
     expect(bare.match(/data-picture="[a-z/-]+" aria-hidden="true"><\/span>/g)!.length).toBe(1 + STORY.rows.length);
     expect(bare).not.toContain('<img');
     expect(EMOJI.test(bare)).toBe(false);
+  });
+
+  test('four digits or more lay her number out to fit her purse; three are as they were (#160)', () => {
+    const purse = (balance: number) => /<div class="koin-purse-head"[^>]*>/.exec(render(createElement(KoinStoryView, { story: { ...STORY, balance }, today: '2026-11-22', page: 0, onNewer: noop, onOlder: noop })))![0];
+    expect(purse(STRESS.balances[0])).toBe('<div class="koin-purse-head" data-long="">');
+    expect(purse(STRESS.balances[1])).toBe('<div class="koin-purse-head" data-long="">');
+    expect(purse(STRESS.balances[4])).toBe('<div class="koin-purse-head">');
+    // The panel's 340 px less the coin and its gap leave 200: five digits of the widest face (.7 of the size each) fit.
+    const css = readFileSync(join(import.meta.dir, '../client/src/wall/koin/koin-wall.css'), 'utf8');
+    const size = Number(/\.koin-purse-head\[data-long\] b \{ font-size: (\d+)px/.exec(css)![1]);
+    expect(size * .7 * 5).toBeLessThanOrEqual(200);
   });
 
   test('a task draws task/<key>, the kit\'s task/any when the kit holds no such picture; every other row draws the coin', () => {
