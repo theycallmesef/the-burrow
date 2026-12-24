@@ -48,9 +48,10 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 8px; text-align: center; overflow: clip; min-width: 0;
 }
 .wall-front-k { font-size: 20px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: var(--bg); }
-.wall-front-wxrow { display: flex; align-items: center; gap: 8px; }
-.wall-front-wxrow img { width: 54px; height: 54px; }
+.wall-front-wxrow { max-width: 100%; display: flex; align-items: center; gap: 8px; }
+.wall-front-wxrow img { width: 54px; height: 54px; flex: none; }
 .wall-front-wxrow b { font-size: 46px; line-height: 1; font-weight: 700; font-variant-numeric: lining-nums; }
+.wall-front-temp { min-width: 0; white-space: nowrap; overflow: clip visible; }
 .wall-front-s { font-size: 21px; font-style: italic; color: var(--news-ink-2); line-height: 1.15; max-width: 100%; }
 .wall-front-tm { font-size: 66px; line-height: .95; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em; }
 .wall-front-half { font-style: normal; font-weight: 700; letter-spacing: .12em; }
@@ -142,6 +143,8 @@
 /* a fitted line too long for one line at its smallest step takes two (the approved mockups' fitTitle) */
 [data-front-fit][data-lines] { white-space: normal; overflow-wrap: anywhere; }
 [data-front-fit][data-cut="true"] { display: -webkit-box; -webkit-box-orient: vertical; overflow: clip; }
+/* one line has no second to break onto: it stays whole and ends in an ellipsis inside its own box */
+[data-front-fit][data-lines="1"][data-cut="true"] { display: block; white-space: nowrap; overflow: clip visible; text-overflow: ellipsis; }
 
 /* the day ahead: events with their people's faces */
 .wall-front-evs { margin-top: 12px; display: flex; flex-direction: column; }
@@ -176,18 +179,26 @@
 /* the chore report: the girls' rings */
 .wall-front-chores { grid-column: 1 / -1; border-top: 4px double var(--news-rule); padding-top: 10px; overflow: clip; }
 .wall-front-chores .wall-front-kick em { font-style: italic; text-transform: none; letter-spacing: .02em; font-weight: 400; font-size: 22px; color: var(--news-ink-2); margin-left: auto; }
-.wall-front-girls { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 8px; }
+.wall-front-girls { display: grid; grid-template-columns: repeat(var(--girls), minmax(0, 1fr)); margin-top: 8px; }
 .wall-front-girl { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
 .wall-front .wall-front-girl .wall-ring { width: 82px; height: 82px; margin: 0 0 4px; position: relative; }
 .wall-front .wall-front-girl .wall-ring::before { inset: 9px; }
 .wall-front .wall-front-girl .wall-ring i { font-size: 38px; }
 .wall-front-gname { display: block; max-width: 100%; font-size: 32px; line-height: 1.1; font-weight: 700; white-space: nowrap; overflow: clip visible; }
-.wall-front-gcount { font-size: 22px; color: var(--news-ink-2); line-height: 1.2; white-space: nowrap; }
+.wall-front-gcount { display: block; max-width: 100%; overflow: clip visible; font-size: 22px; color: var(--news-ink-2); line-height: 1.2; white-space: nowrap; }
 .wall-front-girl[data-done="true"] .wall-front-gcount { font-weight: 700; color: var(--news-ink); }
+/* past six children: smaller rings, and room for a count on two lines */
+.wall-front .wall-front-girls[data-tight] .wall-ring { width: 72px; height: 72px; }
+.wall-front-girls[data-tight] .wall-front-gname { max-width: calc(100% - 8px); }
+.wall-front-girls[data-tight] .wall-front-gcount { line-height: 1.1; }
 /* a finished ring: a tick in a dark disc, so it is said by shape and by "All done!", never by colour */
 .wall-front-tick { position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px; border-radius: 50%; background: var(--news-ink); box-shadow: 0 0 0 2px var(--news-paper); z-index: 2; text-decoration: none; }
 .wall-front-tick::before { content: ""; position: absolute; left: 7px; top: 8px; width: 13px; height: 7px; border: solid var(--news-paper); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
 
 /* the foot: a quiet hint, not a button */
 .wall-front-foot { flex: none; height: 40px; margin-top: 8px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; font-size: 22px; font-style: italic; color: var(--news-ink-2); white-space: nowrap; border-top: 1.5px solid var(--news-rule); padding-top: 6px; }
+.wall-front-foot > span { flex: none; }
+/* the house's title gives way to the two hints, never they to it */
+.wall-front-foot > .wall-front-mid { flex: 0 1 auto; min-width: 0; display: flex; white-space: pre; }
+.wall-front-midname { min-width: 0; overflow: clip; text-overflow: ellipsis; }
 .wall-front-mid { font-style: normal; letter-spacing: .24em; text-transform: uppercase; font-size: 20px; }

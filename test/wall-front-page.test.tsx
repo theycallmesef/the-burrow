@@ -32,7 +32,7 @@ import {
 } from '../client/src/wall/front/clip.ts';
 import {
   AHEAD_MOST, FRONT_IDLE_MS, LEAD_TURN_MS, NO_HOLDS, REST_DEFAULT, agoWords, captionPeople, countWords, dayAhead, frontDrawn, frontEdition,
-  frontIssue, frontStart, frontStep, inNightHours, leadCaption, leadHeadline, leadOrder, restHours, type FrontHolds, type FrontState,
+  frontIssue, frontStart, frontStep, inNightHours, leadCaption, leadHeadline, leadOrder, restHours, type FrontHolds, type FrontState, highLow,
 } from '../client/src/wall/front/front.ts';
 import { REST_DEFAULT as SERVER_REST, restHours as serverRest } from '../server/modules/pensieve/front.ts';
 import { wallPeople } from '../server/modules/pensieve/view.ts';
@@ -1148,6 +1148,39 @@ describe('what it says', () => {
     expect(held).not.toContain('All done!');
     expect(held).toContain('The Calendar Has Not Called In');
     expect(dayAhead(calendar([event('b', 'x', 60)], { date: '2026-11-21' }), NOW).rows).toEqual([]);
+  });
+});
+
+describe('the fullest page (#162)', () => {
+  const lists = (count: number): TasksBoard => ({
+    ...board,
+    lists: Array.from({ length: count }, (_, index) => ({ id: `u-${index}`, name: `Child ${index}`, glyph: 'x', items: [] })) as TasksBoard['lists'],
+  });
+  const report = (count: number) => draw({ panel: panel({ blocks: { tasks: lists(count) } }) });
+
+  test('every child of the chore report has a column of the one row; six or fewer keep the six they had', () => {
+    expect(report(7)).toContain('style="--girls:7"');
+    expect(report(7)).toContain('data-tight="true"');
+    expect(report(4)).toContain('style="--girls:6"');
+    expect(report(6)).toContain('style="--girls:6"');
+    expect(report(6)).not.toContain('data-tight');
+    expect(source(`${FRONT_DIR}/wall-front.css`)).toContain('grid-template-columns: repeat(var(--girls), minmax(0, 1fr))');
+  });
+
+  test('the day\'s high and low keep to one line of the weather ear: whole words while they fit, then their first letters', () => {
+    expect(highLow('72°', '54°')).toBe('High 72° · Low 54°');
+    expect(highLow('102°', '78°')).toBe('High 102° · Low 78°');
+    expect(highLow('-198°', '-199°')).toBe('H -198° · L -199°');
+    expect(highLow(null, '-199°')).toBe('Low -199°');
+    expect(highLow(null, null)).toBeNull();
+  });
+
+  test('a long house title gives way in the foot, and keeps "Page one"', () => {
+    setSkin({ dailyTitle: 'The Daily Featherstonehaugh-Cholmondeley' });
+    try {
+      expect(draw()).toContain('<span class="wall-front-mid"><span class="wall-front-midname">The Daily Featherstonehaugh-Cholmondeley</span><span> · Page one</span></span>');
+    } finally { setSkin(null); }
+    expect(source(`${FRONT_DIR}/wall-front.css`)).toMatch(/\.wall-front-midname \{[^}]*text-overflow: ellipsis/);
   });
 });
 
