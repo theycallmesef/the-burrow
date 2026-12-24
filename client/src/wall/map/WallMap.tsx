@@ -23,7 +23,8 @@ import type { MapDevice, MapPanelBlock, MapSpell, MapSpellVerb } from '../../api
 import { mapSpellVerb } from '../../screens/Map.tsx';
 import { MAP_HOUSE_BOX } from '../../screens/map-house.ts';
 import { word, Word } from '../../skin.ts';
-import { WALL_MAP_DRAW_MS, WALL_MAP_WIPE_MS, WALL_MAP_WORDS, type WallMapInk } from './contract.ts';
+import { useFitText } from '../home/fit.ts';
+import { WALL_MAP_DRAW_MS, WALL_MAP_TITLE_SIZES, WALL_MAP_WIPE_MS, WALL_MAP_WORDS, type WallMapInk } from './contract.ts';
 import { WallMapFloor } from './WallMapFloor.tsx';
 import { DogsGlyph } from './glyphs.tsx';
 import { layoutFloor } from './marks.ts';
@@ -176,6 +177,20 @@ function Written({ text, start, step }: { text: string; start: number; step: num
       })}
     </>
   );
+}
+
+/** When the title's first letter is written, and the latest its last may start: with .35 s of ink it lands by 2.2 s, with the rest of the sheet. */
+const TITLE_START = .95;
+const TITLE_LAST_LETTER = 1.85;
+
+/** "Map of <the house>", stepped down until it fits its frame. Its own component, so a redraw or an unfold, which draws it anew, fits it anew. */
+function CartoucheTitle() {
+  const title = useRef<HTMLHeadingElement>(null);
+  const text = WALL_MAP_WORDS.cartoucheTitle;
+  useFitText(title, WALL_MAP_TITLE_SIZES, text);
+  // A long name is written faster than the everyday .04 s a letter.
+  const step = Math.min(.04, (TITLE_LAST_LETTER - TITLE_START) / text.length);
+  return <h2 ref={title} className="wall-map-l2"><Written text={text} start={TITLE_START} step={step} /></h2>;
 }
 
 const STAR = 'M12 1.5l2.6 7.1 7.4.3-5.8 4.6 2 7.2L12 16.6l-6.2 4.1 2-7.2L2 8.9l7.4-.3z';
@@ -502,7 +517,7 @@ export function WallMap(props: WallMapProps) {
               <path className="wall-map-inkd" pathLength={1} style={at(.9)} strokeWidth="1.6" d="M150 116 Q200 104 246 116 Q292 128 342 116" />
             </svg>
             <p className="wall-map-l1"><Written text={WALL_MAP_WORDS.cartoucheTop} start={.7} step={.012} /></p>
-            <h2 className="wall-map-l2"><Written text={WALL_MAP_WORDS.cartoucheTitle} start={.95} step={.04} /></h2>
+            <CartoucheTitle />
             <p className="wall-map-l3"><Written text={WALL_MAP_WORDS.cartoucheSub} start={1.4} step={.014} /></p>
             <button type="button" className="wall-map-replay wall-map-late" style={at(1.75)} onClick={() => { fold.redraw(); onReplay(); }} data-wall-map-replay="">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" /></svg>
