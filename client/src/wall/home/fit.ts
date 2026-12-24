@@ -26,7 +26,7 @@ export function pickSize(sizes: readonly number[], fits: (size: number) => boole
 }
 
 /** Fits now, and again once the look's face has loaded; the answer is the effect's cleanup. */
-function fitNowAndOnceFaceLoads(fit: () => void): () => void {
+export function fitNowAndOnceFaceLoads(fit: () => void): () => void {
   fit();
   let live = true;
   void document.fonts?.ready.then(() => { if (live) fit(); });

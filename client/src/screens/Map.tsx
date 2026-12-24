@@ -11,6 +11,7 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from 'react';
 import {
   api,
@@ -35,6 +36,8 @@ import {
   type MapPinOffset,
   type MapPinBounds,
 } from './map-pins.ts';
+import { ROOM_NAME_LINE_EM, placeRoomName, roomOutline, type Drawn } from './map-room-names.ts';
+import { fitNowAndOnceFaceLoads } from '../wall/home/fit.ts';
 import { MapMusicModal } from './MapMusic.tsx';
 import { MapDinner } from './MapDinner.tsx';
 import { word, Word } from '../skin.ts';
@@ -952,6 +955,135 @@ function ResponsiveFloorPlan(props: ComponentProps<typeof FloorPlan>) {
   return <FloorPlan {...props} pinBounds={pinCanvas.bounds} pinRef={pinCanvas.ref} />;
 }
 
+/** Sizes on the floor in CSS pixels, near enough to keep a name off them: a mark's art (its touch target is
+ *  larger), the two dogs, and a temperature chip with the gap around it. */
+const MAP_MARK_PX = { w: 26, h: 30 };
+const MAP_DOGS_PX = { w: 34, h: 20 };
+const MAP_CHIP_PX = { w: 32, h: 20 };
+/** A scribble's type and a letter's width, in canvas units. */
+const MAP_SCRIBBLE_SIZE = 20;
+const MAP_SCRIBBLE_LETTER = 10;
+
+/** What a wrapped room name keeps clear of: the scribbles, and what is sized in pixels once the floor's width is known. */
+function mapDrawn(
+  floor: MapFloorView,
+  roomArt: MapLiveState['roomArt'],
+  marks: readonly MapDevice[],
+  fans: ReadonlyMap<string, MapPinOffset>,
+  width?: number,
+): Drawn[] {
+  const drawn: Drawn[] = MAP_SCRIBBLES[floor.floor].map(({ text, x, y, rotate = 0 }) => {
+    const long = text.length * MAP_SCRIBBLE_LETTER;
+    return rotate === -90
+      ? { x, y: y - long / 2, w: MAP_SCRIBBLE_SIZE, h: long }
+      : { x: x + long / 2, y: y - MAP_SCRIBBLE_SIZE / 4, w: long, h: MAP_SCRIBBLE_SIZE };
+  });
+  if (!width) return drawn;
+  const unit = canvas.width / width;
+  for (const mark of marks) {
+    const fan = fans.get(mark.entity_id);
+    drawn.push({
+      x: mapPixelX(mark.x!) + (fan?.x ?? 0) * unit,
+      y: mapPixelY(mark.y!) + (fan?.y ?? 0) * unit,
+      w: MAP_MARK_PX.w * unit,
+      h: MAP_MARK_PX.h * unit,
+    });
+  }
+  for (const room of floor.rooms) {
+    // The dogs' spot counts whether they are in or out, so a name never moves when they do.
+    const dogs = resolveMapDogTarget({ room: room.id, at: null, mode: 'awake' }, [floor], roomArt);
+    if (dogs) drawn.push({ x: mapPixelX(dogs.x), y: mapPixelY(dogs.y), w: MAP_DOGS_PX.w * unit, h: MAP_DOGS_PX.h * unit });
+    const crop = roomArt[room.id]?.crop;
+    if (crop && room.temp !== undefined) {
+      const w = MAP_CHIP_PX.w * unit, h = MAP_CHIP_PX.h * unit;
+      drawn.push({ x: crop.x + crop.w - w / 2, y: crop.y + h / 2, w, h });
+    }
+  }
+  return drawn;
+}
+
+type MapNameType = { font: string; size: number; spacing: number };
+
+/** The type the stylesheet gives a name now. Read from the style, so a floor that is not showing is known too. */
+function useMapNameType(ref: RefObject<SVGTextElement | null>, className: string): MapNameType | null {
+  const [type, setType] = useState<MapNameType | null>(null);
+  useLayoutEffect(() => {
+    const read = (faceLoaded: boolean) => {
+      if (!ref.current) return;
+      // Off while reading: a smaller step set on the name itself must not become its everyday type.
+      const { fontSize, letterSpacing } = ref.current.style;
+      ref.current.style.fontSize = ref.current.style.letterSpacing = '';
+      const style = getComputedStyle(ref.current);
+      const next = {
+        font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+        size: parseFloat(style.fontSize),
+        spacing: parseFloat(style.letterSpacing) || 0,
+      };
+      ref.current.style.fontSize = fontSize;
+      ref.current.style.letterSpacing = letterSpacing;
+      // The same type measures differently once its face has loaded, so that read always counts.
+      setType((now) => !faceLoaded && now?.font === next.font && now.spacing === next.spacing ? now : next);
+    };
+    let first = true;
+    const stop = fitNowAndOnceFaceLoads(() => { read(!first); first = false; });
+    const resized = () => read(false);
+    window.addEventListener('resize', resized);
+    return () => { stop(); window.removeEventListener('resize', resized); };
+  }, [ref, className]);
+  return type;
+}
+
+let nameInk: CanvasRenderingContext2D | null = null;
+/** How wide a name prints: capitals (the stylesheet's), with its letter spacing. */
+function mapNameWidth(line: string, type: MapNameType): number {
+  nameInk ??= document.createElement('canvas').getContext('2d');
+  if (!nameInk) return 0;
+  nameInk.font = type.font;
+  const printed = line.toUpperCase();
+  return nameInk.measureText(printed).width + [...printed].length * type.spacing;
+}
+
+/** One room's printed name, kept inside its own room (#168). */
+function MapRoomName({ room, drawn }: { room: MapFloorView['rooms'][number]; drawn: readonly Drawn[] }) {
+  const ref = useRef<SVGTextElement>(null);
+  const label = MAP_ROOM_LABEL_OVERRIDES[room.id];
+  const className = [
+    'map-room-label',
+    room.label.length > 9 ? 'map-room-label-small' : '',
+    label?.size ? `map-room-label-${label.size}` : '',
+    room.id === 'porch' ? 'map-on-parch' : '',
+  ].filter(Boolean).join(' ');
+  const type = useMapNameType(ref, className);
+  const x = label?.x ?? mapPixelX(room.cx);
+  const planned = label?.y ?? mapPixelY(room.cy);
+  // A label the plan breaks or turns by hand is the plan's to fit.
+  const spot = type && !label?.lines && !label?.rotate
+    ? placeRoomName({
+      text: room.label, at: { x, y: planned }, outline: roomOutline(room.id), size: type.size,
+      measure: (line) => mapNameWidth(line, type), drawn,
+    })
+    : { lines: label?.lines ?? [room.label], y: planned, scale: 1 };
+  const { lines, y, scale } = spot;
+  return (
+    <text
+      ref={ref}
+      className={className}
+      x={x}
+      y={y}
+      style={type && scale !== 1 ? { fontSize: `${type.size * scale}px`, letterSpacing: `${type.spacing * scale}px` } : undefined}
+      transform={label?.rotate ? `rotate(${label.rotate} ${x} ${y})` : undefined}
+      textAnchor="middle"
+      dominantBaseline="middle"
+    >
+      {lines.length > 1
+        ? lines.map((line, index) => (
+          <tspan key={index} x={x} dy={`${index === 0 ? -(lines.length - 1) * ROOM_NAME_LINE_EM / 2 : ROOM_NAME_LINE_EM}em`}>{line}</tspan>
+        ))
+        : lines[0]}
+    </text>
+  );
+}
+
 export function FloorPlan({
   floor,
   dogs,
@@ -1007,6 +1139,7 @@ export function FloorPlan({
   const roomLabels = floor.rooms.filter(
     (room) => room.id !== 'entry' && room.id !== 'hallway',
   );
+  const drawn = mapDrawn(floor, roomArt, topDevices, fans, pinBounds?.width);
 
   return (
     <section className="map-floor">
@@ -1089,33 +1222,7 @@ export function FloorPlan({
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            {roomLabels.map((room) => {
-              const label = MAP_ROOM_LABEL_OVERRIDES[room.id];
-              const x = label?.x ?? mapPixelX(room.cx);
-              const y = label?.y ?? mapPixelY(room.cy);
-              return (
-                <text
-                  key={room.id}
-                  className={[
-                    'map-room-label',
-                    room.label.length > 9 ? 'map-room-label-small' : '',
-                    label?.size ? `map-room-label-${label.size}` : '',
-                    room.id === 'porch' ? 'map-on-parch' : '',
-                  ].filter(Boolean).join(' ')}
-                  x={x}
-                  y={y}
-                  transform={label?.rotate ? `rotate(${label.rotate} ${x} ${y})` : undefined}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                >
-                  {label?.lines
-                    ? label.lines.map((line, index) => (
-                      <tspan key={line} x={x} dy={index === 0 ? '-0.55em' : '1.1em'}>{line}</tspan>
-                    ))
-                    : room.label}
-                </text>
-              );
-            })}
+            {roomLabels.map((room) => <MapRoomName key={room.id} room={room} drawn={drawn} />)}
             {MAP_SCRIBBLES[floor.floor].map((scribble) => (
               <text
                 key={scribble.text}
