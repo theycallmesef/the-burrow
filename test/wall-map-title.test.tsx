@@ -1,5 +1,5 @@
 /**
- * The Map's title frame (#161): "Map of <the house>" fits between the frame's top line and the
+ * The Map's title frame (#161): "Map of <the house>" fits between the line over it and the
  * flourish under it, however long the house's name is, and "Draw it again" fits it anew.
  */
 import { describe, expect, test } from 'bun:test';
@@ -26,13 +26,13 @@ function sheet(round: number) {
 }
 
 describe('the Map’s title frame · a long house name (#161)', () => {
-  test('the box ends above the flourish and keeps the everyday 52 px on one line', () => {
+  test('the box ends where the flourish starts and keeps the everyday 52 px on one line', () => {
     expect(px('font-size')).toBe(52);
     expect(px('height')).toBeGreaterThanOrEqual(52 * 1.05 + 3);
     // The letters drop 3 px as they are written in; the padding holds it, so it never reads as overflow.
     expect(px('padding-bottom')).toBe(3);
     expect(css).toContain('@keyframes wall-map-write { from { opacity: 0; transform: translateY(3px); }');
-    // The flourish hangs from y 110 of the frame at its highest, the line under it from 124.
+    // The flourish starts at y 116 of the frame (its crest is a little higher), the line under it at 124.
     expect(px('top') + px('height')).toBeLessThanOrEqual(116);
     // Inside the frame's inner line, which stands 26 px in.
     expect(px('left')).toBeGreaterThan(26);
