@@ -19,8 +19,7 @@
 .wsf-back svg { width: 30px; height: 30px; fill: none; stroke: var(--on-accent); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .wsf-title { flex: 1; min-width: 0; }
 .wsf-title h1 { margin: 0; font-size: 32px; font-weight: 600; line-height: 1.05; color: var(--on-bg); }
-/* A long name's widest word breaks inside the chooser's title and preview, never past their edge. */
-.wsf-title h2, .wsf-preview b { overflow-wrap: break-word; }
+.wsf-title h2 { overflow-wrap: break-word; }
 .wsf-title p { margin: 3px 0 0; font-size: 20px; color: var(--on-bg-2); }
 .wsf-foot { margin: 0 4px; font-size: 20px; line-height: 1.3; color: var(--on-bg-2); }
 /* The status is the page's only status line, so it is not a muted line. */
@@ -103,7 +102,7 @@
 .wsf-preview > div { flex: 1; min-width: 0; }
 .wsf-preview span { display: block; font-size: 20px; color: var(--ink-2); }
 .wsf-preview time { display: block; font-size: 22px; color: var(--gold-ink); }
-.wsf-preview b { display: block; font-size: 24px; font-weight: 600; line-height: 1.15; }
+.wsf-preview b { display: block; font-size: 24px; font-weight: 600; line-height: 1.15; overflow-wrap: break-word; }
 .wsf-library { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .wsf-library button {
   appearance: none; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; margin: 0; padding: 6px 2px 4px;

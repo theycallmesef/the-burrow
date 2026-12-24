@@ -251,7 +251,8 @@ describe('the parents\' Faces page (ISC-11, ISC-12)', () => {
 
   test('a long name keeps the row and sends Choose to the line under it, never beneath the button (#165)', async () => {
     // Measured in Chrome at 390 px: "Featherstonehaugh" is wider than the column beside Choose. The face and the name are
-    // one item whose basis is its widest word, so the button wraps when that word needs its room, and a short name's row is as it was.
+    // one item whose basis is its widest word, so the button wraps when that word needs its room. A short name's row is as it was at
+    // 390; at 320 even "Letter" ran under the button, so there every button wraps.
     const h = harness({ page: async () => ({ ...PAGE, people: [{ ...PAGE.people[1]!, name: STRESS.longestName }] }) });
     try {
       h.ui.render();
@@ -271,7 +272,8 @@ describe('the parents\' Faces page (ISC-11, ISC-12)', () => {
     expect(rule('.wsf-row .wsf-btn')).toContain('margin-left: auto');
     expect(rule('.wsf-who b')).toContain('overflow-wrap: break-word');
     // The chooser Choose opens says the same name twice, in its title and its preview.
-    expect(rule('.wsf-title h2, .wsf-preview b')).toContain('overflow-wrap: break-word');
+    expect(rule('.wsf-title h2')).toContain('overflow-wrap: break-word');
+    expect(rule('.wsf-preview b')).toContain('overflow-wrap: break-word');
     expect(rule('.wsf-names input')).toContain('text-overflow: ellipsis');
   });
 });
