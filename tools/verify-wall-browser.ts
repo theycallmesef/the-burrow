@@ -275,6 +275,28 @@ const LISTS_WITH_NO_TASK = `Array.from(document.querySelectorAll('.tasks-board-c
   });
 }).map((card) => card.querySelector('.tasks-who-name').textContent)`;
 
+/** What the front page cuts (#162): a line of the chore report, the weather ear or the foot that runs past its box, or a head its ears have pushed taller. */
+const FRONT_CUT = `(() => {
+  const head = document.querySelector('.wall-front-head');
+  const grown = head.scrollHeight > head.clientHeight ? ['.wall-front-head is ' + head.scrollHeight + 'px of ' + head.clientHeight] : [];
+  const cut = [
+    ['.wall-front-chores', '.wall-front-kick, .wall-ring, .wall-front-gname, .wall-front-gcount'],
+    ['.wall-front-ear[data-front-ear="weather"]', '.wall-front-k, .wall-front-wxrow > *, .wall-front-s'],
+    ['.wall-front-foot', '.wall-front-foot > *, .wall-front-mid > *'],
+  ].flatMap(([holder, parts]) => {
+    const box = document.querySelector(holder).getBoundingClientRect();
+    return Array.from(document.querySelectorAll(holder + ' :is(' + parts + ')')).filter((part) => {
+      const range = document.createRange();
+      range.selectNodeContents(part);
+      // A line that ends in an ellipsis is cut on purpose, so its own box counts; any other line counts by its words.
+      const drawn = getComputedStyle(part).textOverflow === 'ellipsis' || !part.textContent || part.matches('.wall-ring') ? part : range;
+      const { left, right, top, bottom } = drawn.getBoundingClientRect();
+      return left < box.left - 1 || right > box.right + 1 || top < box.top - 1 || bottom > box.bottom + 1;
+    }).map((part) => holder + ' cuts "' + part.textContent + '"');
+  });
+  return grown.concat(cut);
+})()`;
+
 /** The wall as it stands: 1920×1080 with nothing to scroll, and no error heard since the page opened. */
 async function assertWall(cdp: CdpSession, context: string): Promise<void> {
   const [width, height] = await cdp.eval<[number, number]>('[document.documentElement.scrollWidth, document.documentElement.scrollHeight]');
@@ -581,6 +603,8 @@ async function driveHouse(cdp: CdpSession, baseUrl: string, house: House, { allV
     await evidence('daily-burrow-1920x1080');
     if (writeScreenshots) await cdp.screenshot(join(ROOT, 'docs/screenshots/daily-burrow.png'));
     await assertWall(cdp, 'daily-burrow-front-page');
+    const frontCut = await cdp.eval<string[]>(FRONT_CUT);
+    if (frontCut.length > 0) throw new Error(`[daily-burrow-front-page] The front page cuts:\n  ${frontCut.join('\n  ')}`);
     console.log('✓ The Daily Burrow front page verified at 1920×1080');
 
     // 7. Mobile portal `/` at 390x844

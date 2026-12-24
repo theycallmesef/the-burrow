@@ -45,7 +45,7 @@ import { Masthead } from './Masthead.tsx';
 import { word, Word, wordInSentence } from '../../skin.ts';
 import {
   aheadHeadline, calendarHeard, captionPeople, countWords, dayAhead, frontClock, frontDate, fillEdition, fillIssue, frontEdition,
-  heardAt, leadCaption, leadHeadline,
+  heardAt, highLow, leadCaption, leadHeadline,
 } from './front.ts';
 import './wall-front.css';
 
@@ -108,7 +108,7 @@ function useFit(ref: RefObject<HTMLElement | null>, sizes: readonly number[], ke
   }, [ref, sizes, key, lines]);
 }
 
-function Fitted({ as: Tag = 'span', className, sizes, text, lines = 2 }: { as?: 'span' | 'b' | 'div'; className: string; sizes: readonly number[]; text: string; lines?: number }) {
+function Fitted({ as: Tag = 'span', className, sizes, text, lines = 2 }: { as?: 'span' | 'b' | 'div' | 'em'; className: string; sizes: readonly number[]; text: string; lines?: number }) {
   const ref = useRef<HTMLElement>(null);
   useFit(ref, sizes, text, lines);
   return <Tag ref={ref as never} className={className} data-front-fit="">{text}</Tag>;
@@ -120,6 +120,12 @@ const WHO_SIZES = [30, 28, 26, 24] as const;
 const STOP_SIZES = [34, 32, 30, 28, 26] as const;
 const COUNT_NAME_SIZES = [28, 26, 24, 22] as const;
 const GIRL_SIZES = [32, 30, 28, 26, 24, 22] as const;
+/** The chore report's fewest columns: one more for each child past the sixth, in a tighter row (#162). A new count draws the row anew, so every name is fitted to its new column. */
+const LEAST_GIRL_COLUMNS = 6;
+const TIGHT_GIRL_SIZES = [24, 22] as const;
+const GIRL_COUNT_SIZES = [22, 20] as const;
+const AS_OF_SIZES = [22, 20] as const;
+const TEMPERATURE_SIZES = [46, 42, 38, 34, 30] as const;
 
 /**
  * The day ahead keeps whole events only: when two-line titles leave the column too little room, the last events
@@ -219,6 +225,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
   // The head's ears: the weather, held while the wall has lost the house; the clock and the edition.
   const sky = lost ? null : currentWeather(blocks?.map?.weather, now);
   const today = lost ? null : forecastFor(blocks?.map?.weather, day, now);
+  const highLowLine = highLow(today?.high ?? null, today?.low ?? null);
   const weatherHeld = sky === null;
 
   // The day ahead, held unless the calendar is today's and in step.
@@ -233,6 +240,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
   const strokes = readNote(blocks?.owlery?.note)?.strokes ?? [];
   const board = blocks?.tasks;
   const rings = board ? taskRings(board) : [];
+  const tight = rings.length > LEAST_GIRL_COLUMNS;
   const headline = (
     <div className="wall-front-hl">
       <span className="wall-front-headline">{lead ? leadHeadline(lead.shown.slide.year, now) : 'No Live Photos Today'}</span>
@@ -262,10 +270,10 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
               <div className="wall-front-k">Weather</div>
               <div className="wall-front-wxrow">
                 <KitPicture place="wx" name={sky.mark} on="card" size={54} kit={kit} />
-                {sky.temperature ? <b>{sky.temperature}</b> : null}
+                {sky.temperature ? <Fitted as="b" className="wall-front-temp" sizes={TEMPERATURE_SIZES} text={sky.temperature} lines={1} /> : null}
               </div>
               <div className="wall-front-s">{sky.kind === 'old' ? `${sky.word}, ${sky.age}` : sky.word}</div>
-              {today?.high || today?.low ? <div className="wall-front-s">{[today.high ? `High ${today.high}` : null, today.low ? `Low ${today.low}` : null].filter(Boolean).join(' · ')}</div> : null}
+              {highLowLine ? <div className="wall-front-s">{highLowLine}</div> : null}
             </div>
           )}
           <Masthead kit={kit} />
@@ -371,17 +379,17 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
             </div>
 
             <div className="wall-front-chores" data-front-item="chores">
-              <div className="wall-front-kick">The chore report {board ? <em>{`${tasksPartLine(board)}, as of ${clock.time} ${clock.half}`}</em> : null}</div>
+              <div className="wall-front-kick">The chore report {board ? <Fitted as="em" className="wall-front-asof" sizes={AS_OF_SIZES} text={`${tasksPartLine(board)}, as of ${clock.time} ${clock.half}`} lines={1} /> : null}</div>
               {rings.length ? (
-                <div className="wall-front-girls" data-count={rings.length} ref={girlsRef}>
+                <div key={rings.length} className="wall-front-girls" data-count={rings.length} data-tight={tight || undefined} style={{ '--girls': Math.max(LEAST_GIRL_COLUMNS, rings.length) } as CSSProperties} ref={girlsRef}>
                   {rings.map((ring) => (
                     <div key={ring.id} className="wall-front-girl" data-done={ring.finished ? 'true' : 'false'}>
                       <span className="wall-ring" style={{ '--p': ring.finished ? 100 : ring.pct } as CSSProperties}>
                         <PersonMark shape="ring" id={ring.id} initial={ring.initial} />
                         {ring.finished ? <s className="wall-front-tick" aria-hidden="true" /> : null}
                       </span>
-                      <Fitted as="b" className="wall-front-gname" sizes={GIRL_SIZES} text={ring.name} lines={1} />
-                      <span className="wall-front-gcount">{ring.words}</span>
+                      <Fitted as="b" className="wall-front-gname" sizes={tight ? TIGHT_GIRL_SIZES : GIRL_SIZES} text={ring.name} lines={1} />
+                      <Fitted className="wall-front-gcount" sizes={GIRL_COUNT_SIZES} text={ring.words} />
                     </div>
                   ))}
                 </div>
@@ -392,7 +400,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
 
         <div className="wall-front-foot">
           <span>{lead ? 'Touch the photograph to open the album at this picture' : 'The family album has no Live Photos for today'}</span>
-          <span className="wall-front-mid">{`${word('dailyTitle')} · Page one`}</span>
+          <span className="wall-front-mid"><span className="wall-front-midname">{word('dailyTitle')}</span><span>{' · Page one'}</span></span>
           <span>Touch anywhere else for the board</span>
         </div>
       </div>

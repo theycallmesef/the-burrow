@@ -167,6 +167,16 @@ export function fillIssue(template: string, now: Date): string {
   return template.replaceAll('{volume}', roman(year - FIRST_VOLUME_YEAR + 1)).replaceAll('{number}', String(ofYear));
 }
 
+/** The most characters of highs and lows the weather ear holds on one line, in every look. */
+const HIGH_LOW_MAX = 18;
+
+/** The weather ear's one line for the day's high and low: whole words, or their first letters when those run too long (#162). */
+export function highLow(high: string | null, low: string | null): string | null {
+  const line = (highWord: string, lowWord: string) => [high ? `${highWord} ${high}` : null, low ? `${lowWord} ${low}` : null].filter(Boolean).join(' · ');
+  const words = line('High', 'Low');
+  return (words.length > HIGH_LOW_MAX ? line('H', 'L') : words) || null;
+}
+
 /** A look's edition line template, with the edition (Morning, Afternoon, Evening) filled in. */
 export const fillEdition = (template: string, edition: ReturnType<typeof frontEdition>): string => template.replaceAll('{edition}', edition);
 
