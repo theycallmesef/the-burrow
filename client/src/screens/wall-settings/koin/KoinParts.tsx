@@ -19,14 +19,15 @@ export function KoinHead({ title, sub }: { title: string; sub: string }) {
   );
 }
 
-/** The longest word a small button holds whole; one longer gives every girl a wide button (`data-long`). */
-const SMALL_BUTTON_WORD = 9;
+/** The longest words a small button holds whole, in the name's capitals and in the coin line's smaller letters; one longer gives every girl a wide button (`data-long`). */
+const SMALL_BUTTON_NAME = 7;
+const SMALL_BUTTON_COIN = 9;
 
 /** What the picker says under a girl's name. */
 export type GirlNote = 'balance' | 'none';
 
 export function GirlPicker({ girls, picked, onPick, note }: { girls: KoinGirl[]; picked: string | null; onPick: (id: string) => void; note: GirlNote }) {
-  const long = girls.some((girl) => longestWord(girl.name) > SMALL_BUTTON_WORD);
+  const long = longestWord(word('coin')) > SMALL_BUTTON_COIN || girls.some((girl) => longestWord(girl.name) > SMALL_BUTTON_NAME);
   return (
     <div className="card koin-girls" role="group" aria-label="Pick a kid" data-long={long ? '' : undefined}>
       {girls.map((girl) => (

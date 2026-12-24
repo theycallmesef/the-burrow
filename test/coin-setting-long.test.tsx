@@ -26,6 +26,7 @@ describe('the coin setting with long names (#164)', () => {
   test('the kids to pick from take wide buttons when one name has a long word, and keep the small ones when none has', () => {
     expect(picker(STRESS.earners.map((m) => m.name))).toContain('data-long');
     expect(picker(['Maya', 'Leo', 'Nora', 'Eli'])).not.toContain('data-long');
+    expect(picker(['Alexander', 'Leo'])).toContain('data-long');
   });
 
   test('a title with a long word takes the smaller letters on a phone; a short title does not', () => {
@@ -45,8 +46,8 @@ describe('the coin setting with long names (#164)', () => {
     expect(koin).toMatch(/\.btn\.koin-picture \{ display: grid;/);
   });
 
-  test('On and Off are never squeezed, and a phone wraps the tabs rather than running them off the edge', () => {
+  test('On and Off are never squeezed, and the tabs wrap rather than running off the edge', () => {
     expect(css('koin/koin-settings.css')).toMatch(/\.koin-switch-word \{ flex: none;/);
-    expect(css('hub.css')).toMatch(/@media \(max-width: 640px\) \{\s*\.coin-tabs \{ flex-wrap: wrap;/);
+    expect(css('hub.css')).toMatch(/\.coin-tabs \{ display: flex; flex-wrap: wrap;/);
   });
 });

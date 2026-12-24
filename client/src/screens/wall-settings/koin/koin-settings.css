@@ -13,7 +13,7 @@
 .koin-ring { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-pill); border: 2px solid var(--gold); font-weight: 700; }
 .koin-girl-note, .koin-picked { font: 400 20px/1.2 var(--body); letter-spacing: 0; text-transform: none; }
 .koin-picked { font-weight: 700; }
-/* A long name takes a wide button, its words beside the ring. */
+/* One long word in a name makes every button wide, its words beside the ring. */
 .koin-girls[data-long] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
 .koin-girls[data-long] .koin-girl { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; justify-items: start; padding: 8px; text-align: left; }
 .koin-girls[data-long] .koin-ring { grid-row: 1 / span 3; align-self: center; }
@@ -74,5 +74,12 @@
   .btn.koin-switch { padding: 8px 10px; }
   .koin-pay { flex-wrap: wrap; }
   .koin-pay-text { flex-basis: 100%; }
-  .koin-pay-text b { white-space: normal; }
+  .koin-pay-text b { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+}
+/* A narrow phone sets a kid's name closer, so its longest word stays whole. */
+@media (max-width: 389px) {
+  .koin-girls[data-long] .koin-girl { column-gap: 6px; padding: 8px 4px; }
+  .koin-girls[data-long] .koin-girl b, .koin-switch > span { letter-spacing: 0; }
+  .btn.koin-switch { gap: 6px; padding: 8px 4px; }
+  .koin-ask-card .koin-choice .btn { padding: 8px; }
 }
