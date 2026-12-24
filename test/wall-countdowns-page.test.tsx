@@ -174,11 +174,12 @@ describe('a parent picks on a phone (ISC-35)', () => {
     const rule = (selector: string) => css.split('}').find((r) => r.split('{')[0]!.trim() === selector)?.split('{')[1] ?? '';
     expect(rule('.wsc-row')).toContain('flex-wrap: wrap');
     // `anywhere` would shrink the longest word to one letter, and the action would never wrap.
-    expect(rule('.wsc-row .wsc-tx')).toMatch(/width: min-content;.*overflow-wrap: break-word/);
-    expect(rule('.wsc-row .wsc-tx b')).toContain('overflow-wrap: inherit');
+    expect(rule('.wsc-row .wsc-tx')).toContain('width: min-content');
+    expect(rule('.wsc-tx')).toContain('overflow-wrap: break-word');
+    expect(css).not.toContain('anywhere');
     // The words stay beside the tile: all of the row but the tile and one gap.
     const px = (selector: string, name: string) => Number(rule(selector).match(new RegExp(`(?:^|[\\s;])${name}: (\\d+)px`))?.[1]);
-    expect(rule('.wsc-row .wsc-tx')).toContain(`max-width: calc(100% - ${px('.wsc-tile', 'width') + px('.wsc-row', 'gap')}px)`);
+    expect(rule('.wsc-row .wsc-tx')).toContain(`max-width: calc(100% - ${px('.wsc-tile', 'width')}px - ${px('.wsc-row', 'gap')}px)`);
   });
 
   test('AddCountdown disables inputs while a save is in flight and refreshes the house day when midnight crosses', async () => {
