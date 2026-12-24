@@ -179,14 +179,18 @@ function Written({ text, start, step }: { text: string; start: number; step: num
   );
 }
 
+/** When the title's first letter is written, and the latest its last may start: with .35 s of ink it lands by 2.2 s, with the rest of the sheet. */
+const TITLE_START = .95;
+const TITLE_LAST_LETTER = 1.85;
+
 /** "Map of <the house>", stepped down until it fits its frame. Its own component, so a redraw or an unfold, which draws it anew, fits it anew. */
 function CartoucheTitle() {
   const title = useRef<HTMLHeadingElement>(null);
   const text = WALL_MAP_WORDS.cartoucheTitle;
   useFitText(title, WALL_MAP_TITLE_SIZES, text);
-  // A long name is written faster, so its last letter (.35 s of ink) still lands by 2.2 s with the rest of the sheet.
-  const step = Math.min(.04, .9 / text.length);
-  return <h2 ref={title} className="wall-map-l2"><Written text={text} start={.95} step={step} /></h2>;
+  // A long name is written faster than the everyday .04 s a letter.
+  const step = Math.min(.04, (TITLE_LAST_LETTER - TITLE_START) / text.length);
+  return <h2 ref={title} className="wall-map-l2"><Written text={text} start={TITLE_START} step={step} /></h2>;
 }
 
 const STAR = 'M12 1.5l2.6 7.1 7.4.3-5.8 4.6 2 7.2L12 16.6l-6.2 4.1 2-7.2L2 8.9l7.4-.3z';

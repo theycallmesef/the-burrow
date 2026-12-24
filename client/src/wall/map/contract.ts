@@ -44,6 +44,7 @@ export const WALL_MAP_WORDS = {
 /**
  * The title frame's type, largest first (#161): the everyday 52 px on one line, down to the wall's 20 px floor.
  * From 26 px two lines fit the box (wall-map.css `.wall-map-l2`).
+ * "Map of Clan Burrow" (starwars) takes 46: at 52 it ran over the frame's inner line.
  */
 export const WALL_MAP_TITLE_SIZES = [52, 48, 46, 44, 40, 36, 32, 30, 28, 26, 24, 22, 20] as const;
 
