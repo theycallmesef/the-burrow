@@ -7,7 +7,8 @@
  *
  * `week.ts` decides everything about a week; this file draws it and measures,
  * in the face the wall really draws, how tall each block's words are, so a
- * block is never cut and never shorter than 64 px (ISC-104). Nothing scrolls:
+ * block is never shorter than 64 px (ISC-104) and a title too long for it ends
+ * in an ellipsis on a whole line (#156). Nothing scrolls:
  * the hours shown fit the page, and anything outside them is named on its day.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -26,18 +27,23 @@ import { DayForecast } from '../../weather/DayForecast.tsx';
 import { LONG_EVENT_DAYS, wallToday } from '../month.ts';
 import { coverBehind, WallDaySheet, WorkCase } from '../WallMonth.tsx';
 import {
+  FAMILY_TOO,
   buildWeek,
   clockWords,
   createWeekReader,
   eventFacts,
   layoutDay,
+  leastHeight,
   loadWallWeek,
   moveWeek,
   rangeClock,
   shortClock,
   thisWeekFrom,
+  titleLines,
+  wantHeight,
   weekDayCard,
   weekWorkMark,
+  type BlockWordsSize,
   type Placed,
   type WallCalendarWeek,
   type WeekBar,
@@ -90,6 +96,8 @@ export function WallWeekNav() {
   const from = moveWeek(thisWeekFrom(Date.now()), state.offset);
   const model = buildWeek({ from, data: null, now: Date.now(), failed: false, person: state.person, people });
   const paged = state.offset !== 0;
+  // A long name is cut before the words after it, so the title still says the family's events show too.
+  const family = model.whose.endsWith(FAMILY_TOO) ? FAMILY_TOO : '';
   return (
     <div className="wall-week-bar" data-week-bar="">
       <PeopleRow people={people} chosen={state.person} onChoose={(person) => weekStore.set({ person })} />
@@ -105,7 +113,7 @@ export function WallWeekNav() {
           onClick={() => weekStore.set({ offset: 0 })}
         >
           <b>{model.title}</b>
-          <small data-week-whose="">{model.whose}</small>
+          <small data-week-whose="">{family ? <><span>{model.whose.slice(0, -family.length)}</span><i>{family}</i></> : model.whose}</small>
           {paged ? <small className="wall-week-back">tap for this week</small> : null}
         </button>
         <button type="button" className="wall-week-step" data-week-move="1" aria-label={`The week after: ${model.next}`} onClick={() => weekStore.set({ offset: state.offset + 1 })}>
@@ -165,17 +173,19 @@ function Check() {
   return <svg className="wall-week-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M10 25l9 9 19-20" /></svg>;
 }
 
-function BlockWords({ part, half, mark }: { part: WeekPart; half: boolean; mark: string }) {
+/** A block's time, faces and title; `lines` is how many of the title's lines it has room for (all of them while measuring). */
+function BlockWords({ part, half, mark, lines }: { part: WeekPart; half: boolean; mark: string; lines?: number }) {
   const work = part.work ? <WorkCase label={`${mark} work`} /> : null;
+  const clamp = lines === undefined ? undefined : { WebkitLineClamp: lines };
   return half ? (
     <>
       <span className="wall-week-bh"><time>{shortClock(part.start)}</time><EventRings faces={part.faces} size="tiny" /></span>
-      <b className="wall-week-bt">{work}{part.event.title}</b>
+      <b className="wall-week-bt" style={clamp}>{work}{part.event.title}</b>
     </>
   ) : (
     <>
       <span className="wall-week-bh"><time>{rangeClock(part.start, part.end)}</time>{work}<EventRings faces={part.faces} size="tiny" /></span>
-      <b className="wall-week-bt">{part.event.title}</b>
+      <b className="wall-week-bt" style={clamp}>{part.event.title}</b>
     </>
   );
 }
@@ -246,7 +256,14 @@ export function openShown(open: Open, model: WeekModel, data: WallCalendarWeek |
   return day === open.day ? open : { ...open, day };
 }
 
-type Measured = { sig: string; full: Record<string, number>; half: Record<string, number>; more: number };
+type Measured = { sig: string; full: Record<string, BlockWordsSize>; half: Record<string, BlockWordsSize>; more: number };
+
+function measureBlock(block: HTMLElement): BlockWordsSize {
+  const title = block.querySelector<HTMLElement>('.wall-week-bt')!;
+  return { head: block.offsetHeight - title.offsetHeight, title: title.offsetHeight, line: parseFloat(getComputedStyle(title).lineHeight) };
+}
+/** A block not measured yet: 64 px with one line of title. */
+const UNMEASURED: BlockWordsSize = { head: 38, title: 26, line: 26 };
 
 export function WallWeek({ panel, now, visible }: WallWeekProps) {
   const state = useWeekState();
@@ -287,19 +304,22 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
   useLayoutEffect(() => {
     const host = probe.current;
     if (!measuring || !host || sig === null) return;
-    const full: Record<string, number> = {}, half: Record<string, number> = {};
-    for (const el of host.querySelectorAll<HTMLElement>('[data-probe-full]')) full[el.dataset.probeFull!] = el.offsetHeight;
-    for (const el of host.querySelectorAll<HTMLElement>('[data-probe-half]')) half[el.dataset.probeHalf!] = el.offsetHeight;
+    const full: Measured['full'] = {}, half: Measured['half'] = {};
+    for (const el of host.querySelectorAll<HTMLElement>('[data-probe-full]')) full[el.dataset.probeFull!] = measureBlock(el);
+    for (const el of host.querySelectorAll<HTMLElement>('[data-probe-half]')) half[el.dataset.probeHalf!] = measureBlock(el);
     const more = host.querySelector<HTMLElement>('[data-probe-more]')?.offsetHeight ?? 64;
     setMeasured({ sig, full, half, more });
   }, [measuring, sig]);
 
   const key = (part: WeekPart) => `${part.id}@${part.day}`;
+  const sizeOf = (id: string, isHalf: boolean) => measured?.[isHalf ? 'half' : 'full'][id] ?? UNMEASURED;
   const placed: Placed[][] = measuring || !measured ? model.timed.map(() => []) : model.timed.map((list) => layoutDay({
     items: list.map((part) => ({ id: key(part), start: part.start, end: part.end })),
     y: geo.y,
+    top: geo.gridTop,
     bottom: geo.gridBottom + 6,
-    wordsHeight: (id, isHalf) => (isHalf ? measured.half[id] : measured.full[id]) ?? 64,
+    wordsHeight: (id, isHalf) => wantHeight(sizeOf(id, isHalf), isHalf),
+    leastHeight: (id, isHalf) => leastHeight(sizeOf(id, isHalf)),
     moreHeight: () => measured.more,
   }));
   const partOf = new Map(parts.map((part) => [key(part), part]));
@@ -443,7 +463,7 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
             onClick={() => setOpen({ kind: 'event', id: part.id, day })}
           >
             <i className="wall-week-real" aria-hidden="true" style={{ top: block.realTop - block.top + 4, height: Math.max(4, block.realHeight - 8) }} />
-            <BlockWords part={part} half={block.lanes === 2} mark={mark} />
+            <BlockWords part={part} half={block.lanes === 2} mark={mark} lines={titleLines(sizeOf(block.id, block.lanes === 2), block.height)} />
           </button>
         );
       }))}

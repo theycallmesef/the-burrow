@@ -8,10 +8,12 @@
    Tokens only; nothing here changes a colour over time.
    ============================================================ */
 
-.wall-ppl { display: flex; gap: 2px; flex: none; }
+/* Each name is as wide as it needs while there is room; when there is not, the longest give way first, none
+   under a finger's width, and a cut name ends in an ellipsis. */
+.wall-ppl { --ppl-min: 66px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--ppl-min), auto); justify-content: start; gap: 2px; flex: 0 100000 auto; }
 .wall-ppl-btn {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
-  min-width: 66px; height: 104px; margin: 0; padding: 4px 1px 0; border: 0; border-radius: 12px;
+  min-width: 0; height: 104px; margin: 0; padding: 4px 1px 0; border: 0; border-radius: 12px;
   background: none; color: var(--on-bg); font: inherit; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
 }
@@ -20,7 +22,7 @@
 .wall-ppl-face { position: relative; display: flex; flex: none; }
 .wall-ppl .wall-kring { --s: 62px; }
 .wall-ppl .wall-kring > b { font-size: 30px; }
-.wall-ppl-name { font-size: 20px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.wall-ppl-name { font-size: 20px; font-weight: 600; line-height: 1.1; white-space: nowrap; max-width: 100%; overflow-x: clip; text-overflow: ellipsis; }
 
 /* chosen: a lifted ring in a thick gold halo, a tick, and the name underlined */
 .wall-ppl-btn.is-on .wall-kring { box-shadow: 0 0 0 4px var(--on-accent), 0 0 0 9px var(--glow), var(--shadow); }

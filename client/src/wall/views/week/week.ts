@@ -256,10 +256,13 @@ function houseClockOf(iso: string | null, zone: string): string | null {
   return new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit' }).format(new Date(at)).replace(/ /g, ' ');
 }
 
+/** What follows a person's name while their week shows. */
+export const FAMILY_TOO = ' + family';
+
 /** "everyone's week", or "Beatrix + family" while one person's week shows (ISC-17). */
 export function whoseWeek(person: string | null, people: readonly WallPerson[]): string {
   const name = person ? people.find((one) => one.id === person)?.name : null;
-  return name ? `${name} + family` : "everyone's week";
+  return name ? `${name}${FAMILY_TOO}` : "everyone's week";
 }
 
 /**
@@ -470,71 +473,138 @@ export type Placed = PlacedEvent | PlacedMore;
 export const BLOCK_MIN = 64;
 /** The gap left under each block. */
 export const BLOCK_GAP = 3;
+/** The most lines of its title a block asks for, at full and half width; a longer title ends in an ellipsis, and a tap opens all of it. */
+export const TITLE_LINES = { full: 3, half: 5 } as const;
+
+/** A block's words as measured: everything but the title (its padding and its time), the title's height, and one line of it. */
+export type BlockWordsSize = { head: number; title: number; line: number };
+
+/** The height a block asks for: its time and its title, up to the lines a title may take. */
+export function wantHeight({ head, title, line }: BlockWordsSize, half: boolean): number {
+  return head + Math.min(title, line * TITLE_LINES[half ? 'half' : 'full']);
+}
+
+/** The least height that still shows its time and one line of its title. */
+export function leastHeight({ head, line }: BlockWordsSize): number {
+  return Math.max(BLOCK_MIN, Math.ceil(head + line));
+}
+
+/** The whole title lines a block of this height holds, so none is cut through the middle. */
+export function titleLines({ head, line }: BlockWordsSize, height: number): number {
+  return Math.max(1, Math.floor((height - head) / line));
+}
 
 export type DayLayoutInput = {
   items: readonly DayItem[];
   /** The page's y for a minute of the day. */
   y: (minutes: number) => number;
-  /** The lowest a block may reach. */
+  /** The highest and the lowest a block may reach: above are the all-day bars, below is the "later" line. */
+  top: number;
   bottom: number;
-  /** What a block's words need at full width (`half` false) or half width, measured in the face the wall draws. */
+  /** What a block's words ask for at full width (`half` false) or half width, measured in the face the wall draws. */
   wordsHeight: (id: string, half: boolean) => number;
+  /** The least a block may be drawn when its lane is too full for what it asks. */
+  leastHeight: (id: string, half: boolean) => number;
   /** What a "+N more" tile's words need. */
   moreHeight: (count: number) => number;
 };
 
+/** A day's blocks where they are drawn, and whether all of them fit the paper. */
+type Settled = { blocks: Placed[]; fits: boolean };
+
+const lanesOf = (placed: Placed): readonly number[] => (placed.lanes === 1 ? [0, 1] : [placed.lane]);
+
+/** How far up each block may go: under the least heights of all the blocks above it in its lanes. */
+function highestTops(blocks: readonly Placed[], { top, bottom, leastHeight }: Pick<DayLayoutInput, 'top' | 'bottom' | 'leastHeight'>): { highest: number[]; fits: boolean } {
+  const nextTop = [top, top];
+  let fits = true;
+  const highest = blocks.map((placed) => {
+    const lanes = lanesOf(placed);
+    const at = Math.max(...lanes.map((lane) => nextTop[lane]!));
+    const least = placed.kind === 'more' ? placed.height : Math.min(placed.height, leastHeight(placed.id, placed.lanes === 2));
+    if (at + least > bottom) fits = false;
+    for (const lane of lanes) nextTop[lane] = at + least + BLOCK_GAP;
+    return at;
+  });
+  return { highest, fits };
+}
+
+/**
+ * Moves late blocks up so their words stay on the paper; a block's stripe still marks the real time. Swept from
+ * the bottom up, each lane's lowest reach is the paper's bottom or the block below's new top, so a moved block
+ * never lands on one above it (the 1 px is the sweep's own tolerance: an unmoved lane is never nudged).
+ */
+function settleOnPaper(blocks: Placed[], paper: Pick<DayLayoutInput, 'top' | 'bottom' | 'leastHeight'>): Settled {
+  const { highest, fits } = highestTops(blocks, paper);
+  const reach = [paper.bottom, paper.bottom];
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    const placed = blocks[i]!, lanes = lanesOf(placed);
+    const limit = Math.min(...lanes.map((lane) => reach[lane]!));
+    if (placed.top + placed.height > limit + (limit === paper.bottom ? 0 : 1)) {
+      placed.top = Math.max(highest[i]!, limit - placed.height);
+      placed.height = Math.min(placed.height, limit - placed.top);
+    }
+    for (const lane of lanes) reach[lane] = Math.min(reach[lane]!, placed.top - BLOCK_GAP);
+  }
+  return { blocks, fits };
+}
+
 /**
  * One day's blocks, in one sweep down the day with two lanes. Every block's
- * top is its real start; its height is BLOCK_MIN, its real length or what its
- * words need, whichever is most. A block takes the full width unless the next
+ * top is its real start, unless the paper's bottom moves it up; its height is
+ * BLOCK_MIN, its real length or what its words ask for, whichever is most. A block takes the full width unless the next
  * event would run into it; then the two sit side by side. An event that comes
  * while both lanes are busy joins a "+N more" tile in the lane that frees
  * first, which names the first one's time. Every placement waits for its lane,
- * so no two blocks overlap; drawn plus counted is every item (ISC-21).
+ * so no two blocks overlap; drawn plus counted is every item (ISC-21). Blocks
+ * moved up from the paper's bottom give up height before one climbs over `top`,
+ * and a day too full even for their least heights ends in a "+N more" tile (#156).
  */
-export function layoutDay({ items, y, bottom, wordsHeight, moreHeight }: DayLayoutInput): Placed[] {
+export function layoutDay({ items, y, top: ceiling, bottom, wordsHeight, leastHeight, moreHeight }: DayLayoutInput): Placed[] {
   const sorted = [...items].sort((a, b) => a.start - b.start || b.end - a.end);
   const rows = sorted.map((item) => {
     const top = y(item.start), real = y(item.end) - top;
     const size = (half: boolean) => Math.max(BLOCK_MIN, Math.round(real) - BLOCK_GAP, Math.ceil(wordsHeight(item.id, half)));
     return { item, top, real, full: size(false), half: size(true) };
   });
-  const free = [0, 0];
-  const out: Placed[] = [];
-  let tile: PlacedMore | null = null;
-  rows.forEach((row, index) => {
-    const at = row.top, next = rows[index + 1];
-    const open0 = free[0]! <= at + 1, open1 = free[1]! <= at + 1;
-    const place = (lane: 0 | 1, lanes: 1 | 2, height: number) => {
-      out.push({ kind: 'event', id: row.item.id, start: row.item.start, top: at, height, realTop: at, realHeight: row.real, lane, lanes });
-      if (lanes === 1) free[0] = free[1] = at + height + BLOCK_GAP;
-      else free[lane] = at + height + BLOCK_GAP;
+  const tileHeight = (count: number) => Math.max(BLOCK_MIN, Math.ceil(moreHeight(count)));
+  // The day with its last `folded` events counted in one tile at its end, and whether all of it fits the paper.
+  const layout = (folded: number): Settled => {
+    const free = [0, 0];
+    const out: Placed[] = [];
+    let tile: PlacedMore | null = null;
+    const addTile = (ids: string[], start: number, at: number) => {
+      const lane: 0 | 1 = free[0]! <= free[1]! ? 0 : 1;
+      tile = { kind: 'more', ids, start, top: Math.max(at, free[lane]!), height: tileHeight(ids.length), lane, lanes: 2 };
+      free[lane] = tile.top + tile.height + BLOCK_GAP;
+      out.push(tile);
     };
-    if (open0 && open1) {
-      const meets = next !== undefined && next.top < at + row.full + BLOCK_GAP - 1;
-      if (!meets) return place(0, 1, row.full);
-      return place(0, 2, row.half);
-    }
-    if (open0 || open1) return place(open0 ? 0 : 1, 2, row.half);
-    if (tile && tile.top + tile.height + BLOCK_GAP > at) { tile.ids.push(row.item.id); return; }
-    const lane: 0 | 1 = free[0]! <= free[1]! ? 0 : 1;
-    tile = { kind: 'more', ids: [row.item.id], start: row.item.start, top: Math.max(at, free[lane]!), height: 0, lane, lanes: 2 };
-    tile.height = Math.max(BLOCK_MIN, Math.ceil(moreHeight(1)));
-    free[lane] = tile.top + tile.height + BLOCK_GAP;
-    out.push(tile);
-  });
-  // A late block's words stay on the paper; its stripe still marks the real time. Swept from the bottom up,
-  // each lane's lowest reach is the paper's bottom or the block below's new top, so a moved block never
-  // lands on one above it (the 1 px is the sweep's own tolerance: an unmoved lane is never nudged).
-  const sized = out.map((placed) => ({ ...placed, height: placed.kind === 'more' ? Math.max(placed.height, Math.ceil(moreHeight(placed.ids.length))) : placed.height }));
-  const reach = [bottom, bottom];
-  for (let i = sized.length - 1; i >= 0; i--) {
-    const placed = sized[i]!, lanes = placed.lanes === 1 ? [0, 1] : [placed.lane];
-    const limit = Math.min(...lanes.map((lane) => reach[lane]!));
-    if (placed.top + placed.height > limit + (limit === bottom ? 0 : 1)) placed.top = Math.max(0, limit - placed.height);
-    for (const lane of lanes) reach[lane] = Math.min(reach[lane]!, placed.top - BLOCK_GAP);
-  }
-  return sized;
+    const shown = rows.length - folded;
+    rows.slice(0, shown).forEach((row, index) => {
+      const at = row.top, next = rows[index + 1];
+      const open0 = free[0]! <= at + 1, open1 = free[1]! <= at + 1;
+      const place = (lane: 0 | 1, lanes: 1 | 2, height: number) => {
+        out.push({ kind: 'event', id: row.item.id, start: row.item.start, top: at, height, realTop: at, realHeight: row.real, lane, lanes });
+        if (lanes === 1) free[0] = free[1] = at + height + BLOCK_GAP;
+        else free[lane] = at + height + BLOCK_GAP;
+      };
+      if (open0 && open1) {
+        const meets = next !== undefined && next.top < at + row.full + BLOCK_GAP - 1;
+        if (!meets) return place(0, 1, row.full);
+        return place(0, 2, row.half);
+      }
+      if (open0 || open1) return place(open0 ? 0 : 1, 2, row.half);
+      if (tile && tile.top + tile.height + BLOCK_GAP > at) { tile.ids.push(row.item.id); return; }
+      addTile([row.item.id], row.item.start, at);
+    });
+    const rest = rows.slice(shown);
+    if (rest.length) addTile(rest.map((row) => row.item.id), rest[0]!.item.start, rest[0]!.top);
+    return settleOnPaper(out.map((placed) => (placed.kind === 'more' ? { ...placed, height: tileHeight(placed.ids.length) } : { ...placed })), { top: ceiling, bottom, leastHeight });
+  };
+  let folded = 0;
+  let day = layout(folded);
+  while (!day.fits && folded < rows.length) day = layout(folded += 1);
+  return day.blocks;
 }
 
 // ── an event, opened (ISC-29) ──
@@ -645,7 +715,7 @@ export function weekDayCard(day: string, model: WeekModel, data: WallCalendarWee
   ];
   const work = rows.filter((row) => row.work).length;
   const owner = workOwner(data.work_label);
-  const whose = person ? whoseWeek(person, people).replace(' + family', ' and the whole family') : null;
+  const whose = person ? whoseWeek(person, people).replace(FAMILY_TOO, ' and the whole family') : null;
   const sub = [
     rows.length ? `${rows.length} ${rows.length === 1 ? 'thing' : 'things'}` : model.unread ? 'Not sure what is on' : 'Nothing on',
     work ? `${work} on ${owner ? `${owner}'s` : 'the'} work calendar` : null,
