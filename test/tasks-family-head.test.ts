@@ -1,5 +1,5 @@
 /**
- * The head of a card on Family lists (#167): a long name and title take a line each,
+ * The head of each person's panel on Family lists (#167): a long name and title take a line each,
  * and the done count is never broken. What a browser lays out was measured by hand.
  */
 import { expect, test } from 'bun:test';
@@ -30,7 +30,10 @@ test('the name, title and count share one box beside the glyph, whole', () => {
 });
 
 test('a person with no title keeps just the name and the count', () => {
-  expect(head('Maya', null)).not.toContain('person-title');
+  const words = head('Maya', null);
+  expect(words).toContain('<h2>Maya</h2>');
+  expect(words).toContain('0 of 9 done');
+  expect(words).not.toContain('person-title');
 });
 
 test('what does not fit beside the name moves to its own line, and the count stays in one piece', () => {
