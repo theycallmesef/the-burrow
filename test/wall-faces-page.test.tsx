@@ -15,6 +15,7 @@ import { facesApi, lineFromNames, namesFromLine, type FacesPage } from '../clien
 import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
 import type { FacesPage as ServerFacesPage } from '../server/modules/pensieve/faces.ts';
 import { element, mounted } from './fixtures/prayer-session-harness.ts';
+import { STRESS } from './fixtures/stress-family.ts';
 import { installTinyDom } from './fixtures/tiny-dom.ts';
 
 const ROOT = join(import.meta.dir, '..');
@@ -246,5 +247,31 @@ describe('the parents\' Faces page (ISC-11, ISC-12)', () => {
     expect(phone).toContain('.wsf-names { grid-template-columns: minmax(0, 1fr) auto; }');
     expect(phone).toContain('.wsf-names label { grid-column: 1 / -1; }');
     expect(css).toMatch(/@media \(max-width: 360px\) \{ \.wsf-names \{ padding-left: 0; \} \}/);
+  });
+
+  test('a long name keeps the row and sends Choose to the line under it, never beneath the button (#165)', async () => {
+    // Measured in Chrome at 390 px: "Featherstonehaugh" is wider than the column beside Choose. The face and the name are
+    // one item whose basis is its widest word, so the button wraps when that word needs its room, and a short name's row is as it was.
+    const h = harness({ page: async () => ({ ...PAGE, people: [{ ...PAGE.people[1]!, name: STRESS.longestName }] }) });
+    try {
+      h.ui.render();
+      await h.ui.flush();
+      const row = element(h.ui.render(), (c) => c.props?.className === 'wsf-row')!;
+      const html = renderToStaticMarkup(row);
+      expect(html).toMatch(/<span class="wsf-face"><span class="wsf-ring">.*<span class="wsf-who"><b>[^<]+<\/b><span>Letter<\/span><\/span><\/span><span class="wsf-btn">Choose<\/span>/s);
+      expect(html).toContain(`<b>${STRESS.longestName}</b>`);
+    } finally {
+      h.restore();
+      h.ui.close();
+    }
+    const css = source('client/src/screens/wall-settings/faces.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = (selector: string) => css.split('}').find((part) => part.split('{')[0]!.trim() === selector)?.split('{')[1] ?? '';
+    expect(rule('.wsf-row')).toContain('flex-wrap: wrap');
+    expect(rule('.wsf-face')).toMatch(/flex: 1 1 min-content; min-width: 0/);
+    expect(rule('.wsf-row .wsf-btn')).toContain('margin-left: auto');
+    expect(rule('.wsf-who b')).toContain('overflow-wrap: break-word');
+    // The chooser Choose opens says the same name twice, in its title and its preview.
+    expect(rule('.wsf-title h2, .wsf-preview b')).toContain('overflow-wrap: break-word');
+    expect(rule('.wsf-names input')).toContain('text-overflow: ellipsis');
   });
 });

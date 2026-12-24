@@ -219,8 +219,10 @@ export function FacesSection({ go }: WallSettingsSectionProps) {
           {page.people.map((entry) => (
             <div key={entry.id} className="wsf-person" data-face-person={entry.id}>
               <button type="button" className="wsf-row" disabled={busy} onClick={() => { setChoosing(entry.id); setPickProblem(null); }}>
-                <Ring face={entry.face} name={entry.name} />
-                <span className="wsf-who"><b>{entry.name}</b><span>{entry.photo ? 'Photo' : 'Letter'}</span></span>
+                <span className="wsf-face">
+                  <Ring face={entry.face} name={entry.name} />
+                  <span className="wsf-who"><b>{entry.name}</b><span>{entry.photo ? 'Photo' : 'Letter'}</span></span>
+                </span>
                 <span className="wsf-btn">{entry.photo ? 'Change' : 'Choose'}</span>
               </button>
               <NamesLine person={entry} busy={busy} onSave={(line) => land(() => facesApi.names(entry.id, namesFromLine(line)))} />

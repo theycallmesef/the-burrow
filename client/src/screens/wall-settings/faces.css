@@ -19,6 +19,8 @@
 .wsf-back svg { width: 30px; height: 30px; fill: none; stroke: var(--on-accent); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .wsf-title { flex: 1; min-width: 0; }
 .wsf-title h1 { margin: 0; font-size: 32px; font-weight: 600; line-height: 1.05; color: var(--on-bg); }
+/* A long name's widest word breaks inside the chooser's title and preview, never past their edge. */
+.wsf-title h2, .wsf-preview b { overflow-wrap: break-word; }
 .wsf-title p { margin: 3px 0 0; font-size: 20px; color: var(--on-bg-2); }
 .wsf-foot { margin: 0 4px; font-size: 20px; line-height: 1.3; color: var(--on-bg-2); }
 /* The status is the page's only status line, so it is not a muted line. */
@@ -55,11 +57,14 @@
 .wsf-person { padding: 6px 0 10px; border-bottom: 1.5px solid var(--surface-3); }
 .wsf-person:last-child { border-bottom: 0; }
 .wsf-row {
-  appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 80px; margin: 0; padding: 0;
+  appearance: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; width: 100%; min-height: 80px; margin: 0; padding: 0;
   border: 0; background: transparent; font: inherit; color: var(--ink); text-align: left; cursor: pointer;
 }
+/* As wide as the name's widest word asks: when that word needs the button's room, the button takes the line under it. */
+.wsf-face { flex: 1 1 min-content; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.wsf-row .wsf-btn { margin-left: auto; }
 .wsf-who { flex: 1; min-width: 0; }
-.wsf-who b { display: block; font-size: 24px; font-weight: 600; line-height: 1.15; }
+.wsf-who b { display: block; font-size: 24px; font-weight: 600; line-height: 1.15; overflow-wrap: break-word; }
 .wsf-who span { display: block; font-size: 20px; color: var(--ink-2); }
 
 .wsf-btn {
@@ -78,6 +83,7 @@
 .wsf-names input {
   box-sizing: border-box; min-width: 0; width: 100%; min-height: 64px; padding: 0 12px; border-radius: 12px;
   border: 2px solid var(--line-soft); background: var(--surface-2); font: inherit; font-size: 22px; color: var(--ink);
+  text-overflow: ellipsis;
 }
 .wsf-names input:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 1px; }
 .wsf-names p { grid-column: 1 / -1; margin: 0; font-size: 20px; line-height: 1.25; }
