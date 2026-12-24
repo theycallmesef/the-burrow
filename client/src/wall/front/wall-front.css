@@ -178,7 +178,7 @@
 
 /* the chore report: the girls' rings */
 .wall-front-chores { grid-column: 1 / -1; border-top: 4px double var(--news-rule); padding-top: 10px; overflow: clip; }
-.wall-front-chores .wall-front-kick em { font-style: italic; text-transform: none; letter-spacing: .02em; font-weight: 400; font-size: 22px; color: var(--news-ink-2); margin-left: auto; }
+.wall-front-chores .wall-front-kick em { font-style: italic; text-transform: none; letter-spacing: .02em; font-weight: 400; font-size: 22px; color: var(--news-ink-2); margin-left: auto; min-width: 0; overflow: clip visible; }
 .wall-front-girls { display: grid; grid-template-columns: repeat(var(--girls), minmax(0, 1fr)); margin-top: 8px; }
 .wall-front-girl { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
 .wall-front .wall-front-girl .wall-ring { width: 82px; height: 82px; margin: 0 0 4px; position: relative; }
@@ -191,6 +191,9 @@
 .wall-front .wall-front-girls[data-tight] .wall-ring { width: 72px; height: 72px; }
 .wall-front-girls[data-tight] .wall-front-gname { max-width: calc(100% - 8px); }
 .wall-front-girls[data-tight] .wall-front-gcount { line-height: 1.1; }
+/* six or fewer, and a look's longer words ("Missions done!") on two lines: the rings give up the second line's height */
+.wall-front .wall-front-girls:not([data-tight]):has(.wall-front-gcount[data-lines]) .wall-ring { width: 64px; height: 64px; }
+.wall-front-girls:not([data-tight]) .wall-front-gcount[data-lines] { line-height: 1.1; }
 /* a finished ring: a tick in a dark disc, so it is said by shape and by "All done!", never by colour */
 .wall-front-tick { position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px; border-radius: 50%; background: var(--news-ink); box-shadow: 0 0 0 2px var(--news-paper); z-index: 2; text-decoration: none; }
 .wall-front-tick::before { content: ""; position: absolute; left: 7px; top: 8px; width: 13px; height: 7px; border: solid var(--news-paper); border-width: 0 0 3px 3px; transform: rotate(-45deg); }

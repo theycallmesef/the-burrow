@@ -1168,6 +1168,15 @@ describe('the fullest page (#162)', () => {
     expect(source(`${FRONT_DIR}/wall-front.css`)).toContain('grid-template-columns: repeat(var(--girls), minmax(0, 1fr))');
   });
 
+  test('a look\'s longer count takes two lines at any number of children, and smaller rings make the room', () => {
+    for (const count of [4, 7]) expect(report(count)).toContain('<span class="wall-front-gcount" data-front-fit="">');
+    expect(source(`${FRONT_DIR}/wall-front.css`)).toMatch(/:has\(\.wall-front-gcount\[data-lines\]\) \.wall-ring \{ width: 64px; height: 64px; \}/);
+  });
+
+  test('the chore report\'s "as of" line is fitted beside its heading', () => {
+    expect(report(4)).toContain('<em class="wall-front-asof" data-front-fit="">');
+  });
+
   test('the day\'s high and low keep to one line of the weather ear: whole words while they fit, then their first letters', () => {
     expect(highLow('72°', '54°')).toBe('High 72° · Low 54°');
     // Nineteen characters run past the ear in the Holonet's wider face.

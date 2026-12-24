@@ -108,7 +108,7 @@ function useFit(ref: RefObject<HTMLElement | null>, sizes: readonly number[], ke
   }, [ref, sizes, key, lines]);
 }
 
-function Fitted({ as: Tag = 'span', className, sizes, text, lines = 2 }: { as?: 'span' | 'b' | 'div'; className: string; sizes: readonly number[]; text: string; lines?: number }) {
+function Fitted({ as: Tag = 'span', className, sizes, text, lines = 2 }: { as?: 'span' | 'b' | 'div' | 'em'; className: string; sizes: readonly number[]; text: string; lines?: number }) {
   const ref = useRef<HTMLElement>(null);
   useFit(ref, sizes, text, lines);
   return <Tag ref={ref as never} className={className} data-front-fit="">{text}</Tag>;
@@ -120,10 +120,11 @@ const WHO_SIZES = [30, 28, 26, 24] as const;
 const STOP_SIZES = [34, 32, 30, 28, 26] as const;
 const COUNT_NAME_SIZES = [28, 26, 24, 22] as const;
 const GIRL_SIZES = [32, 30, 28, 26, 24, 22] as const;
-/** The chore report's columns: six, and one more for each child past the sixth, in a tighter row (#162). A new count draws the row anew, so every name is fitted to its new column. */
-const GIRL_COLUMNS = 6;
+/** The chore report's fewest columns: one more for each child past the sixth, in a tighter row (#162). A new count draws the row anew, so every name is fitted to its new column. */
+const LEAST_GIRL_COLUMNS = 6;
 const TIGHT_GIRL_SIZES = [24, 22] as const;
 const GIRL_COUNT_SIZES = [22, 20] as const;
+const AS_OF_SIZES = [22, 20] as const;
 const TEMPERATURE_SIZES = [46, 42, 38, 34, 30] as const;
 
 /**
@@ -239,7 +240,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
   const strokes = readNote(blocks?.owlery?.note)?.strokes ?? [];
   const board = blocks?.tasks;
   const rings = board ? taskRings(board) : [];
-  const tight = rings.length > GIRL_COLUMNS;
+  const tight = rings.length > LEAST_GIRL_COLUMNS;
   const headline = (
     <div className="wall-front-hl">
       <span className="wall-front-headline">{lead ? leadHeadline(lead.shown.slide.year, now) : 'No Live Photos Today'}</span>
@@ -378,9 +379,9 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
             </div>
 
             <div className="wall-front-chores" data-front-item="chores">
-              <div className="wall-front-kick">The chore report {board ? <em>{`${tasksPartLine(board)}, as of ${clock.time} ${clock.half}`}</em> : null}</div>
+              <div className="wall-front-kick">The chore report {board ? <Fitted as="em" className="wall-front-asof" sizes={AS_OF_SIZES} text={`${tasksPartLine(board)}, as of ${clock.time} ${clock.half}`} lines={1} /> : null}</div>
               {rings.length ? (
-                <div key={rings.length} className="wall-front-girls" data-count={rings.length} data-tight={tight || undefined} style={{ '--girls': Math.max(GIRL_COLUMNS, rings.length) } as CSSProperties} ref={girlsRef}>
+                <div key={rings.length} className="wall-front-girls" data-count={rings.length} data-tight={tight || undefined} style={{ '--girls': Math.max(LEAST_GIRL_COLUMNS, rings.length) } as CSSProperties} ref={girlsRef}>
                   {rings.map((ring) => (
                     <div key={ring.id} className="wall-front-girl" data-done={ring.finished ? 'true' : 'false'}>
                       <span className="wall-ring" style={{ '--p': ring.finished ? 100 : ring.pct } as CSSProperties}>
@@ -388,7 +389,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
                         {ring.finished ? <s className="wall-front-tick" aria-hidden="true" /> : null}
                       </span>
                       <Fitted as="b" className="wall-front-gname" sizes={tight ? TIGHT_GIRL_SIZES : GIRL_SIZES} text={ring.name} lines={1} />
-                      <Fitted className="wall-front-gcount" sizes={GIRL_COUNT_SIZES} text={ring.words} lines={tight ? 2 : 1} />
+                      <Fitted className="wall-front-gcount" sizes={GIRL_COUNT_SIZES} text={ring.words} />
                     </div>
                   ))}
                 </div>
