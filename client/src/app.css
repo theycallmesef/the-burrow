@@ -3309,7 +3309,8 @@ body > .tasks-family-modal > .tasks-overlay {
   gap: 6px;
 }
 /* A short name keeps the everyday 54 px. A longer one widens its own button, then
-   wraps; two always fit side by side on a phone (half the row, less half its gap). */
+   wraps at 156 px, half a 390 px phone's row; on a narrower one, at half the row
+   less half its gap, so two always fit side by side. */
 .ow-recipient {
   min-width: 54px;
   max-width: min(156px, calc(50% - 3px));
