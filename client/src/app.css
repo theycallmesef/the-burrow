@@ -3566,6 +3566,11 @@ body > .tasks-family-modal > .tasks-overlay {
 }
 .ow-open-letter .ow-voiceblock,
 .ow-chest-card .ow-voiceblock { margin: 0; }
+/* The postmark's tilt lifts and drops its ends by 3.5% of its width: on a wide page it needs more room than
+   the letter's 14px gap to clear the words above and the reply button below. This is 0 on a phone, where the gap
+   holds the tilt, and grows faster than the tilt does. A new tilt or gap needs new numbers here
+   (test/owlery-letter-fit.test.ts). */
+.ow-open-letter .ow-postmark { margin-block: max(0px, 5% - 17px); }
 .ow-reply {
   width: 100%;
   padding: 14px;
