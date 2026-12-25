@@ -22,9 +22,10 @@ describe('the letter’s recipients (#169)', () => {
     expect(button).toContain(`max-width: min(156px, calc(50% - ${gap / 2}px));`);
   });
 
-  test('a word wider than its button is cut with an ellipsis', () => {
+  test('a word wider than its button is cut with an ellipsis at its side, never at the tails of its letters', () => {
     expect(read('screens/Owlery.tsx')).toContain('<span className="ow-recipient-name">{person.name}</span>');
     const name = rule('.ow-recipient-name');
-    for (const line of ['max-width: 100%;', 'overflow: hidden;', 'text-overflow: ellipsis;']) expect(name).toContain(line);
+    for (const line of ['max-width: 100%;', 'overflow-x: clip;', 'text-overflow: ellipsis;']) expect(name).toContain(line);
+    expect(name).not.toMatch(/[^-]overflow(-y)?: /);
   });
 });
