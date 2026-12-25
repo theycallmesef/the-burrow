@@ -113,8 +113,8 @@ export function useLineFit(ref: RefObject<HTMLElement | null>, steps: readonly L
 
 /**
  * The first step whose longest word fits the element's width, set by `apply`. A word too wide even at the last is
- * marked `data-cut="true"`, which the stylesheet ends in an ellipsis. Fits again when the width changes: the side
- * menu has none in a narrow window, until it is widened or turned.
+ * marked `data-cut="true"`, which the stylesheet ends in an ellipsis. Fits again when the width changes: a phone is
+ * turned, or a side menu hidden in a narrow window (no width at all) is shown.
  */
 function useWidthFit<T>(ref: RefObject<HTMLElement | null>, steps: readonly T[], apply: (element: HTMLElement, step: T) => void, text: string): void {
   useLayoutEffect(() => {
