@@ -9,8 +9,8 @@ const ROUNDING = 1;
 
 /**
  * How far down each text box moves so that no words print over others, and the height the page grows to when the
- * words outrun it (null: it keeps its own), with `margin` clear under them. `places` come in reading order. A box only moves when words above it
- * reach it, so a letter that fits keeps every place its writer chose.
+ * words outrun it (null: it keeps its own), with `margin` clear under them. `places` come in reading order. A box
+ * only moves when words above it reach it, so a letter that fits keeps every place its writer chose.
  */
 export function layOutLetter(
   places: readonly TextPlace[],
@@ -42,29 +42,30 @@ function placeOf(box: HTMLElement): TextPlace {
  * Lays out a letter being read (#170), again when the page's width changes and once the look's typeface has loaded.
  * `sheet` is what the boxes, stamps and drawing are placed on, in percentages: it keeps the height they were placed
  * for while the page around it grows, so only words that must move do. The page never shrinks to be measured again,
- * so a reader far down a long letter keeps their place.
+ * so a reader far down a long letter keeps their place. A new `letter` is laid out afresh; without `grows` nothing is.
  */
-export function useLetterFit(sheet: RefObject<HTMLElement | null>, letter: unknown, on: boolean): void {
+export function useLetterFit(sheet: RefObject<HTMLElement | null>, letter: unknown, grows: boolean): void {
   useLayoutEffect(() => {
     const element = sheet.current;
     const page = element?.parentElement;
-    if (!on || !element || !page) return;
+    if (!grows || !element || !page) return;
     const boxes = [...element.querySelectorAll<HTMLElement>('.ow-positioned-reader-text')];
     if (boxes.length === 0) return;
-    const own = page.clientHeight;
-    const borders = page.offsetHeight - own;
+    const ownHeight = page.clientHeight;
+    const borders = page.offsetHeight - ownHeight;
     const margin = Number.parseFloat(getComputedStyle(page).paddingBottom) || 0;
-    element.style.height = `${own}px`;
+    element.style.height = `${ownHeight}px`;
     const stop = refitOnWidth(page, () => {
       for (const box of boxes) box.style.marginTop = '';
-      const { shifts, pageHeight } = layOutLetter(boxes.map(placeOf), own, margin);
+      const { shifts, pageHeight } = layOutLetter(boxes.map(placeOf), ownHeight, margin);
       boxes.forEach((box, index) => { if (shifts[index]) box.style.marginTop = `${shifts[index]}px`; });
       page.style.minHeight = pageHeight === null ? '' : `${pageHeight + borders}px`;
     });
     return () => {
       stop();
+      for (const box of boxes) box.style.marginTop = '';
       element.style.height = '';
       page.style.minHeight = '';
     };
-  }, [sheet, letter, on]);
+  }, [sheet, letter, grows]);
 }
