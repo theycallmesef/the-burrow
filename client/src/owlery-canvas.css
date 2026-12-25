@@ -129,7 +129,7 @@
 
 /* The sheet a letter's boxes, stamps and drawing are placed on. When the page grows to hold long words
    (screens/owlery-letter-fit.ts) it keeps the height they were placed for. */
-.ow-letter-face {
+.ow-letter-sheet {
   position: absolute;
   inset: 0;
 }

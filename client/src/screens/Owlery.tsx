@@ -623,8 +623,8 @@ export function LayeredLetter({
   /** The page grows until every word shows and no text box covers another: for the screen that reads one letter. */
   grows?: boolean;
 }) {
-  const face = useRef<HTMLDivElement>(null);
-  useLetterFit(face, letter, grows);
+  const sheet = useRef<HTMLDivElement>(null);
+  useLetterFit(sheet, letter, grows);
   const layers = letterLayers(letter);
   const positioned = letter.objects?.objects ?? [];
   const inkOffset = letter.ink?.offset ?? [0, 0];
@@ -651,7 +651,7 @@ export function LayeredLetter({
         {!hasPositionedText && layers.text ? (
           <p className="ow-message">{layers.text}</p>
         ) : null}
-        <div className="ow-letter-face" ref={face}>
+        <div className="ow-letter-sheet" ref={sheet}>
           {layers.inkLines.length > 0 ? (
             <svg
               className="ow-ink"
