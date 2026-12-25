@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MusicBadge, MusicMiniPlayer, MusicRoomNow, MusicUpNext, TakeoverSheet, MusicRoomsSheet, MusicNowPlaying } from '../client/src/screens/Music.tsx';
 import { createVolumeSender, createVolumeSettler } from '../client/src/music-volume.ts';
@@ -91,4 +92,20 @@ test('volume coalesces a drag into one settled command, serializes pending comma
   settle.change(.8); callback!(); expect(sent).toEqual([.5]);
   release(); await new Promise(resolve => setTimeout(resolve, 0)); callback!(); expect(sent).toEqual([.5, .8]);
   release(); settle.change(.2); settle.dispose(); expect(callback).toBeUndefined();
+});
+
+test('on a phone a long name takes the line above its speaker select, never the space under it (#171)', () => {
+  const css = readFileSync(new URL('../client/src/music.css', import.meta.url), 'utf8');
+  const phone = css.slice(css.indexOf('@media(max-width:1099px)'));
+  const rule = (selector: string) => phone.split(`.ad-page .ad-work .mu-keeper${selector && ` ${selector}`}{`)[1]?.split('}')[0] ?? '';
+  // The card holds its rows to its own width: an auto track would grow to the longest name.
+  expect(rule('')).toContain('grid-template-columns:minmax(0,1fr)');
+  expect(rule('label')).toContain('flex-wrap:wrap');
+  expect(rule('label')).not.toContain('grid-template-columns');
+  // A name is never narrower than its column, so short names keep every select on one left edge.
+  expect(rule('label>span')).toContain('min-width:var(--mu-name)');
+  // The select fills what the column leaves and never shrinks, so a wider name moves it down.
+  expect(rule('select')).toContain('flex:1 0 calc(100% - var(--mu-name) - var(--sp-3))');
+  // One 40-letter word breaks inside its row.
+  expect(css).toContain('.mu-keeper label>span{overflow-wrap:anywhere}');
 });
