@@ -112,18 +112,18 @@ export function useLineFit(ref: RefObject<HTMLElement | null>, steps: readonly L
 }
 
 /**
- * Closes up an element's letter-spacing (in em) until its longest word fits its width, for a text already at its
- * smallest type. A word too wide even then is marked `data-cut="true"`, which the stylesheet ends in an ellipsis.
- * Fits again when the width changes: the side menu has none in a narrow window, until it is widened or turned.
+ * The first step whose longest word fits the element's width, set by `apply`. A word too wide even at the last is
+ * marked `data-cut="true"`, which the stylesheet ends in an ellipsis. Fits again when the width changes: the side
+ * menu has none in a narrow window, until it is widened or turned.
  */
-export function useTrackingFit(ref: RefObject<HTMLElement | null>, steps: readonly number[], text: string): void {
+function useWidthFit<T>(ref: RefObject<HTMLElement | null>, steps: readonly T[], apply: (element: HTMLElement, step: T) => void, text: string): void {
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
     const fit = () => {
       element.removeAttribute('data-cut');
-      const { cut } = pickStep(steps, (tracking) => {
-        element.style.letterSpacing = `${tracking}em`;
+      const { cut } = pickStep(steps, (step) => {
+        apply(element, step);
         return element.scrollWidth <= element.clientWidth;
       });
       if (cut) element.setAttribute('data-cut', 'true');
@@ -138,5 +138,25 @@ export function useTrackingFit(ref: RefObject<HTMLElement | null>, steps: readon
     });
     resized?.observe(element);
     return () => { resized?.disconnect(); stop(); };
-  }, [ref, steps, text]);
+  }, [ref, steps, apply, text]);
+}
+
+const setTracking = (element: HTMLElement, tracking: number) => { element.style.letterSpacing = `${tracking}em`; };
+
+/** Closes up an element's letter-spacing (in em) until its longest word fits, for a text already at its smallest type. */
+export function useTrackingFit(ref: RefObject<HTMLElement | null>, steps: readonly number[], text: string): void {
+  useWidthFit(ref, steps, setTracking, text);
+}
+
+/** One way to set a name: its type in px and its letter-spacing in em. */
+export type TypeStep = { size: number; tracking: number };
+
+const setType = (element: HTMLElement, { size, tracking }: TypeStep) => {
+  element.style.fontSize = `${size}px`;
+  setTracking(element, tracking);
+};
+
+/** Closes up an element's letter-spacing and steps its type down until its longest word fits. */
+export function useTypeFit(ref: RefObject<HTMLElement | null>, steps: readonly TypeStep[], text: string): void {
+  useWidthFit(ref, steps, setType, text);
 }
