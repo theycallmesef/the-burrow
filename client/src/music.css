@@ -138,15 +138,15 @@
   .mu-room-action{max-width:96px}
   .mu-toggles button>b{font-size:var(--type-caption)}
   /* The Keeper's Desk Music area is a cream card like every other area, its
-     title in the card-title face, every speaker select on one left edge in
-     the desk's tan field (E-06): the desk pass's card, with a name column
-     sized for the phone. */
+     title in the card-title face, the speaker selects in the desk's tan
+     field (E-06): the desk pass's card, with a name column sized for the
+     phone. */
   .ad-page .ad-work .mu-keeper{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-3);padding:var(--card-padding);background-color:var(--surface);background-image:linear-gradient(180deg,var(--surface),var(--surface-2));border:var(--border) solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);color:var(--ink)}
   .ad-page .ad-work .mu-keeper>*{margin:0}
   .ad-page .ad-work .mu-keeper h2{font:400 19px var(--display);color:var(--ink)}
   /* A name that fits the column sits beside its select. A longer one takes the
      line above it, so the select keeps room for its own words (#171). */
-  .ad-page .ad-work .mu-keeper label{--mu-name:4.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-3)}
-  .ad-page .ad-work .mu-keeper label>span{min-width:var(--mu-name);max-width:100%}
-  .ad-page .ad-work .mu-keeper select{flex:1 0 calc(100% - var(--mu-name) - var(--sp-3));min-height:44px;border-radius:var(--radius-sm);background-color:var(--surface-2);border:1px solid var(--line-soft);font-size:16px}
+  .ad-page .ad-work .mu-keeper label{--mu-name-col:4.5rem;gap:var(--sp-1) var(--sp-3)}
+  .ad-page .ad-work .mu-keeper label>span{min-width:var(--mu-name-col);max-width:100%}
+  .ad-page .ad-work .mu-keeper select{flex:1 0 calc(100% - var(--mu-name-col) - var(--sp-3));min-height:44px;border-radius:var(--radius-sm);background-color:var(--surface-2);border:1px solid var(--line-soft);font-size:16px}
 }

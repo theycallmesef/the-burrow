@@ -98,14 +98,17 @@ test('on a phone a long name takes the line above its speaker select, never the 
   const css = readFileSync(new URL('../client/src/music.css', import.meta.url), 'utf8');
   const phone = css.slice(css.indexOf('@media(max-width:1099px)'));
   const rule = (selector: string) => phone.split(`.ad-page .ad-work .mu-keeper${selector && ` ${selector}`}{`)[1]?.split('}')[0] ?? '';
-  // The card holds its rows to its own width: an auto track would grow to the longest name.
+  // The card holds its rows to its own width: an auto track can grow past it.
   expect(rule('')).toContain('grid-template-columns:minmax(0,1fr)');
-  expect(rule('label')).toContain('flex-wrap:wrap');
-  expect(rule('label')).not.toContain('grid-template-columns');
+  expect(css).toMatch(/\n\.mu-keeper label\{display:flex;[^}]*flex-wrap:wrap\}/);
+  expect(rule('label')).toContain('--mu-name-col:4.5rem');
+  expect(rule('label')).not.toContain('grid');
   // A name is never narrower than its column, so short names keep every select on one left edge.
-  expect(rule('label>span')).toContain('min-width:var(--mu-name)');
+  expect(rule('label>span')).toContain('min-width:var(--mu-name-col)');
   // The select fills what the column leaves and never shrinks, so a wider name moves it down.
-  expect(rule('select')).toContain('flex:1 0 calc(100% - var(--mu-name) - var(--sp-3))');
+  expect(rule('select')).toContain('flex:1 0 calc(100% - var(--mu-name-col) - var(--sp-3))');
+  // The name is its own element, which the rules above size.
+  expect(readFileSync(new URL('../client/src/screens/Music.tsx', import.meta.url), 'utf8')).toContain('<span>{person.name}</span><select');
   // One 40-letter word breaks inside its row.
   expect(css).toContain('.mu-keeper label>span{overflow-wrap:anywhere}');
 });
