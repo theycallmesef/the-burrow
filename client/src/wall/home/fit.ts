@@ -26,11 +26,25 @@ export function pickSize(sizes: readonly number[], fits: (size: number) => boole
 }
 
 /** Fits now, and again once the look's face has loaded; the answer is the effect's cleanup. */
-function fitNowAndOnceFaceLoads(fit: () => void): () => void {
+export function fitNowAndOnceFaceLoads(fit: () => void): () => void {
   fit();
   let live = true;
   void document.fonts?.ready.then(() => { if (live) fit(); });
   return () => { live = false; };
+}
+
+/** Fits now, once the look's face has loaded, and again whenever the element's width changes; the answer is the effect's cleanup. */
+export function refitOnWidth(element: HTMLElement, fit: () => void): () => void {
+  let width = element.clientWidth;
+  let stop = fitNowAndOnceFaceLoads(fit);
+  const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    if (element.clientWidth === width) return;
+    width = element.clientWidth;
+    stop();
+    stop = fitNowAndOnceFaceLoads(fit);
+  });
+  resized?.observe(element);
+  return () => { resized?.disconnect(); stop(); };
 }
 
 /**
@@ -128,16 +142,7 @@ function useWidthFit<T>(ref: RefObject<HTMLElement | null>, steps: readonly T[],
       });
       if (cut) element.setAttribute('data-cut', 'true');
     };
-    let width = element.clientWidth;
-    let stop = fitNowAndOnceFaceLoads(fit);
-    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
-      if (element.clientWidth === width) return;
-      width = element.clientWidth;
-      stop();
-      stop = fitNowAndOnceFaceLoads(fit);
-    });
-    resized?.observe(element);
-    return () => { resized?.disconnect(); stop(); };
+    return refitOnWidth(element, fit);
   }, [ref, steps, apply, text]);
 }
 

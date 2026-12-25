@@ -7,10 +7,15 @@
 import type { ReactNode } from 'react';
 import { fillWords, type WallSettingView } from '../../../../shared/wall-settings.ts';
 import { word } from '../../skin.ts';
+import { longestWord } from './long-words.ts';
 import { WALL_SETTINGS_PATH } from './sections.ts';
+
+/** The longest word a phone holds on one line at the title's full size; one longer takes smaller letters there (`data-long`). */
+const TITLE_WORD_MAX = 13;
 
 export function SettingShell({ setting, go, children }: { setting: WallSettingView; go: (href: string) => void; children: ReactNode }) {
   const warn = setting.status.tone === 'warning';
+  const title = word(setting.label);
   return (
     <section className="wall-settings wall-setting-page" data-setting={setting.id} aria-labelledby="wall-setting-title">
       <div className="wall-shell-head">
@@ -18,7 +23,7 @@ export function SettingShell({ setting, go, children }: { setting: WallSettingVi
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
           {word('wallBack')}
         </a>
-        <h1 className="wall-shell-title" id="wall-setting-title">{word(setting.label)}</h1>
+        <h1 className="wall-shell-title" id="wall-setting-title" data-long={longestWord(title) > TITLE_WORD_MAX ? '' : undefined}>{title}</h1>
         <p className={`wall-shell-status${warn ? ' wall-shell-warn' : ''}`} role="status">{fillWords(word(setting.status.key), setting.status.values)}</p>
       </div>
       <div className="wall-shell-body">{children}</div>

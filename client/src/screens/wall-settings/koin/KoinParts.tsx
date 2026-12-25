@@ -6,6 +6,7 @@
  */
 import { word } from '../../../skin.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { longestWord } from '../long-words.ts';
 import { koinWords, readKoinFamily, type KoinFamily, type KoinGirl } from './koin-client.ts';
 import './koin-settings.css';
 
@@ -18,12 +19,17 @@ export function KoinHead({ title, sub }: { title: string; sub: string }) {
   );
 }
 
+/** The longest words a small button holds whole at any width in every look (Star Wars letters are the widest), in the name's capitals and in the coin line's smaller letters; one longer gives every girl a wide button (`data-long`). */
+const SMALL_BUTTON_NAME_MAX = 6;
+const SMALL_BUTTON_COIN_MAX = 7;
+
 /** What the picker says under a girl's name. */
 export type GirlNote = 'balance' | 'none';
 
 export function GirlPicker({ girls, picked, onPick, note }: { girls: KoinGirl[]; picked: string | null; onPick: (id: string) => void; note: GirlNote }) {
+  const long = longestWord(word('coin')) > SMALL_BUTTON_COIN_MAX || girls.some((girl) => longestWord(girl.name) > SMALL_BUTTON_NAME_MAX);
   return (
-    <div className="card koin-girls" role="group" aria-label="Pick a kid">
+    <div className="card koin-girls" role="group" aria-label="Pick a kid" data-long={long ? '' : undefined}>
       {girls.map((girl) => (
         <button type="button" key={girl.id} className="btn btn-quiet koin-girl" aria-pressed={girl.id === picked} data-koin-girl={girl.id} onClick={() => onPick(girl.id)}>
           <span className="koin-ring" aria-hidden="true">{girl.name.slice(0, 1)}</span>

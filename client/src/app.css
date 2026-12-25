@@ -3309,13 +3309,18 @@ body > .tasks-family-modal > .tasks-overlay {
   flex-wrap: wrap;
   gap: 6px;
 }
+/* A short name keeps the everyday 54 px. A longer one widens its own button, then
+   wraps at 156 px, half a 390 px phone's row; on a narrower one, at half the row
+   less half its gap, so two always fit side by side. No side padding, so a short name
+   (Everyone) does not grow its button. */
 .ow-recipient {
-  width: 54px;
+  min-width: 54px;
+  max-width: min(156px, calc(50% - 3px));
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  padding: 7px 4px 5px;
+  padding: 7px 0 5px;
   cursor: pointer;
   background-color: transparent;
   border: 1px solid transparent;
@@ -3325,6 +3330,9 @@ body > .tasks-family-modal > .tasks-overlay {
   font-size: 12px;
   letter-spacing: .06em;
 }
+/* A single word wider than that ends in an ellipsis, never over its neighbour. Only its
+   sides are clipped: `hidden` also cut the tails of g and y in a look whose line is short. */
+.ow-recipient-name { max-width: 100%; overflow-x: clip; text-overflow: ellipsis; }
 .ow-recipient[aria-pressed='true'] {
   background-color: var(--surface-2);
   border-color: var(--line);
@@ -3559,6 +3567,11 @@ body > .tasks-family-modal > .tasks-overlay {
 }
 .ow-open-letter .ow-voiceblock,
 .ow-chest-card .ow-voiceblock { margin: 0; }
+/* The postmark's tilt lifts and drops its ends by 3.5% of its width: on a wide page it needs more room than
+   the letter's 14px gap to clear the words above and the reply button below. This is 0 on a phone, where the gap
+   holds the tilt, and grows faster than the tilt does. A new tilt or gap needs new numbers here
+   (test/owlery-letter-fit.test.ts). */
+.ow-open-letter .ow-postmark { margin-block: max(0px, 5% - 17px); }
 .ow-reply {
   width: 100%;
   padding: 14px;

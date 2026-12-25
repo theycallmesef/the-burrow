@@ -40,6 +40,7 @@ import {
   type InkBounds,
   type PointerPosition,
 } from './owlery-ink.ts';
+import { useLetterFit } from './owlery-letter-fit.ts';
 export {
   addInkPoint,
   beginInkGesture,
@@ -614,11 +615,16 @@ export function LayeredLetter({
   letter,
   from,
   className = 'ow-bcast-letter',
+  grows = false,
 }: {
   letter: LetterLayerSource;
   from: string;
   className?: string;
+  /** The page grows until every word shows and no text box covers another: for the screen that reads one letter. */
+  grows?: boolean;
 }) {
+  const sheet = useRef<HTMLDivElement>(null);
+  useLetterFit(sheet, letter, grows);
   const layers = letterLayers(letter);
   const positioned = letter.objects?.objects ?? [];
   const inkOffset = letter.ink?.offset ?? [0, 0];
@@ -645,57 +651,59 @@ export function LayeredLetter({
         {!hasPositionedText && layers.text ? (
           <p className="ow-message">{layers.text}</p>
         ) : null}
-        {layers.inkLines.length > 0 ? (
-          <svg
-            className="ow-ink"
-            viewBox="0 0 1000 1000"
-            preserveAspectRatio="none"
-            aria-label={`A drawing from ${from}`}
-          >
-            <g transform={`translate(${inkOffset[0]} ${inkOffset[1]})`}>
-              {layers.inkLines.map((points, index) => (
-                <polyline key={`${from}-stroke-${index}`} points={points} />
-              ))}
-            </g>
-          </svg>
-        ) : null}
-        {layers.stamps.map((stamp) => (
-          <span
-            className={`ow-pressed ow-slot-${stamp.slot}`}
-            key={`${stamp.slot}-${stamp.g}`}
-            aria-hidden="true"
-          >
-            {stamp.g}
-          </span>
-        ))}
-        {positionedStamps.map((stamp) => (
-          <span
-            className="ow-pressed ow-positioned-reader-stamp"
-            key={stamp.id}
-            style={{
-              left: `${stamp.x / 10}%`,
-              top: `${stamp.y / 10}%`,
-              zIndex: canvasLayer('stamp', positionedOrder.get(stamp.id) ?? 0),
-              transform: `translate(-50%, -50%) rotate(${stamp.rotation ?? 0}deg)`,
-            }}
-            aria-hidden="true"
-          >
-            {stamp.g}
-          </span>
-        ))}
-        {positionedTexts.map((object) => (
-          <p
-            className="ow-positioned-reader-text"
-            key={object.id}
-            style={{
-              left: `${object.x / 10}%`,
-              top: `${object.y / 10}%`,
-              zIndex: canvasLayer('text', positionedOrder.get(object.id) ?? 0),
-            }}
-          >
-            {object.text}
-          </p>
-        ))}
+        <div className="ow-letter-sheet" ref={sheet}>
+          {layers.inkLines.length > 0 ? (
+            <svg
+              className="ow-ink"
+              viewBox="0 0 1000 1000"
+              preserveAspectRatio="none"
+              aria-label={`A drawing from ${from}`}
+            >
+              <g transform={`translate(${inkOffset[0]} ${inkOffset[1]})`}>
+                {layers.inkLines.map((points, index) => (
+                  <polyline key={`${from}-stroke-${index}`} points={points} />
+                ))}
+              </g>
+            </svg>
+          ) : null}
+          {layers.stamps.map((stamp) => (
+            <span
+              className={`ow-pressed ow-slot-${stamp.slot}`}
+              key={`${stamp.slot}-${stamp.g}`}
+              aria-hidden="true"
+            >
+              {stamp.g}
+            </span>
+          ))}
+          {positionedStamps.map((stamp) => (
+            <span
+              className="ow-pressed ow-positioned-reader-stamp"
+              key={stamp.id}
+              style={{
+                left: `${stamp.x / 10}%`,
+                top: `${stamp.y / 10}%`,
+                zIndex: canvasLayer('stamp', positionedOrder.get(stamp.id) ?? 0),
+                transform: `translate(-50%, -50%) rotate(${stamp.rotation ?? 0}deg)`,
+              }}
+              aria-hidden="true"
+            >
+              {stamp.g}
+            </span>
+          ))}
+          {positionedTexts.map((object) => (
+            <p
+              className="ow-positioned-reader-text"
+              key={object.id}
+              style={{
+                left: `${object.x / 10}%`,
+                top: `${object.y / 10}%`,
+                zIndex: canvasLayer('text', positionedOrder.get(object.id) ?? 0),
+              }}
+            >
+              {object.text}
+            </p>
+          ))}
+        </div>
       </div>
     );
   }
@@ -1578,7 +1586,7 @@ export function ComposeView({
                   }}
                 >
                   <PersonGlyph className="ow-recipient-glyph" glyph={person.glyph} />
-                  <span>{person.name}</span>
+                  <span className="ow-recipient-name">{person.name}</span>
                 </button>
               ))}
             </div>
@@ -2004,7 +2012,7 @@ export function LetterView({
           </p>
         ) : null}
         <article className="card ow-open-letter">
-          <LayeredLetter letter={opened} from={from} className="ow-open-parch" />
+          <LayeredLetter letter={opened} from={from} className="ow-open-parch" grows />
           {opened.voice ? <VoiceBlock from={from} voice={opened.voice} also /> : null}
           <div className="ow-postmark">
             Delivered by {owleryCarrierName(opened.carried_by)} · {postDay(opened.deliver_at)} ·{' '}

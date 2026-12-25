@@ -127,6 +127,13 @@
   outline-offset: -2px;
 }
 
+/* The sheet a letter's boxes, stamps and drawing are placed on. When the page grows to hold long words
+   (screens/owlery-letter-fit.ts) it keeps the height they were placed for. */
+.ow-letter-sheet {
+  position: absolute;
+  inset: 0;
+}
+
 .ow-positioned-reader .ow-ink {
   z-index: 2;
 }
@@ -141,6 +148,7 @@
   font-size: 18px;
   line-height: 28px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .ow-positioned-reader-stamp {
