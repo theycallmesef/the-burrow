@@ -169,6 +169,20 @@ describe('a parent picks on a phone (ISC-35)', () => {
     expect(css).not.toMatch(/cycle|period|pms/i);
   });
 
+  test('a countdown\'s words get the width of their longest word, and its action wraps below when both do not fit (#166)', () => {
+    const css = source('client/src/screens/wall-settings/countdowns.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = (selector: string) => css.split('}').find((r) => r.split('{')[0]!.trim() === selector)?.split('{')[1] ?? '';
+    expect(rule('.wsc-row')).toContain('flex-wrap: wrap');
+    // `anywhere` would shrink the longest word to one letter, and the action would never wrap.
+    expect(rule('.wsc-row .wsc-tx')).toContain('width: min-content');
+    expect(rule('.wsc-tx')).toContain('overflow-wrap: break-word');
+    expect(rule('.wsc-tx b')).not.toContain('anywhere');
+    // The words stay beside the tile: all of the row but the tile and one gap.
+    expect(rule('.wsc-tile')).toContain('width: var(--tile-w)');
+    expect(rule('.wsc-row')).toContain('gap: var(--row-gap)');
+    expect(rule('.wsc-row .wsc-tx')).toContain('max-width: calc(100% - var(--tile-w) - var(--row-gap))');
+  });
+
   test('AddCountdown disables inputs while a save is in flight and refreshes the house day when midnight crosses', async () => {
     // 1. Inputs disabled while busy.
     const busyHtml = renderToStaticMarkup(createElement(AddCountdown, {
