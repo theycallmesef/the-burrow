@@ -3308,13 +3308,18 @@ body > .tasks-family-modal > .tasks-overlay {
   flex-wrap: wrap;
   gap: 6px;
 }
+/* A short name keeps the everyday 54 px. A longer one widens its own button, then
+   wraps at 156 px, half a 390 px phone's row; on a narrower one, at half the row
+   less half its gap, so two always fit side by side. No side padding, so a short name
+   (Everyone) does not grow its button. */
 .ow-recipient {
-  width: 54px;
+  min-width: 54px;
+  max-width: min(156px, calc(50% - 3px));
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  padding: 7px 4px 5px;
+  padding: 7px 0 5px;
   cursor: pointer;
   background-color: transparent;
   border: 1px solid transparent;
@@ -3324,6 +3329,9 @@ body > .tasks-family-modal > .tasks-overlay {
   font-size: 12px;
   letter-spacing: .06em;
 }
+/* A single word wider than that ends in an ellipsis, never over its neighbour. Only its
+   sides are clipped: `hidden` also cut the tails of g and y in a look whose line is short. */
+.ow-recipient-name { max-width: 100%; overflow-x: clip; text-overflow: ellipsis; }
 .ow-recipient[aria-pressed='true'] {
   background-color: var(--surface-2);
   border-color: var(--line);
