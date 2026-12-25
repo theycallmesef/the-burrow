@@ -1578,7 +1578,7 @@ export function ComposeView({
                   }}
                 >
                   <PersonGlyph className="ow-recipient-glyph" glyph={person.glyph} />
-                  <span>{person.name}</span>
+                  <span className="ow-recipient-name">{person.name}</span>
                 </button>
               ))}
             </div>
