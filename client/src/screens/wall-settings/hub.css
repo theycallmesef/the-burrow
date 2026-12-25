@@ -16,16 +16,16 @@
 }
 .wall-settings-group-head small { font: inherit; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
 .wall-settings-group + .wall-settings-group { border-top: 1px solid var(--line-soft); }
-/* The coin setting's tabs (#52; mockup .tabs): one surface, a scrolling row of tabs over the panel. Text takes the --ink scale. */
+/* The coin setting's tabs (#52; mockup .tabs): one surface, a row of tabs over the panel, wrapped where it is narrow so every tab is in sight (#164). Text takes the --ink scale. */
 .coin-surface { padding: 0; overflow: clip; }
-.coin-tabs { display: flex; overflow-x: auto; scrollbar-width: none; background-color: var(--surface-2); border-bottom: 1px solid var(--line-soft); }
-.coin-tabs::-webkit-scrollbar { display: none; }
+.coin-tabs { display: flex; flex-wrap: wrap; background-color: var(--surface-2); border-bottom: 1px solid var(--line-soft); }
 .coin-tab { flex: none; min-height: 48px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border-bottom: 4px solid transparent; font-size: 16px; color: var(--ink-2); white-space: nowrap; text-decoration: none; }
 .coin-tab[aria-selected="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); background-color: var(--surface); }
 .coin-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .coin-count { min-width: 24px; padding: 0 7px; border-radius: var(--radius-pill); background-color: var(--accent); color: var(--surface); font-size: 14px; font-weight: 700; text-align: center; line-height: 24px; }
 .coin-sr { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
 .coin-panel { padding: var(--sp-4); }
+@media (max-width: 640px) { .coin-tab { padding: 0 8px; } }
 
 /* The hub: the drawing above the rows, side by side where there is room (#50). */
 .wall-settings-hub { display: grid; gap: var(--sp-4); }
@@ -67,6 +67,7 @@
 .wall-shell-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .wall-shell-back:hover { text-decoration: underline; }
 .wall-shell-title { margin: 4px 0 0; font: 400 26px var(--display); letter-spacing: var(--track); text-transform: uppercase; color: var(--on-bg); overflow-wrap: anywhere; }
+@media (max-width: 640px) { .wall-shell-title[data-long] { font-size: 20px; letter-spacing: .06em; } } /* a long word in one line (#164) */
 .wall-shell-status { margin: 6px 0 0; font-size: 20px; color: var(--on-bg); }
 .wall-shell-warn { color: var(--on-accent); font-weight: 700; }
 .wall-shell-warn::before { content: "\26A0\FE0E  "; }

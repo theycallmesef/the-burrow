@@ -7,16 +7,23 @@
 .koin-sub { margin: 0; color: var(--ink-2); }
 
 .koin-girls { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.koin-girl { display: grid; justify-items: center; gap: 2px; min-height: 96px; padding: 8px 4px; border: 2px solid var(--line); border-radius: var(--radius); }
-.koin-girl[aria-pressed="true"] { border: 4px solid var(--gold); }
+/* `.btn.koin-…`: button.btn sets a flex row and would win over one class, squeezing the words to a letter a line. */
+.btn.koin-girl { display: grid; align-content: center; justify-items: center; gap: 2px; min-height: 96px; padding: 8px 4px; border: 2px solid var(--line); border-radius: var(--radius); }
+.btn.koin-girl[aria-pressed="true"] { padding: 6px 2px; border: 4px solid var(--gold); } /* the heavier border takes its room from the padding, never from the words */
 .koin-ring { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-pill); border: 2px solid var(--gold); font-weight: 700; }
-.koin-girl-note, .koin-picked { font-size: 20px; }
+.koin-girl-note, .koin-picked { font: 400 20px/1.2 var(--body); letter-spacing: 0; text-transform: none; }
 .koin-picked { font-weight: 700; }
+/* One long word in a name makes every button wide, its words beside the ring. */
+.koin-girls[data-long] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.koin-girls[data-long] .koin-girl { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; justify-items: start; padding: 8px; text-align: left; }
+.koin-girls[data-long] .koin-girl[aria-pressed="true"] { padding: 6px; }
+.koin-girls[data-long] .koin-girl b { letter-spacing: .04em; }
+.koin-girls[data-long] .koin-ring { grid-row: 1 / span 3; align-self: center; }
 
 .koin-card { display: grid; gap: 12px; }
 .koin-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px; border: 2px solid var(--line); border-radius: var(--radius); text-align: left; }
 .koin-switch[aria-pressed="true"] { border: 4px solid var(--gold); }
-.koin-switch-word { font-size: 22px; }
+.koin-switch-word { flex: none; font-size: 22px; }
 .koin-switch-has { display: block; color: var(--ink-2); }
 
 .koin-pay { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
@@ -44,13 +51,14 @@
 .koin-picture-box > .wall-kit-picture { display: block; }
 .koin-shoprow { display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 8px 12px; border-bottom: 1px solid var(--line-soft); text-align: left; }
 .koin-shoprow b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.koin-shoprow-price, .koin-shoprow-go { flex: none; max-width: 40%; }
 .koin-shoprow-price { font-weight: 700; color: var(--gold-ink); }
 .koin-shoprow-go { font-size: 20px; color: var(--ink-2); }
 .koin-label { display: flex; justify-content: space-between; margin: 0; font-weight: 700; }
 .koin-label span { font-weight: 400; color: var(--ink-2); }
 .koin-pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.koin-picture { display: grid; justify-items: center; gap: 4px; min-height: 96px; padding: 6px 4px; border: 2px solid var(--line); border-radius: var(--radius); font-size: 20px; }
-.koin-picture[aria-pressed="true"] { border: 4px solid var(--gold); font-weight: 700; }
+.btn.koin-picture { display: grid; align-content: center; justify-items: center; gap: 4px; min-height: 96px; padding: 6px 4px; border: 2px solid var(--line); border-radius: var(--radius); }
+.btn.koin-picture[aria-pressed="true"] { border: 4px solid var(--gold); font-weight: 700; }
 .koin-ask-card .koin-choice .btn { flex: 1; min-height: 64px; }
 .koin-ask-who, .koin-ask-after, .koin-answered-line { margin: 0; }
 .koin-ask-item { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 24px; }
@@ -58,3 +66,23 @@
 .koin-ask-after { color: var(--ink-2); }
 .koin-answered-line { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
 .koin-answered-line span { color: var(--ink-2); }
+
+/* On a phone the words take the row's width: a thing's price and Change go under its whole name, a job's Less and More under its text. */
+@media (max-width: 640px) {
+  .btn.koin-shoprow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; justify-items: start; text-align: left; }
+  .koin-shoprow .koin-picture-box { grid-row: 1 / span 3; }
+  .koin-shoprow b { white-space: normal; }
+  .koin-shoprow-price, .koin-shoprow-go { max-width: 100%; }
+  .btn.koin-switch { padding: 8px 10px; }
+  .koin-pay { flex-wrap: wrap; }
+  .koin-pay-text { flex-basis: 100%; }
+  .koin-pay-text b { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+}
+/* A narrow phone sets a kid's name closer, so its longest word stays whole. */
+@media (max-width: 389px) {
+  .koin-girls[data-long] .koin-girl { column-gap: 6px; padding: 8px 4px; }
+  .koin-girls[data-long] .koin-girl[aria-pressed="true"] { padding: 6px 2px; }
+  .koin-girls[data-long] .koin-girl b, .koin-switch > span { letter-spacing: 0; }
+  .btn.koin-switch { gap: 6px; padding: 8px 4px; }
+  .koin-ask-card .koin-choice .btn { padding: 8px; }
+}
