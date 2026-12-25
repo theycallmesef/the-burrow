@@ -33,6 +33,20 @@ function fitNowAndOnceFaceLoads(fit: () => void): () => void {
   return () => { live = false; };
 }
 
+/** Fits now, once the look's face has loaded, and again whenever the element's width changes; the answer is the effect's cleanup. */
+export function refitOnWidth(element: HTMLElement, fit: () => void): () => void {
+  let width = element.clientWidth;
+  let stop = fitNowAndOnceFaceLoads(fit);
+  const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    if (element.clientWidth === width) return;
+    width = element.clientWidth;
+    stop();
+    stop = fitNowAndOnceFaceLoads(fit);
+  });
+  resized?.observe(element);
+  return () => { resized?.disconnect(); stop(); };
+}
+
 /**
  * Steps an element's type down until its text fits its own box, measured by
  * the browser after layout (the only place fit can be known). Runs again when
@@ -128,15 +142,6 @@ export function useTrackingFit(ref: RefObject<HTMLElement | null>, steps: readon
       });
       if (cut) element.setAttribute('data-cut', 'true');
     };
-    let width = element.clientWidth;
-    let stop = fitNowAndOnceFaceLoads(fit);
-    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
-      if (element.clientWidth === width) return;
-      width = element.clientWidth;
-      stop();
-      stop = fitNowAndOnceFaceLoads(fit);
-    });
-    resized?.observe(element);
-    return () => { resized?.disconnect(); stop(); };
+    return refitOnWidth(element, fit);
   }, [ref, steps, text]);
 }

@@ -3558,6 +3558,9 @@ body > .tasks-family-modal > .tasks-overlay {
 }
 .ow-open-letter .ow-voiceblock,
 .ow-chest-card .ow-voiceblock { margin: 0; }
+/* The postmark's tilt lifts and drops its ends by 3.5% of its width: on a wide page it needs that much more room
+   to clear the words above and the reply button below. A phone's gap already holds it. */
+.ow-open-letter .ow-postmark { margin-block: max(0px, 5% - 17px); }
 .ow-reply {
   width: 100%;
   padding: 14px;
