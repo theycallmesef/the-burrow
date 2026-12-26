@@ -62,7 +62,7 @@ function keep(db: DB): DB {
 const TODAY = '2026-11-20';
 const AT = '2026-11-20T15:00:00.000Z';
 const END_OF_TODAY = '2026-11-21T06:00:00.000Z';
-/** A grown-up added through the Desk: an id that is not the restore's own did('user', slug). */
+/** A grown-up added through the Desk: an id that is not derived from the name. */
 const GRANDMA = 'u_grandma_desk_7f3a';
 const GONE = 'user_long_gone_c0ffee';
 
@@ -309,7 +309,7 @@ function durableStudyTables(db: DB): string[] {
 
 /**
  * Every row of every durable study table, each value with its storage class,
- * person ids written as the person's name (a restore gives people its own ids),
+ * person ids written as the person's name (as the export writes them),
  * in one order: a row compared whole, by what it says.
  */
 function studyRows(db: DB): Record<string, string[]> {
@@ -420,9 +420,9 @@ test('every study row comes back by its own id, every value with its storage cla
   const restored = keep(openDb(target, allMigrations()));
 
   expect(studyRows(restored)).toEqual(before);
-  // A restore gives Grandma the restore's own id; her rows follow her by name.
+  // Grandma keeps the id the Desk gave her (#195), and her rows stay hers.
   const grandma = restored.query<{ id: string }, []>("SELECT id FROM users WHERE name = 'Grandma'").get()!.id;
-  expect(grandma).not.toBe(GRANDMA);
+  expect(grandma).toBe(GRANDMA);
   expect(restored.query('SELECT 1 FROM scriptorium_deck_members WHERE user_id = ?').get(grandma)).not.toBeNull();
   expect(restored.query("SELECT by_actor FROM scriptorium_answers WHERE answer_id = 'ans-6'").get()).toEqual({ by_actor: `user:${grandma}` });
   // Someone no longer in the house keeps her answer, under the id it was written with.

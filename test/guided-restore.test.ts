@@ -53,7 +53,7 @@ test('ISC-34/36 every guided column and nested reference survives two generation
   }
   expect(contentDifferences(f.source, first)).toEqual([]);
   const restoredUser = first.query<{ id: string }, [string]>('SELECT id FROM users WHERE name = ?').get(RECORDS_PERSON)!.id;
-  expect(restoredUser).not.toBe(f.user);
+  expect(restoredUser).toBe(f.user);
   const events = first.query<any, []>('SELECT * FROM guided_events ORDER BY id').all();
   const orphan = events.find(row => row.id === f.baseEvent + 3)!;
   expect(first.query('SELECT 1 FROM notes WHERE id = ?').get(orphan.note_id)).toBeNull();
@@ -62,8 +62,8 @@ test('ISC-34/36 every guided column and nested reference survives two generation
   expect(JSON.parse(orphan.receipt_json).reviewId).toBe(orphan.review_id);
   expect(JSON.parse(orphan.delta_json).effect.passageId).toBe(orphan.note_id);
   const json = GUIDED_TABLES.flatMap(table => first.query(`SELECT * FROM ${table}`).all()).map(row => JSON.stringify(row)).join('\n');
-  for (const id of [f.user, f.notes[6]]) expect(json).not.toContain(id);
-  for (const id of f.notes.slice(0, 6)) expect(json).toContain(id);
+  expect(json).not.toContain(f.notes[6]);
+  for (const id of [f.user, ...f.notes.slice(0, 6)]) expect(json).toContain(id);
   const nextExport = join(f.root, 'next-export');
   exportRecords(first, nextExport);
   const second = f.rebuild(nextExport, 'second');

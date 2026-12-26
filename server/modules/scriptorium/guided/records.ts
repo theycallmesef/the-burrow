@@ -1,5 +1,5 @@
 import type { DB } from '../../../db.ts';
-import { did, slugify } from '../../../lib/ids.ts';
+import { did } from '../../../lib/ids.ts';
 
 /** Version the stored JSON shapes as well as the envelope and its references. */
 export const GUIDED_FORMAT_VERSION = 1;
@@ -112,10 +112,8 @@ export function exportGuided(db: DB, keyedNotes: string): GuidedRecords {
     },
     user: id => {
       const row = people.get(id);
-      // Account restoration already derives identities from names. Encode the
-      // same reference here without changing the account's stored identity.
-      const exported = row ? did('user', slugify(row.person)) : retiredGuidedId('user', id);
-      usedPeople.set(exported, row ? { ...row, id: exported } : { id: exported, orphan: true });
+      const exported = row?.id ?? retiredGuidedId('user', id);
+      usedPeople.set(exported, row ?? { id: exported, orphan: true });
       return exported;
     },
     review: id => {
