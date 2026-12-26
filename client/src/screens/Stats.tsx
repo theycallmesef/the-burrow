@@ -132,11 +132,10 @@ export function Stats({ me }: { me: Person }) {
         {/* ── what it has cost ── */}
         <div className="card">
           <p className="label">The last four weeks</p>
-          <div className="row">
+          <div className="row stats-counts">
             <div className="num">{worked.length}<small>days studied</small></div>
             <div className="num">{Math.round(minutes)}<small>minutes</small></div>
             <div className="num">{shelf.mastered}<small>known by heart</small></div>
-            <span className="grow" />
           </div>
           <div className="divider" />
           <div className="row">
