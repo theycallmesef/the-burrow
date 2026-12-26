@@ -1,5 +1,6 @@
 import type { DB } from '../db.ts';
 import { decodeMarker } from './marker.ts';
+import { normalizeLine } from './text.ts';
 import type { ExportFile, RestorePeople, RestorePerson } from '../module.ts';
 
 /**
@@ -30,14 +31,18 @@ export function restorePeople(db: DB, list: readonly RestorePerson[]): RestorePe
   };
 }
 
-/** `RestorePeople.byName`: null stays null; a bad value or an unknown name is undefined. */
+/**
+ * `RestorePeople.byName`: null stays null; a bad value or an unknown name is
+ * undefined. A module's file holds a name as it was stored, while people.md
+ * puts a legacy name with a line break on one line, so that form is tried too.
+ */
 function restoredUserId(db: DB, name: unknown): string | null | undefined {
   if (name === null) return null;
   if (typeof name !== 'string' || !name.trim()) return undefined;
-  return db
+  const byExactName = db
     // guests: export/restore/migration: a restore resolves the people its export names
-    .query<{ id: string }, [string]>('SELECT id FROM users WHERE name = ?')
-    .get(name)?.id;
+    .query<{ id: string }, [string]>('SELECT id FROM users WHERE name = ?');
+  return (byExactName.get(name) ?? byExactName.get(normalizeLine(name).trim()))?.id;
 }
 
 /** Everyone in `users`, for a restore that runs without people.md in hand (the drill's per-module entry points). */

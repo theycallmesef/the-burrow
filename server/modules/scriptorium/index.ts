@@ -3416,11 +3416,10 @@ function restoreScriptorium(
 
     /**
      * The restored id of a person these files name. Their id is frozen, so it
-     * is looked up, never derived from the name (#195). A name people.md had to
-     * put on one line is found by its slug.
+     * is looked up, never derived from the name (#195).
      */
     const personId = (name: string): string => {
-      const id = people.byName(name) ?? people.list.find((person) => slugify(person.name) === slugify(name))?.id;
+      const id = people.byName(name);
       if (!id) throw new Error(`scriptorium names person "${name}", who this export does not hold`);
       return id;
     };

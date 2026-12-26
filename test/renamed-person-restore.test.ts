@@ -8,6 +8,7 @@ import { writeExport } from '../server/export.ts';
 import { allMigrations } from '../server/modules/index.ts';
 import { assertPeopleSetEqual, contentDifferences, countOf, NOT_IN_THE_EXPORT, restore } from '../server/restore-drill.ts';
 import { seedContent, seedUsers, userId } from '../server/seed.ts';
+import { addKoinRow } from '../server/modules/tasks/koin.ts';
 import { populateEveryModule } from './fixtures/every-module.ts';
 
 // #195: a person's id and slug are frozen when they are created. A rename must
@@ -32,6 +33,8 @@ function exportedHouse({ rename }: { rename: boolean }) {
   dbs.push(live);
   const exportDir = join(root, 'export');
   populateEveryModule(live, exportDir);
+  // Without demo mode the seed writes no ledger rows.
+  addKoinRow(live, { user_id: userId('Nora'), kind: 'give', amount: 5, reason: 'A made-up reason', request_key: 'renamed-give-1', by_person: userId('Alex'), actor: `user:${userId('Alex')}`, via: 'phone' });
   if (rename) {
     updateUser(live, userId('Nora'), { name: 'Eleanor Rose' });
     updateUser(live, userId('Alex'), { name: 'Alexander' });
@@ -82,9 +85,11 @@ test('renamed people restore with the same id, slug and history', () => {
   expect(identities(restored)).toContainEqual({ id: userId('Nora'), slug: 'nora', name: 'Eleanor Rose' });
 
   const nora = historyOf(live, userId('Nora'));
-  for (const column of ['review_state.user_id', 'verse_state.user_id', 'reviews.user_id', 'tasks_events.user_id']) {
-    expect(nora[column] ?? 0).toBeGreaterThan(0);
-  }
+  // Marks, ledger, letters and schedules, each named by #195.
+  expect(Object.keys(nora)).toEqual(expect.arrayContaining([
+    'review_state.user_id', 'verse_state.user_id', 'reviews.user_id', 'tasks_events.user_id',
+    'tasks_koin.user_id', 'owlery_letters.sender', 'owlery_letters.audience',
+  ]));
   for (const { id } of identities(live)) expect(historyOf(restored, id)).toEqual(historyOf(live, id));
   expect(() => assertPeopleSetEqual(live, restored)).not.toThrow();
   expect(contentDifferences(live, restored)).toEqual([]);
@@ -121,6 +126,27 @@ test('an older export of a renamed person still restores, under the id of their 
   const states = (db: DB, id: string) => historyOf(db, id)['verse_state.user_id'];
   expect(states(live, userId('Nora'))).toBeGreaterThan(0);
   expect(states(restored, userId('Eleanor Rose'))).toBe(states(live, userId('Nora'))!);
+});
+
+test('a legacy name with a line break keeps its own schedule beside a person whose name slugs alike', () => {
+  const root = mkdtempSync(join(tmpdir(), 'burrow-line-break-'));
+  roots.push(root);
+  const live = openDb(join(root, 'live.sqlite'), allMigrations());
+  dbs.push(live);
+  seedUsers(live);
+  seedContent(live);
+  // Written past updateUser, which refuses a line break now; older houses could hold one.
+  live.query('UPDATE users SET name = ? WHERE id = ?').run('Anna\nLee', userId('Nora'));
+  updateUser(live, userId('Alex'), { name: 'Anna-Lee' });
+  live.query("INSERT INTO scheduler_prefs (user_id, new_per_day, updated_at) VALUES (?, 3, 'x'), (?, 9, 'x')").run(userId('Nora'), userId('Alex'));
+  const prefs = (db: DB) => db.query('SELECT user_id, new_per_day FROM scheduler_prefs ORDER BY user_id').all();
+  const exportDir = join(root, 'export');
+  writeExport(live, exportDir);
+  restore(exportDir, join(root, 'restored.sqlite'));
+  const restored = openDb(join(root, 'restored.sqlite'), allMigrations());
+  dbs.push(restored);
+  expect(prefs(live)).toContainEqual({ user_id: userId('Nora'), new_per_day: 3 });
+  expect(prefs(restored)).toEqual(prefs(live));
 });
 
 test('the drill reports a person whose id or slug changed', () => {
