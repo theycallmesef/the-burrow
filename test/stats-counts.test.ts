@@ -1,5 +1,5 @@
 /**
- * How it is going's three counts (#173): a face too wide for one row wraps them, never runs them out of the card.
+ * How it is going's three counts (#173): a face too wide for one row wraps them, never runs them out of the panel.
  */
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
