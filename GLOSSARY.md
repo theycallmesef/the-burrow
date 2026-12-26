@@ -103,6 +103,16 @@ _Avoid_: notification, flash
 The hours when the kitchen wall never opens the front page.
 _Avoid_: dark hours, sleep mode
 
+### People
+
+**Profile**:
+The part of a person the family sees: their name, avatar, title, birthday and a few words, and the page that shows them. A parent edits anyone's profile; a child changes only their own avatar and title.
+_Avoid_: card (a card is a Remembrall study card), account (how a person signs in)
+
+**Archived**:
+A person no longer in the household: gone from every list, the wall and sign-in, with everything they did kept. A parent can bring them back.
+_Avoid_: removed, deleted, disabled (the word for a guest who may not sign in)
+
 ### Looks
 
 **Look**:
