@@ -11,7 +11,7 @@ test('the last four weeks’ counts wrap to a second line, each label whole', ()
   expect(css).toMatch(/\n\.stats-counts \{[^}]*flex-wrap: wrap;/);
   expect(css).toMatch(/\n\.stats-page \.num small \{ white-space: nowrap; \}/);
 
-  const row = /<div className="row stats-counts">([\s\S]*?)\n {10}<\/div>/.exec(source('screens/Stats.tsx'))![1]!;
+  const row = source('screens/Stats.tsx').split('<div className="row stats-counts">')[1]?.split('className="divider"')[0] ?? '';
   expect(row.match(/className="num"/g)).toHaveLength(3);
   // An empty spacer would wrap to a line of its own and leave a gap under the counts.
   expect(row).not.toContain('grow');
