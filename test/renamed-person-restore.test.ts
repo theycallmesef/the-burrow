@@ -131,6 +131,12 @@ test('the drill reports a person whose id or slug changed', () => {
   expect(contentDifferences(live, restored).join('\n')).toContain('slug');
 });
 
+test('the drill reports two people renamed to one name, whose history a restore cannot tell apart', () => {
+  const { live } = exportedHouse({ rename: false });
+  updateUser(live, userId('Nora'), { name: 'Maya' });
+  expect(() => assertPeopleSetEqual(live, live)).toThrow('more than one person is named "Maya"');
+});
+
 test.each([
   ['a slug with no id', (md: string) => md.replace(/^<!-- id: .+ -->\n/m, ''), 'id and slug'],
   ['an id that is not text', (md: string) => md.replace(/^<!-- id: .+ -->$/m, '<!-- id: 7 -->'), 'invalid id'],

@@ -113,7 +113,7 @@ export function countOf(db: DB): Counts {
   return out;
 }
 
-/** A person's `id` or `slug` line, or null in an export from before it was written (#195). */
+/** A person's `id` or `slug` line, or null in an export from before it was written (#195). Only ever a comment, never the older bullet form. */
 function frozenField(section: { heading: string; body: string }, marked: boolean, field: 'id' | 'slug'): string | null {
   const encoded = marked ? section.body.match(new RegExp(`^<!-- ${field}: (.+) -->$`, 'm'))?.[1] : undefined;
   if (encoded === undefined) return null;
@@ -214,6 +214,12 @@ function parsePeople(md: string, normalization: TextNormalization) {
 }
 
 export function assertPeopleSetEqual(live: DB, restored: DB): void {
+  // The export names people's history by name, and so do the comparisons below:
+  // two people of one name would swap rows without a difference to see.
+  const shared = live.query<{ name: string }, []>('SELECT name FROM users GROUP BY name HAVING COUNT(*) > 1 ORDER BY name').all();
+  if (shared.length) {
+    throw new Error(`more than one person is named ${shared.map(({ name }) => JSON.stringify(name)).join(', ')}; a restore cannot tell whose history is whose`);
+  }
   const people = (db: DB) =>
     db
       .query<
