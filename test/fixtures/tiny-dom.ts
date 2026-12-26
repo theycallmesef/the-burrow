@@ -376,3 +376,34 @@ export function fakeSizes(sizes: PropertyDescriptorMap): () => void {
     }
   };
 }
+
+/**
+ * A stand-in for layout, for a text fitted by its longest word (home/fit.ts `useTrackingFit`, `useTypeFit`): `room`
+ * px across, letters `letterEm` em wide plus their tracking, at the element's own type or `size` px. The browser
+ * breaks a line after a space or a hyphen. `resize` gives the element a new width and tells its observers.
+ */
+export function fakeWordLayout({ room, letterEm, size }: { room: number; letterEm: number; size?: number }): { resize: (room: number) => void; restore: () => void } {
+  const restoreSizes = fakeSizes({
+    clientWidth: { configurable: true, get: () => room },
+    scrollWidth: {
+      configurable: true,
+      get(this: TinyElement) {
+        const longest = Math.max(...String(this.textContent).split(/ |(?<=-)/).map((word) => word.length));
+        const type = size ?? parseFloat(String(this.style.fontSize));
+        return Math.max(room, longest * type * (letterEm + parseFloat(String(this.style.letterSpacing))));
+      },
+    },
+  });
+  const observerBefore = globalThis.ResizeObserver;
+  let tell = () => {};
+  globalThis.ResizeObserver = class {
+    constructor(told: () => void) { tell = told; }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+  return {
+    resize: (width) => { room = width; tell(); },
+    restore: () => { restoreSizes(); globalThis.ResizeObserver = observerBefore; },
+  };
+}

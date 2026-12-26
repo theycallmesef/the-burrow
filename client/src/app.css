@@ -541,6 +541,7 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 }
 .fcard .glyph { font-size: 62px; }
 .fcard h3 { font-family: var(--display); font-size: 23px; letter-spacing: .16em; text-transform: uppercase; text-align: center; margin: 16px 0 2px; color: var(--ink); font-weight: 400; }
+.fcard h3[data-cut="true"] { overflow: hidden; text-overflow: ellipsis; }
 .fcard .yr { text-align: center; font-family: var(--display); font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold-ink); margin: 0; }
 .fcard dl { margin: 16px 0 0; font-size: 12.5px; }
 .fcard dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dotted var(--line-soft); }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   api,
   formatStudiedToday,
@@ -14,9 +14,30 @@ import {
 import { kept } from '../kept.ts';
 import { Masthead, PersonGlyph, PersonTitle } from '../ui.tsx';
 import { word, Word } from '../skin.ts';
+import { useTypeFit, type TypeStep } from '../wall/home/fit.ts';
 import { owlCornerCopy, owleryWords } from './Owlery.tsx';
 
 const ORDINAL = ['the first', 'the second', 'the third', 'the fourth', 'the fifth', 'the littlest'];
+
+/** A card name's type, the everyday one first (app.css `.fcard h3`): the letters close up, then the type steps down. */
+export const FAMILY_NAME_STEPS: readonly TypeStep[] = [
+  { size: 23, tracking: .16 },
+  { size: 23, tracking: .1 },
+  { size: 23, tracking: .06 },
+  { size: 21, tracking: .06 },
+  { size: 19, tracking: .06 },
+  { size: 18, tracking: .04 },
+  { size: 17, tracking: .04 },
+  { size: 16, tracking: .02 },
+  { size: 16, tracking: 0 },
+];
+
+/** The name on a family card; however long its longest word, it stays inside the card (#172). */
+export function FamilyCardName({ name }: { name: string }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useTypeFit(heading, FAMILY_NAME_STEPS, name);
+  return <h3 ref={heading}>{name}</h3>;
+}
 
 export type FamilyMailboxState =
   | { kind: 'loading' }
@@ -277,7 +298,7 @@ export function Family({
               <div className="portrait">
                 <div className="glyph"><PersonGlyph glyph={p.glyph} /></div>
               </div>
-              <h3>{p.name}</h3>
+              <FamilyCardName name={p.name} />
               <PersonTitle title={p.title} />
               <p className="yr">{familyLine(p, people)}</p>
               <dl>
