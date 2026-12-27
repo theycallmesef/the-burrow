@@ -391,6 +391,16 @@ export const DEFAULT_SKIN = {
   // ── people ──
   /** The accessible name of the neutral mark a person wears when their badge is not in the look. */
   avatarBadge: 'Badge',
+  /** The avatar picker. */
+  profileAvatar: 'Avatar',
+  avatarChange: 'Change avatar',
+  avatarClose: 'Close the choices',
+  avatarBadges: 'Badges',
+  avatarEmoji: 'Emoji',
+  avatarAny: 'Any other emoji',
+  avatarAnyHint: 'Type or paste one.',
+  avatarAnyBad: 'That is not one emoji. Type just one.',
+  avatarBadgeMissing: 'This badge belongs to another look. Keep it, or choose a new avatar.',
 } as const;
 
 export type SkinKey = keyof typeof DEFAULT_SKIN;

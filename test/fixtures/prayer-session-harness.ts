@@ -13,6 +13,7 @@ export function mounted<T>(component: () => T) {
       return [slots[at], (value: any) => { slots[at] = typeof value === 'function' ? value(slots[at]) : value; }];
     },
     useRef(initial: unknown) { const at = cursor++; if (!(at in slots)) slots[at] = { current: initial }; return slots[at]; },
+    useId() { return `:h${cursor++}:`; },
     useEffect(effect: () => void | (() => void), deps?: unknown[]) {
       const at = cursor++, previous = slots[at];
       if (!previous || !deps || deps.some((value, index) => value !== previous[index])) {

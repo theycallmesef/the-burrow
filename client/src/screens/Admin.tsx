@@ -26,6 +26,7 @@ import {
 } from '../api.ts';
 import { afterSave, edited, editedField, readSince, saveLanded, shown, shownFields, type Edit, type FieldEdits } from '../draft.ts';
 import { kept } from '../kept.ts';
+import { AvatarPicker } from '../AvatarPicker.tsx';
 import { Masthead, PersonGlyph, plural } from '../ui.tsx';
 import { TITLE_MAX } from '../../../shared/glyph.ts';
 import { Icon } from '../icons.tsx';
@@ -925,6 +926,7 @@ function PeopleArea() {
             </button>
           </div>
           <PersonFields
+            key={editingPerson.id}
             value={edit}
             onChange={changeEdit}
             includeSecret={false}
@@ -1032,6 +1034,7 @@ function PeopleArea() {
           ) : (
             <>
               <PersonFields
+                key={adding.role === 'guest' ? 'guest' : 'person'}
                 value={adding}
                 onChange={changeAdd}
                 includeSecret
@@ -1092,9 +1095,7 @@ export function PersonFields({
           onChange={(event) => onChange('username', event.currentTarget.value)}
         />
       </Field>
-      <Field label="Glyph">
-        <input value={value.glyph} required onChange={(event) => onChange('glyph', event.currentTarget.value)} />
-      </Field>
+      <AvatarPicker className="ad-field-wide" value={value.glyph} onChange={(glyph) => onChange('glyph', glyph)} />
       {guest ? null : (
         <>
           <Field label="Birthday">
@@ -2170,7 +2171,7 @@ function blankPerson(sort: number): PersonForm {
   return {
     name: '',
     username: '',
-    glyph: '✦',
+    glyph: '⭐',
     role: 'member',
     birthday: '',
     blurb: '',

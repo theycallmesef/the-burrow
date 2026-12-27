@@ -11,6 +11,11 @@ export function setBadges(next?: Record<string, unknown> | null): void {
   current = out;
 }
 
+/** Every badge this look ships, in the look's own order. */
+export function badges(): Readonly<Record<string, string>> {
+  return current;
+}
+
 /** The label of a badge this look ships, or null. */
 export function badgeLabel(id: string): string | null {
   return Object.hasOwn(current, id) ? current[id]! : null;

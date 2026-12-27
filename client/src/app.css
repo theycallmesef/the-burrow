@@ -4028,12 +4028,16 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   display: grid;
   gap: 5px;
   min-width: 0;
+}
+.ad-field,
+.ad-fields .av-field > legend {
   color: var(--ink-2);
   font-family: var(--display);
   font-size: 11px;
   letter-spacing: .13em;
   text-transform: uppercase;
 }
+.ad-fields .av-field > legend { padding: 0; margin-bottom: 5px; }
 .ad-field-wide { grid-column: 1 / -1; }
 .ad-field > small {
   font: 12px/1.5 var(--body);

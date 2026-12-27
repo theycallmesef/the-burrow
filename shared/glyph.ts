@@ -30,6 +30,15 @@ export function glyphProblem(glyph: string): string | null {
   return null;
 }
 
+/**
+ * One emoji: a single visible character that is a picture, a flag or a keycap. What a person may type as an avatar;
+ * `glyphProblem` stays looser, since people already carry marks like "✦".
+ */
+export function isOneEmoji(text: string): boolean {
+  return [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(text)].length === 1
+    && /^(\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\ufe0f?\u20e3)/u.test(text);
+}
+
 /** Why a title is not acceptable, or null. Absent (null/undefined) and blank are fine. */
 export function titleProblem(value: unknown): string | null {
   if (value === null || value === undefined) return null;
