@@ -137,6 +137,8 @@ export class TinyElement extends TinyNode {
   focus(): void {}
   blur(): void {}
   closest(): null { return null; }
+  /** Nothing here is validated. */
+  setCustomValidity(): void {}
   /** No canvas paints here. */
   getContext(): null { return null; }
   /** One simple selector only: a tag, `.class`, `[name]` or `[name="value"]`, alone or joined (`b.x[y="z"]`), or two or more of those apart by a space, each under the one before; or a list of those apart by commas. */

@@ -438,7 +438,7 @@ export function App() {
     path === '/family' ? (
       <Family me={me} go={go} seenAs={!!impersonating} />
     ) : familySlug ? (
-      <Profile me={me} slug={familySlug} go={go} />
+      <Profile me={me} slug={familySlug} go={go} onSelfSaved={() => { void loadSession(); }} />
     ) : path === '/owlery' ? (
       <Owlery me={me} />
     ) : path === '/map' ? (
