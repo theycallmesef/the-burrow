@@ -3414,6 +3414,16 @@ function restoreScriptorium(
     }
     ordered.forEach((note, i) => note.save(identities[i]!));
 
+    /**
+     * The restored id of a person these files name. Their id is frozen, so it
+     * is looked up, never derived from the name (#195).
+     */
+    const personId = (name: string): string => {
+      const id = people.byName(name);
+      if (!id) throw new Error(`scriptorium names person "${name}", who this export does not hold`);
+      return id;
+    };
+
     // Who studies which deck, exactly as the export wrote it (members.json,
     // 2026-11-15). Here, before every schedule, so nothing below adds a member:
     // a person keeps her schedules on a deck she left. An export without the
@@ -3491,7 +3501,7 @@ function restoreScriptorium(
       // any export written before ISC-531 can support, and it drops nothing.
       const ambiguous = new Map<string, number>();
       for (const r of rows) {
-        const uid = did('user', slugify(r.person));
+        const uid = personId(r.person);
         const key = r.reference ?? '';
         const candidates = candidatesFor(key);
         if (!candidates.length) continue;
@@ -3589,7 +3599,7 @@ function restoreScriptorium(
              gate_days = excluded.gate_days,
              new_verses_per_day = excluded.new_verses_per_day`,
         ).run(
-          did('user', slugify(s.person)),
+          personId(s.person),
           s.desired_retention,
           s.new_per_day,
           s.max_reviews_per_day,
@@ -3601,7 +3611,7 @@ function restoreScriptorium(
         );
         if (guidedSchema) {
           db.query('UPDATE scheduler_prefs SET guided_learning=?,guided_minutes=?,guided_activated_at=? WHERE user_id=?')
-            .run(s.guided_learning ?? 0, s.guided_minutes ?? 10, s.guided_activated_at ?? null, did('user', slugify(s.person)));
+            .run(s.guided_learning ?? 0, s.guided_minutes ?? 10, s.guided_activated_at ?? null, personId(s.person));
         }
       }
     }
@@ -3668,7 +3678,7 @@ function restoreScriptorium(
         ).run(
           reviewIdentities[index]!,
           cardId,
-          did('user', slugify(r.person)),
+          personId(r.person),
           r.rating,
           r.state_before,
           r.due_before,
@@ -3738,7 +3748,7 @@ function restoreScriptorium(
               `"${value.reference}", but the restore rebuilt ${candidates.length}`,
           );
         }
-        const uid = did('user', slugify(value.person));
+        const uid = personId(value.person);
         if (!exactMembers) addMember(db, note.deck_id, uid);
         db.query(
           `INSERT INTO verse_state

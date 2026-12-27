@@ -12,8 +12,8 @@ import { studySwitched } from './state.ts';
  * plus one markdown page per deck for a person to read. The undo stack and the
  * fitted weights stay out (`NOT_IN_THE_EXPORT`): today-only and derived.
  *
- * People are written by name, because a restore gives every person its own id
- * (`did('user', slug)`), never the one the live house had:
+ * People are written by name, which people.md ties to their id (an export from
+ * before #195 has no id there, and a restore derives one from the name):
  *   - a person column holds `person:<name>` for someone in the house, or
  *     `id:<id>` for an id that names nobody now (an answer outlives a person);
  *   - an actor column (`by_actor`) holds `user:` and the same person form,

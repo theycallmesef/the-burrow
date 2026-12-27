@@ -12,8 +12,8 @@ import { installRecordFreeze } from './switch.ts';
  * Runs inside the scriptorium restore's one transaction, after the old record,
  * so a refusal here leaves no Remembrall row at all. An export from before the
  * switch has no study folder and restores nothing here. Every row comes back by
- * its own id; people come back by name (`person:<name>`) to the ids this
- * restore gave them, and an id that named nobody (`id:<id>`) comes back as it
+ * its own id; people come back by name (`person:<name>`) to the ids
+ * people.md gives them, and an id that named nobody (`id:<id>`) comes back as it
  * was. The switch marker is written last: every gate and the record freeze read
  * it, so nothing is "switched" until every row it stands for is in.
  */

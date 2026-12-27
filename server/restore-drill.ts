@@ -113,6 +113,31 @@ export function countOf(db: DB): Counts {
   return out;
 }
 
+/** A person's `id` or `slug` line, or null in an export from before it was written (#195). Only ever a comment, never the older bullet form. */
+function frozenField(section: { heading: string; body: string }, marked: boolean, field: 'id' | 'slug'): string | null {
+  const encoded = marked ? section.body.match(new RegExp(`^<!-- ${field}: (.+) -->$`, 'm'))?.[1] : undefined;
+  if (encoded === undefined) return null;
+  const value: unknown = JSON.parse(encoded);
+  if (typeof value !== 'string' || !value.trim()) throw new Error(`people.md: invalid ${field} for ${section.heading}`);
+  return value;
+}
+
+/**
+ * Two people under one id or slug would restore as one, silently. An export
+ * from before #195 could already hold two people of one name, and still restores.
+ */
+function assertDistinctPeople(people: ReturnType<typeof parsePeople>): void {
+  if (!people.some((person) => person.frozen)) return;
+  for (const field of ['id', 'slug'] as const) {
+    const holders = new Map<string, string>();
+    for (const person of people) {
+      const other = holders.get(person[field]);
+      if (other !== undefined) throw new Error(`people.md: ${other} and ${person.name} share the ${field} ${person[field]}`);
+      holders.set(person[field], person.name);
+    }
+  }
+}
+
 function parsePeople(md: string, normalization: TextNormalization) {
   // Old exports allowed any bare prose after the known fields. Only the new
   // format reserves glyph/auth_kind, so old blurbs beginning with them survive.
@@ -158,7 +183,16 @@ function parsePeople(md: string, normalization: TextNormalization) {
     const encodedTitle = identityField('title');
     const title: unknown = encodedTitle === null ? null : JSON.parse(encodedTitle);
     if (title !== null && (typeof title !== 'string' || !title.trim())) throw new Error(`people.md: invalid title for ${s.heading}`);
+    const identity = {
+      id: frozenField(s, hasIdentityFields, 'id'),
+      slug: frozenField(s, hasIdentityFields, 'slug'),
+    };
+    if ((identity.id === null) !== (identity.slug === null)) throw new Error(`people.md: ${s.heading} must have both id and slug, or neither`);
     return {
+      // An export from before #195 writes neither: both come from the name, as they did then.
+      id: identity.id ?? did('user', slugify(s.heading)),
+      slug: identity.slug ?? slugify(s.heading),
+      frozen: identity.id !== null,
       name: s.heading,
       originalName: originals.get(s.heading)?.shift() ?? s.heading,
       blurb,
@@ -180,11 +214,18 @@ function parsePeople(md: string, normalization: TextNormalization) {
 }
 
 export function assertPeopleSetEqual(live: DB, restored: DB): void {
+  // The export names people's history by name, and so do the comparisons below:
+  // two people of one name would swap rows without a difference to see.
+  const shared = live.query<{ name: string }, []>('SELECT name FROM users GROUP BY name HAVING COUNT(*) > 1 ORDER BY name').all();
+  if (shared.length) {
+    throw new Error(`more than one person is named ${shared.map(({ name }) => JSON.stringify(name)).join(', ')}; a restore cannot tell whose history is whose`);
+  }
   const people = (db: DB) =>
     db
       .query<
         {
           id: string;
+          slug: string;
           name: string;
           role: string;
           username: string | null;
@@ -192,11 +233,13 @@ export function assertPeopleSetEqual(live: DB, restored: DB): void {
         },
         []
       >(
-        'SELECT id, name, role, username, disabled_at FROM users',
+        'SELECT id, slug, name, role, username, disabled_at FROM users',
       )
       .all()
       .map((person) =>
         JSON.stringify([
+          person.id,
+          person.slug,
           person.name,
           person.role,
           person.username,
@@ -278,8 +321,6 @@ export const RESTORE_TIME_COLUMNS: Record<string, readonly string[]> = {
  */
 export const NOT_COMPARED_COLUMNS: Record<string, Record<string, string>> = {
   users: {
-    id: 'an id; a person is named by their name',
-    slug: 'derived from the name on restore; people.md writes no slug',
     secret_hash: 'a secret; never exported',
     sort: 'people.md carries the order of people, not the number',
   },
@@ -358,7 +399,7 @@ const CALENDAR_WALL_CARRIED: Record<string, readonly string[]> = {
   calendar_wall_setting: ['id', 'allow_adds'],
 };
 
-/** Columns that hold a person's id, compared by her name, since a restore gives everyone a new id. */
+/** Columns that hold a person's id, compared by her name, as the export writes it. */
 const STUDY_PERSON_COLUMNS = new Set(['user_id', 'by_user', 'added_by', 'set_by', 'created_by', 'updated_by', 'edited_by', 'approved_by', 'switched_by']);
 
 /**
@@ -415,7 +456,7 @@ const CARRIED_COLUMNS: Record<string, readonly string[]> = {
   tasks_koin_people: ['user_id','earns','set_by','set_at'],
   tasks_koin_items: ['id','name','picture','price','archived_at','created_at','updated_at'],
   ...GUIDED_COLUMNS,
-  users: ['name', 'role', 'auth_kind', 'glyph', 'birthday', 'blurb', 'username', 'disabled_at', 'pronoun', 'called', 'title'],
+  users: ['id', 'slug', 'name', 'role', 'auth_kind', 'glyph', 'birthday', 'blurb', 'username', 'disabled_at', 'pronoun', 'called', 'title'],
   decks: ['slug', 'name', 'description', 'learn_in_order'],
   notes: ['kind', 'reference', 'text', 'prompt', 'masks', 'tags', 'media', 'extras'],
   reviews: ['rating', 'state_before', 'due_before', 'due_after', 'reviewed_at', 'duration_ms', 'undone_at', 'level_before', 'guided_recall'],
@@ -947,13 +988,14 @@ export function restore(exportDir: string, targetDbPath: string, mediaDir?: stri
 
   const peopleMd = readFileSync(join(exportDir, 'people.md'), 'utf8');
   const people = parsePeople(peopleMd, normalization);
+  assertDistinctPeople(people);
   people.forEach((p, i) => {
     db.query(
       `INSERT INTO users (id, slug, username, name, role, auth_kind, secret_hash, glyph, birthday, blurb, sort, created_at, disabled_at, pronoun, called, title)
        VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
     ).run(
-      did('user', slugify(p.name)),
-      slugify(p.name),
+      p.id,
+      p.slug,
       p.username,
       p.name,
       p.role,
@@ -974,7 +1016,7 @@ export function restore(exportDir: string, targetDbPath: string, mediaDir?: stri
   if (!peopleMd.split(/^## /m, 1)[0]!.split('\n').includes(PERSON_WORDS_MARKER)) fillParentWords(db);
   for (const p of people) {
     if (p.role === 'guest') {
-      setGrants(db, did('user', slugify(p.name)), familyGrants(p.grants));
+      setGrants(db, p.id, familyGrants(p.grants));
     }
   }
 
@@ -987,7 +1029,7 @@ export function restore(exportDir: string, targetDbPath: string, mediaDir?: stri
   // type says so). People and media are already in, so every row finds the
   // person and picture it names.
   const restoredPeople = restorePeople(db, people.map((p) => ({
-    id: did('user', slugify(p.name)), name: p.name, originalName: p.originalName, username: p.username, role: p.role,
+    id: p.id, name: p.name, originalName: p.originalName, username: p.username, role: p.role,
   })));
   for (const m of MODULES) m.restore?.(db, moduleFiles(exportDir, m.id), restoredPeople, normalization);
 

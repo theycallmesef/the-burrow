@@ -43,6 +43,9 @@ export function collectExport(db: DB, mods = MODULES, priorDir?: string): Export
         // Old readers treat unknown bullet fields as a legacy blurb. Comments
         // keep rollback restores unchanged; escaping brackets keeps glyph text inside one comment.
         `<!-- auth_kind: ${u.auth_kind} -->\n` +
+        // Frozen at creation, so a renamed person's cannot be derived from the heading (#195).
+        `<!-- id: ${commentJson(u.id)} -->\n` +
+        `<!-- slug: ${commentJson(u.slug)} -->\n` +
         `<!-- glyph: ${commentJson(u.glyph)} -->\n` +
         // Phase 48: the house prayer's pronoun and the girls' word for this
         // person, each its own field, written only when set. The name heading
