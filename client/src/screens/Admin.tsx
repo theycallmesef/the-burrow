@@ -620,16 +620,27 @@ function PeopleArea() {
 
   useEffect(load, []);
 
-  function openEdit(person: AdminPerson) {
-    if (pendingRef.current) return;
+  /** Open one form fresh and close the other: a person's card to edit, or a blank to add. */
+  function openForm(form: { edit: string } | { add: PersonForm }) {
     editGeneration.current += 1;
     setFormRound((round) => round + 1);
-    setEditingId(person.id);
+    setEditingId('edit' in form ? form.edit : null);
+    setAdding('add' in form ? form.add : null);
     setEditFields(null);
-    setAdding(null);
     setAddConfirm(false);
     setSecretFlow(null);
+  }
+
+  function openEdit(person: AdminPerson) {
+    if (pendingRef.current) return;
+    openForm({ edit: person.id });
     setNotice(null);
+  }
+
+  function openAdd(blank: typeof blankPerson) {
+    if (pendingRef.current) return;
+    const lastSort = Math.max(0, ...(people ?? []).map((person) => person.sort));
+    openForm({ add: blank(lastSort + 10) });
   }
 
   function changeEdit<K extends keyof PersonForm>(key: K, value: PersonForm[K]) {
@@ -842,17 +853,7 @@ function PeopleArea() {
           className="ad-button ad-button-primary btn"
           type="button"
           disabled={pending}
-          onClick={() => {
-            if (pendingRef.current) return;
-            editGeneration.current += 1;
-            const lastSort = Math.max(0, ...(people ?? []).map((person) => person.sort));
-            setFormRound((round) => round + 1);
-            setAdding(blankPerson(lastSort + 10));
-            setEditingId(null);
-            setEditFields(null);
-            setSecretFlow(null);
-            setAddConfirm(false);
-          }}
+          onClick={() => openAdd(blankPerson)}
         >
           Add a person
         </button>
@@ -881,17 +882,7 @@ function PeopleArea() {
             className="ad-button ad-button-primary btn"
             type="button"
             disabled={pending}
-            onClick={() => {
-              if (pendingRef.current) return;
-              editGeneration.current += 1;
-              const lastSort = Math.max(0, ...(people ?? []).map((person) => person.sort));
-              setFormRound((round) => round + 1);
-              setAdding(blankGuest(lastSort + 10));
-              setEditingId(null);
-              setEditFields(null);
-              setSecretFlow(null);
-              setAddConfirm(false);
-            }}
+            onClick={() => openAdd(blankGuest)}
           >
             Add a guest
           </button>

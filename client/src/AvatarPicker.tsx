@@ -24,7 +24,8 @@ export function AvatarPicker({ value, onChange, className }: { value: string; on
   const [open, setOpen] = useState(false);
   // What is in the field since somebody typed there; null shows the avatar itself when the choices above lack it.
   const [typed, setTyped] = useState<string | null>(null);
-  const [left, setLeft] = useState(false);
+  // Whether to say why bad text is refused: not while it is still being typed.
+  const [sayWhy, setSayWhy] = useState(false);
   const field = useRef<HTMLInputElement>(null);
 
   const current = parseGlyph(value);
@@ -32,14 +33,14 @@ export function AvatarPicker({ value, onChange, className }: { value: string; on
   const text = typed ?? (current.kind === 'badge' || listed ? '' : value);
   const entry = text.trim();
   const bad = entry !== '' && entry !== value && !isOneEmoji(entry);
-  const showBad = bad && left;
+  const showBad = bad && sayWhy;
 
   // The browser holds the form back, and puts the focus here, while the text is not one emoji.
   useEffect(() => { field.current?.setCustomValidity(bad ? word('avatarAnyBad') : ''); }, [bad]);
 
   function clearTyped() {
     setTyped(null);
-    setLeft(false);
+    setSayWhy(false);
   }
 
   const pick = (glyph: string, face: ReactNode) => (
@@ -104,11 +105,11 @@ export function AvatarPicker({ value, onChange, className }: { value: string; on
                 const next = event.currentTarget.value;
                 const emoji = next.trim();
                 setTyped(next);
-                setLeft(false);
+                setSayWhy(false);
                 if (isOneEmoji(emoji)) onChange(inGrid(emoji) ?? emoji);
               }}
-              onBlur={() => { if (entry === '') clearTyped(); else setLeft(true); }}
-              onInvalid={() => setLeft(true)}
+              onBlur={() => { if (entry === '') clearTyped(); else setSayWhy(true); }}
+              onInvalid={() => setSayWhy(true)}
             />
             <p className="av-hint" id={`${id}-hint`}>{word('avatarAnyHint')}</p>
           </div>

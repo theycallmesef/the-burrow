@@ -208,7 +208,11 @@ describe('the Keeper\'s Desk', () => {
 
   test('opening a form, the same one again too, starts its fields fresh, so old text never outlives a reset', () => {
     const source = readFileSync(join(import.meta.dir, '../client/src/screens/Admin.tsx'), 'utf8');
-    expect(source.match(/setFormRound\(\(round\) => round \+ 1\);\n\s*(setEditingId\(person\.id\)|setAdding\(blank(Person|Guest))/g)).toHaveLength(3);
+    const opener = /function openForm\([\s\S]*?\n  \}/.exec(source)![0];
+    expect(opener).toContain('setFormRound((round) => round + 1)');
+    // Nothing else opens a form: every other write to either state closes it or edits what is open.
+    expect(source.replace(opener, '')).not.toMatch(/setEditingId\((?!null\))|setAdding\((?!null\)|\(current\))/);
+    expect(source.match(/openForm\(\{ (edit|add):/g)).toHaveLength(2);
     expect(source.match(/<PersonFields\n\s*key=\{formRound\}/g)).toHaveLength(2);
   });
 
