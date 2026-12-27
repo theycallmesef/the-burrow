@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family page, profile editing, add form and avatar picker mockup (#196, for #26)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../looks/starwars/tokens.css">
+<style>
+/* Pack fonts by file path (the pack serves them at /look/fonts). */
+@font-face{font-family:'Orbitron';font-weight:400 900;src:url('../looks/starwars/art/look/fonts/orbitron.woff2') format('woff2')}
+@font-face{font-family:'Exo 2';font-weight:400 700;src:url('../looks/starwars/art/look/fonts/exo2.woff2') format('woff2')}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background-color: var(--bg); color: var(--on-bg); font-family: var(--body); font-size: 16px; line-height: 1.4; }
+button, input, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.vh { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; }
+
+/* ================= gallery (outer page only) ================= */
+body.gallery { padding: 16px; }
+.g-bar { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 12px 16px; margin-bottom: 16px; background-color: var(--surface); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.g-bar h1 { font: 400 18px var(--display); margin: 0; width: 100%; letter-spacing: .08em; text-transform: uppercase; }
+.g-bar fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.g-bar legend { float: left; margin-right: 8px; font-size: 14px; color: var(--ink-2); }
+.g-bar button { min-height: 44px; padding: 0 14px; background-color: var(--surface-2); border: var(--border) solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
+.g-bar button[aria-pressed="true"] { background-color: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 700; text-decoration: underline; }
+.g-row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.g-cell h2 { font: 400 14px var(--display); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 8px; color: var(--on-bg); }
+.g-cell iframe { border: var(--border) solid var(--line); background-color: var(--bg); display: block; box-sizing: content-box; }
+.g-notes { margin-top: 24px; padding: 16px; background-color: var(--surface); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius); max-width: 1320px; }
+.g-notes h2 { font: 400 16px var(--display); text-transform: uppercase; letter-spacing: .08em; margin: 20px 0 8px; }
+.g-notes h2:first-child { margin-top: 0; }
+.g-notes li { margin: 6px 0; max-width: 100ch; }
+.g-notes p { max-width: 100ch; }
+.g-notes table { border-collapse: collapse; }
+.g-notes td, .g-notes th { text-align: left; padding: 6px 12px 6px 0; vertical-align: top; font-size: 15px; border-top: 1px solid var(--line-soft); }
+.g-notes code { font-family: var(--mono); font-size: 14px; }
+
+/* ================= the app's atoms (client/src/app.css, family-shell.css, copied) ================= */
+.app { position: relative; min-height: 100dvh; background-color: var(--bg); color: var(--ink); overflow-x: clip; }
+.app::after { content: ''; position: absolute; left: 50%; top: -14%; width: 150%; height: 56%; transform: translateX(-50%); pointer-events: none; background: radial-gradient(ellipse at 50% 0%, var(--glow) 0%, transparent 68%); }
+[data-ground] { position: absolute; inset: 0; pointer-events: none; }
+.shell { position: relative; z-index: 2; min-height: calc(100dvh - 71px); }
+.main { padding: 44px var(--page-gutter) 24px; }          /* 44 px: the owl's row, .perch-clearance */
+.masthead { text-align: center; padding: 22px 0 12px; }
+.wordmark { font-family: var(--display); font-size: 22px; letter-spacing: var(--track); text-transform: uppercase; font-weight: 400; margin: 0; color: var(--on-bg); text-wrap: balance; }
+.subline { font-size: var(--type-caption); letter-spacing: .26em; text-transform: uppercase; color: var(--on-bg-3); margin: 6px 0 0; }
+.rule { position: relative; height: 5px; margin: 12px auto 0; max-width: 78%; }
+.rule::before, .rule::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; }
+.rule::before { top: 0; background-color: var(--on-bg-3); opacity: .45; }
+.rule::after { bottom: 0; background-color: var(--gold); opacity: .6; }
+.card { position: relative; padding: var(--card-padding); background-color: var(--surface); background-image: linear-gradient(180deg, var(--surface), var(--surface-2)); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-width: var(--tap-target); min-height: var(--tap-target); max-width: 100%; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--accent); border-radius: var(--radius-sm); background-color: var(--accent); color: var(--surface); font: 13px/1.3 var(--display); letter-spacing: .12em; text-transform: uppercase; text-align: center; overflow-wrap: anywhere; cursor: pointer; touch-action: manipulation; }
+.btn-quiet { background-color: var(--surface-3); border-color: var(--line); color: var(--ink-2); }
+.btn-danger { background-color: var(--surface); color: var(--accent-ink); border: 3px double var(--accent-ink); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.btn[aria-disabled="true"] { background-color: var(--disabled-bg); color: var(--disabled-ink); border: 1px dashed var(--disabled-line); font-weight: 400; cursor: default; }
+.btn:hover:not([aria-disabled="true"]) { text-decoration: underline; text-underline-offset: .2em; }
+.btn:active:not([aria-disabled="true"]) { scale: var(--press-scale); }
+.btn:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+.ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.side { display: none; }
+.bar { position: sticky; bottom: 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 8px 0 10px; background-color: var(--bg-2); border-top: 1px solid var(--line); }
+.bar a { min-height: 52px; display: grid; place-items: center; align-content: center; gap: 4px; color: var(--on-bg-2); font: 12px/1.15 var(--display); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; }
+.bar a.on { color: var(--on-accent); font-weight: 600; box-shadow: inset 0 3px 0 -1px var(--on-accent); }
+
+@media (min-width: 1100px) {
+  .bar { display: none; }
+  .shell { display: grid; grid-template-columns: var(--side-width) minmax(0, 1fr); min-height: 100dvh; }
+  .main { padding: 38px 48px 72px; }
+  .main > * { max-width: var(--frame-width); margin-inline: auto; }
+  .side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh; overflow-y: auto; background-color: var(--bg-2); border-right: 1px solid var(--line); padding: var(--sp-5) var(--sp-4) var(--sp-4); color: var(--on-bg-2); }
+  .side .wordmark { margin: 0 11px var(--sp-3); font-size: 12px; letter-spacing: 0; text-wrap: wrap; overflow-wrap: anywhere; }
+  .side a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 10px; color: var(--on-bg-2); font-size: 15px; text-decoration: none; border: 1px solid transparent; border-radius: var(--radius-sm); }
+  .side a.on { background-color: var(--bg); color: var(--on-bg); border-color: var(--line); }
+  .side a.on .ico { color: var(--on-accent); }
+}
+
+/* ================= shared by the new screens ================= */
+/* An avatar is exempt from "no surface inside a surface" (UX rule 3), and it is a circle, never a panel. */
+.pf-avatar { display: grid; place-items: center; flex: none; width: 96px; height: 96px; font-size: 52px; line-height: 1; background-color: var(--surface-3); border: 1px solid var(--line-soft); border-radius: 50%; color: var(--ink-2); overflow: hidden; }
+.pf-avatar img, .pf-avatar svg { width: 100%; height: 100%; object-fit: contain; }
+.pf-avatar.sm { width: 48px; height: 48px; font-size: 26px; }
+.pf-avatar.md { width: 72px; height: 72px; font-size: 40px; }
+.pf-title { margin: 2px 0 0; color: var(--ink-2); font-size: 15px; font-style: italic; overflow-wrap: anywhere; }
+.pf-notice { display: flex; justify-content: center; align-items: baseline; gap: 8px; margin: 0 0 16px; color: var(--on-ok); font-size: 16px; text-align: center; overflow-wrap: anywhere; }
+.pf-notice .ico { width: 16px; height: 16px; align-self: center; stroke-width: 3; }
+
+/* ================= the family page ================= */
+.fcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: var(--sp-4); }
+/* One surface, one frame: the avatar sits straight on it, its facts are divided rows. */
+.fcard { position: relative; min-width: 0; display: flex; flex-direction: column; padding: var(--sp-5) var(--card-padding) var(--card-padding); background-color: var(--surface); background-image: linear-gradient(168deg, var(--surface-2), var(--surface)); border: 5px double var(--gold); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
+.fcard > .pf-avatar { align-self: center; }
+.fcard h2 { font: 400 23px/1.3 var(--display); letter-spacing: .16em; text-transform: uppercase; text-align: center; margin: 14px 0 0; color: var(--ink); }
+.fcard .pf-title { text-align: center; }
+.fcard .yr { text-align: center; font: 12px/1.4 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-ink); margin: 6px 0 0; }
+.fcard dl { margin: 14px 0 16px; font-size: 14px; }
+.fcard dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px dotted var(--line-soft); }
+.fcard dt { color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.fcard dd { margin: 0; text-align: right; }
+.fcard .owl { display: grid; gap: 2px; }
+.fcard .owl dd { text-align: left; color: var(--ink-2); }
+.fcard-link { position: absolute; inset: 0; z-index: 1; border-radius: var(--radius); }
+.fcard-link:hover { box-shadow: inset 0 0 0 2px var(--gold-ink); }
+.fcard-link:focus-visible { outline: 3px solid var(--accent); outline-offset: -7px; }
+.fcard .btn { position: relative; z-index: 2; width: 100%; margin-top: auto; color: var(--ink); }
+
+/* Add someone: on the ground, not a surface (a dashed keyline, no fill), so it takes the on-ground inks. */
+.pf-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 148px; padding: var(--sp-5) var(--sp-4); background-color: transparent; border: 2px dashed var(--on-bg-2); border-radius: var(--radius); color: var(--on-bg); text-align: center; text-decoration: none; cursor: pointer; }
+.pf-add .plus { display: grid; place-items: center; width: 56px; height: 56px; border: 2px solid var(--on-bg-2); border-radius: 50%; }
+.pf-add .plus svg { width: 28px; height: 28px; }
+.pf-add b { font: 400 16px/1.3 var(--display); letter-spacing: .12em; text-transform: uppercase; }
+.pf-add span.sub { color: var(--on-bg-2); font-size: 14px; }
+.pf-add:hover b { text-decoration: underline; text-underline-offset: .2em; }
+.pf-add:hover { border-style: solid; }
+.pf-add:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 3px; }
+
+/* Archived: one surface, folded; people are divided rows. */
+.pf-archived { margin-top: var(--sp-5); padding: 0; }
+.pf-archived summary { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px var(--card-padding); cursor: pointer; list-style: none; font: 16px/1.3 var(--display); letter-spacing: .08em; }
+.pf-archived summary::-webkit-details-marker { display: none; }
+.pf-archived summary .ico { rotate: 0deg; }
+.pf-archived[open] summary .ico { rotate: 90deg; }
+.pf-archived summary .n { color: var(--ink-2); font-family: var(--body); letter-spacing: 0; }
+.pf-archived summary:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: -5px; }
+.pf-archived .in { padding: 0 var(--card-padding) var(--card-padding); }
+.pf-archived .in > p { margin: 0 0 12px; color: var(--ink-2); font-size: 15px; }
+.pf-archived ul { list-style: none; margin: 0; padding: 0; }
+.pf-archived li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.pf-archived li > div:nth-child(2) { flex: 1 1 200px; min-width: 0; }
+.pf-archived strong { font-weight: 600; overflow-wrap: anywhere; }
+
+/* ================= the profile page ================= */
+.pf-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-bottom: 14px; }
+.pf-ground-btn { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 8px 14px; background-color: transparent; border: 1px solid var(--on-bg-3); border-radius: var(--radius-sm); color: var(--on-bg); font: 14px/1.4 var(--display); text-decoration: none; cursor: pointer; }
+.pf-ground-btn:hover { text-decoration: underline; text-underline-offset: .2em; }
+.pf-ground-btn:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 3px; }
+.pf-ground-btn .ico { width: 18px; height: 18px; }
+.pf-stack { display: grid; gap: 16px; }
+.pf-stack h2, .pf-form h2 { margin: 0 0 13px; font: 400 19px/1.3 var(--display); color: var(--ink); }
+.pf-stack .card > .pf-avatar { margin: 0 auto 10px; }
+.pf-stack .card > .pf-title { text-align: center; font-size: 16px; }
+.pf-blurb { margin: 8px auto 18px; max-width: 46ch; text-align: center; color: var(--ink); overflow-wrap: anywhere; }
+.facts { margin: 0; }
+.facts div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px dotted var(--line-soft); }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 0; text-align: right; }
+.owl-line { margin: 14px 0 0; color: var(--ink-2); font-family: var(--hand); font-size: 18px; overflow-wrap: anywhere; }
+.quiet { margin: 0; color: var(--ink-2); }
+
+/* ================= the forms ================= */
+.pf-form { max-width: 720px; margin-inline: auto; }
+.main > .pf-form { max-width: 720px; }
+.pf-fields { display: grid; gap: 20px; }
+.pf-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.pf-field > label, .pf-field > legend { display: block; padding: 0; margin: 0 0 6px; color: var(--ink); font-size: 16px; font-weight: 600; }
+.pf-field input:not([type="radio"]), .pf-field textarea { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 11px 12px; background-color: var(--surface); color: var(--ink); border: 1px solid var(--ink-3); border-radius: var(--radius-sm); font-family: var(--body); font-size: 16px; }
+.pf-field textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+.pf-field :is(input, textarea):focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.pf-field [aria-invalid="true"] { border: 2px solid var(--accent-ink) !important; padding: 10px 11px !important; }
+.hint { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
+.err { display: flex; gap: 6px; margin: 6px 0 0; color: var(--accent-ink); font-size: 15px; font-weight: 600; }
+.err::before { content: '!'; flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 50%; font-size: 13px; line-height: 1; }
+.pair { display: grid; gap: 20px; }
+.pf-sign { margin: 4px 0 0; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+.pf-form .pf-sign h2 { margin: 0 0 4px; }
+.pw { display: flex; gap: 8px; }
+.pw input { flex: 1 1 0; }
+.choice { display: flex; gap: 8px; }
+.choice label { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 12px; background-color: var(--surface); border: 1px solid var(--ink-3); border-radius: var(--radius-sm); cursor: pointer; }
+.choice .ico { width: 16px; height: 16px; stroke-width: 3; visibility: hidden; }
+.choice label:has(:checked) { background-color: var(--surface-3); border: 2px solid var(--accent); padding: 7px 11px; font-weight: 600; }
+.choice label:has(:checked) .ico { visibility: visible; color: var(--accent-ink); }
+.choice label:has(:focus-visible) { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.pf-save { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.pf-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.pf-foot p { flex: 1 1 260px; margin: 0; color: var(--ink-2); font-size: 15px; }
+.pf-failed { margin: 16px 0 0; }
+
+/* ================= the avatar picker ================= */
+/* The current avatar and its button; the choices open below as a tinted band (a fill, no border: rule 3). */
+.av-now { display: flex; align-items: center; gap: 16px; }
+.av-band { margin-top: 12px; padding: 14px 12px; background-color: var(--surface-3); border-radius: var(--radius-sm); }
+.av-group { min-width: 0; margin: 0; padding: 0; }
+.av-group + .av-group { margin-top: 18px; }
+.av-head { margin: 0 0 8px; color: var(--ink); font: 15px/1.3 var(--display); letter-spacing: .06em; }
+.av-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+.av-grid.badges { grid-template-columns: repeat(4, minmax(0, 76px)); gap: 10px; }
+.av-pick { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 48px; font-size: 27px; line-height: 1; background-color: var(--surface); border: 1px solid transparent; border-radius: var(--radius-sm); cursor: pointer; }
+.badges .av-pick { min-height: 68px; }
+.av-pick img { width: 52px; height: 52px; }
+.av-pick:hover { border-color: var(--ink-3); }
+.av-pick:has(:checked) { border: 2px solid var(--accent); }
+.av-pick:has(:focus-visible) { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.av-tick { display: none; position: absolute; top: -7px; right: -7px; z-index: 1; width: 22px; height: 22px; place-items: center; background-color: var(--accent); border: 2px solid var(--surface); border-radius: 50%; color: var(--surface); pointer-events: none; }
+.av-tick .ico { width: 12px; height: 12px; stroke-width: 3.4; }
+.av-pick:has(:checked) .av-tick { display: grid; }
+.av-any { display: flex; align-items: center; gap: 12px; }
+.pf-field .av-any input { width: 96px; font-size: 26px; text-align: center; padding: 4px; }
+.pf-field .av-any input[aria-invalid="true"] { padding: 3px !important; }
+.av-any .hint { margin: 0; }
+.av-missing { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+/* ================= the archive confirmation ================= */
+dialog { width: min(500px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 22px 20px 20px; background-color: var(--surface); background-image: linear-gradient(180deg, var(--surface), var(--surface-2)); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { background-color: var(--backdrop); overflow: hidden; overscroll-behavior: contain; }
+dialog h1 { margin: 0 0 12px; font: 600 20px/1.35 var(--body); overflow-wrap: anywhere; } /* a whole sentence: the body face (rule 1) */
+dialog p { margin: 0 0 12px; overflow-wrap: anywhere; }
+dialog form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+@media (max-width: 599px) {
+  .pf-save .btn, .pf-foot .btn, dialog .btn { width: 100%; }
+}
+@media (min-width: 600px) { .pair { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { dialog { margin-left: calc(var(--side-width) + (100vw - var(--side-width) - 500px) / 2); } } /* centred over the page, not the menu */
+</style></head><body><script>
+'use strict';
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+/* ---------------- the stress family (data/family.stress.json, copied; balances and asks as its seed makes them) ---------------- */
+const HOUSE = 'The Featherstonehaugh-Cholmondeley House';
+const COIN = 'Featherstonehaugh-Cholmondeley Doubloons';   /* the family file's word wins over a look's */
+const P = [
+  ['bartholomew', 'Bartholomew Montgomery Featherstonehaugh', 'parent', '🧭', '1984-04-12', 'Grand Master of the Morning Wash', 'Reads three newspapers before each lunch'],
+  ['wilhelmina', 'Wilhelmina Persephone Cholmondeley-Smyth', 'parent', '🌿', '1985-08-20', 'Commander of the Whole Household', 'Knows where every missing thing has gone'],
+  ['maximiliana', 'Maximiliana Josephine Worthington-Barnes', 'child', '🦊', '2010-05-10', 'Most Honourable Dishwasher Chief', 'Builds cardboard castles in the hallway.'],
+  ['christopherson', 'Christopherson Alexander Wigglesworthing', 'child', '🦡', '2012-10-03', 'Supreme Keeper of Missing Mitten', 'Collects smooth stones and rusty buttons'],
+  ['anastasia', 'Anastasia Clementine Throckmorton-Pryces', 'child', '🐈', '2013-01-19', 'Junior Admiral of the Bath Fleet', 'Paints the garden fence a new colour now'],
+  ['nathaniel', 'Nathaniel Ferdinand Butterworth-Hastings', 'child', '🐝', '2015-06-15', 'High Marshal of the Sock Drawers', 'Plays trombone loudly in the early hours'],
+  ['gwendolyn', 'Gwendolyn Marguerite Ravenscroft-Millers', 'child', '🦉', '2017-03-08', 'Lord Protector of the Cereal Box', 'Writes long letters to the neighbour cat'],
+  ['leopold', 'Leopold Archibald Knickerbocker-Winthrop', 'child', '🐢', '2019-11-27', 'First Wizard of Homework Avoided', 'Counts all the stairs twice a day, aloud'],
+  ['seraphina', 'Seraphina Evangeline Abernathy-Whitlocke', 'child', '🐣', '2024-12-01', 'Newest Arrival, With Nothing Yet', 'Has only just arrived and owns no things'],
+].map(([id, name, role, glyph, birthday, title, blurb], i) => ({
+  id, name, role, glyph, birthday, title, blurb,
+  asks: role === 'child' && id !== 'seraphina' ? 3 : 0,
+  owl: id === 'seraphina' ? null : `Ferdinand Hootington-Featherstonehaugh ${i + 1}`,
+}));
+const person = id => P.find(p => p.id === id);
+
+/* ---------------- the words: every one a skin key ----------------
+   [key, default look, Mandalorian Covert ('' = the default word serves), kind]
+   kind: new = this ticket's; today = a literal on the screen now, moved to a key word for word;
+   reword = a literal on the screen now whose words change; have = already a key. */
+const WORDS = [
+  ['The family page'],
+  ['familyPageTitle', 'The Family', 'The Clan', 'reword'],
+  ['familyPageSubline', 'everyone who lives here', 'everyone in the covert', 'reword'],
+  ['familyOpenProfile', "Open {name}'s profile", '', 'reword'],
+  ['familyLineParent', 'keeper of the burrow', 'armorer of the clan', 'today'],
+  ['familyLineChild1', 'the first', '', 'today'],
+  ['familyLineChild2', 'the second', '', 'today'],
+  ['familyLineChild3', 'the third', '', 'today'],
+  ['familyLineChild4', 'the fourth', '', 'today'],
+  ['familyLineChild5', 'the fifth', '', 'today'],
+  ['familyLineChild6', 'the littlest', '', 'today'],
+  ['familyLineChildMore', 'one of the kids', 'one of the foundlings', 'today'],
+  ['profileBirthday', 'Birthday', '', 'today'],
+  ['profileVersesKnown', 'Verses known', '', 'today'],
+  ['profileDueToday', 'Due today', '', 'today'],
+  ['profileStudiedToday', 'Studied today', '', 'today'],
+  ['profileSendLetter', '✉ Send a {letter}', '', 'today'],
+  ['familyAdd', 'Add someone', 'Add to the clan', 'new'],
+  ['familyAddSub', 'A new person in the family', 'A new member of the covert', 'new'],
+  ['familyArchived', 'Archived', 'Off-world', 'new'],
+  ['familyArchivedLead', 'People who no longer live here. Everything they did is kept.', 'Clan members who have moved on. Everything they did is kept.', 'new'],
+  ['familyBringBack', 'Bring back', 'Bring home', 'new'],
+  ['familyBringBackLabel', 'Bring back {name}', 'Bring {name} home', 'new'],
+  ['familyBringingBack', 'Bringing back…', 'Bringing home…', 'new'],
+  ['familyBroughtBack', '{name} is back in the family.', '{name} is back with the clan.', 'new'],
+  ['familyBringBackFailed', '{name} could not be brought back. Try again.', '{name} could not be brought home. Try again.', 'new'],
+  ['The profile page'],
+  ['profileBack', '← back to the family', '← back to the clan', 'today'],
+  ['profileEdit', 'Edit', '', 'new'],
+  ['profileEditLabel', "Edit {name}'s profile", '', 'new'],
+  ['profileFacts', 'Their facts', '', 'today'],
+  ['profileJoined', 'Joined', '', 'today'],
+  ['profileOwlLine', 'Their {owl} is {name}', '', 'today'],
+  ['profileMemorisation', 'Memorisation', '', 'today'],
+  ['profileLettersBetween', '{Letters} between you', '', 'today'],
+  ['profileActivity', 'What I’ve been up to', '', 'today'],
+  ['profileActivityNone', 'Nothing to count here this week.', '', 'today'],
+  ['profileSaved', 'Saved.', '', 'new'],
+  ['profileAdded', '{name} is in the family.', '{name} has joined the clan.', 'new'],
+  ['profileArchivedDone', '{name} is archived.', '{name} is off-world.', 'new'],
+  ['The edit form'],
+  ['profileEditHeading', 'Edit profile', '', 'new'],
+  ['profileEditOwnHeading', 'Edit your profile', '', 'new'],
+  ['profileName', 'Name', '', 'new'],
+  ['profileAvatar', 'Avatar', '', 'new'],
+  ['profileTitleLabel', 'Title', '', 'new'],
+  ['profileTitleHint', 'Shown under the name. Up to {n} characters.', '', 'new'],
+  ['profileBlurb', 'A few words', '', 'new'],
+  ['profileSave', 'Save', '', 'new'],
+  ['profileSaving', 'Saving…', '', 'new'],
+  ['profileCancel', 'Cancel', '', 'new'],
+  ['profileSaveFailed', 'Not saved. Try again.', '', 'new'],
+  ['profileNameNeeded', 'Type a name.', '', 'new'],
+  ['profileChildNote', 'A parent can change your name, birthday and few words.', '', 'new'],
+  ['The avatar picker (also on the Keeper’s Desk)'],
+  ['avatarChange', 'Change avatar', '', 'new'],
+  ['avatarClose', 'Close the choices', '', 'new'],
+  ['avatarBadges', 'Badges', 'Clan badges', 'new'],
+  ['avatarEmoji', 'Emoji', '', 'new'],
+  ['avatarAny', 'Any other emoji', '', 'new'],
+  ['avatarAnyHint', 'Type or paste one.', '', 'new'],
+  ['avatarAnyBad', 'That is not one emoji. Type just one.', '', 'new'],
+  ['avatarBadgeMissing', 'This badge belongs to another look. Keep it, or choose a new avatar.', '', 'new'],
+  ['avatarBadge', 'Badge', '', 'have'],
+  ['The add form'],
+  ['familyAddHeading', 'Who is joining the family?', 'Who is joining the clan?', 'new'],
+  ['familyRole', 'Parent or child?', '', 'new'],
+  ['familyRoleParent', 'Parent', '', 'new'],
+  ['familyRoleChild', 'Child', '', 'new'],
+  ['familyRoleHint', 'A parent can change everything here. A child cannot.', '', 'new'],
+  ['familySignIn', 'Signing in', '', 'new'],
+  ['familySignInLead', 'They sign in with these. Only the username can be looked up later, so tell them the password.', '', 'new'],
+  ['familyUsername', 'Username', '', 'new'],
+  ['familyUsernameHint', 'Small letters, numbers and dots, like first.last. Up to 40.', '', 'new'],
+  ['familyUsernameBad', 'Use small letters, numbers and dots, like first.last.', '', 'new'],
+  ['familyUsernameTaken', 'Someone already has this username. Choose another.', '', 'new'],
+  ['familyPassword', 'First password', '', 'new'],
+  ['familyPasswordHint', 'At least 8 characters.', '', 'new'],
+  ['familyPasswordShort', 'Too short. Use at least 8 characters.', '', 'new'],
+  ['familyPasswordShow', 'Show', '', 'new'],
+  ['familyPasswordHide', 'Hide', '', 'new'],
+  ['familyAddSave', 'Add to the family', 'Add to the clan', 'new'],
+  ['familyAdding', 'Adding…', '', 'new'],
+  ['familyAddFailed', 'Not added. Try again.', '', 'new'],
+  ['Archiving'],
+  ['profileArchive', 'Archive', 'Send off-world', 'new'],
+  ['profileArchiveLead', 'No longer lives here? Archiving keeps everything they did.', 'Left the covert? Everything they did is kept.', 'new'],
+  ['profileArchiveSelf', 'You cannot archive yourself. Another parent can.', 'You cannot send yourself off-world. Another parent can.', 'new'],
+  ['profileArchiveAsk', 'Archive {name}?', 'Send {name} off-world?', 'new'],
+  ['profileArchiveWhat', 'They leave the family page, the wall and every list, and can no longer sign in. Everything they did is kept.', 'They leave the clan page, the wall and every list, and can no longer sign in. Everything they did is kept.', 'new'],
+  ['profileArchiveAsks', 'Their {n} waiting asks are cancelled, and the {coin} held for them goes back to them.', '', 'new'],
+  ['profileArchiveAsksOne', 'Their 1 waiting ask is cancelled, and the {coin} held for it goes back to them.', '', 'new'],
+  ['profileArchiveUndo', 'You can bring them back from Archived, at the foot of the family page.', 'You can bring them home from Off-world, at the foot of the clan page.', 'new'],
+  ['profileArchiveKeep', 'Keep them here', '', 'new'],
+  ['profileArchiving', 'Archiving…', 'Sending…', 'new'],
+  ['profileArchiveFailed', 'Not archived. Try again.', 'That did not work. Try again.', 'new'],
+  ['Already keys, read by these screens'],
+  ['letter', 'letter', 'holo-message', 'have'], ['letters', 'letters', 'holo-messages', 'have'], ['owl', 'owl', 'droid', 'have'],
+  ['owleryCareContent', '{name} is content', '{name} is humming happily', 'have'],
+  ['owleryFamilyFlown', '{status} · {n} {letters} flown', '{status} · {n} {letters} delivered', 'have'],
+  ['navHome', 'Home', '', 'have'], ['navCalendar', 'The Calendar', '', 'have'], ['navRemembrall', 'Remembrall', 'Memory verses', 'have'], ['navTasks', 'Tasks', 'Missions', 'have'], ['navOwlery', 'The Owlery', 'Comms', 'have'], ['navFamily', 'Family', '', 'have'],
+  ['dockHome', 'Today', '', 'have'], ['dockRemembrall', 'Anki', '', 'have'], ['dockOwlery', 'Letters', 'Comms', 'have'],
+];
+const DICT = new Map(WORDS.filter(r => r.length > 1).map(r => [r[0], r]));
+let look = 'base';
+/** The skin's word, with its slots filled; `{letter}` and the like come from the skin too. */
+function w(key, vars = {}) {
+  const row = DICT.get(key);
+  if (!row) throw new Error(`no word: ${key}`);
+  const text = look === 'starwars' && row[2] ? row[2] : row[1];
+  return text.replace(/\{(\w+)\}/g, (_, slot) => {
+    if (Object.hasOwn(vars, slot)) return vars[slot];
+    if (slot === 'coin') return COIN;
+    const word = w(slot[0].toLowerCase() + slot.slice(1));
+    return slot[0] === slot[0].toUpperCase() ? word[0].toUpperCase() + word.slice(1) : word;
+  });
+}
+const W = (key, vars) => esc(w(key, vars));
+
+/* ---------------- drawing helpers ---------------- */
+const ICON = {
+  check: '<path d="M20 6L9 17l-5-5"/>', chev: '<path d="M9 6l6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>', quill: '<path d="M20 4C13 5 9 10 7 17"/><path d="M20 4c-1 6-5 10-11 11"/><path d="M4 20l3-3"/>',
+  home: '<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>', orb: '<circle cx="12" cy="11" r="7"/><path d="M8.6 9.6a3.8 3.8 0 0 1 2.9-2.5"/><path d="M8 20.5h8"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+  broom: '<path d="M14 3l-4 10"/><path d="M6 13h8l2 8H4z"/>', letter: '<rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  people: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 20c.5-4 3-6 5.5-6s5 2 5.5 6"/><path d="M15 14.5c2.5 0 4.5 1.8 5 5"/>',
+};
+const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const BADGES = { starwars: { 't-visor': 'T-visor helmet', clone: 'Trooper helmet', montral: 'Horned crest', 'helper-droid': 'Helper droid', pilot: 'Pilot helmet', hunter: 'Hunter visor', starfighter: 'Starfighter', 'ringed-planet': 'Ringed planet' }, base: {} };
+const badgeImg = (id, alt) => `<img src="../looks/starwars/art/look/badges/${id}.svg" alt="${esc(alt)}">`;
+function glyph(g) {
+  if (!g.startsWith('badge:')) return `<span aria-hidden="true">${esc(g)}</span>`;
+  const id = g.slice(6), label = BADGES[look][id];
+  return label ? badgeImg(id, label) : `<svg viewBox="0 0 24 24" role="img" aria-label="${W('avatarBadge')}"><circle cx="12" cy="9.5" r="3.4" fill="currentColor"/><path d="M5.5 19c1.2-3.6 3.8-5.2 6.5-5.2s5.3 1.6 6.5 5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+}
+const avatar = (g, size = '') => `<div class="pf-avatar ${size}">${glyph(g)}</div>`;
+const day = b => new Date(`${b}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+const kids = P.filter(p => p.role === 'child');
+const line = p => p.role === 'parent' ? w('familyLineParent') : kids.indexOf(p) < 6 ? w(`familyLineChild${kids.indexOf(p) + 1}`) : w('familyLineChildMore');
+const mast = (title, sub) => `<div class="masthead"><h1 class="wordmark" data-fit="mast">${esc(title)}</h1><p class="subline">${esc(sub)}</p><div class="rule"></div></div>`;
+const notice = text => `<p class="pf-notice" role="status">${ico('check')}<span>${esc(text)}</span></p>`;
+
+/* ---------------- the family page ---------------- */
+function familyPage(s) {
+  const me = person(s.me), parent = me.role === 'parent';
+  const here = P.filter(p => !s.archived.includes(p.id));
+  const cards = here.map(p => `<article class="fcard"><a class="fcard-link" href="#" data-go="profile" data-id="${p.id}" aria-label="${W('familyOpenProfile', { name: p.name })}"></a>
+    ${avatar(p.glyph)}<h2 data-fit="card">${esc(p.name)}</h2><p class="pf-title">${esc(p.title)}</p><p class="yr">${esc(line(p))}</p>
+    <dl><div><dt>${W('profileBirthday')}</dt><dd>${day(p.birthday)}</dd></div><div><dt>${W('profileVersesKnown')}</dt><dd>0</dd></div><div><dt>${W('profileDueToday')}</dt><dd>0</dd></div><div><dt>${W('profileStudiedToday')}</dt><dd>0 reviews · 0 min</dd></div>
+    ${p.owl ? `<div class="owl"><dt>${esc(p.owl)}</dt><dd>${W('owleryFamilyFlown', { status: w('owleryCareContent', { name: '' }).trim(), n: 99999 })}</dd></div>` : ''}</dl>
+    ${p.id === me.id ? '' : `<button class="btn btn-quiet" type="button">${W('profileSendLetter')}</button>`}</article>`).join('');
+  const add = parent ? `<a class="pf-add" href="#" data-go="add"><span class="plus">${ico('plus')}</span><b>${W('familyAdd')}</b><span class="sub">${W('familyAddSub')}</span></a>` : '';
+  const gone = parent && s.archived.length ? `<details class="card pf-archived"${s.open ? ' open' : ''}><summary>${ico('chev')}<span>${W('familyArchived')}</span><span class="n">${s.archived.length}</span></summary><div class="in"><p>${W('familyArchivedLead')}</p><ul>
+    ${s.archived.map(person).map(p => `<li>${avatar(p.glyph, 'sm')}<div><strong>${esc(p.name)}</strong><p class="pf-title">${esc(p.title)}</p></div><button class="btn btn-quiet" type="button" data-back="${p.id}" aria-label="${W('familyBringBackLabel', { name: p.name })}">${W('familyBringBack')}</button></li>`).join('')}</ul></div></details>` : '';
+  return `${mast(w('familyPageTitle'), w('familyPageSubline'))}${s.notice ? notice(s.notice) : ''}<div class="fcards">${cards}${add}</div>${gone}`;
+}
+
+/* ---------------- the profile page ---------------- */
+function profilePage(s) {
+  const p = person(s.id), me = person(s.me), own = p.id === me.id, may = me.role === 'parent' || own;
+  return `${mast(p.name, line(p))}<div class="pf-actions"><a class="pf-ground-btn" href="#" data-go="family">${W('profileBack')}</a>${may ? `<button class="pf-ground-btn" type="button" data-go="edit" aria-label="${W('profileEditLabel', { name: p.name })}">${ico('quill')}${W('profileEdit')}</button>` : ''}</div>
+    ${s.notice ? notice(s.notice) : ''}<div class="pf-stack">
+    <section class="card" aria-labelledby="facts">${avatar(p.glyph)}<p class="pf-title">${esc(p.title)}</p><p class="pf-blurb">${esc(p.blurb)}</p><h2 id="facts">${W('profileFacts')}</h2>
+      <dl class="facts"><div><dt>${W('profileBirthday')}</dt><dd>${day(p.birthday)}</dd></div><div><dt>${W('profileJoined')}</dt><dd>December 2026</dd></div></dl>${p.owl ? `<p class="owl-line">${W('profileOwlLine', { name: p.owl })}</p>` : ''}</section>
+    <section class="card" aria-labelledby="mem"><h2 id="mem">${W('profileMemorisation')}</h2><dl class="facts"><div><dt>${W('profileVersesKnown')}</dt><dd>0</dd></div><div><dt>${W('profileDueToday')}</dt><dd>0</dd></div><div><dt>${W('profileStudiedToday')}</dt><dd>0 reviews · 0 min</dd></div></dl></section>
+    ${may ? `<section class="card" aria-labelledby="act"><h2 id="act" style="font-family:var(--body)">${W('profileActivity')}</h2><p class="quiet">${W('profileActivityNone')}</p></section>` : ''}
+    ${own ? '' : `<section class="card" aria-labelledby="let"><h2 id="let">${W('profileLettersBetween')}</h2><p class="quiet">—</p></section>`}</div>`;
+}
+
+/* ---------------- the avatar picker ---------------- */
+const EMOJI = ['🦊', '🐻', '🐼', '🦁', '🐯', '🐸', '🐢', '🐙', '🦋', '🐝', '🐞', '🦉', '🐧', '🐣', '🐈', '🐕', '🐇', '🐴', '🦄', '🐬', '🐳', '🦖', '🌿', '🌻', '🌈', '⭐', '🌙', '🔥', '🍄', '🚀', '⚽', '🎨', '🎵', '📚', '🧁', '🍓', '🚲', '🏰', '👑', '🤖'];
+function picker(s) {
+  const g = s.draft.glyph, badges = Object.entries(BADGES[look]);
+  const listed = EMOJI.includes(g) || g.startsWith('badge:'), missing = g.startsWith('badge:') && !BADGES[look][g.slice(6)];
+  const pick = (value, face) => `<label class="av-pick"><input class="vh" type="radio" name="avatar" value="${esc(value)}"${value === g ? ' checked' : ''}>${face}<span class="av-tick">${ico('check')}</span></label>`;
+  return `<fieldset class="pf-field" data-picker><legend>${W('profileAvatar')}</legend>
+    <div class="av-now"><span data-now>${avatar(g, 'md')}</span><button class="btn btn-quiet" type="button" data-toggle aria-expanded="${s.pick}" aria-controls="av-band">${W(s.pick ? 'avatarClose' : 'avatarChange')}</button></div>
+    ${missing ? `<p class="hint" data-missing>${W('avatarBadgeMissing')}</p>` : ''}
+    <div class="av-band" id="av-band"${s.pick ? '' : ' hidden'}>
+      ${badges.length ? `<div class="av-group" role="group" aria-labelledby="av-b"><p class="av-head" id="av-b">${W('avatarBadges')}</p><div class="av-grid badges">${badges.map(([id, label]) => pick(`badge:${id}`, badgeImg(id, label))).join('')}</div></div>` : ''}
+      <div class="av-group" role="group" aria-labelledby="av-e"><p class="av-head" id="av-e">${W('avatarEmoji')}</p><div class="av-grid">${EMOJI.map(e => pick(e, `<span>${e}</span>`)).join('')}</div></div>
+      <div class="av-group"><label class="av-head" for="av-any" style="display:block">${W('avatarAny')}</label><div class="av-any"><input id="av-any" name="avatar-any" autocomplete="off" aria-describedby="av-hint" value="${listed ? '' : esc(g)}"><p class="hint" id="av-hint">${W('avatarAnyHint')}</p></div><p class="err" id="av-err" hidden>${W('avatarAnyBad')}</p></div>
+    </div></fieldset>`;
+}
+/** One emoji: a single visible character that is a picture (the server keeps its own check). */
+const oneEmoji = t => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(t)].length === 1 && /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(t);
+function wirePicker(root, s) {
+  const now = root.querySelector('[data-now]'), any = root.querySelector('#av-any'), err = root.querySelector('#av-err'), band = root.querySelector('#av-band'), toggle = root.querySelector('[data-toggle]');
+  const set = g => { s.draft.glyph = g; now.innerHTML = avatar(g, 'md'); root.querySelector('[data-missing]')?.remove(); };
+  const bad = on => { err.hidden = !on; if (on) any.setAttribute('aria-invalid', 'true'); else any.removeAttribute('aria-invalid'); any.setAttribute('aria-describedby', on ? 'av-hint av-err' : 'av-hint'); };
+  toggle.onclick = () => { s.pick = !s.pick; band.hidden = !s.pick; toggle.setAttribute('aria-expanded', s.pick); toggle.textContent = w(s.pick ? 'avatarClose' : 'avatarChange'); };
+  root.querySelectorAll('[name="avatar"]').forEach(r => r.onchange = () => { any.value = ''; bad(false); set(r.value); });
+  any.oninput = () => { bad(false); const t = any.value.trim(); if (oneEmoji(t)) { root.querySelectorAll('[name="avatar"]').forEach(r => r.checked = r.value === t); set(t); } };
+  any.onblur = () => bad(any.value.trim() !== '' && !oneEmoji(any.value.trim()));
+}
+
+/* ---------------- the forms ---------------- */
+const field = (id, label, control, { hint, error } = {}) => `<div class="pf-field"><label for="${id}">${esc(label)}</label>${control}${hint ? `<p class="hint" id="${id}-hint">${esc(hint)}</p>` : ''}<p class="err" id="${id}-err"${error ? '' : ' hidden'}>${esc(error || '')}</p></div>`;
+const text = (id, value, extra = '', error) => `<input id="${id}" name="${id}" value="${esc(value)}" ${extra} ${error ? 'aria-invalid="true"' : ''} aria-describedby="${id}-hint ${id}-err">`;
+const nameField = (d, e = {}) => field('name', w('profileName'), text('name', d.name, 'required autocomplete="off"', e.name), { error: e.name });
+const titleField = d => field('title', w('profileTitleLabel'), text('title', d.title, 'maxlength="32" autocomplete="off"'), { hint: w('profileTitleHint', { n: 32 }) });
+const birthdayField = d => field('birthday', w('profileBirthday'), text('birthday', d.birthday, 'type="date"'));
+const blurbField = d => field('blurb', w('profileBlurb'), `<textarea id="blurb" name="blurb" rows="3">${esc(d.blurb)}</textarea>`);
+
+function editPage(s) {
+  const p = person(s.id), me = person(s.me), parent = me.role === 'parent', own = p.id === me.id;
+  const fields = parent ? `${nameField(s.draft)}${picker(s)}<div class="pair">${titleField(s.draft)}${birthdayField(s.draft)}</div>${blurbField(s.draft)}`
+    : `${picker(s)}${titleField(s.draft)}<p class="hint" style="margin:0">${W('profileChildNote')}</p>`;
+  const foot = !parent ? '' : own ? `<div class="pf-foot"><p>${W('profileArchiveSelf')}</p></div>`
+    : `<div class="pf-foot"><p>${W('profileArchiveLead')}</p><button class="btn btn-danger" type="button" data-archive>${W('profileArchive')}</button></div>`;
+  return `${mast(p.name, line(p))}<form class="card pf-form" novalidate aria-labelledby="form-h"><h2 id="form-h">${W(own ? 'profileEditOwnHeading' : 'profileEditHeading')}</h2><div class="pf-fields">${fields}</div>
+    <p class="err pf-failed" role="alert"${s.failed ? '' : ' hidden'}>${W('profileSaveFailed')}</p>
+    <div class="pf-save"><button class="btn" type="submit" data-busy="profileSaving">${W('profileSave')}</button><button class="btn btn-quiet" type="button" data-go="profile" data-id="${p.id}">${W('profileCancel')}</button></div>${foot}</form>
+    ${parent && !own ? archiveDialog(p, s) : ''}`;
+}
+function archiveDialog(p, s) {
+  const asks = p.asks === 1 ? 'profileArchiveAsksOne' : 'profileArchiveAsks';
+  return `<dialog aria-labelledby="arch-h" aria-describedby="arch-d"><h1 id="arch-h">${W('profileArchiveAsk', { name: p.name })}</h1><div id="arch-d"><p>${W('profileArchiveWhat')}</p>${p.asks ? `<p>${W(asks, { n: p.asks })}</p>` : ''}<p>${W('profileArchiveUndo')}</p></div>
+    <p class="err" role="alert"${s.archiveFailed ? '' : ' hidden'}>${W('profileArchiveFailed')}</p>
+    <form method="dialog"><button class="btn btn-quiet" value="" autofocus>${W('profileArchiveKeep')}</button><button class="btn btn-danger" type="button" data-archive-yes data-busy="profileArchiving">${W('profileArchive')}</button></form></dialog>`;
+}
+function addPage(s) {
+  const d = s.draft, e = s.errors || {};
+  const role = (value, key) => `<label><input class="vh" type="radio" name="role" value="${value}"${d.role === value ? ' checked' : ''}>${ico('check')}${W(key)}</label>`;
+  return `${mast(w('familyAdd'), w('familyPageTitle'))}<form class="card pf-form" novalidate aria-labelledby="form-h"><h2 id="form-h" style="font-family:var(--body)">${W('familyAddHeading')}</h2><div class="pf-fields">
+    ${nameField(d, e)}
+    <fieldset class="pf-field"><legend>${W('familyRole')}</legend><div class="choice">${role('parent', 'familyRoleParent')}${role('child', 'familyRoleChild')}</div><p class="hint">${W('familyRoleHint')}</p></fieldset>
+    ${picker(s)}<div class="pair">${titleField(d)}${birthdayField(d)}</div>${blurbField(d)}
+    <div class="pf-sign"><h2>${W('familySignIn')}</h2><p class="hint" style="margin:0">${W('familySignInLead')}</p></div>
+    ${field('username', w('familyUsername'), text('username', d.username, 'required maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"', e.username), { hint: w('familyUsernameHint'), error: e.username })}
+    ${field('password', w('familyPassword'), `<div class="pw">${text('password', d.password, 'type="password" required minlength="8" autocomplete="new-password"', e.password)}<button class="btn btn-quiet" type="button" data-show aria-pressed="false">${W('familyPasswordShow')}</button></div>`, { hint: w('familyPasswordHint'), error: e.password })}
+    </div><p class="err pf-failed" role="alert"${s.failed ? '' : ' hidden'}>${W('familyAddFailed')}</p>
+    <div class="pf-save"><button class="btn" type="submit" data-busy="familyAdding">${W('familyAddSave')}</button><button class="btn btn-quiet" type="button" data-go="family">${W('profileCancel')}</button></div></form>`;
+}
+
+/* ---------------- the states the gallery shows ---------------- */
+const MAX = 'maximiliana', NEW = 'seraphina', DAD = 'bartholomew';
+const GONE = ['nathaniel', 'leopold'];
+const TAKEN = 'bartholomew.montgomery.featherstonehaugh';   /* the username the form refuses as somebody's already */
+const blank = { name: '', role: 'child', glyph: '⭐', title: '', birthday: '', blurb: '', username: '', password: '' };
+const filled = { ...person(NEW), username: 'seraphina.evangeline.abernathywhitlockes', password: 'stress-family-9' };
+const VIEWS = {
+  family: ['Family page', {
+    parent: ['Parent, Archived folded', () => ({ me: DAD, archived: GONE })],
+    open: ['Parent, Archived open', () => ({ me: DAD, archived: GONE, open: true })],
+    all: ['Parent, nobody archived', () => ({ me: DAD, archived: [] })],
+    child: ['Child', () => ({ me: MAX, archived: GONE })],
+  }],
+  profile: ['Profile', {
+    parent: ['Parent, on a child', () => ({ me: DAD, id: MAX })],
+    nothing: ['Child with nothing, just added', () => ({ me: DAD, id: NEW, notice: w('profileAdded', { name: person(NEW).name }) })],
+    own: ['Child, their own', () => ({ me: MAX, id: MAX })],
+    other: ["Child, someone else's", () => ({ me: MAX, id: 'gwendolyn' })],
+  }],
+  edit: ['Edit', {
+    parent: ['Parent, on a child', () => ({ me: DAD, id: MAX })],
+    self: ['Parent, their own', () => ({ me: DAD, id: DAD })],
+    child: ['Child, their own', () => ({ me: MAX, id: MAX })],
+    nothing: ['Child with nothing, their own', () => ({ me: NEW, id: NEW })],
+    failed: ['Save failed', () => ({ me: DAD, id: MAX, failed: true })],
+  }],
+  picker: ['Avatar picker', {
+    grid: ['Emoji from the grid', () => ({ me: DAD, id: MAX, pick: true })],
+    typed: ['An emoji typed', () => ({ me: DAD, id: 'christopherson', pick: true })],
+    badge: ['A badge', () => ({ me: DAD, id: MAX, pick: true, glyph: 'badge:hunter' })],
+  }],
+  add: ['Add form', {
+    empty: ['As it opens', () => ({ me: DAD, draft: { ...blank } })],
+    full: ['Filled, stress', () => ({ me: DAD, draft: { ...filled } })],
+    errors: ['With mistakes', () => ({ me: DAD, draft: { ...filled, name: '', username: TAKEN, password: 'short' }, errors: { name: w('profileNameNeeded'), username: w('familyUsernameTaken'), password: w('familyPasswordShort') } })],
+  }],
+  archive: ['Archive', {
+    asks: ['Asks waiting', () => ({ me: DAD, id: MAX, dialog: true })],
+    nothing: ['Child with nothing', () => ({ me: DAD, id: NEW, dialog: true })],
+    failed: ['Failed', () => ({ me: DAD, id: MAX, dialog: true, archiveFailed: true })],
+  }],
+};
+const PAGES = { family: familyPage, profile: profilePage, edit: editPage, picker: editPage, archive: editPage, add: addPage };
+
+/* A long word closes its letters up, then steps down (the app's useTypeFit; the card's steps are FAMILY_NAME_STEPS). */
+const FIT = {
+  card: [[23, .16], [23, .1], [23, .06], [21, .06], [19, .06], [18, .04], [17, .04], [16, .02], [16, 0]],
+  mast: [[22, .18], [22, .1], [20, .08], [18, .06], [18, .02], [17, 0], [16, 0]],
+};
+function fit() {
+  document.querySelectorAll('[data-fit]').forEach(el => {
+    el.style.removeProperty('font-size'); el.style.removeProperty('letter-spacing');
+    for (const [size, track] of FIT[el.dataset.fit]) {
+      if (el.scrollWidth <= el.clientWidth) return;
+      el.style.fontSize = `${size}px`; el.style.letterSpacing = `${track}em`;
+    }
+  });
+}
+
+/* ---------------- frame vs gallery ---------------- */
+const q = new URLSearchParams(location.search);
+const known = (v, table, d) => (v !== null && Object.hasOwn(table, v) ? v : d);   /* only known values reach the markup */
+
+function frame() {
+  look = q.get('look') === 'starwars' ? 'starwars' : 'base';
+  document.documentElement.dataset.theme = look;
+  let view = known(q.get('view'), VIEWS, 'family');
+  const state = known(q.get('state'), VIEWS[view][1], Object.keys(VIEWS[view][1])[0]);
+  let s = { archived: [], ...VIEWS[view][1][state][1]() };
+  const drafted = () => { const p = person(s.id); s.draft ??= { ...p, glyph: s.glyph ?? p.glyph }; s.pick ??= person(s.me).role === 'child'; };
+  const go = (to, more = {}) => { s = { me: s.me, id: s.id, archived: s.archived, ...more }; if (to === 'add') s.draft = { ...blank }; view = to; draw(); scrollTo(0, 0); document.querySelector('h1').tabIndex = -1; document.querySelector('h1').focus({ focusVisible: false }); };
+  /** The button keeps its width, says it is working, and ignores a second press. */
+  const busy = (btn, done) => { if (btn.getAttribute('aria-disabled') === 'true') return; btn.style.minWidth = `${btn.offsetWidth}px`; btn.setAttribute('aria-disabled', 'true'); btn.textContent = w(btn.dataset.busy); setTimeout(done, 700); };
+  function draw() {
+    if (PAGES[view] === editPage) drafted();
+    s.pick ??= false;
+    const nav = (href, icon, key, on) => `<a href="#"${on ? ' class="on" aria-current="page"' : ''}>${ico(icon)}<span>${W(key)}</span></a>`;
+    document.body.innerHTML = `<div class="app"><div data-ground></div><div class="shell"><aside class="side"><p class="wordmark">${esc(HOUSE)}</p><nav>${nav('', 'home', 'navHome')}${nav('', 'orb', 'navRemembrall')}${nav('', 'cal', 'navCalendar')}${nav('', 'broom', 'navTasks')}${nav('', 'letter', 'navOwlery')}${nav('', 'people', 'navFamily', true)}</nav></aside><main class="main">${PAGES[view](s)}</main></div>
+      <nav class="bar">${nav('', 'home', 'dockHome')}${nav('', 'orb', 'dockRemembrall')}${nav('', 'broom', 'navTasks')}${nav('', 'letter', 'dockOwlery')}<a href="#" class="on">${ico('menu')}<span>More</span></a></nav></div>`;
+    document.title = `${look} ${view} ${state}`;
+    wire(); fit();
+  }
+  function wire() {
+    document.querySelectorAll('a[href="#"]').forEach(a => a.onclick = e => e.preventDefault());
+    document.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.preventDefault(); go(b.dataset.go, b.dataset.id ? { id: b.dataset.id } : {}); });
+    document.querySelectorAll('[data-back]').forEach(b => { b.dataset.busy = 'familyBringingBack'; b.onclick = () => busy(b, () => go('family', { archived: s.archived.filter(id => id !== b.dataset.back), open: true, notice: w('familyBroughtBack', { name: person(b.dataset.back).name }) })); });
+    const root = document.querySelector('[data-picker]'); if (root) wirePicker(root, s);
+    const show = document.querySelector('[data-show]');
+    if (show) show.onclick = () => { const i = document.getElementById('password'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; show.setAttribute('aria-pressed', on); show.textContent = w(on ? 'familyPasswordHide' : 'familyPasswordShow'); };
+    const form = document.querySelector('.pf-form');
+    if (form) {
+      const RULES = { name: v => v.trim() ? '' : w('profileNameNeeded'), username: v => /^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$/.test(v.trim().toLowerCase()) ? (v.trim() === TAKEN ? w('familyUsernameTaken') : '') : w('familyUsernameBad'), password: v => v.length >= 8 ? '' : w('familyPasswordShort') };
+      const mark = (i, msg) => { const e = document.getElementById(`${i.id}-err`); e.textContent = msg; e.hidden = !msg; if (msg) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); };
+      const checked = Object.keys(RULES).map(id => document.getElementById(id)).filter(Boolean);
+      /* A mistake shows once a field is left, clears as it is typed in, and on Save the first one takes the focus. */
+      checked.forEach(i => { let typed = false; i.oninput = () => { typed = true; mark(i, ''); }; i.onblur = () => { if (typed) mark(i, RULES[i.id](i.value)); }; });
+      form.onsubmit = e => {
+        e.preventDefault();
+        checked.forEach(i => mark(i, RULES[i.id](i.value)));
+        const wrong = form.querySelector('[aria-invalid="true"]');
+        if (wrong) { if (wrong.id === 'av-any' && !s.pick) document.querySelector('[data-toggle]').click(); wrong.focus(); return; }
+        const adding = view === 'add';
+        busy(form.querySelector('[type="submit"]'), () => go('profile', adding ? { id: NEW, notice: w('profileAdded', { name: person(NEW).name }) } : { notice: w('profileSaved') }));
+      };
+    }
+    const dlg = document.querySelector('dialog');
+    if (dlg) {
+      const open = document.querySelector('[data-archive]');
+      open.onclick = () => dlg.showModal();
+      const yes = dlg.querySelector('[data-archive-yes]');
+      yes.onclick = () => busy(yes, () => go('family', { archived: [...s.archived, s.id], notice: w('profileArchivedDone', { name: person(s.id).name }) }));
+      if (s.dialog) dlg.showModal();
+    }
+  }
+  draw();
+  const tell = () => { fit(); if (parent !== window) parent.postMessage({ height: document.querySelector('.app').scrollHeight }, '*'); };
+  document.fonts.ready.then(tell); addEventListener('load', tell); addEventListener('resize', fit);
+}
+
+function gallery() {
+  document.body.className = 'gallery';
+  const view = known(q.get('gview'), VIEWS, 'family'), states = VIEWS[view][1];
+  const state = known(q.get('gstate'), states, Object.keys(states)[0]), size = q.get('gsize') === 'whole' ? 'whole' : 'window';
+  const opts = (key, title, on, list) => `<fieldset><legend>${title}</legend>${list.map(([v, n]) => `<button type="button" aria-pressed="${on === v}" data-k="${key}" data-v="${v}">${esc(n)}</button>`).join('')}</fieldset>`;
+  const cells = [['base', 'The Burrow', 390, 844], ['starwars', 'Mandalorian Covert', 390, 844], ['base', 'The Burrow', 1280, 800], ['starwars', 'Mandalorian Covert', 1280, 800]]
+    .map(([l, n, wd, h]) => `<div class="g-cell"><h2>${n} · ${wd}×${h}</h2><iframe title="${n} ${wd}x${h}" width="${wd}" height="${h}" src="?look=${l}&view=${view}&state=${state}"></iframe></div>`).join('');
+  const kinds = { new: 'new', today: 'on screen today, becomes a key', reword: 'on screen today, reworded', have: 'already a key' };
+  const rows = WORDS.map(r => r.length === 1 ? `<tr><th colspan="4">${esc(r[0])}</th></tr>` : `<tr><td><code>${r[0]}</code></td><td>${esc(r[1])}</td><td>${r[2] ? esc(r[2]) : '(same)'}</td><td>${kinds[r[3]]}</td></tr>`).join('');
+  document.body.innerHTML = `<div class="g-bar"><h1>Family page and profile editing mockup · #196</h1>
+    ${opts('gview', 'Screen', view, Object.entries(VIEWS).map(([k, v]) => [k, v[0]]))}
+    ${opts('gstate', 'State', state, Object.entries(states).map(([k, v]) => [k, v[0]]))}
+    ${opts('gsize', 'Frame', size, [['window', 'Device window'], ['whole', 'Whole page']])}</div>
+    <div class="g-row">${cells}</div>
+    <div class="g-notes">
+    <h2>How to read this</h2>
+    <p>Each frame works: open a card, press Edit, choose an avatar, save, archive someone, bring them back, add someone with a mistake in the form. Nothing is stored, and adding always opens Seraphina. The people are the stress family. Seraphina is its child with nothing: no asks, no owl, no letters.</p>
+    <h2>Please decide</h2>
+    <ol>
+      <li><b>The card.</b> The bordered portrait box is gone. The avatar is a circle straight on the card, and the facts are divided rows. Facts go from 12.5 px to 14 px.</li>
+      <li><b>The page's name.</b> “Family Cards · one for everybody” becomes “The Family · everyone who lives here”, because the glossary keeps “card” for study cards.</li>
+      <li><b>A few words on the profile.</b> The profile page does not show them today. Here they sit under the title, so editing them has a visible result.</li>
+      <li><b>The picker opens in place.</b> For a parent and on the add form it starts folded behind “Change avatar”. On a child's own form it starts open, as it is half of what they can do.</li>
+      <li><b>A new person starts as ⭐</b> until someone chooses. Today the Keeper's Desk starts them as ✦, which is not in the grid.</li>
+      <li><b>Archiving in Mandalorian Covert is “Send off-world”.</b> That look already calls the keepsake chest “The archive”, so “Archived” would name two things.</li>
+      <li><b>Archived shows only when somebody is archived.</b> Bringing back needs no confirmation, as archiving again undoes it.</li>
+    </ol>
+    <h2>Notes for the build</h2>
+    <ul>
+      <li>A parent's own form shows why there is no Archive button. The last parent is always the one looking, so that line covers them too; the server's refusal stays for two parents archiving at once.</li>
+      <li>The add form leaves out order, “prayed for as” and what the kids call them. New people take the defaults, and the Keeper's Desk still edits them.</li>
+      <li>A badge the active look does not ship keeps the neutral mark and a line that says so (Avatar picker, “A badge”, in The Burrow). Saving without choosing keeps it.</li>
+      <li>The picker is one radio group: arrow keys move through badges and emoji, and a tick marks the choice, not colour alone. Typing an emoji that is in the grid ticks it there.</li>
+      <li>The confirmation is a native modal dialog. Focus starts on “Keep them here”, and Esc closes it.</li>
+      <li>The name at the top of a profile needs the same type fit the card's name has: “Featherstonehaugh” is wider than a phone at the everyday size.</li>
+      <li><code>.person-title</code> in <code>app.css</code> asks for <code>--ink-muted</code>, which no token file sets. Titles here use <code>--ink-2</code>.</li>
+      <li>Not changed by this ticket, and drawn only for size: the menu, the phone bar, wellness, letters and activity. The words “reviews”, “min” and “More” stay as they are.</li>
+    </ul>
+    <h2>Every word, as its skin key</h2>
+    <table><tr><th>Key</th><th>The Burrow</th><th>Mandalorian Covert</th><th>Status</th></tr>${rows}</table></div>`;
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { q.set(b.dataset.k, b.dataset.v); if (b.dataset.k === 'gview') q.delete('gstate'); location.search = q.toString(); });
+  if (size === 'whole') addEventListener('message', e => {
+    const f = [...document.querySelectorAll('iframe')].find(i => i.contentWindow === e.source);
+    if (f && Number.isFinite(e.data?.height)) f.height = Math.max(Number(f.height), e.data.height);
+  });
+}
+if (q.has('look')) frame(); else gallery();
+</script></body></html>
