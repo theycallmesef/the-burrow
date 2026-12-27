@@ -56,6 +56,9 @@ body.gallery { padding: 16px; }
 .btn[aria-disabled="true"] { background-color: var(--disabled-bg); color: var(--disabled-ink); border: 1px dashed var(--disabled-line); font-weight: 400; cursor: default; }
 .btn:hover:not([aria-disabled="true"]) { text-decoration: underline; text-underline-offset: .2em; }
 .btn:active:not([aria-disabled="true"]) { scale: var(--press-scale); }
+/* The app's shared press covers buttons and links (app.css); a radio's label needs this rule of its own in the build. */
+:is(.pf-ground-btn, .pf-add, .pf-archived summary, .choice label, .av-pick):active { scale: var(--press-scale); }
+.fcard:has(> .fcard-link:active) { opacity: var(--press-still); }
 .btn:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
 .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -138,6 +141,7 @@ body.gallery { padding: 16px; }
 .pf-ground-btn .ico { width: 18px; height: 18px; }
 .pf-stack { display: grid; gap: 16px; }
 .pf-stack h2, .pf-form h2 { margin: 0 0 13px; font: 400 19px/1.3 var(--display); color: var(--ink); }
+.sentence-heading.sentence-heading { font-family: var(--body); }   /* the app's class (UX rule 1) */
 .pf-stack .card > .pf-avatar { margin: 0 auto 10px; }
 .pf-stack .card > .pf-title { text-align: center; font-size: 16px; }
 .pf-blurb { margin: 8px auto 18px; max-width: 46ch; text-align: center; color: var(--ink); overflow-wrap: anywhere; }
@@ -156,6 +160,7 @@ body.gallery { padding: 16px; }
 .pf-field > label, .pf-field > legend { display: block; padding: 0; margin: 0 0 6px; color: var(--ink); font-size: 16px; font-weight: 600; }
 .pf-field input:not([type="radio"]), .pf-field textarea { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 11px 12px; background-color: var(--surface); color: var(--ink); border: 1px solid var(--ink-3); border-radius: var(--radius-sm); font-family: var(--body); font-size: 16px; }
 .pf-field textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+.pf-field textarea.one-line { min-height: 48px; line-height: 24px; resize: none; overflow: hidden; }   /* one line of text that wraps, so a long name is whole on a phone */
 .pf-field :is(input, textarea):focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 .pf-field [aria-invalid="true"] { border: 2px solid var(--accent-ink) !important; padding: 10px 11px !important; }
 .hint { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
@@ -169,6 +174,7 @@ body.gallery { padding: 16px; }
 .choice { display: flex; gap: 8px; }
 .choice label { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 12px; background-color: var(--surface); border: 1px solid var(--ink-3); border-radius: var(--radius-sm); cursor: pointer; }
 .choice .ico { width: 16px; height: 16px; stroke-width: 3; visibility: hidden; }
+.choice label:hover { text-decoration: underline; text-underline-offset: .2em; }
 .choice label:has(:checked) { background-color: var(--surface-3); border: 2px solid var(--accent); padding: 7px 11px; font-weight: 600; }
 .choice label:has(:checked) .ico { visibility: visible; color: var(--accent-ink); }
 .choice label:has(:focus-visible) { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
@@ -220,7 +226,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 /* ---------------- the stress family (data/family.stress.json, copied; balances and asks as its seed makes them) ---------------- */
 const HOUSE = 'The Featherstonehaugh-Cholmondeley House';
-const COIN = 'Featherstonehaugh-Cholmondeley Doubloons';   /* the family file's word wins over a look's */
+/* `coin` as resolveSkin (shared/skin.ts) makes it: a look's own short word, else the last word of the family's coinName. */
+const COIN = { base: 'Doubloons', starwars: 'Credits' };
 const P = [
   ['bartholomew', 'Bartholomew Montgomery Featherstonehaugh', 'parent', '🧭', '1984-04-12', 'Grand Master of the Morning Wash', 'Reads three newspapers before each lunch'],
   ['wilhelmina', 'Wilhelmina Persephone Cholmondeley-Smyth', 'parent', '🌿', '1985-08-20', 'Commander of the Whole Household', 'Knows where every missing thing has gone'],
@@ -260,7 +267,10 @@ const WORDS = [
   ['profileDueToday', 'Due today', '', 'today'],
   ['profileStudiedToday', 'Studied today', '', 'today'],
   ['profileStudied', '{reviews} reviews · {minutes} min', '', 'today'],
+  ['profileStudiedShort', '{reviews} reviews · under a minute', '', 'today'],
   ['profileSendLetter', '✉ Send a {letter}', '', 'today'],
+  ['familyOwleryOpening', '{TheOwlery} is opening…', '', 'today'],
+  ['familyOwleryFailed', '{TheOwlery} could not open — try again soon', '', 'today'],
   ['familyAdd', 'Add someone', 'Add to the clan', 'new'],
   ['familyAddSub', 'A new person in the family', 'A new member of the covert', 'new'],
   ['familyArchived', 'Archived', 'Off-world', 'new'],
@@ -281,6 +291,13 @@ const WORDS = [
   ['profileLettersBetween', '{Letters} between you', '', 'today'],
   ['profileActivity', 'What I’ve been up to', '', 'today'],
   ['profileActivityNone', 'Nothing to count here this week.', '', 'today'],
+  ['profileLetterFrom', 'From {name}', '', 'today'],
+  ['profileLetterTo', 'To {name}', '', 'today'],
+  ['profileHeading', "{name}'s family profile", "{name}'s clan profile", 'today'],
+  ['profileOpening', 'Opening a family profile', 'Opening a clan profile', 'today'],
+  ['profileOpenFailed', 'That profile did not open.', '', 'reword'],
+  ['profileNotFound', 'Family profile not found', 'Clan profile not found', 'today'],
+  ['profileNobody', 'Nobody by that name lives in {houseName}.', '', 'today'],
   ['profileSaved', 'Saved.', '', 'new'],
   ['profileAdded', '{name} is in the family.', '{name} has joined the clan.', 'new'],
   ['profileArchivedDone', '{name} is archived.', '{name} is off-world.', 'new'],
@@ -310,7 +327,8 @@ const WORDS = [
   ['avatarBadge', 'Badge', '', 'have'],
   ['The add form'],
   ['familyAddHeading', 'Who is joining the family?', 'Who is joining the clan?', 'new'],
-  ['familyNameTaken', 'Someone already has this name. If they are archived, bring them back instead.', 'Someone already has this name. If they are off-world, bring them home instead.', 'new'],
+  ['familyNameTaken', 'This name is already used here. If the person is archived, bring them back instead.', 'This name is already used here. If the person is off-world, bring them home instead.', 'new'],
+  ['familyNameUnusable', 'Use at least one letter from A to Z, or a number, in the name.', '', 'new'],
   ['familyRole', 'Parent or child?', '', 'new'],
   ['familyRoleParent', 'Parent', '', 'new'],
   ['familyRoleChild', 'Child', '', 'new'],
@@ -332,16 +350,17 @@ const WORDS = [
   ['Archiving'],
   ['profileArchive', 'Archive', 'Send off-world', 'new'],
   ['profileArchiveLead', 'No longer lives here? Archiving keeps everything they did.', 'Left the covert? Everything they did is kept.', 'new'],
-  ['profileArchiveSelf', 'You cannot archive yourself. Another parent can.', 'You cannot send yourself off-world. Another parent can.', 'new'],
+  ['profileArchiveSelf', 'You cannot archive yourself. Only another parent can.', 'You cannot send yourself off-world. Only another parent can.', 'new'],
   ['profileArchiveAsk', 'Archive {name}?', 'Send {name} off-world?', 'new'],
   ['profileArchiveWhat', 'They leave the family page, the wall and every list, and can no longer sign in. Everything they did is kept.', 'They leave the clan page, the wall and every list, and can no longer sign in. Everything they did is kept.', 'new'],
-  ['profileArchiveAsks', 'Their {n} waiting asks are cancelled, and the {coin} held for them goes back to them.', '', 'new'],
-  ['profileArchiveAsksOne', 'Their 1 waiting ask is cancelled, and the {coin} held for it goes back to them.', '', 'new'],
+  ['profileArchiveAsks', 'Their {n} waiting asks are cancelled, and they get back the {coin} held for them.', '', 'new'],
+  ['profileArchiveAsksOne', 'Their 1 waiting ask is cancelled, and they get back the {coin} held for it.', '', 'new'],
   ['profileArchiveUndo', 'You can bring them back from {familyArchived}, at the foot of the family page.', 'You can bring them home from {familyArchived}, at the foot of the clan page.', 'new'],
   ['profileArchiveKeep', 'Keep them here', '', 'new'],
   ['profileArchiving', 'Archiving…', 'Sending…', 'new'],
   ['profileArchiveFailed', 'Not archived. Try again.', 'That did not work. Try again.', 'new'],
   ['Already keys, read by these screens'],
+  ['houseName', 'The Burrow', 'Clan {surname}', 'have'], ['coin', 'Koin', 'Credits', 'have'], ['theOwlery', 'the Owlery', 'Comms', 'have'], ['owleryFamilyAway', '{name} is out carrying a {letter} — back soon', '{name} is out on a run with a {letter} — back soon', 'have'],
   ['letter', 'letter', 'holo-message', 'have'], ['letters', 'letters', 'holo-messages', 'have'], ['owl', 'owl', 'droid', 'have'],
   ['owleryCareContent', '{name} is content', '{name} is humming happily', 'have'],
   ['owleryFamilyFlown', '{status} · {n} {letters} flown', '{status} · {n} {letters} delivered', 'have'],
@@ -357,7 +376,8 @@ function word(key, vars = {}) {
   const text = look === 'starwars' && row[2] ? row[2] : row[1];
   return text.replace(/\{(\w+)\}/g, (_, slot) => {
     if (Object.hasOwn(vars, slot)) return vars[slot];
-    if (slot === 'coin') return COIN;
+    if (slot === 'coin') return COIN[look];
+    if (slot === 'houseName') return HOUSE.replace(/^The /, 'the ');   /* wordInSentence('houseName') */
     const value = word(slot[0].toLowerCase() + slot.slice(1));
     return slot[0] === slot[0].toUpperCase() ? value[0].toUpperCase() + value.slice(1) : value;
   });
@@ -406,6 +426,12 @@ function familyPage(s) {
 }
 
 /* ---------------- the profile page ---------------- */
+/** The stress seed sends Maximiliana letters from everyone but Seraphina; nobody else has any. One stands for the list. */
+function letters(p, me) {
+  const pair = [p.id, me.id];
+  if (!pair.includes(MAX) || pair.includes(NEW)) return '<p class="quiet">—</p>';
+  return `<p class="quiet">${wordHtml(me.id === MAX ? 'profileLetterFrom' : 'profileLetterTo', { name: p.name })} · 25 December</p><p class="owl-line" style="color:var(--ink)">Letter 1, page 1: I went down to the kitchen and then I looked behind the garden shed again because the neighbour cat had not written back</p>`;
+}
 function profilePage(s) {
   const p = person(s.id), me = person(s.me), own = p.id === me.id, may = me.role === 'parent' || own;
   return `${mast(p.name, line(p, s.archived))}<div class="pf-actions"><a class="pf-ground-btn" href="#" data-go="family">${wordHtml('profileBack')}</a>${may ? `<button class="pf-ground-btn" type="button" data-go="edit" aria-label="${wordHtml('profileEditLabel', { name: p.name })}">${ico('quill')}${wordHtml('profileEdit')}</button>` : ''}</div>
@@ -413,8 +439,8 @@ function profilePage(s) {
     <section class="card" aria-labelledby="facts">${avatar(p.glyph)}<p class="pf-title">${esc(p.title)}</p><p class="pf-blurb">${esc(p.blurb)}</p><h2 id="facts">${wordHtml('profileFacts')}</h2>
       <dl class="facts"><div><dt>${wordHtml('profileBirthday')}</dt><dd>${day(p.birthday)}</dd></div><div><dt>${wordHtml('profileJoined')}</dt><dd>December 2026</dd></div></dl>${p.owl ? `<p class="owl-line">${wordHtml('profileOwlLine', { name: p.owl })}</p>` : ''}</section>
     <section class="card" aria-labelledby="mem"><h2 id="mem">${wordHtml('profileMemorisation')}</h2><dl class="facts"><div><dt>${wordHtml('profileVersesKnown')}</dt><dd>0</dd></div><div><dt>${wordHtml('profileDueToday')}</dt><dd>0</dd></div><div><dt>${wordHtml('profileStudiedToday')}</dt><dd>${wordHtml('profileStudied', { reviews: 0, minutes: 0 })}</dd></div></dl></section>
-    ${may ? `<section class="card" aria-labelledby="act"><h2 id="act" style="font-family:var(--body)">${wordHtml('profileActivity')}</h2><p class="quiet">${wordHtml('profileActivityNone')}</p></section>` : ''}
-    ${own ? '' : `<section class="card" aria-labelledby="let"><h2 id="let">${wordHtml('profileLettersBetween')}</h2><p class="quiet">—</p></section>`}</div>`;
+    ${may ? `<section class="card" aria-labelledby="act"><h2 id="act" class="sentence-heading">${wordHtml('profileActivity')}</h2><p class="quiet">${wordHtml('profileActivityNone')}</p></section>` : ''}
+    ${own ? '' : `<section class="card" aria-labelledby="let"><h2 id="let">${wordHtml('profileLettersBetween')}</h2>${letters(p, me)}</section>`}</div>`;
 }
 
 /* ---------------- the avatar picker ---------------- */
@@ -447,7 +473,7 @@ function wirePicker(root, s) {
 /* ---------------- the forms ---------------- */
 const field = (id, label, control, { hint, error } = {}) => `<div class="pf-field"><label for="${id}">${esc(label)}</label>${control}${hint ? `<p class="hint" id="${id}-hint">${esc(hint)}</p>` : ''}<p class="err" id="${id}-err"${error ? '' : ' hidden'}>${esc(error || '')}</p></div>`;
 const text = (id, value, extra = '', error) => `<input id="${id}" name="${id}" value="${esc(value)}" ${extra} ${error ? 'aria-invalid="true"' : ''} aria-describedby="${['title', 'username', 'password'].includes(id) ? `${id}-hint ` : ''}${id}-err">`;
-const nameField = (d, e = {}) => field('name', word('profileName'), text('name', d.name, 'required autocomplete="off"', e.name), { error: e.name });
+const nameField = (d, e = {}) => field('name', word('profileName'), `<textarea id="name" name="name" class="one-line" rows="1" required autocomplete="off" ${e.name ? 'aria-invalid="true"' : ''} aria-describedby="name-err">${esc(d.name)}</textarea>`, { error: e.name });
 const titleField = d => field('title', word('profileTitle'), text('title', d.title, 'maxlength="32" autocomplete="off"'), { hint: word('profileTitleHint', { n: 32 }) });
 const birthdayField = d => field('birthday', word('profileBirthday'), text('birthday', d.birthday, 'type="date"'));
 const blurbField = d => field('blurb', word('profileBlurb'), `<textarea id="blurb" name="blurb" rows="3">${esc(d.blurb)}</textarea>`);
@@ -458,7 +484,7 @@ function editPage(s) {
     : `${picker(s)}${titleField(s.draft)}<p class="hint" style="margin:0">${wordHtml('profileChildNote')}</p>`;
   const foot = !parent ? '' : own ? `<div class="pf-foot"><p>${wordHtml('profileArchiveSelf')}</p></div>`
     : `<div class="pf-foot"><p>${wordHtml('profileArchiveLead')}</p><button class="btn btn-danger" type="button" data-archive>${wordHtml('profileArchive')}</button></div>`;
-  return `${mast(p.name, line(p, s.archived))}<form class="card pf-form" novalidate aria-labelledby="form-h"><h2 id="form-h">${wordHtml(own ? 'profileEditOwnHeading' : 'profileEditHeading')}</h2><div class="pf-fields">${fields}</div>
+  return `${mast(p.name, line(p, s.archived))}<form class="card pf-form" novalidate aria-labelledby="form-h"><h2 id="form-h" class="sentence-heading">${wordHtml(own ? 'profileEditOwnHeading' : 'profileEditHeading')}</h2><div class="pf-fields">${fields}</div>
     <p class="err pf-failed" role="alert"${s.failed ? '' : ' hidden'}>${wordHtml('profileSaveFailed')}</p>
     <div class="pf-save"><button class="btn" type="submit" data-busy="profileSaving">${wordHtml('profileSave')}</button><button class="btn btn-quiet" type="button" data-go="profile" data-id="${p.id}">${wordHtml('profileCancel')}</button></div>${foot}</form>
     ${parent && !own ? archiveDialog(p, s) : ''}`;
@@ -472,7 +498,7 @@ function archiveDialog(p, s) {
 function addPage(s) {
   const d = s.draft, e = s.errors || {};
   const role = (value, key) => `<label><input class="vh" type="radio" name="role" value="${value}"${d.role === value ? ' checked' : ''}>${ico('check')}${wordHtml(key)}</label>`;
-  return `${mast(word('familyAdd'), word('familyPageTitle'))}<form class="card pf-form" novalidate aria-labelledby="form-h"><h2 id="form-h" style="font-family:var(--body)">${wordHtml('familyAddHeading')}</h2><div class="pf-fields">
+  return `${mast(word('familyAdd'), word('familyPageTitle'))}<form class="card pf-form" novalidate aria-labelledby="form-h"><h2 id="form-h" class="sentence-heading">${wordHtml('familyAddHeading')}</h2><div class="pf-fields">
     ${nameField(d, e)}
     <fieldset class="pf-field"><legend>${wordHtml('familyRole')}</legend><div class="choice">${role('parent', 'familyRoleParent')}${role('child', 'familyRoleChild')}</div><p class="hint">${wordHtml('familyRoleHint')}</p></fieldset>
     ${picker(s)}<div class="pair">${titleField(d)}${birthdayField(d)}</div>${blurbField(d)}
@@ -520,6 +546,7 @@ const VIEWS = {
     full: ['Filled, stress', () => ({ me: DAD, draft: { ...filled } })],
     errors: ['With mistakes', () => ({ me: DAD, draft: { ...filled, name: '', username: TAKEN, password: 'short' }, errors: { name: word('profileNameNeeded'), username: word('familyUsernameTaken'), password: word('familyPasswordShort') } })],
     again: ['Name already here', () => ({ me: DAD, draft: { ...filled, ...person('leopold') }, errors: { name: word('familyNameTaken') } })],
+    unusable: ['Name with no A to Z', () => ({ me: DAD, draft: { ...filled, name: '王芳' }, errors: { name: word('familyNameUnusable') } })],
     failed: ['Add failed', () => ({ me: DAD, draft: { ...filled }, failed: true })],
   }],
   archive: ['Archive', {
@@ -535,7 +562,9 @@ const FIT = {
   card: [[23, .16], [23, .1], [23, .06], [21, .06], [19, .06], [18, .04], [17, .04], [16, .02], [16, 0]],
   mast: [[22, .18], [22, .1], [20, .08], [18, .06], [18, .02], [17, 0], [16, 0]],
 };
+const grow = el => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`; };
 function fit() {
+  document.querySelectorAll('textarea.one-line').forEach(grow);
   document.querySelectorAll('[data-fit]').forEach(el => {
     el.style.removeProperty('font-size'); el.style.removeProperty('letter-spacing');
     for (const [size, track] of FIT[el.dataset.fit]) {
@@ -577,7 +606,11 @@ function frame() {
     if (show) show.onclick = () => { const i = document.getElementById('password'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; show.setAttribute('aria-pressed', on); show.textContent = word(on ? 'familyPasswordHide' : 'familyPasswordShow'); };
     const form = document.querySelector('.pf-form');
     if (form) {
-      const RULES = { name: v => v.trim() ? '' : word('profileNameNeeded'), username: v => /^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$/.test(v.trim().toLowerCase()) ? (v.trim() === TAKEN ? word('familyUsernameTaken') : '') : word('familyUsernameBad'), password: v => v.length >= 8 ? '' : word('familyPasswordShort') };
+      /* The name wraps but stays one line of text: Enter saves, and a pasted line break becomes a space. */
+      const name = form.querySelector('textarea.one-line');
+      name?.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+      name?.addEventListener('input', () => { if (/[\r\n]/.test(name.value)) name.value = name.value.replace(/[\r\n]+/g, ' '); grow(name); });
+      const RULES = { name: v => !v.trim() ? word('profileNameNeeded') : view === 'add' && !/[a-z0-9]/.test(v.toLowerCase().normalize('NFKD')) ? word('familyNameUnusable') : '', username: v => /^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$/.test(v.trim().toLowerCase()) ? (v.trim() === TAKEN ? word('familyUsernameTaken') : '') : word('familyUsernameBad'), password: v => v.length >= 8 ? '' : word('familyPasswordShort') };
       const mark = (i, msg) => { const e = document.getElementById(`${i.id}-err`); e.textContent = msg; e.hidden = !msg; if (msg) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); };
       const checked = Object.keys(RULES).map(id => document.getElementById(id)).filter(Boolean);
       /* A mistake shows once a field is left, clears as it is typed in, and on Save the first one takes the focus. */
@@ -635,9 +668,13 @@ function gallery() {
     </ol>
     <h2>Notes for the build</h2>
     <ul>
-      <li>A parent's own form shows why there is no Archive button. The last parent is always the one looking, so that line covers them too; the server's refusal stays for two parents archiving at once.</li>
-      <li>The add form leaves out order, “prayed for as” and what the kids call them. New people take the defaults, and the Keeper's Desk still edits them.</li>
-      <li>The server refuses a second person whose name makes the same page address, archived people included. The form says so on the name (Add form, “Name already here”).</li>
+      <li>A parent's own form shows why there is no Archive button. The last parent is always the one looking, so “Only another parent can” is true for them too; the server's refusal stays for two parents archiving at once.</li>
+      <li>The add form leaves out order, “prayed for as” and what the kids call them. The Keeper's Desk still edits them. The form must send an order after the last person, as the Desk does: the server's own default is 0, which puts a new person ahead of the parents and makes a new child “the first”. “Prayed for as” defaults to “her”, so a boy needs changing on the Desk.</li>
+      <li>The server refuses a second person whose name makes the same page address, archived people included. That address never changes, so a renamed person's old name stays used. The form says so on the name (Add form, “Name already here”). A name with no letter from A to Z and no number makes no address, so the server refuses it too (Add form, “Name with no A to Z”).</li>
+      <li>The name box wraps, so a long name is whole on a phone. The username stays a one-line input for password managers, so a 40-character one scrolls inside its box on a phone.</li>
+      <li>Show and Hide on the first password are an extra: the parent has to read it out to the new person.</li>
+      <li>A profile that is opening, did not open or is not found keeps today's layout, under the page's new name. Its words are in the table.</li>
+      <li><code>{familyArchived}</code> sits inside another word, and the skin's filler only fills what the caller passes, so the build passes it.</li>
       <li>A badge the active look does not ship keeps the neutral mark and a line that says so (Avatar picker, “A badge”, in The Burrow). Saving without choosing keeps it.</li>
       <li>The picker is one radio group: arrow keys move through badges and emoji, and a tick marks the choice, not colour alone. Typing an emoji that is in the grid ticks it there.</li>
       <li>The confirmation is a native modal dialog. Focus starts on “Keep them here”, and Esc closes it.</li>
