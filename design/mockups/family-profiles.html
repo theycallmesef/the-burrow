@@ -101,7 +101,7 @@ body.gallery { padding: 16px; }
 .fcard .owl { display: grid; gap: 2px; }
 .fcard .owl dd { text-align: left; color: var(--ink-2); }
 .fcard-link { position: absolute; inset: 0; z-index: 1; border-radius: var(--radius); }
-.fcard-link:hover { box-shadow: inset 0 0 0 2px var(--gold-ink); }
+.fcard-link:hover { outline: 2px solid var(--gold-ink); outline-offset: -4px; }
 .fcard-link:focus-visible { outline: 3px solid var(--accent); outline-offset: -7px; }
 .fcard .btn { position: relative; z-index: 2; width: 100%; margin-top: auto; color: var(--ink); }
 
@@ -132,7 +132,7 @@ body.gallery { padding: 16px; }
 
 /* ================= the profile page ================= */
 .pf-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-bottom: 14px; }
-.pf-ground-btn { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 8px 14px; background-color: transparent; border: 1px solid var(--on-bg-3); border-radius: var(--radius-sm); color: var(--on-bg); font: 14px/1.4 var(--display); text-decoration: none; cursor: pointer; }
+.pf-ground-btn { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 8px 14px; background-color: transparent; border: 1px solid var(--on-bg-3); border-radius: var(--radius-sm); color: var(--on-bg); font: 15px/1.4 var(--body); text-decoration: none; cursor: pointer; }
 .pf-ground-btn:hover { text-decoration: underline; text-underline-offset: .2em; }
 .pf-ground-btn:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 3px; }
 .pf-ground-btn .ico { width: 18px; height: 18px; }
@@ -259,6 +259,7 @@ const WORDS = [
   ['profileVersesKnown', 'Verses known', '', 'today'],
   ['profileDueToday', 'Due today', '', 'today'],
   ['profileStudiedToday', 'Studied today', '', 'today'],
+  ['profileStudied', '{reviews} reviews · {minutes} min', '', 'today'],
   ['profileSendLetter', '✉ Send a {letter}', '', 'today'],
   ['familyAdd', 'Add someone', 'Add to the clan', 'new'],
   ['familyAddSub', 'A new person in the family', 'A new member of the covert', 'new'],
@@ -288,7 +289,7 @@ const WORDS = [
   ['profileEditOwnHeading', 'Edit your profile', '', 'new'],
   ['profileName', 'Name', '', 'new'],
   ['profileAvatar', 'Avatar', '', 'new'],
-  ['profileTitleLabel', 'Title', '', 'new'],
+  ['profileTitle', 'Title', '', 'new'],
   ['profileTitleHint', 'Shown under the name. Up to {n} characters.', '', 'new'],
   ['profileBlurb', 'A few words', '', 'new'],
   ['profileSave', 'Save', '', 'new'],
@@ -309,6 +310,7 @@ const WORDS = [
   ['avatarBadge', 'Badge', '', 'have'],
   ['The add form'],
   ['familyAddHeading', 'Who is joining the family?', 'Who is joining the clan?', 'new'],
+  ['familyNameTaken', 'Someone already has this name. If they are archived, bring them back instead.', 'Someone already has this name. If they are off-world, bring them home instead.', 'new'],
   ['familyRole', 'Parent or child?', '', 'new'],
   ['familyRoleParent', 'Parent', '', 'new'],
   ['familyRoleChild', 'Child', '', 'new'],
@@ -335,7 +337,7 @@ const WORDS = [
   ['profileArchiveWhat', 'They leave the family page, the wall and every list, and can no longer sign in. Everything they did is kept.', 'They leave the clan page, the wall and every list, and can no longer sign in. Everything they did is kept.', 'new'],
   ['profileArchiveAsks', 'Their {n} waiting asks are cancelled, and the {coin} held for them goes back to them.', '', 'new'],
   ['profileArchiveAsksOne', 'Their 1 waiting ask is cancelled, and the {coin} held for it goes back to them.', '', 'new'],
-  ['profileArchiveUndo', 'You can bring them back from Archived, at the foot of the family page.', 'You can bring them home from Off-world, at the foot of the clan page.', 'new'],
+  ['profileArchiveUndo', 'You can bring them back from {familyArchived}, at the foot of the family page.', 'You can bring them home from {familyArchived}, at the foot of the clan page.', 'new'],
   ['profileArchiveKeep', 'Keep them here', '', 'new'],
   ['profileArchiving', 'Archiving…', 'Sending…', 'new'],
   ['profileArchiveFailed', 'Not archived. Try again.', 'That did not work. Try again.', 'new'],
@@ -343,24 +345,24 @@ const WORDS = [
   ['letter', 'letter', 'holo-message', 'have'], ['letters', 'letters', 'holo-messages', 'have'], ['owl', 'owl', 'droid', 'have'],
   ['owleryCareContent', '{name} is content', '{name} is humming happily', 'have'],
   ['owleryFamilyFlown', '{status} · {n} {letters} flown', '{status} · {n} {letters} delivered', 'have'],
-  ['navHome', 'Home', '', 'have'], ['navCalendar', 'The Calendar', '', 'have'], ['navRemembrall', 'Remembrall', 'Memory verses', 'have'], ['navTasks', 'Tasks', 'Missions', 'have'], ['navOwlery', 'The Owlery', 'Comms', 'have'], ['navFamily', 'Family', '', 'have'],
+  ['navHome', 'Home', '', 'have'], ['navCalendar', 'The Calendar', '', 'have'], ['navRemembrall', 'Remembrall', 'Memory verses', 'have'], ['navTasks', 'Tasks', 'Missions', 'have'], ['navOwlery', 'The Owlery', 'Comms', 'have'], ['navFamily', 'Family', '', 'have'], ['navMore', 'More', '', 'today'],
   ['dockHome', 'Today', '', 'have'], ['dockRemembrall', 'Anki', '', 'have'], ['dockOwlery', 'Letters', 'Comms', 'have'],
 ];
 const DICT = new Map(WORDS.filter(r => r.length > 1).map(r => [r[0], r]));
 let look = 'base';
 /** The skin's word, with its slots filled; `{letter}` and the like come from the skin too. */
-function w(key, vars = {}) {
+function word(key, vars = {}) {
   const row = DICT.get(key);
-  if (!row) throw new Error(`no word: ${key}`);
+  if (!row) throw new Error(`no such key: ${key}`);
   const text = look === 'starwars' && row[2] ? row[2] : row[1];
   return text.replace(/\{(\w+)\}/g, (_, slot) => {
     if (Object.hasOwn(vars, slot)) return vars[slot];
     if (slot === 'coin') return COIN;
-    const word = w(slot[0].toLowerCase() + slot.slice(1));
-    return slot[0] === slot[0].toUpperCase() ? word[0].toUpperCase() + word.slice(1) : word;
+    const value = word(slot[0].toLowerCase() + slot.slice(1));
+    return slot[0] === slot[0].toUpperCase() ? value[0].toUpperCase() + value.slice(1) : value;
   });
 }
-const W = (key, vars) => esc(w(key, vars));
+const wordHtml = (key, vars) => esc(word(key, vars));
 
 /* ---------------- drawing helpers ---------------- */
 const ICON = {
@@ -375,12 +377,16 @@ const badgeImg = (id, alt) => `<img src="../looks/starwars/art/look/badges/${id}
 function glyph(g) {
   if (!g.startsWith('badge:')) return `<span aria-hidden="true">${esc(g)}</span>`;
   const id = g.slice(6), label = BADGES[look][id];
-  return label ? badgeImg(id, label) : `<svg viewBox="0 0 24 24" role="img" aria-label="${W('avatarBadge')}"><circle cx="12" cy="9.5" r="3.4" fill="currentColor"/><path d="M5.5 19c1.2-3.6 3.8-5.2 6.5-5.2s5.3 1.6 6.5 5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  return label ? badgeImg(id, label) : `<svg viewBox="0 0 24 24" role="img" aria-label="${wordHtml('avatarBadge')}"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="9.5" r="3.4" fill="currentColor"/><path d="M5.5 19c1.2-3.6 3.8-5.2 6.5-5.2s5.3 1.6 6.5 5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 }
 const avatar = (g, size = '') => `<div class="pf-avatar ${size}">${glyph(g)}</div>`;
 const day = b => new Date(`${b}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-const kids = P.filter(p => p.role === 'child');
-const line = p => p.role === 'parent' ? w('familyLineParent') : kids.indexOf(p) < 6 ? w(`familyLineChild${kids.indexOf(p) + 1}`) : w('familyLineChildMore');
+/** The line under a name: a child's place among the children who live here now, as familyLine() counts today. */
+function line(p, archived) {
+  if (p.role === 'parent') return word('familyLineParent');
+  const rank = P.filter(c => c.role === 'child' && !archived.includes(c.id)).indexOf(p) + 1;
+  return word(rank >= 1 && rank <= 6 ? `familyLineChild${rank}` : 'familyLineChildMore');
+}
 const mast = (title, sub) => `<div class="masthead"><h1 class="wordmark" data-fit="mast">${esc(title)}</h1><p class="subline">${esc(sub)}</p><div class="rule"></div></div>`;
 const notice = text => `<p class="pf-notice" role="status">${ico('check')}<span>${esc(text)}</span></p>`;
 
@@ -388,27 +394,27 @@ const notice = text => `<p class="pf-notice" role="status">${ico('check')}<span>
 function familyPage(s) {
   const me = person(s.me), parent = me.role === 'parent';
   const here = P.filter(p => !s.archived.includes(p.id));
-  const cards = here.map(p => `<article class="fcard"><a class="fcard-link" href="#" data-go="profile" data-id="${p.id}" aria-label="${W('familyOpenProfile', { name: p.name })}"></a>
-    ${avatar(p.glyph)}<h2 data-fit="card">${esc(p.name)}</h2><p class="pf-title">${esc(p.title)}</p><p class="yr">${esc(line(p))}</p>
-    <dl><div><dt>${W('profileBirthday')}</dt><dd>${day(p.birthday)}</dd></div><div><dt>${W('profileVersesKnown')}</dt><dd>0</dd></div><div><dt>${W('profileDueToday')}</dt><dd>0</dd></div><div><dt>${W('profileStudiedToday')}</dt><dd>0 reviews · 0 min</dd></div>
-    ${p.owl ? `<div class="owl"><dt>${esc(p.owl)}</dt><dd>${W('owleryFamilyFlown', { status: w('owleryCareContent', { name: '' }).trim(), n: 99999 })}</dd></div>` : ''}</dl>
-    ${p.id === me.id ? '' : `<button class="btn btn-quiet" type="button">${W('profileSendLetter')}</button>`}</article>`).join('');
-  const add = parent ? `<a class="pf-add" href="#" data-go="add"><span class="plus">${ico('plus')}</span><b>${W('familyAdd')}</b><span class="sub">${W('familyAddSub')}</span></a>` : '';
-  const gone = parent && s.archived.length ? `<details class="card pf-archived"${s.open ? ' open' : ''}><summary>${ico('chev')}<span>${W('familyArchived')}</span><span class="n">${s.archived.length}</span></summary><div class="in"><p>${W('familyArchivedLead')}</p><ul>
-    ${s.archived.map(person).map(p => `<li>${avatar(p.glyph, 'sm')}<div><strong>${esc(p.name)}</strong><p class="pf-title">${esc(p.title)}</p></div><button class="btn btn-quiet" type="button" data-back="${p.id}" aria-label="${W('familyBringBackLabel', { name: p.name })}">${W('familyBringBack')}</button></li>`).join('')}</ul></div></details>` : '';
-  return `${mast(w('familyPageTitle'), w('familyPageSubline'))}${s.notice ? notice(s.notice) : ''}<div class="fcards">${cards}${add}</div>${gone}`;
+  const cards = here.map(p => `<article class="fcard"><a class="fcard-link" href="#" data-go="profile" data-id="${p.id}" aria-label="${wordHtml('familyOpenProfile', { name: p.name })}"></a>
+    ${avatar(p.glyph)}<h2 data-fit="card">${esc(p.name)}</h2><p class="pf-title">${esc(p.title)}</p><p class="yr">${esc(line(p, s.archived))}</p>
+    <dl><div><dt>${wordHtml('profileBirthday')}</dt><dd>${day(p.birthday)}</dd></div><div><dt>${wordHtml('profileVersesKnown')}</dt><dd>0</dd></div><div><dt>${wordHtml('profileDueToday')}</dt><dd>0</dd></div><div><dt>${wordHtml('profileStudiedToday')}</dt><dd>${wordHtml('profileStudied', { reviews: 0, minutes: 0 })}</dd></div>
+    ${p.owl ? `<div class="owl"><dt>${esc(p.owl)}</dt><dd>${wordHtml('owleryFamilyFlown', { status: word('owleryCareContent', { name: '' }).trim(), n: 99999 })}</dd></div>` : ''}</dl>
+    ${p.id === me.id ? '' : `<button class="btn btn-quiet" type="button">${wordHtml('profileSendLetter')}</button>`}</article>`).join('');
+  const add = parent ? `<a class="pf-add" href="#" data-go="add"><span class="plus">${ico('plus')}</span><b>${wordHtml('familyAdd')}</b><span class="sub">${wordHtml('familyAddSub')}</span></a>` : '';
+  const gone = parent && s.archived.length ? `<details class="card pf-archived"${s.open ? ' open' : ''}><summary>${ico('chev')}<span>${wordHtml('familyArchived')}</span><span class="n">${s.archived.length}</span></summary><div class="in"><p>${wordHtml('familyArchivedLead')}</p><ul>
+    ${s.archived.map(person).map(p => `<li>${avatar(p.glyph, 'sm')}<div><strong>${esc(p.name)}</strong><p class="pf-title">${esc(p.title)}</p></div><button class="btn btn-quiet" type="button" data-back="${p.id}" aria-label="${wordHtml('familyBringBackLabel', { name: p.name })}">${wordHtml('familyBringBack')}</button>${s.backFailed === p.id ? `<p class="err" role="alert" style="flex-basis:100%;margin:0">${wordHtml('familyBringBackFailed', { name: p.name })}</p>` : ''}</li>`).join('')}</ul></div></details>` : '';
+  return `${mast(word('familyPageTitle'), word('familyPageSubline'))}${s.notice ? notice(s.notice) : ''}<div class="fcards">${cards}${add}</div>${gone}`;
 }
 
 /* ---------------- the profile page ---------------- */
 function profilePage(s) {
   const p = person(s.id), me = person(s.me), own = p.id === me.id, may = me.role === 'parent' || own;
-  return `${mast(p.name, line(p))}<div class="pf-actions"><a class="pf-ground-btn" href="#" data-go="family">${W('profileBack')}</a>${may ? `<button class="pf-ground-btn" type="button" data-go="edit" aria-label="${W('profileEditLabel', { name: p.name })}">${ico('quill')}${W('profileEdit')}</button>` : ''}</div>
+  return `${mast(p.name, line(p, s.archived))}<div class="pf-actions"><a class="pf-ground-btn" href="#" data-go="family">${wordHtml('profileBack')}</a>${may ? `<button class="pf-ground-btn" type="button" data-go="edit" aria-label="${wordHtml('profileEditLabel', { name: p.name })}">${ico('quill')}${wordHtml('profileEdit')}</button>` : ''}</div>
     ${s.notice ? notice(s.notice) : ''}<div class="pf-stack">
-    <section class="card" aria-labelledby="facts">${avatar(p.glyph)}<p class="pf-title">${esc(p.title)}</p><p class="pf-blurb">${esc(p.blurb)}</p><h2 id="facts">${W('profileFacts')}</h2>
-      <dl class="facts"><div><dt>${W('profileBirthday')}</dt><dd>${day(p.birthday)}</dd></div><div><dt>${W('profileJoined')}</dt><dd>December 2026</dd></div></dl>${p.owl ? `<p class="owl-line">${W('profileOwlLine', { name: p.owl })}</p>` : ''}</section>
-    <section class="card" aria-labelledby="mem"><h2 id="mem">${W('profileMemorisation')}</h2><dl class="facts"><div><dt>${W('profileVersesKnown')}</dt><dd>0</dd></div><div><dt>${W('profileDueToday')}</dt><dd>0</dd></div><div><dt>${W('profileStudiedToday')}</dt><dd>0 reviews · 0 min</dd></div></dl></section>
-    ${may ? `<section class="card" aria-labelledby="act"><h2 id="act" style="font-family:var(--body)">${W('profileActivity')}</h2><p class="quiet">${W('profileActivityNone')}</p></section>` : ''}
-    ${own ? '' : `<section class="card" aria-labelledby="let"><h2 id="let">${W('profileLettersBetween')}</h2><p class="quiet">—</p></section>`}</div>`;
+    <section class="card" aria-labelledby="facts">${avatar(p.glyph)}<p class="pf-title">${esc(p.title)}</p><p class="pf-blurb">${esc(p.blurb)}</p><h2 id="facts">${wordHtml('profileFacts')}</h2>
+      <dl class="facts"><div><dt>${wordHtml('profileBirthday')}</dt><dd>${day(p.birthday)}</dd></div><div><dt>${wordHtml('profileJoined')}</dt><dd>December 2026</dd></div></dl>${p.owl ? `<p class="owl-line">${wordHtml('profileOwlLine', { name: p.owl })}</p>` : ''}</section>
+    <section class="card" aria-labelledby="mem"><h2 id="mem">${wordHtml('profileMemorisation')}</h2><dl class="facts"><div><dt>${wordHtml('profileVersesKnown')}</dt><dd>0</dd></div><div><dt>${wordHtml('profileDueToday')}</dt><dd>0</dd></div><div><dt>${wordHtml('profileStudiedToday')}</dt><dd>${wordHtml('profileStudied', { reviews: 0, minutes: 0 })}</dd></div></dl></section>
+    ${may ? `<section class="card" aria-labelledby="act"><h2 id="act" style="font-family:var(--body)">${wordHtml('profileActivity')}</h2><p class="quiet">${wordHtml('profileActivityNone')}</p></section>` : ''}
+    ${own ? '' : `<section class="card" aria-labelledby="let"><h2 id="let">${wordHtml('profileLettersBetween')}</h2><p class="quiet">—</p></section>`}</div>`;
 }
 
 /* ---------------- the avatar picker ---------------- */
@@ -417,22 +423,22 @@ function picker(s) {
   const g = s.draft.glyph, badges = Object.entries(BADGES[look]);
   const listed = EMOJI.includes(g) || g.startsWith('badge:'), missing = g.startsWith('badge:') && !BADGES[look][g.slice(6)];
   const pick = (value, face) => `<label class="av-pick"><input class="vh" type="radio" name="avatar" value="${esc(value)}"${value === g ? ' checked' : ''}>${face}<span class="av-tick">${ico('check')}</span></label>`;
-  return `<fieldset class="pf-field" data-picker><legend>${W('profileAvatar')}</legend>
-    <div class="av-now"><span data-now>${avatar(g, 'md')}</span><button class="btn btn-quiet" type="button" data-toggle aria-expanded="${s.pick}" aria-controls="av-band">${W(s.pick ? 'avatarClose' : 'avatarChange')}</button></div>
-    ${missing ? `<p class="hint" data-missing>${W('avatarBadgeMissing')}</p>` : ''}
+  return `<fieldset class="pf-field" data-picker><legend>${wordHtml('profileAvatar')}</legend>
+    <div class="av-now"><span data-now>${avatar(g, 'md')}</span><button class="btn btn-quiet" type="button" data-toggle aria-expanded="${s.pick}" aria-controls="av-band">${wordHtml(s.pick ? 'avatarClose' : 'avatarChange')}</button></div>
+    ${missing ? `<p class="hint" data-missing>${wordHtml('avatarBadgeMissing')}</p>` : ''}
     <div class="av-band" id="av-band"${s.pick ? '' : ' hidden'}>
-      ${badges.length ? `<div class="av-group" role="group" aria-labelledby="av-b"><p class="av-head" id="av-b">${W('avatarBadges')}</p><div class="av-grid badges">${badges.map(([id, label]) => pick(`badge:${id}`, badgeImg(id, label))).join('')}</div></div>` : ''}
-      <div class="av-group" role="group" aria-labelledby="av-e"><p class="av-head" id="av-e">${W('avatarEmoji')}</p><div class="av-grid">${EMOJI.map(e => pick(e, `<span>${e}</span>`)).join('')}</div></div>
-      <div class="av-group"><label class="av-head" for="av-any" style="display:block">${W('avatarAny')}</label><div class="av-any"><input id="av-any" name="avatar-any" autocomplete="off" aria-describedby="av-hint" value="${listed ? '' : esc(g)}"><p class="hint" id="av-hint">${W('avatarAnyHint')}</p></div><p class="err" id="av-err" hidden>${W('avatarAnyBad')}</p></div>
+      ${badges.length ? `<div class="av-group" role="group" aria-labelledby="av-b"><p class="av-head" id="av-b">${wordHtml('avatarBadges')}</p><div class="av-grid badges">${badges.map(([id, label]) => pick(`badge:${id}`, badgeImg(id, label))).join('')}</div></div>` : ''}
+      <div class="av-group" role="group" aria-labelledby="av-e"><p class="av-head" id="av-e">${wordHtml('avatarEmoji')}</p><div class="av-grid">${EMOJI.map(e => pick(e, `<span>${e}</span>`)).join('')}</div></div>
+      <div class="av-group"><label class="av-head" for="av-any" style="display:block">${wordHtml('avatarAny')}</label><div class="av-any"><input id="av-any" name="avatar-any" autocomplete="off" aria-describedby="av-hint" value="${listed ? '' : esc(g)}"><p class="hint" id="av-hint">${wordHtml('avatarAnyHint')}</p></div><p class="err" id="av-err" hidden>${wordHtml('avatarAnyBad')}</p></div>
     </div></fieldset>`;
 }
-/** One emoji: a single visible character that is a picture (the server keeps its own check). */
+/** One emoji: a single visible character that is a picture (client side only today: the server takes any text that is not a broken badge:, so the build adds this check there). */
 const oneEmoji = t => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(t)].length === 1 && /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(t);
 function wirePicker(root, s) {
   const now = root.querySelector('[data-now]'), any = root.querySelector('#av-any'), err = root.querySelector('#av-err'), band = root.querySelector('#av-band'), toggle = root.querySelector('[data-toggle]');
   const set = g => { s.draft.glyph = g; now.innerHTML = avatar(g, 'md'); root.querySelector('[data-missing]')?.remove(); };
   const bad = on => { err.hidden = !on; if (on) any.setAttribute('aria-invalid', 'true'); else any.removeAttribute('aria-invalid'); any.setAttribute('aria-describedby', on ? 'av-hint av-err' : 'av-hint'); };
-  toggle.onclick = () => { s.pick = !s.pick; band.hidden = !s.pick; toggle.setAttribute('aria-expanded', s.pick); toggle.textContent = w(s.pick ? 'avatarClose' : 'avatarChange'); };
+  toggle.onclick = () => { s.pick = !s.pick; band.hidden = !s.pick; toggle.setAttribute('aria-expanded', s.pick); toggle.textContent = word(s.pick ? 'avatarClose' : 'avatarChange'); };
   root.querySelectorAll('[name="avatar"]').forEach(r => r.onchange = () => { any.value = ''; bad(false); set(r.value); });
   any.oninput = () => { bad(false); const t = any.value.trim(); if (oneEmoji(t)) { root.querySelectorAll('[name="avatar"]').forEach(r => r.checked = r.value === t); set(t); } };
   any.onblur = () => bad(any.value.trim() !== '' && !oneEmoji(any.value.trim()));
@@ -440,41 +446,41 @@ function wirePicker(root, s) {
 
 /* ---------------- the forms ---------------- */
 const field = (id, label, control, { hint, error } = {}) => `<div class="pf-field"><label for="${id}">${esc(label)}</label>${control}${hint ? `<p class="hint" id="${id}-hint">${esc(hint)}</p>` : ''}<p class="err" id="${id}-err"${error ? '' : ' hidden'}>${esc(error || '')}</p></div>`;
-const text = (id, value, extra = '', error) => `<input id="${id}" name="${id}" value="${esc(value)}" ${extra} ${error ? 'aria-invalid="true"' : ''} aria-describedby="${id}-hint ${id}-err">`;
-const nameField = (d, e = {}) => field('name', w('profileName'), text('name', d.name, 'required autocomplete="off"', e.name), { error: e.name });
-const titleField = d => field('title', w('profileTitleLabel'), text('title', d.title, 'maxlength="32" autocomplete="off"'), { hint: w('profileTitleHint', { n: 32 }) });
-const birthdayField = d => field('birthday', w('profileBirthday'), text('birthday', d.birthday, 'type="date"'));
-const blurbField = d => field('blurb', w('profileBlurb'), `<textarea id="blurb" name="blurb" rows="3">${esc(d.blurb)}</textarea>`);
+const text = (id, value, extra = '', error) => `<input id="${id}" name="${id}" value="${esc(value)}" ${extra} ${error ? 'aria-invalid="true"' : ''} aria-describedby="${['title', 'username', 'password'].includes(id) ? `${id}-hint ` : ''}${id}-err">`;
+const nameField = (d, e = {}) => field('name', word('profileName'), text('name', d.name, 'required autocomplete="off"', e.name), { error: e.name });
+const titleField = d => field('title', word('profileTitle'), text('title', d.title, 'maxlength="32" autocomplete="off"'), { hint: word('profileTitleHint', { n: 32 }) });
+const birthdayField = d => field('birthday', word('profileBirthday'), text('birthday', d.birthday, 'type="date"'));
+const blurbField = d => field('blurb', word('profileBlurb'), `<textarea id="blurb" name="blurb" rows="3">${esc(d.blurb)}</textarea>`);
 
 function editPage(s) {
   const p = person(s.id), me = person(s.me), parent = me.role === 'parent', own = p.id === me.id;
   const fields = parent ? `${nameField(s.draft)}${picker(s)}<div class="pair">${titleField(s.draft)}${birthdayField(s.draft)}</div>${blurbField(s.draft)}`
-    : `${picker(s)}${titleField(s.draft)}<p class="hint" style="margin:0">${W('profileChildNote')}</p>`;
-  const foot = !parent ? '' : own ? `<div class="pf-foot"><p>${W('profileArchiveSelf')}</p></div>`
-    : `<div class="pf-foot"><p>${W('profileArchiveLead')}</p><button class="btn btn-danger" type="button" data-archive>${W('profileArchive')}</button></div>`;
-  return `${mast(p.name, line(p))}<form class="card pf-form" novalidate aria-labelledby="form-h"><h2 id="form-h">${W(own ? 'profileEditOwnHeading' : 'profileEditHeading')}</h2><div class="pf-fields">${fields}</div>
-    <p class="err pf-failed" role="alert"${s.failed ? '' : ' hidden'}>${W('profileSaveFailed')}</p>
-    <div class="pf-save"><button class="btn" type="submit" data-busy="profileSaving">${W('profileSave')}</button><button class="btn btn-quiet" type="button" data-go="profile" data-id="${p.id}">${W('profileCancel')}</button></div>${foot}</form>
+    : `${picker(s)}${titleField(s.draft)}<p class="hint" style="margin:0">${wordHtml('profileChildNote')}</p>`;
+  const foot = !parent ? '' : own ? `<div class="pf-foot"><p>${wordHtml('profileArchiveSelf')}</p></div>`
+    : `<div class="pf-foot"><p>${wordHtml('profileArchiveLead')}</p><button class="btn btn-danger" type="button" data-archive>${wordHtml('profileArchive')}</button></div>`;
+  return `${mast(p.name, line(p, s.archived))}<form class="card pf-form" novalidate aria-labelledby="form-h"><h2 id="form-h">${wordHtml(own ? 'profileEditOwnHeading' : 'profileEditHeading')}</h2><div class="pf-fields">${fields}</div>
+    <p class="err pf-failed" role="alert"${s.failed ? '' : ' hidden'}>${wordHtml('profileSaveFailed')}</p>
+    <div class="pf-save"><button class="btn" type="submit" data-busy="profileSaving">${wordHtml('profileSave')}</button><button class="btn btn-quiet" type="button" data-go="profile" data-id="${p.id}">${wordHtml('profileCancel')}</button></div>${foot}</form>
     ${parent && !own ? archiveDialog(p, s) : ''}`;
 }
 function archiveDialog(p, s) {
   const asks = p.asks === 1 ? 'profileArchiveAsksOne' : 'profileArchiveAsks';
-  return `<dialog aria-labelledby="arch-h" aria-describedby="arch-d"><h1 id="arch-h">${W('profileArchiveAsk', { name: p.name })}</h1><div id="arch-d"><p>${W('profileArchiveWhat')}</p>${p.asks ? `<p>${W(asks, { n: p.asks })}</p>` : ''}<p>${W('profileArchiveUndo')}</p></div>
-    <p class="err" role="alert"${s.archiveFailed ? '' : ' hidden'}>${W('profileArchiveFailed')}</p>
-    <form method="dialog"><button class="btn btn-quiet" value="" autofocus>${W('profileArchiveKeep')}</button><button class="btn btn-danger" type="button" data-archive-yes data-busy="profileArchiving">${W('profileArchive')}</button></form></dialog>`;
+  return `<dialog aria-labelledby="arch-h" aria-describedby="arch-d"><h1 id="arch-h">${wordHtml('profileArchiveAsk', { name: p.name })}</h1><div id="arch-d"><p>${wordHtml('profileArchiveWhat')}</p>${p.asks ? `<p>${wordHtml(asks, { n: p.asks })}</p>` : ''}<p>${wordHtml('profileArchiveUndo')}</p></div>
+    <p class="err" role="alert"${s.archiveFailed ? '' : ' hidden'}>${wordHtml('profileArchiveFailed')}</p>
+    <form method="dialog"><button class="btn btn-quiet" value="" autofocus>${wordHtml('profileArchiveKeep')}</button><button class="btn btn-danger" type="button" data-archive-yes data-busy="profileArchiving">${wordHtml('profileArchive')}</button></form></dialog>`;
 }
 function addPage(s) {
   const d = s.draft, e = s.errors || {};
-  const role = (value, key) => `<label><input class="vh" type="radio" name="role" value="${value}"${d.role === value ? ' checked' : ''}>${ico('check')}${W(key)}</label>`;
-  return `${mast(w('familyAdd'), w('familyPageTitle'))}<form class="card pf-form" novalidate aria-labelledby="form-h"><h2 id="form-h" style="font-family:var(--body)">${W('familyAddHeading')}</h2><div class="pf-fields">
+  const role = (value, key) => `<label><input class="vh" type="radio" name="role" value="${value}"${d.role === value ? ' checked' : ''}>${ico('check')}${wordHtml(key)}</label>`;
+  return `${mast(word('familyAdd'), word('familyPageTitle'))}<form class="card pf-form" novalidate aria-labelledby="form-h"><h2 id="form-h" style="font-family:var(--body)">${wordHtml('familyAddHeading')}</h2><div class="pf-fields">
     ${nameField(d, e)}
-    <fieldset class="pf-field"><legend>${W('familyRole')}</legend><div class="choice">${role('parent', 'familyRoleParent')}${role('child', 'familyRoleChild')}</div><p class="hint">${W('familyRoleHint')}</p></fieldset>
+    <fieldset class="pf-field"><legend>${wordHtml('familyRole')}</legend><div class="choice">${role('parent', 'familyRoleParent')}${role('child', 'familyRoleChild')}</div><p class="hint">${wordHtml('familyRoleHint')}</p></fieldset>
     ${picker(s)}<div class="pair">${titleField(d)}${birthdayField(d)}</div>${blurbField(d)}
-    <div class="pf-sign"><h2>${W('familySignIn')}</h2><p class="hint" style="margin:0">${W('familySignInLead')}</p></div>
-    ${field('username', w('familyUsername'), text('username', d.username, 'required maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"', e.username), { hint: w('familyUsernameHint'), error: e.username })}
-    ${field('password', w('familyPassword'), `<div class="pw">${text('password', d.password, 'type="password" required minlength="8" autocomplete="new-password"', e.password)}<button class="btn btn-quiet" type="button" data-show aria-pressed="false">${W('familyPasswordShow')}</button></div>`, { hint: w('familyPasswordHint'), error: e.password })}
-    </div><p class="err pf-failed" role="alert"${s.failed ? '' : ' hidden'}>${W('familyAddFailed')}</p>
-    <div class="pf-save"><button class="btn" type="submit" data-busy="familyAdding">${W('familyAddSave')}</button><button class="btn btn-quiet" type="button" data-go="family">${W('profileCancel')}</button></div></form>`;
+    <div class="pf-sign"><h2>${wordHtml('familySignIn')}</h2><p class="hint" style="margin:0">${wordHtml('familySignInLead')}</p></div>
+    ${field('username', word('familyUsername'), text('username', d.username, 'required maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"', e.username), { hint: word('familyUsernameHint'), error: e.username })}
+    ${field('password', word('familyPassword'), `<div class="pw">${text('password', d.password, 'type="password" required minlength="8" autocomplete="new-password"', e.password)}<button class="btn btn-quiet" type="button" data-show aria-pressed="false">${wordHtml('familyPasswordShow')}</button></div>`, { hint: word('familyPasswordHint'), error: e.password })}
+    </div><p class="err pf-failed" role="alert"${s.failed ? '' : ' hidden'}>${wordHtml('familyAddFailed')}</p>
+    <div class="pf-save"><button class="btn" type="submit" data-busy="familyAdding">${wordHtml('familyAddSave')}</button><button class="btn btn-quiet" type="button" data-go="family">${wordHtml('profileCancel')}</button></div></form>`;
 }
 
 /* ---------------- the states the gallery shows ---------------- */
@@ -487,12 +493,13 @@ const VIEWS = {
   family: ['Family page', {
     parent: ['Parent, Archived folded', () => ({ me: DAD, archived: GONE })],
     open: ['Parent, Archived open', () => ({ me: DAD, archived: GONE, open: true })],
+    failed: ['Bring back failed', () => ({ me: DAD, archived: GONE, open: true, backFailed: 'leopold' })],
     all: ['Parent, nobody archived', () => ({ me: DAD, archived: [] })],
     child: ['Child', () => ({ me: MAX, archived: GONE })],
   }],
   profile: ['Profile', {
     parent: ['Parent, on a child', () => ({ me: DAD, id: MAX })],
-    nothing: ['Child with nothing, just added', () => ({ me: DAD, id: NEW, notice: w('profileAdded', { name: person(NEW).name }) })],
+    nothing: ['Child with nothing, just added', () => ({ me: DAD, id: NEW, notice: word('profileAdded', { name: person(NEW).name }) })],
     own: ['Child, their own', () => ({ me: MAX, id: MAX })],
     other: ["Child, someone else's", () => ({ me: MAX, id: 'gwendolyn' })],
   }],
@@ -511,7 +518,9 @@ const VIEWS = {
   add: ['Add form', {
     empty: ['As it opens', () => ({ me: DAD, draft: { ...blank } })],
     full: ['Filled, stress', () => ({ me: DAD, draft: { ...filled } })],
-    errors: ['With mistakes', () => ({ me: DAD, draft: { ...filled, name: '', username: TAKEN, password: 'short' }, errors: { name: w('profileNameNeeded'), username: w('familyUsernameTaken'), password: w('familyPasswordShort') } })],
+    errors: ['With mistakes', () => ({ me: DAD, draft: { ...filled, name: '', username: TAKEN, password: 'short' }, errors: { name: word('profileNameNeeded'), username: word('familyUsernameTaken'), password: word('familyPasswordShort') } })],
+    again: ['Name already here', () => ({ me: DAD, draft: { ...filled, ...person('leopold') }, errors: { name: word('familyNameTaken') } })],
+    failed: ['Add failed', () => ({ me: DAD, draft: { ...filled }, failed: true })],
   }],
   archive: ['Archive', {
     asks: ['Asks waiting', () => ({ me: DAD, id: MAX, dialog: true })],
@@ -549,26 +558,26 @@ function frame() {
   const drafted = () => { const p = person(s.id); s.draft ??= { ...p, glyph: s.glyph ?? p.glyph }; s.pick ??= person(s.me).role === 'child'; };
   const go = (to, more = {}) => { s = { me: s.me, id: s.id, archived: s.archived, ...more }; if (to === 'add') s.draft = { ...blank }; view = to; draw(); scrollTo(0, 0); document.querySelector('h1').tabIndex = -1; document.querySelector('h1').focus({ focusVisible: false }); };
   /** The button keeps its width, says it is working, and ignores a second press. */
-  const busy = (btn, done) => { if (btn.getAttribute('aria-disabled') === 'true') return; btn.style.minWidth = `${btn.offsetWidth}px`; btn.setAttribute('aria-disabled', 'true'); btn.textContent = w(btn.dataset.busy); setTimeout(done, 700); };
+  const busy = (btn, done) => { if (btn.getAttribute('aria-disabled') === 'true') return; btn.style.minWidth = `${btn.offsetWidth}px`; btn.setAttribute('aria-disabled', 'true'); btn.textContent = word(btn.dataset.busy); setTimeout(done, 700); };
   function draw() {
     if (PAGES[view] === editPage) drafted();
     s.pick ??= false;
-    const nav = (href, icon, key, on) => `<a href="#"${on ? ' class="on" aria-current="page"' : ''}>${ico(icon)}<span>${W(key)}</span></a>`;
+    const nav = (href, icon, key, on) => `<a href="#"${on ? ' class="on" aria-current="page"' : ''}>${ico(icon)}<span>${wordHtml(key)}</span></a>`;
     document.body.innerHTML = `<div class="app"><div data-ground></div><div class="shell"><aside class="side"><p class="wordmark">${esc(HOUSE)}</p><nav>${nav('', 'home', 'navHome')}${nav('', 'orb', 'navRemembrall')}${nav('', 'cal', 'navCalendar')}${nav('', 'broom', 'navTasks')}${nav('', 'letter', 'navOwlery')}${nav('', 'people', 'navFamily', true)}</nav></aside><main class="main">${PAGES[view](s)}</main></div>
-      <nav class="bar">${nav('', 'home', 'dockHome')}${nav('', 'orb', 'dockRemembrall')}${nav('', 'broom', 'navTasks')}${nav('', 'letter', 'dockOwlery')}<a href="#" class="on">${ico('menu')}<span>More</span></a></nav></div>`;
+      <nav class="bar">${nav('', 'home', 'dockHome')}${nav('', 'orb', 'dockRemembrall')}${nav('', 'broom', 'navTasks')}${nav('', 'letter', 'dockOwlery')}<a href="#" class="on">${ico('menu')}<span>${wordHtml('navMore')}</span></a></nav></div>`;
     document.title = `${look} ${view} ${state}`;
     wire(); fit();
   }
   function wire() {
     document.querySelectorAll('a[href="#"]').forEach(a => a.onclick = e => e.preventDefault());
     document.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.preventDefault(); go(b.dataset.go, b.dataset.id ? { id: b.dataset.id } : {}); });
-    document.querySelectorAll('[data-back]').forEach(b => { b.dataset.busy = 'familyBringingBack'; b.onclick = () => busy(b, () => go('family', { archived: s.archived.filter(id => id !== b.dataset.back), open: true, notice: w('familyBroughtBack', { name: person(b.dataset.back).name }) })); });
+    document.querySelectorAll('[data-back]').forEach(b => { b.dataset.busy = 'familyBringingBack'; b.onclick = () => busy(b, () => go('family', { archived: s.archived.filter(id => id !== b.dataset.back), open: true, notice: word('familyBroughtBack', { name: person(b.dataset.back).name }) })); });
     const root = document.querySelector('[data-picker]'); if (root) wirePicker(root, s);
     const show = document.querySelector('[data-show]');
-    if (show) show.onclick = () => { const i = document.getElementById('password'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; show.setAttribute('aria-pressed', on); show.textContent = w(on ? 'familyPasswordHide' : 'familyPasswordShow'); };
+    if (show) show.onclick = () => { const i = document.getElementById('password'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; show.setAttribute('aria-pressed', on); show.textContent = word(on ? 'familyPasswordHide' : 'familyPasswordShow'); };
     const form = document.querySelector('.pf-form');
     if (form) {
-      const RULES = { name: v => v.trim() ? '' : w('profileNameNeeded'), username: v => /^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$/.test(v.trim().toLowerCase()) ? (v.trim() === TAKEN ? w('familyUsernameTaken') : '') : w('familyUsernameBad'), password: v => v.length >= 8 ? '' : w('familyPasswordShort') };
+      const RULES = { name: v => v.trim() ? '' : word('profileNameNeeded'), username: v => /^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$/.test(v.trim().toLowerCase()) ? (v.trim() === TAKEN ? word('familyUsernameTaken') : '') : word('familyUsernameBad'), password: v => v.length >= 8 ? '' : word('familyPasswordShort') };
       const mark = (i, msg) => { const e = document.getElementById(`${i.id}-err`); e.textContent = msg; e.hidden = !msg; if (msg) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); };
       const checked = Object.keys(RULES).map(id => document.getElementById(id)).filter(Boolean);
       /* A mistake shows once a field is left, clears as it is typed in, and on Save the first one takes the focus. */
@@ -579,7 +588,7 @@ function frame() {
         const wrong = form.querySelector('[aria-invalid="true"]');
         if (wrong) { if (wrong.id === 'av-any' && !s.pick) document.querySelector('[data-toggle]').click(); wrong.focus(); return; }
         const adding = view === 'add';
-        busy(form.querySelector('[type="submit"]'), () => go('profile', adding ? { id: NEW, notice: w('profileAdded', { name: person(NEW).name }) } : { notice: w('profileSaved') }));
+        busy(form.querySelector('[type="submit"]'), () => go('profile', adding ? { id: NEW, notice: word('profileAdded', { name: person(NEW).name }) } : { notice: word('profileSaved') }));
       };
     }
     const dlg = document.querySelector('dialog');
@@ -587,7 +596,7 @@ function frame() {
       const open = document.querySelector('[data-archive]');
       open.onclick = () => dlg.showModal();
       const yes = dlg.querySelector('[data-archive-yes]');
-      yes.onclick = () => busy(yes, () => go('family', { archived: [...s.archived, s.id], notice: w('profileArchivedDone', { name: person(s.id).name }) }));
+      yes.onclick = () => busy(yes, () => go('family', { archived: [...s.archived, s.id], notice: word('profileArchivedDone', { name: person(s.id).name }) }));
       if (s.dialog) dlg.showModal();
     }
   }
@@ -612,27 +621,29 @@ function gallery() {
     <div class="g-row">${cells}</div>
     <div class="g-notes">
     <h2>How to read this</h2>
-    <p>Each frame works: open a card, press Edit, choose an avatar, save, archive someone, bring them back, add someone with a mistake in the form. Nothing is stored, and adding always opens Seraphina. The people are the stress family. Seraphina is its child with nothing: no asks, no owl, no letters.</p>
+    <p>Each frame works: open a profile, press Edit, choose an avatar, save, archive someone, bring them back, add someone with a mistake in the form. Nothing is stored, and adding always opens Seraphina. The people are the stress family. Seraphina is its child with nothing: no asks, no owl, no letters.</p>
     <h2>Please decide</h2>
     <ol>
-      <li><b>The card.</b> The bordered portrait box is gone. The avatar is a circle straight on the card, and the facts are divided rows. Facts go from 12.5 px to 14 px.</li>
+      <li><b>The family page's surfaces.</b> The bordered portrait box is gone. The avatar is a circle straight on the surface, and the facts are divided rows. Facts go from 12.5 px to 14 px.</li>
       <li><b>The page's name.</b> “Family Cards · one for everybody” becomes “The Family · everyone who lives here”, because the glossary keeps “card” for study cards.</li>
       <li><b>A few words on the profile.</b> The profile page does not show them today. Here they sit under the title, so editing them has a visible result.</li>
       <li><b>The picker opens in place.</b> For a parent and on the add form it starts folded behind “Change avatar”. On a child's own form it starts open, as it is half of what they can do.</li>
       <li><b>A new person starts as ⭐</b> until someone chooses. Today the Keeper's Desk starts them as ✦, which is not in the grid.</li>
       <li><b>Archiving in Mandalorian Covert is “Send off-world”.</b> That look already calls the keepsake chest “The archive”, so “Archived” would name two things.</li>
+      <li><b>Archiving renumbers the children.</b> “The first”, “the second” and so on count the children who live here, so when Nathaniel is archived, Gwendolyn moves from “the fifth” to “the fourth”.</li>
       <li><b>Archived shows only when somebody is archived.</b> Bringing back needs no confirmation, as archiving again undoes it.</li>
     </ol>
     <h2>Notes for the build</h2>
     <ul>
       <li>A parent's own form shows why there is no Archive button. The last parent is always the one looking, so that line covers them too; the server's refusal stays for two parents archiving at once.</li>
       <li>The add form leaves out order, “prayed for as” and what the kids call them. New people take the defaults, and the Keeper's Desk still edits them.</li>
+      <li>The server refuses a second person whose name makes the same page address, archived people included. The form says so on the name (Add form, “Name already here”).</li>
       <li>A badge the active look does not ship keeps the neutral mark and a line that says so (Avatar picker, “A badge”, in The Burrow). Saving without choosing keeps it.</li>
       <li>The picker is one radio group: arrow keys move through badges and emoji, and a tick marks the choice, not colour alone. Typing an emoji that is in the grid ticks it there.</li>
       <li>The confirmation is a native modal dialog. Focus starts on “Keep them here”, and Esc closes it.</li>
-      <li>The name at the top of a profile needs the same type fit the card's name has: “Featherstonehaugh” is wider than a phone at the everyday size.</li>
+      <li>The name at the top of a profile needs the same type fit a name on the family page has: “Featherstonehaugh” is wider than a phone at the everyday size.</li>
       <li><code>.person-title</code> in <code>app.css</code> asks for <code>--ink-muted</code>, which no token file sets. Titles here use <code>--ink-2</code>.</li>
-      <li>Not changed by this ticket, and drawn only for size: the menu, the phone bar, wellness, letters and activity. The words “reviews”, “min” and “More” stay as they are.</li>
+      <li>Not changed by this ticket, and drawn only for size: the menu, the phone bar, wellness, letters and activity.</li>
     </ul>
     <h2>Every word, as its skin key</h2>
     <table><tr><th>Key</th><th>The Burrow</th><th>Mandalorian Covert</th><th>Status</th></tr>${rows}</table></div>`;
