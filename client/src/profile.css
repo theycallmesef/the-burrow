@@ -15,6 +15,7 @@
   color: var(--on-bg);
   font: 15px/1.4 var(--body);
   cursor: pointer;
+  touch-action: manipulation;
 }
 .pf-ground-btn:hover { text-decoration: underline; text-underline-offset: .2em; }
 .pf-ground-btn:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 3px; }

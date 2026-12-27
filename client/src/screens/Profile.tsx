@@ -88,7 +88,7 @@ export function Profile({
   slug: string;
   go: (path: string) => void;
   /** The viewer changed their own profile, which the shell shows too. */
-  onSelfSaved?: () => void;
+  onSelfSaved: () => void;
 }) {
   const [data, setData] = useState<ProfileData | null>(null);
   const [missing, setMissing] = useState(false);
@@ -161,7 +161,7 @@ export function Profile({
     const person = { ...data.person, ...fields };
     setData({ ...data, person, people: data.people.map((row) => (row.id === person.id ? person : row)) });
     setSaved(true);
-    if (person.id === me.id) onSelfSaved?.();
+    if (person.id === me.id) onSelfSaved();
   }
 
   if (missing) {
