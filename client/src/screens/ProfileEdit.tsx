@@ -3,17 +3,19 @@
  * name, avatar, title, birthday and a few words. It saves through the Keeper's Desk people edit; account fields
  * (password, PIN, role, keeper scopes) stay on the Desk.
  */
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { TITLE_MAX, titleProblem } from '../../../shared/glyph.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { api, ApiError, type FamilyPerson } from '../api.ts';
 import { AvatarPicker } from '../AvatarPicker.tsx';
 import { editedField, shownFields, type FieldEdits } from '../draft.ts';
 import { word } from '../skin.ts';
+import { refitOnWidth } from '../wall/home/fit.ts';
 
 export type ProfileFields = Pick<FamilyPerson, 'name' | 'glyph' | 'title' | 'birthday' | 'blurb'>;
 type Form = { name: string; glyph: string; title: string; birthday: string; blurb: string };
-type Checked = 'name' | 'title' | 'birthday';
+const CHECKED = ['name', 'title', 'birthday'] as const;
+type Checked = (typeof CHECKED)[number];
 
 const formOf = (person: ProfileFields): Form => ({
   name: person.name,
@@ -23,16 +25,16 @@ const formOf = (person: ProfileFields): Form => ({
   blurb: person.blurb ?? '',
 });
 
-/** Only what was changed goes out, so a field somebody else saved meanwhile is not put back. */
-function patchOf(changes: Partial<Form>): Partial<ProfileFields> {
-  const { name, glyph, title, birthday, blurb } = changes;
-  return {
-    ...(name === undefined ? {} : { name: name.trim() }),
-    ...(glyph === undefined ? {} : { glyph }),
-    ...(title === undefined ? {} : { title: title.trim() || null }),
-    ...(birthday === undefined ? {} : { birthday: birthday || null }),
-    ...(blurb === undefined ? {} : { blurb: blurb.trim() || null }),
+/** Only what now differs goes out, so a field somebody else saved meanwhile is not put back. */
+function patchOf(form: Form, person: ProfileFields): Partial<ProfileFields> {
+  const next: ProfileFields = {
+    name: form.name.trim(),
+    glyph: form.glyph,
+    title: form.title.trim() || null,
+    birthday: form.birthday || null,
+    blurb: form.blurb.trim() || null,
   };
+  return Object.fromEntries(Object.entries(next).filter(([key, value]) => value !== (person[key as keyof ProfileFields] ?? null)));
 }
 
 /** A name and a title are one line each: a pasted line break becomes a space. */
@@ -70,7 +72,7 @@ export function ProfileEdit({ person, own, onDone }: {
   const [badDate, setBadDate] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   /** The Save button's width while it saves, so a shorter word does not shrink it; null when it is not saving. */
-  const [busy, setBusy] = useState<number | null>(null);
+  const [savingWidth, setSavingWidth] = useState<number | null>(null);
   // How often Save was held back by a mistake: each time, once it is drawn, the first one takes the focus and is read out.
   const [held, setHeld] = useState(0);
   const formBox = useRef<HTMLFormElement>(null);
@@ -81,6 +83,16 @@ export function ProfileEdit({ person, own, onDone }: {
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 
   const form = shownFields(edits, formOf(person));
+  // A long name is whole on a phone: the box grows with it, by hand where the browser cannot (profile.css `field-sizing`).
+  const nameBox = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const box = nameBox.current;
+    if (!box || typeof CSS === 'undefined' || CSS.supports('field-sizing', 'content')) return;
+    return refitOnWidth(box, () => {
+      box.style.height = 'auto';
+      box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`;
+    });
+  }, [form.name]);
   const wrong: Record<Checked, string | null> = {
     name: form.name.trim() ? null : word('profileNameNeeded'),
     title: titleProblem(form.title) ? fillWords(word('profileTitleLong'), { n: TITLE_MAX }) : null,
@@ -90,7 +102,6 @@ export function ProfileEdit({ person, own, onDone }: {
   const say = (key: Checked) => setSaid((now) => (now.includes(key) ? now : [...now, key]));
 
   function change<K extends keyof Form>(key: K, value: Form[K]) {
-    if (saving.current) return;
     setSaid((now) => now.filter((one) => one !== key));
     setEdits((now) => editedField(now, key, value));
   }
@@ -99,23 +110,26 @@ export function ProfileEdit({ person, own, onDone }: {
     event.preventDefault();
     if (saving.current) return;
     setFailure(null);
-    setSaid(['name', 'title', 'birthday']);
+    setSaid(CHECKED);
     // Asks the fields the browser judges (the date, the picker's emoji); each says its own mistake.
     const accepted = event.currentTarget.checkValidity();
     if (!accepted || wrong.name || wrong.title) {
       setHeld((times) => times + 1);
       return;
     }
-    if (!edits) { onDone(null); return; }
+    const patch = patchOf(form, person);
+    if (Object.keys(patch).length === 0) { onDone(null); return; }
     saving.current = true;
-    setBusy(button.current?.offsetWidth ?? 0);
+    setSavingWidth(button.current?.offsetWidth ?? 0);
     try {
-      const { name, glyph, title, birthday, blurb } = await api.adminUpdatePerson(person.id, patchOf(edits.value));
+      const { name, glyph, title, birthday, blurb } = await api.adminUpdatePerson(person.id, patch);
       if (live.current) onDone({ name, glyph, title, birthday, blurb });
     } catch (problem) {
       saving.current = false;
       if (!live.current) return;
-      setBusy(null);
+      setSavingWidth(null);
+      // The fields let go of the focus while they were held; the button is where trying again is.
+      button.current?.focus();
       setFailure(problem instanceof ApiError && problem.status >= 400 && problem.status < 500
         ? fillWords(word('profileSaveRefused'), { reason: problem.message.replace(/\.$/, '') })
         : word('profileSaveFailed'));
@@ -133,11 +147,13 @@ export function ProfileEdit({ person, own, onDone }: {
   return (
     <form ref={formBox} className="card pf-form" noValidate aria-labelledby={`${id}-heading`} onSubmit={save}>
       <h2 id={`${id}-heading`} className="sentence-heading">{word(own ? 'profileEditOwnHeading' : 'profileEditHeading')}</h2>
-      <div className="pf-fields">
+      {/* Held still while it saves: what is typed then would be in neither this save nor the next. */}
+      <div className="pf-fields" inert={savingWidth !== null}>
         <Field id={`${id}-name`} label={word('profileName')} error={error('name')}>
           {(aria) => (
             <textarea
               {...aria}
+              ref={nameBox}
               className="pf-one-line"
               name="name"
               rows={1}
@@ -186,15 +202,16 @@ export function ProfileEdit({ person, own, onDone }: {
         </Field>
       </div>
       {failure ? <p className="pf-err" role="alert">{failure}</p> : null}
-      <div className="pf-save">
-        <button ref={button} className="btn" type="submit" aria-disabled={busy !== null || undefined} style={busy ? { minWidth: busy } : undefined}>
-          {word(busy === null ? 'profileSave' : 'profileSaving')}
+      {/* A press here leaves the focus where it is: a field left with a mistake would say so and move the button away. */}
+      <div className="pf-save" onMouseDown={(event) => event.preventDefault()}>
+        <button ref={button} className="btn" type="submit" aria-disabled={savingWidth !== null || undefined} style={savingWidth ? { minWidth: savingWidth } : undefined}>
+          {word(savingWidth === null ? 'profileSave' : 'profileSaving')}
         </button>
         <button
           className="btn btn-quiet"
           type="button"
           data-cancel=""
-          aria-disabled={busy !== null || undefined}
+          aria-disabled={savingWidth !== null || undefined}
           onClick={() => { if (!saving.current) onDone(null); }}
         >
           {word('profileCancel')}

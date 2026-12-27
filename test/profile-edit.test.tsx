@@ -196,6 +196,8 @@ describe('saving', () => {
     const page = await open(otherParent, otherParent);
     await page.edit();
     expect(page.text()).toContain('Edit your profile');
+    await page.type('title', 'Something else');
+    await page.type('title', otherParent.title);
     await page.save();
     expect(page.form()).toBeUndefined();
     expect(page.writes).toEqual([]);
@@ -216,13 +218,15 @@ describe('saving', () => {
     await page.save();
     expect(page.all('.pf-save button')[0]!.textContent).toBe('Saving…');
     await page.save();
-    await page.type('title', 'Too late');
+    // Nothing can be typed or chosen until it answers.
+    expect(page.all('.pf-fields')[0]!.hasAttribute('inert')).toBe(true);
     await page.cancel();
     expect(page.form()).toBeDefined();
     fail(new TypeError('network'));
     await page.settle(() => page.text().includes('Not saved. Try again.'));
     expect(page.writes).toHaveLength(1);
     expect(on(page.field('title')).value as unknown).toBe('Chief');
+    expect(page.all('.pf-fields')[0]!.hasAttribute('inert')).toBe(false);
     await page.save();
     await page.settle(() => !page.form());
     expect((await desk(saver)).title).toBe('Chief');

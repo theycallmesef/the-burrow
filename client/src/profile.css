@@ -46,7 +46,7 @@
   line-height: 24px;
 }
 .pf-field textarea { min-height: 84px; resize: vertical; }
-/* One line of text that wraps, so a long name is whole on a phone. A browser without field-sizing scrolls it. */
+/* One line of text that wraps, so a long name is whole on a phone. ProfileEdit.tsx grows it in a browser without field-sizing. */
 .pf-field .pf-one-line { min-height: 48px; field-sizing: content; resize: none; }
 .pf-field :is(input, textarea):hover { border-color: var(--ink); }
 .pf-field :is(input, textarea):focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
