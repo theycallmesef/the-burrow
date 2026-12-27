@@ -58,7 +58,7 @@ export function AvatarPicker({ value, onChange, className }: { value: string; on
     </label>
   );
 
-  const shipped = Object.keys(badges());
+  const shipped = Object.keys(badges()).map((badge) => `${BADGE_PREFIX}${badge}`);
   return (
     <fieldset className={`av-field ${className ?? ''}`.trim()}>
       <legend>{word('profileAvatar')}</legend>
@@ -81,7 +81,7 @@ export function AvatarPicker({ value, onChange, className }: { value: string; on
           <div className="av-group" role="group" aria-labelledby={`${id}-badges`}>
             <p className="av-head" id={`${id}-badges`}>{word('avatarBadges')}</p>
             <div className="av-grid av-badges">
-              {shipped.map((badge) => pick(`${BADGE_PREFIX}${badge}`, <PersonGlyph glyph={`${BADGE_PREFIX}${badge}`} />))}
+              {shipped.map((badge) => pick(badge, <PersonGlyph glyph={badge} />))}
             </div>
           </div>
         ) : null}

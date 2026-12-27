@@ -72,6 +72,7 @@
   font-size: 26px;
   text-align: center;
 }
+.av-any input:hover { border-color: var(--ink); }
 .av-any input:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 .av-any input[aria-invalid="true"] { padding: 3px; border: 2px solid var(--accent-ink); }
 .av-hint { margin: 0; color: var(--ink-2); font-size: 14px; }

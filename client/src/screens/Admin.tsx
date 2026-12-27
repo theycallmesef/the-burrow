@@ -599,6 +599,8 @@ function PeopleArea() {
   // An answer to a roster read sent before the last successful write here never lands: it is read again (draft.ts).
   const saves = useRef(0);
   const editGeneration = useRef(0);
+  // Goes up each time a form is opened, so its fields start fresh even when the same one is opened again.
+  const [formRound, setFormRound] = useState(0);
   const pendingRef = useRef(false);
 
   function load() {
@@ -621,6 +623,7 @@ function PeopleArea() {
   function openEdit(person: AdminPerson) {
     if (pendingRef.current) return;
     editGeneration.current += 1;
+    setFormRound((round) => round + 1);
     setEditingId(person.id);
     setEditFields(null);
     setAdding(null);
@@ -843,6 +846,7 @@ function PeopleArea() {
             if (pendingRef.current) return;
             editGeneration.current += 1;
             const lastSort = Math.max(0, ...(people ?? []).map((person) => person.sort));
+            setFormRound((round) => round + 1);
             setAdding(blankPerson(lastSort + 10));
             setEditingId(null);
             setEditFields(null);
@@ -881,6 +885,7 @@ function PeopleArea() {
               if (pendingRef.current) return;
               editGeneration.current += 1;
               const lastSort = Math.max(0, ...(people ?? []).map((person) => person.sort));
+              setFormRound((round) => round + 1);
               setAdding(blankGuest(lastSort + 10));
               setEditingId(null);
               setEditFields(null);
@@ -926,7 +931,7 @@ function PeopleArea() {
             </button>
           </div>
           <PersonFields
-            key={editingPerson.id}
+            key={formRound}
             value={edit}
             onChange={changeEdit}
             includeSecret={false}
@@ -1034,7 +1039,7 @@ function PeopleArea() {
           ) : (
             <>
               <PersonFields
-                key={adding.role === 'guest' ? 'guest' : 'person'}
+                key={formRound}
                 value={adding}
                 onChange={changeAdd}
                 includeSecret

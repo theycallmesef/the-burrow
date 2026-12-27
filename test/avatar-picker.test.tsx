@@ -206,6 +206,12 @@ describe('the Keeper\'s Desk', () => {
     }
   });
 
+  test('opening a form, the same one again too, starts its fields fresh, so old text never outlives a reset', () => {
+    const source = readFileSync(join(import.meta.dir, '../client/src/screens/Admin.tsx'), 'utf8');
+    expect(source.match(/setFormRound\(\(round\) => round \+ 1\);\n\s*(setEditingId\(person\.id\)|setAdding\(blank(Person|Guest))/g)).toHaveLength(3);
+    expect(source.match(/<PersonFields\n\s*key=\{formRound\}/g)).toHaveLength(2);
+  });
+
   test('a picked badge and a picked emoji are saved through the existing route; a broken badge is still refused', async () => {
     setBadges(starwars());
     const call = desk();
