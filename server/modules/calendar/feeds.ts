@@ -265,14 +265,19 @@ export function boundPerson(
   db: DB,
   config: FeedConfig,
 ): { id: string; name: string } | null {
+  const user = boundEver(db, config);
+  return user && user.disabled_at === null ? { id: user.id, name: user.name } : null;
+}
+
+/** The same person even once archived (#201): the stored binding is theirs, so bringing them back restores it. */
+function boundEver(db: DB, config: FeedConfig): { id: string; name: string; disabled_at: string | null } | null {
   if (config.id !== 'work' || !config.username) return null;
-  const user = db
+  return db
     // guests: filtered by helper: raw binding is Keeper-only; family response builders mask guest identities
-    .query<{ id: string; name: string }, [string]>(
-      'SELECT id, name FROM users WHERE username = ? AND disabled_at IS NULL',
+    .query<{ id: string; name: string; disabled_at: string | null }, [string]>(
+      'SELECT id, name, disabled_at FROM users WHERE username = ?',
     )
     .get(config.username);
-  return user ?? null;
 }
 
 function labelFor(db: DB, config: FeedConfig): string {
@@ -302,8 +307,8 @@ export function viewFeed(db: DB, row: FeedRow, at: number): CalendarFeed {
   const person = personOf(db, row);
   return {
     id: row.id,
-    // The stored label names the person; once they are archived (#201) the feed goes by its own word.
-    label: row.person_id && !person ? labelFor(db, feedConfig(row.id)) : row.label,
+    // Said now, not read from the row: archiving the person, or bringing them back (#201), changes it between seedings.
+    label: row.person_id ? labelFor(db, feedConfig(row.id)) : row.label,
     person,
     state: row.state,
     account_email: row.account_email,
@@ -409,7 +414,7 @@ export function seedFeeds(db: DB, at: number): void {
   const stamp = new Date(at).toISOString();
   db.transaction(() => {
     for (const config of feedConfigs()) {
-      const person = boundPerson(db, config);
+      const person = boundEver(db, config);
       const label = labelFor(db, config);
       const existing = feedRow(db, config.id);
 

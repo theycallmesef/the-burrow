@@ -75,7 +75,7 @@ export function ArchiveDialog({ person, dialog, onArchived }: {
       aria-describedby={`${id}-what`}
       onCancel={(event) => { if (sending.current) event.preventDefault(); }}
     >
-      <h1 id={`${id}-ask`}>{fillWords(word('profileArchiveAsk'), { name: person.name })}</h1>
+      <h1 id={`${id}-ask`} className="sentence-heading">{fillWords(word('profileArchiveAsk'), { name: person.name })}</h1>
       <div id={`${id}-what`}>
         <p>{word('profileArchiveWhat')}</p>
         {asks ? <p>{fillWords(word(asks === 1 ? 'profileArchiveAsksOne' : 'profileArchiveAsks'), { n: asks, coin: word('coin') })}</p> : null}

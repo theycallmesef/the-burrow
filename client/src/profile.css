@@ -168,6 +168,7 @@
 .pf-archived summary::-webkit-details-marker { display: none; }
 .pf-archived summary svg.i { flex: none; width: 18px; height: 18px; }
 .pf-archived[open] summary svg.i { rotate: 90deg; }
+.pf-archived summary:hover span:first-of-type { text-decoration: underline; }
 .pf-archived summary:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: -5px; }
 .pf-archived-count { color: var(--ink-2); font-family: var(--body); letter-spacing: 0; }
 .pf-archived-in { padding: 0 var(--card-padding) var(--card-padding); }

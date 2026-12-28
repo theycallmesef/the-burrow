@@ -490,7 +490,8 @@ export const DEFAULT_SKIN = {
   profileCancel: 'Cancel',
   profileSaveFailed: 'Not saved. Try again.',
   profileSaveRefused: 'Not saved: {reason}.',
-  /** Archiving, at the foot of a parent's form. `{n}` is how many asks they have waiting. */
+  /** Archiving, at the foot of a parent's form. `{n}` is how many asks they have waiting,
+   *  `{coin}` the house's coin and `{familyArchived}` the name of the section they move to. */
   profileArchive: 'Archive',
   profileArchiveLead: 'No longer lives here? Archiving keeps everything they did.',
   profileArchiveSelf: 'You cannot archive yourself. Only another parent can.',

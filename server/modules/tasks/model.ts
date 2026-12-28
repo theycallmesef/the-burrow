@@ -147,7 +147,8 @@ export function editedTask(db: DB, b: Record<string, unknown>, old?: Task): Task
   const who = b.who === undefined ? old?.who ?? [] : b.who;
   if (!Array.isArray(who) || who.length > 32 || new Set(who).size !== who.length)
     throw badRequest('choose a unique family roster');
-  const roster = who.map(id => person(db, id));
+  // Somebody already on the task stays on it once archived (#201), so that bringing them back restores their jobs.
+  const roster = who.map((id: unknown) => typeof id === 'string' && old?.who.includes(id) ? id : person(db, id));
   let steps = old?.steps ?? [];
   if (b.steps !== undefined) {
     if (!Array.isArray(b.steps) || b.steps.length > 30)

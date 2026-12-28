@@ -21,11 +21,11 @@ afterEach(async () => {
 
 const cookies = new Map<string, string>();
 /** A signed-in member's write. Archiving ends their sessions, so a refused one signs in again. */
-async function send(path: string, member: StressMember, body: unknown = {}): Promise<Response> {
+async function send(path: string, member: StressMember, body: unknown = {}, method = 'POST'): Promise<Response> {
   const signIn = async () => { cookies.set(member.username, (await house.signIn(member)).headers.get('set-cookie')!.split(';')[0]!); };
   if (!cookies.has(member.username)) await signIn();
   const write = () => house.app.fetch(new Request(`http://burrow.local${path}`, {
-    method: 'POST', body: JSON.stringify(body),
+    method, body: JSON.stringify(body),
     headers: { host: 'burrow.local', origin: 'http://burrow.local', 'content-type': 'application/json', cookie: cookies.get(member.username)! },
   }));
   const res = await write();
@@ -160,6 +160,9 @@ describe('the wall', () => {
       expect(await wall()).not.toContain('A made-up hello');
       expect(await wall()).not.toContain(otherParent.name);
       expect(work()).toMatchObject({ person: null, label: 'Work · work' });
+      // The house restarts meanwhile: the calendar is still theirs, unnamed, and no mistake is reported.
+      seedFeeds(db, Date.now());
+      expect(work()).toMatchObject({ person: null, label: 'Work · work', last_error: null });
       await bringBack(otherParent);
       expect(work().label).toContain(otherParent.name);
     } finally { setEnv(before); }
@@ -180,6 +183,18 @@ describe('what they did', () => {
     expect(after.every((l) => l.sender_name === sibling.name)).toBe(true);
   });
 
+  test('keeps an archived parent\'s name on a day they pardoned', async () => {
+    const { id } = await desk(child);
+    type Cells = { tasks: { id: string; cells: { day: string; state: string; pardon?: { by_name: string | null } | null }[] }[] };
+    const record = () => house.get<Cells>(`/api/m/tasks/record?user=${id}`, parent);
+    const made = await send('/api/m/tasks/tasks', parent, { name: 'A made-up job', who: [id], rule: { freq: 'daily', interval: 1 }, habit: true });
+    const task = (await made.json() as { id: string }).id;
+    const { day } = (await record()).tasks.find((t) => t.id === task)!.cells.at(-1)!;
+    expect((await send('/api/m/tasks/pardons', otherParent, { task_id: task, user_id: id, day })).status).toBe(200);
+    await archive(otherParent);
+    expect((await record()).tasks.find((t) => t.id === task)!.cells.at(-1)).toMatchObject({ state: 'pardoned', pardon: { by_name: otherParent.name } });
+  });
+
   test('keeps an archived parent\'s name on the coin they gave', async () => {
     const { id } = await desk(given);
     const gift = { user_id: id, amount: 7, reason: 'For a made-up kindness', request_key: crypto.randomUUID() };
@@ -189,6 +204,37 @@ describe('what they did', () => {
     const { by } = newest();
     await archive(otherParent);
     expect(newest().by).toBe(by);
+  });
+});
+
+describe('a task they share', () => {
+  test('can still be changed, and is theirs again once they are back', async () => {
+    const [{ id }, { id: other }] = [await desk(child), await desk(sibling)];
+    const { id: task } = await (await send('/api/m/tasks/tasks', parent, { name: 'A shared made-up job', who: [id, other] })).json() as { id: string };
+    const { id: theirs } = await (await send('/api/m/tasks/tasks', parent, { name: 'Another made-up job', who: [other] })).json() as { id: string };
+    await archive(child);
+
+    const renamed = await send(`/api/m/tasks/tasks/${task}`, parent, { name: 'A renamed job', who: [id, other], mode: 'each' }, 'PATCH');
+    expect(renamed.status).toBe(200);
+    expect(await renamed.json()).toMatchObject({ name: 'A renamed job', who: [id, other] });
+    expect((await send(`/api/m/tasks/tasks/${task}/assign`, parent, { who: [other, id], mode: 'turns' })).status).toBe(200);
+    // Nothing new is given to somebody archived.
+    expect((await send(`/api/m/tasks/tasks/${theirs}`, parent, { who: [other, id] }, 'PATCH')).status).toBe(400);
+
+    await send(`/api/m/tasks/tasks/${task}/assign`, parent, { who: [id, other], mode: 'each' });
+    await bringBack(child);
+    const today = await house.get<{ items: { name: string }[] }>(`/api/m/tasks/today?user=${id}`, parent);
+    expect(today.items.map((i) => i.name)).toContain('A renamed job');
+  });
+
+  test('a deck no longer counts them among who studies it', async () => {
+    const { id } = await desk(child);
+    const { db } = house.app;
+    const deck = db.query<{ deck_id: string }, [string]>('SELECT deck_id FROM deck_members WHERE user_id = ? LIMIT 1').get(id)!.deck_id;
+    const studying = async () => (await house.get<{ id: string; members: number }[]>('/api/m/scriptorium/decks', parent)).find((d) => d.id === deck)!.members;
+    const before = await studying();
+    await archive(child);
+    expect(await studying()).toBe(before - 1);
   });
 });
 
