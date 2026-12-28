@@ -2,7 +2,7 @@ import type { DB } from './db.ts';
 import { singleLine } from './lib/text.ts';
 import { cleanUsername, isUsername, NAME_TAKEN, PASSWORD_MIN, USERNAME_TAKEN } from '../shared/account.ts';
 import { BADGE_PREFIX, glyphProblem, isOneEmoji } from '../shared/glyph.ts';
-import { OWN_PROFILE_FIELDS } from '../shared/profile.ts';
+import { PROFILE_FIELDS_BY_ROLE } from '../shared/profile.ts';
 import { calledValue, pronounValue, titleValue, type Pronoun } from './lib/person-words.ts';
 import { getUser } from './actor.ts';
 import { did, rid, now, sha256, slugify } from './lib/ids.ts';
@@ -448,8 +448,9 @@ export function updateUser(
 
 /** Edit the signed-in person's own profile: the Keeper's Desk edit, for the fields their role may change. */
 export function updateOwnProfile(db: DB, user: User, patch: UserPatch): { user: User; changed: UserPatch } {
-  const mine: readonly string[] = OWN_PROFILE_FIELDS[user.role];
+  const mine: readonly string[] = PROFILE_FIELDS_BY_ROLE[user.role];
   if (mine.length === 0) throw forbidden('a guest has no profile to edit');
+  // A body that is no patch at all falls through to `updateUser`, which says so.
   if (patch && typeof patch === 'object' && !Array.isArray(patch)) {
     const refused = Object.keys(patch).find((key) => !mine.includes(key));
     if (refused) throw forbidden(`you cannot change your own ${refused}`);

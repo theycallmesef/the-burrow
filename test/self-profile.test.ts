@@ -84,6 +84,18 @@ describe('a child', () => {
   });
 });
 
+test('a mark somebody already carries stays, resent or not; a new one must be an emoji', async () => {
+  const made = await send(parent, 'POST', '/api/admin/people', {
+    name: 'Mark Keeper', username: 'mark.keeper', secret: 'a-long-mark-password', role: 'member', auth_kind: 'password', glyph: '✦',
+  });
+  expect(made.status).toBe(200);
+  const mark = { ...child, name: 'Mark Keeper', username: 'mark.keeper', password: 'a-long-mark-password' };
+  const kept = await edit(mark, { glyph: '✦', title: 'Stargazer' });
+  expect(kept.status).toBe(200);
+  expect(kept.body).toMatchObject({ glyph: '✦', title: 'Stargazer' });
+  expect((await edit(mark, { glyph: '✧' })).status).toBe(400);
+});
+
 test('a parent also changes name, birthday and a few words, but no account field', async () => {
   const before = await desk(parent);
   const patch = { name: 'Bart', glyph: '🐻', title: null, birthday: '1980-02-03', blurb: 'Private words' };

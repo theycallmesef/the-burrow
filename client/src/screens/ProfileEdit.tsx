@@ -4,7 +4,7 @@
  * and title, through their own route (#199). Account fields (password, PIN, role, keeper scopes) stay on the Desk.
  */
 import { useId, useState, type FormEvent } from 'react';
-import { OWN_PROFILE_FIELDS } from '../../../shared/profile.ts';
+import { PROFILE_FIELDS_BY_ROLE } from '../../../shared/profile.ts';
 import { api, type FamilyPerson } from '../api.ts';
 import { editedField, shownFields, type FieldEdits } from '../draft.ts';
 import { word } from '../skin.ts';
@@ -18,7 +18,7 @@ const formOf = (person: ProfileFields): ProfileForm => ({
   blurb: person.blurb ?? '',
 });
 
-/** Only what now differs goes out, so a field somebody else saved meanwhile is not put back. */
+/** Of the fields the editor may change, only what now differs goes out: a field somebody else saved meanwhile is not put back. */
 function patchOf(form: ProfileForm, person: ProfileFields, fields: readonly (keyof ProfileFields)[]): Partial<ProfileFields> {
   const next = fieldsOf(form);
   return Object.fromEntries(fields.filter((key) => next[key] !== (person[key] ?? null)).map((key) => [key, next[key]]));
@@ -45,7 +45,7 @@ export function ProfileEdit({ person, own, byParent, onDone }: {
 
   function save(event: FormEvent<HTMLFormElement>) {
     if (!accepts(event)) return;
-    const patch = patchOf(form, person, OWN_PROFILE_FIELDS[byParent ? 'admin' : 'member']);
+    const patch = patchOf(form, person, PROFILE_FIELDS_BY_ROLE[byParent ? 'admin' : 'member']);
     if (Object.keys(patch).length === 0) { onDone(null); return; }
     void send(
       () => (byParent ? api.adminUpdatePerson(person.id, patch) : api.updateMyProfile(patch)),

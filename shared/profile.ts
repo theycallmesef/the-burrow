@@ -1,8 +1,8 @@
 /**
- * What a person may change about themselves (#199), by role: the server refuses the rest, and the Profile page's form
- * offers no more. A parent changes the same fields on anyone's profile, and the account fields on the Keeper's Desk.
+ * The profile fields a person may change, by their own role (#199): a child on their own profile, a parent on anyone's.
+ * The server refuses the rest, and the Profile page's form offers no more. Account fields stay on the Keeper's Desk.
  */
-export const OWN_PROFILE_FIELDS = {
+export const PROFILE_FIELDS_BY_ROLE = {
   admin: ['name', 'glyph', 'title', 'birthday', 'blurb'],
   member: ['glyph', 'title'],
   guest: [],
