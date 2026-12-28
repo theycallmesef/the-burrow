@@ -21,11 +21,13 @@ import { wallOpenableSlides } from '../client/src/wall/WallPage.tsx';
 import { FrontPageView, type FrontPageViewProps } from '../client/src/wall/front/FrontPageView.tsx';
 import { FrontPage, READY as FRONT_READY } from '../client/src/wall/front/FrontPage.tsx';
 import { LeadPhoto } from '../client/src/wall/front/LeadPhoto.tsx';
+import { Masthead, MASTHEAD_PX } from '../client/src/wall/front/Masthead.tsx';
+import { MASTHEAD_STEPS, pickLineStep } from '../client/src/wall/home/fit.ts';
 import { frontTimerHolds } from '../client/src/wall/front/timers-read.ts';
 import { initialTimersState, type TimersState, type WallTimer } from '../client/src/wall/timers/model.ts';
 import { TimersShow } from '../client/src/wall/timers/Timers.tsx';
 import { STRESS } from './fixtures/stress-family.ts';
-import { installTinyDom, renderCounter, TinyElement } from './fixtures/tiny-dom.ts';
+import { fakeLineLayout, installTinyDom, renderCounter, TinyElement } from './fixtures/tiny-dom.ts';
 import { timersFront, type TimerFront } from '../client/src/wall/timers/front.ts';
 import {
   CLIP_LOAD_MS, CLIP_RETRY_AFTER_MS, CLIP_STALL_MS, clipClock, clipClockMs, clipDrawn, clipMayTry, clipPlays, clipShown, clipStart,
@@ -1192,6 +1194,51 @@ describe('the fullest page (#162)', () => {
       expect(draw()).toContain(`<span class="wall-front-mid"><span class="wall-front-midname">${STRESS.dailyTitle}</span><span> · Page one</span></span>`);
     } finally { setSkin(null); }
     expect(source(`${FRONT_DIR}/wall-front.css`)).toMatch(/\.wall-front-midname \{[^}]*text-overflow: ellipsis/);
+  });
+});
+
+describe('a long daily title in the masthead (#210)', () => {
+  test('the everyday type first, one line before two, and cut only past the last step', () => {
+    expect(MASTHEAD_STEPS[0]).toEqual({ size: 120, lines: 1 });
+    const sizes = MASTHEAD_STEPS.map((step) => step.size);
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+    expect(pickLineStep(MASTHEAD_STEPS, () => true)).toEqual({ size: 120, lines: 1, cut: false });
+    expect(pickLineStep(MASTHEAD_STEPS, (step) => step.lines === 2)).toEqual({ size: 66, lines: 2, cut: false });
+    expect(pickLineStep(MASTHEAD_STEPS, () => false)).toEqual({ size: 40, lines: 2, cut: true });
+  });
+
+  test('two lines stay between the head\'s rules, and the last step ends in an ellipsis', () => {
+    const css = source(`${FRONT_DIR}/wall-front.css`);
+    // The box of two lines, in em; the head's rules leave 15.3 px to 175.8 px clear.
+    const box = Number(/\.wall-front-name\[data-lines="2"\] \{[^}]*max-height: ([\d.]+)em; overflow: hidden; white-space: normal;/.exec(css)![1]);
+    const tallest = Math.max(...MASTHEAD_STEPS.filter((step) => step.lines === 2).map((step) => step.size));
+    expect(tallest * box).toBeLessThanOrEqual(175.8 - 15.3);
+    expect(css).toMatch(/\.wall-front-name\[data-cut="true"\] \{[^}]*-webkit-line-clamp: 2;/);
+  });
+
+  test('mounted: the stress title steps down, a longer one is cut, and a short one has the everyday type again', async () => {
+    const dom = installTinyDom();
+    // Letters as wide as the Holonet's face, the widest of the looks.
+    const restoreLayout = fakeLineLayout(MASTHEAD_PX.width, () => .62);
+    const { createRoot } = await import('react-dom/client');
+    const { act } = await import('react');
+    const root = createRoot(dom.container as unknown as HTMLElement);
+    const draw = async (dailyTitle: string) => {
+      setSkin({ dailyTitle });
+      await act(async () => { root.render(createElement(Masthead, { kit: { root: [] } as never })); });
+      const name = dom.container.querySelectorAll('.wall-front-name')[0]!;
+      return { size: name.style.fontSize, lines: name.getAttribute('data-lines'), cut: name.hasAttribute('data-cut') };
+    };
+    try {
+      expect(await draw(STRESS.dailyTitle)).toEqual({ size: '66px', lines: '2', cut: false });
+      expect(await draw(Array(4).fill(STRESS.dailyTitle).join(' '))).toEqual({ size: '40px', lines: '2', cut: true });
+      expect(await draw('The Daily Burrow')).toEqual({ size: '120px', lines: '1', cut: false });
+    } finally {
+      await act(async () => { root.unmount(); });
+      restoreLayout();
+      setSkin(null);
+      dom.restore();
+    }
   });
 });
 
