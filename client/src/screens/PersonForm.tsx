@@ -3,7 +3,8 @@
  * when a mistake is said, and the Save button. Used by ProfileEdit.tsx (#198) and AddPerson.tsx (#200).
  */
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { TITLE_MAX, titleProblem } from '../../../shared/glyph.ts';
+import { titleProblem } from '../../../shared/glyph.ts';
+import { LIMITS } from '../../../shared/limits.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { ApiError, type ProfileFields } from '../api.ts';
 import { AvatarPicker } from '../AvatarPicker.tsx';
@@ -28,7 +29,7 @@ export const fieldsOf = (form: ProfileForm): ProfileFields => ({
 /** What is wrong with the profile fields. `badDate` is the browser's own verdict: a half-typed date reads as empty. */
 export const profileMistakes = (form: ProfileForm, badDate: boolean): Record<CheckedField, string | null> => ({
   name: form.name.trim() ? null : word('profileNameNeeded'),
-  title: titleProblem(form.title) ? fillWords(word('profileTitleLong'), { n: TITLE_MAX }) : null,
+  title: titleProblem(form.title) ? fillWords(word('profileTitleLong'), { n: LIMITS.title }) : null,
   birthday: badDate ? word('profileBirthdayBad') : null,
 });
 
@@ -159,7 +160,7 @@ export function ProfileFieldset({ id, form, error, afterName, childOnly = false,
     });
   }, [form.name]);
   const titleField = (
-    <Field id={`${id}-title`} label={word('profileTitle')} hint={fillWords(word('profileTitleHint'), { n: TITLE_MAX })} error={error('title')}>
+    <Field id={`${id}-title`} label={word('profileTitle')} hint={fillWords(word('profileTitleHint'), { n: LIMITS.title })} error={error('title')}>
       {(aria) => (
         <input
           {...aria}

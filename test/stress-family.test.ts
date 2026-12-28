@@ -12,6 +12,7 @@ import { createApp } from '../server/app.ts';
 import { allMigrations } from '../server/modules/index.ts';
 import { seed, seedUsers } from '../server/seed.ts';
 import { KOIN_MOST_BY_HAND, KOIN_MOST_PAY } from '../server/modules/tasks/koin-pay.ts';
+import { LIMITS } from '../shared/limits.ts';
 import { SHOP_MOST_PRICE, SHOP_MOST_WAITING } from '../shared/koin-shop.ts';
 import { rebuildStressHouse, stressEnv, stressLook } from '../tools/stress.ts';
 import { verifyFamilyJson } from '../tools/verify-custom.ts';
@@ -40,17 +41,17 @@ describe('the stress house', () => {
   type Person = { name: string; title: string | null; blurb: string | null; role: string };
   const people = () => house.get<Person[]>('/api/admin/people', STRESS.parents[0]);
 
-  test('two parents and seven children, every name and blurb at 40 characters and every title at 32', async () => {
+  test('two parents and seven children, every name, blurb and title at its limit', async () => {
     const all = await people();
     expect(all.map((p) => p.role).sort()).toEqual([...Array(2).fill('admin'), ...Array(7).fill('member')]);
-    for (const p of all) expect([length(p.name), length(p.title!), length(p.blurb!)], p.name).toEqual([40, 32, 40]);
+    for (const p of all) expect([length(p.name), length(p.title!), length(p.blurb!)], p.name).toEqual([LIMITS.name, LIMITS.title, LIMITS.blurb]);
     expect(new Set(all.map((p) => p.name)).size).toBe(9);
   });
 
-  test('the house name, daily title and coin name are 40 characters on the portal and the wall', async () => {
+  test('the house name, daily title and coin name are at their limits on the portal and the wall', async () => {
     for (const body of [await house.get<any>('/api/session', STRESS.parents[0]), await house.get<any>('/api/panel')]) {
       const { houseName, dailyTitle, coinName } = body.branding;
-      expect([houseName, dailyTitle, coinName].map(length)).toEqual([40, 40, 40]);
+      expect([houseName, dailyTitle, coinName].map(length)).toEqual([LIMITS.houseName, LIMITS.dailyTitle, LIMITS.coinName]);
     }
   });
 

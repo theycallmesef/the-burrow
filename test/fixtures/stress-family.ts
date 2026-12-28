@@ -8,7 +8,7 @@ export const STRESS_FAMILY_FILE = join(import.meta.dir, '..', '..', 'data', 'fam
 
 export type StressMember = {
   name: string; username: string; password: string; pin: string; role: 'admin' | 'member';
-  title: string; blurb: string; deck: boolean; earnsKoin?: boolean; tasks?: boolean;
+  title: string; blurb: string; called?: string; deck: boolean; earnsKoin?: boolean; tasks?: boolean;
 };
 
 const file = JSON.parse(readFileSync(STRESS_FAMILY_FILE, 'utf8')) as {
