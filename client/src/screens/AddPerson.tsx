@@ -5,6 +5,7 @@
  */
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { canMakeAddress, cleanUsername, isUsername, NAME_TAKEN, PASSWORD_MIN, USERNAME_MAX, USERNAME_TAKEN } from '../../../shared/account.ts';
+import { fillWords } from '../../../shared/wall-settings.ts';
 import { api, ApiError, type AdminPerson } from '../api.ts';
 import { Icon } from '../icons.tsx';
 import { word } from '../skin.ts';
@@ -44,7 +45,7 @@ export function AddPerson({ onAdded, onCancel }: { onAdded: (slug: string) => vo
     name: mistakes.name
       ?? (!canMakeAddress(form.name) ? word('familyNameUnusable') : taken.name ? word('familyNameTaken') : null),
     username: !isUsername(cleanUsername(form.username)) ? word('familyUsernameBad') : taken.username ? word('familyUsernameTaken') : null,
-    password: form.password.length < PASSWORD_MIN ? word('familyPasswordShort') : null,
+    password: form.password.length < PASSWORD_MIN ? fillWords(word('familyPasswordShort'), { n: PASSWORD_MIN }) : null,
   };
   const { formBox, button, failure, savingWidth, isSaving, error, say, unsay, accepts, send, leave } = usePersonForm(wrong);
 
@@ -104,7 +105,7 @@ export function AddPerson({ onAdded, onCancel }: { onAdded: (slug: string) => vo
           <h2>{word('familySignIn')}</h2>
           <p className="pf-hint">{word('familySignInLead')}</p>
         </div>
-        <Field id={`${id}-username`} label={word('familyUsername')} hint={word('familyUsernameHint')} error={error('username')}>
+        <Field id={`${id}-username`} label={word('familyUsername')} hint={fillWords(word('familyUsernameHint'), { n: USERNAME_MAX })} error={error('username')}>
           {(aria) => (
             <input
               {...aria}
@@ -121,7 +122,7 @@ export function AddPerson({ onAdded, onCancel }: { onAdded: (slug: string) => vo
             />
           )}
         </Field>
-        <Field id={`${id}-password`} label={word('familyPassword')} hint={word('familyPasswordHint')} error={error('password')}>
+        <Field id={`${id}-password`} label={word('familyPassword')} hint={fillWords(word('familyPasswordHint'), { n: PASSWORD_MIN })} error={error('password')}>
           {(aria) => (
             <div className="pf-password">
               <input

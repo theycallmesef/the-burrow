@@ -102,7 +102,7 @@ export function usePersonForm<K extends string>(wrong: Readonly<Record<K, string
   };
 }
 
-/** A name, a title and a username are one line each: a pasted line break becomes a space. */
+/** A name and a title are one line each: a pasted line break becomes a space. */
 export const oneLine = (text: string) => text.replace(/[\r\n\u2028\u2029]+/g, ' ');
 
 export type FieldAria = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string };

@@ -274,7 +274,7 @@ export function App() {
   }));
   const [screenGen, setScreenGen] = useState(0);
   const [signOutFailed, setSignOutFailed] = useState(false);
-  /** The profile address of whoever was just added, while that profile is the page showing. */
+  /** The profile address of whoever was just added, until the profiles are left. */
   const [justAdded, setJustAdded] = useState<string | null>(null);
 
   const wallPage = path === '/panel' || path.startsWith('/panel/');
