@@ -19,9 +19,15 @@ const AVATAR_EMOJI = [
 /** The grid's own spelling of an emoji: a keyboard may add the presentation selector ("⭐️" for "⭐"). */
 const inGrid = (glyph: string) => AVATAR_EMOJI.find((emoji) => emoji === glyph.replace(/\ufe0f/g, ''));
 
-export function AvatarPicker({ value, onChange, className }: { value: string; onChange: (glyph: string) => void; className?: string }) {
+export function AvatarPicker({ value, onChange, className, startOpen = false }: {
+  value: string;
+  onChange: (glyph: string) => void;
+  className?: string;
+  /** Whether the choices show at once, not behind their button. */
+  startOpen?: boolean;
+}) {
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   // What is in the field since somebody typed there; null shows the avatar itself when the choices above lack it.
   const [typed, setTyped] = useState<string | null>(null);
   // Whether to say why bad text is refused: not while it is still being typed.

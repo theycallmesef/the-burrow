@@ -40,6 +40,8 @@ import { MODULES } from '../server/modules/index.ts';
  * (`MIN_ROUTES`) makes it throw rather than report if it enumerated nothing.
  */
 
+// A person's own profile (#199): their cookie only, whoever a token is bound to.
+const isPersonOnly = (row: ReachRow): boolean => row.path === '/api/me/profile';
 // Blocks on the wall (#116) is the house's own wall setting: parents only, never a keeper scope or an agent.
 const isCoreAdmin = (row: ReachRow): boolean =>
   row.path.startsWith('/api/admin/') || row.path === '/api/audit' || row.path === '/api/wall-settings/blocks';
@@ -180,7 +182,7 @@ describe('the agent-reach audit', () => {
     expect(ADMIN_ROUTES.every((route) => route.path.startsWith('/api/admin/'))).toBe(true);
   });
 
-  test('a Keeper-bound token reaches everything except core admin, the log, Pat voice doors and Koin phone-only routes', async () => {
+  test("a Keeper-bound token reaches everything except core admin, the log, a person's own profile, Pat voice doors and Koin phone-only routes", async () => {
     const result = await sweep();
     expect(result.rows.length).toBeGreaterThanOrEqual(MIN_ROUTES);
     expect(result.networkAttempts).toBe(0);
@@ -194,7 +196,7 @@ describe('the agent-reach audit', () => {
     // (KOIN_PHONE_ONLY), each with its reason above, are the only additional closed routes.
     const closed = result.keeperBlocked.map((row) => `${row.method} ${row.path}`).sort();
     const expected = result.rows
-      .filter(row => isCoreAdmin(row) || isPatAlone(row) || isKoinPhoneOnly(row))
+      .filter(row => isCoreAdmin(row) || isPersonOnly(row) || isPatAlone(row) || isKoinPhoneOnly(row))
       .map((row) => `${row.method} ${row.path}`)
       .sort();
     expect(expected.length).toBeGreaterThanOrEqual(22);
@@ -205,11 +207,12 @@ describe('the agent-reach audit', () => {
     expect(result.rows.filter(isKoinPhoneOnly).map((row) => `${row.method} ${row.path}`).sort()).toEqual([...KOIN_PHONE_ONLY].sort());
 
     // Said the other way round, so a bug in the filter above cannot make this
-    // pass by accident: no module route, and no other core route, is closed.
+    // pass by accident: no other module route, and no other core route, is closed.
     expect(
       result.keeperBlocked.filter((row) => !isCoreAdmin(row)).map((row) => `${row.method} ${row.path}`).sort(),
     ).toEqual([
       'PATCH /api/m/tasks/koin/items/:id',
+      'PATCH /api/me/profile',
       'POST /api/m/calendar/countdowns/voice',
       'POST /api/m/calendar/events/voice',
       'POST /api/m/grocery/dinner/voice',
