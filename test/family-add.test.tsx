@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import type { AdminPerson, FamilyPerson } from '../client/src/api.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { DEFAULT_SKIN, type SkinKey } from '../shared/skin.ts';
-import { TITLE_MAX } from '../shared/glyph.ts';
+import { LIMITS } from '../shared/limits.ts';
 import { STRESS, type StressMember } from './fixtures/stress-family.ts';
 import { stressHouse } from './fixtures/stress-house.ts';
 import { closeScreens, on, openScreen } from './fixtures/stress-screen.ts';
@@ -148,10 +148,10 @@ describe('mistakes show in the form', () => {
   test('a name with no A to Z, a long title, a bad username and text that is not one emoji', async () => {
     const page = await open(parent);
     await page.add();
-    await page.fill({ name: '王芳', title: 'x'.repeat(TITLE_MAX + 1), username: 'two words', password: 'short' });
+    await page.fill({ name: '王芳', title: 'x'.repeat(LIMITS.title + 1), username: 'two words', password: 'short' });
     for (const name of ['name', 'title', 'username', 'password']) await page.leave(name);
     expect(page.wrong('name')).toBe('Use at least one letter from A to Z, or a number, in the name.');
-    expect(page.wrong('title')).toBe(`Too long. Use up to ${TITLE_MAX} characters.`);
+    expect(page.wrong('title')).toBe(`Too long. Use up to ${LIMITS.title} characters.`);
     expect(page.wrong('username')).toBe('Use small letters, numbers and dots, like first.last.');
     expect(page.wrong('password')).toBe('Too short. Use at least 8 characters.');
     await page.typeEmoji('hello');

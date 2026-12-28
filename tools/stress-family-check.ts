@@ -9,7 +9,7 @@ import { allMigrations } from '../server/modules/index.ts';
 import { itemFields } from '../server/modules/tasks/koin-shop.ts';
 import { editedTask } from '../server/modules/tasks/model.ts';
 import { normalizeFamilyRole } from '../server/seed.ts';
-import { STRESS_TEXT } from '../shared/stress.ts';
+import { tooLong, type LimitedField } from '../shared/limits.ts';
 
 /** `file` is parsed JSON, already past verify-custom's checks of its shape. */
 export function stressFamilyProblems(file: any): string[] {
@@ -17,12 +17,13 @@ export function stressFamilyProblems(file: any): string[] {
   const attempt = (label: string, run: () => void) => {
     try { run(); } catch (error) { problems.push(`${label}: ${(error as Error).message}`); }
   };
-  /** The app sets no maximum for these fields yet, so the stress family's own length is the limit. */
-  const fits = (label: string, field: string, value: unknown) => {
-    if (typeof value !== 'string' || [...value].length > STRESS_TEXT) problems.push(`${label}: "${field}" must be text of at most ${STRESS_TEXT} characters`);
+  /** The app itself does not refuse these when they are too long yet, so they are put to the limit here. */
+  const fits = (label: string, field: LimitedField, value: unknown) => {
+    const problem = typeof value === 'string' ? tooLong(field, value) : `${field} must be text`;
+    if (problem) problems.push(`${label}: ${problem}`);
   };
 
-  for (const field of ['houseName', 'dailyTitle', 'coinName']) fits('house', field, file[field]);
+  for (const field of ['houseName', 'dailyTitle', 'coinName'] as const) fits('house', field, file[field]);
 
   const db = openDb(':memory:', allMigrations());
   try {

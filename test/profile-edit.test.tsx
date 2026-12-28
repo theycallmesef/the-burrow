@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import type { AdminPerson, FamilyPerson } from '../client/src/api.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { DEFAULT_SKIN, type SkinKey } from '../shared/skin.ts';
-import { TITLE_MAX } from '../shared/glyph.ts';
+import { LIMITS } from '../shared/limits.ts';
 import { STRESS, type StressMember } from './fixtures/stress-family.ts';
 import { stressHouse } from './fixtures/stress-house.ts';
 import { closeScreens, on, openScreen } from './fixtures/stress-screen.ts';
@@ -91,9 +91,9 @@ describe('a child on their own profile', () => {
   test('a title over the limit is said and nothing is sent', async () => {
     const page = await open(child, child);
     await page.edit();
-    await page.type('title', 'x'.repeat(TITLE_MAX + 1));
+    await page.type('title', 'x'.repeat(LIMITS.title + 1));
     await page.save();
-    expect(page.wrong('title')).toBe(`Too long. Use up to ${TITLE_MAX} characters.`);
+    expect(page.wrong('title')).toBe(`Too long. Use up to ${LIMITS.title} characters.`);
     expect(page.writes).toEqual([]);
   });
 });
@@ -108,7 +108,7 @@ describe('the page', () => {
     expect(page.all('.av-field')).toHaveLength(1);
     expect(page.all('select')).toHaveLength(0);
     expect(page.all('input').filter((el) => (on(el).type as unknown) === 'password')).toHaveLength(0);
-    expect(page.text()).toContain(`Up to ${TITLE_MAX} characters.`);
+    expect(page.text()).toContain(`Up to ${LIMITS.title} characters.`);
     await page.cancel();
     expect(page.form()).toBeUndefined();
     expect(page.writes).toEqual([]);
@@ -211,11 +211,11 @@ describe('mistakes show in the form, and nothing is sent', () => {
     expect(page.wrong('name')).toBe('Type a name.');
     await page.type('name', 'Maxi');
     expect(page.wrong('name')).toBeNull();
-    await page.type('title', 'x'.repeat(TITLE_MAX + 1));
+    await page.type('title', 'x'.repeat(LIMITS.title + 1));
     await page.save();
-    expect(page.wrong('title')).toBe(`Too long. Use up to ${TITLE_MAX} characters.`);
+    expect(page.wrong('title')).toBe(`Too long. Use up to ${LIMITS.title} characters.`);
     // The server counts characters, not the two halves of an emoji.
-    await page.type('title', '🦊'.repeat(TITLE_MAX));
+    await page.type('title', '🦊'.repeat(LIMITS.title));
     await page.leave('title');
     expect(page.wrong('title')).toBeNull();
     expect(page.writes).toEqual([]);

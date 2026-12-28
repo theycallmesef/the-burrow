@@ -1,5 +1,6 @@
 import type { DB } from '../db.ts';
 import { titleProblem } from '../../shared/glyph.ts';
+import { tooLong } from '../../shared/limits.ts';
 import { badRequest } from './http.ts';
 
 /**
@@ -47,9 +48,6 @@ export function fillParentWords(db: DB): void {
   }
 }
 
-/** The longest called word the desk accepts ("Grandpa Joe" fits). */
-export const CALLED_MAX = 24;
-
 /** A person's pronouns; an unknown id or an unset value reads her/her. */
 export function pronounsFor(db: DB, userId: string): Pronouns {
   const row = db
@@ -90,18 +88,19 @@ export function calledWord(db: DB, personId: string | null, viewerId: string | n
   return row?.called?.trim() ? row.called.trim() : null;
 }
 
-/** Normalise a desk value: trimmed, one line, at most CALLED_MAX; blank is null. */
+/** Normalise a desk value: trimmed, one line, at most LIMITS.called; blank is null. */
 export function calledValue(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   if (typeof value !== 'string') throw badRequest('called must be text');
   const word = value.trim();
   if (!word) return null;
   if (/[\r\n\u2028\u2029]/.test(word)) throw badRequest('called must be one line');
-  if ([...word].length > CALLED_MAX) throw badRequest(`called must be at most ${CALLED_MAX} characters`);
+  const problem = tooLong('called', word);
+  if (problem) throw badRequest(problem);
   return word;
 }
 
-/** Normalise a title: trimmed, one line, at most TITLE_MAX; blank is null. Display-only (#7). */
+/** Normalise a title: trimmed, one line, at most LIMITS.title; blank is null. Display-only (#7). */
 export function titleValue(value: unknown): string | null {
   const problem = titleProblem(value);
   if (problem) throw badRequest(problem);

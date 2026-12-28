@@ -30,7 +30,7 @@ import { kept } from '../kept.ts';
 import { AvatarPicker } from '../AvatarPicker.tsx';
 import { Masthead, PersonGlyph, plural } from '../ui.tsx';
 import { PASSWORD_MIN } from '../../../shared/account.ts';
-import { TITLE_MAX } from '../../../shared/glyph.ts';
+import { LIMITS } from '../../../shared/limits.ts';
 import { Icon } from '../icons.tsx';
 import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { GuidedSettings } from '../GuidedSettings.tsx';
@@ -1116,7 +1116,7 @@ export function PersonFields({
           <Field label="The kids call them">
             <input
               value={value.called}
-              maxLength={24}
+              maxLength={LIMITS.called}
               placeholder="Daddy, Mommy"
               onChange={(event) => onChange('called', event.currentTarget.value)}
             />
@@ -1124,7 +1124,7 @@ export function PersonFields({
           <Field label="Title under their name">
             <input
               value={value.title}
-              maxLength={TITLE_MAX}
+              maxLength={LIMITS.title}
               placeholder="Commander"
               onChange={(event) => onChange('title', event.currentTarget.value)}
             />

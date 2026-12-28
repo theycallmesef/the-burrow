@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { isBadgeId, parseGlyph, titleProblem, TITLE_MAX } from '../shared/glyph.ts';
+import { isBadgeId, parseGlyph, titleProblem } from '../shared/glyph.ts';
+import { LIMITS } from '../shared/limits.ts';
 
 describe('parseGlyph', () => {
   test('an emoji is an emoji', () => {
@@ -27,7 +28,7 @@ describe('titleProblem', () => {
   test('rejects non-text, multi-line and long titles', () => {
     expect(titleProblem(5)).not.toBeNull();
     expect(titleProblem('a\nb')).not.toBeNull();
-    expect(titleProblem('x'.repeat(TITLE_MAX + 1))).not.toBeNull();
+    expect(titleProblem('x'.repeat(LIMITS.title + 1))).not.toBeNull();
   });
 });
 
