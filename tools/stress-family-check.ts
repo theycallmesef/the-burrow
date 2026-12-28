@@ -9,29 +9,19 @@ import { allMigrations } from '../server/modules/index.ts';
 import { itemFields } from '../server/modules/tasks/koin-shop.ts';
 import { editedTask } from '../server/modules/tasks/model.ts';
 import { normalizeFamilyRole } from '../server/seed.ts';
-import { tooLong, type LimitedField } from '../shared/limits.ts';
 
-/** `file` is parsed JSON, already past verify-custom's checks of its shape. */
+/** `file` is parsed JSON, already past verify-custom's checks of its shape, names, blurbs and house words. */
 export function stressFamilyProblems(file: any): string[] {
   const problems: string[] = [];
   const attempt = (label: string, run: () => void) => {
     try { run(); } catch (error) { problems.push(`${label}: ${(error as Error).message}`); }
   };
-  /** The app itself does not refuse these when they are too long yet, so they are put to the limit here. */
-  const fits = (label: string, field: LimitedField, value: unknown) => {
-    const problem = typeof value === 'string' ? tooLong(field, value) : `${field} must be text`;
-    if (problem) problems.push(`${label}: ${problem}`);
-  };
-
-  for (const field of ['houseName', 'dailyTitle', 'coinName'] as const) fits('house', field, file[field]);
 
   const db = openDb(':memory:', allMigrations());
   try {
     const ids = new Map<string, string>();
     file.members.forEach((member: any, i: number) => {
       const label = `members[${i}]`;
-      fits(label, 'name', member.name);
-      fits(label, 'blurb', member.blurb);
       attempt(label, () => assertPassword(member.password));
       attempt(label, () => {
         const { name, username, glyph, birthday, blurb, sort, pronoun, called, title } = member;

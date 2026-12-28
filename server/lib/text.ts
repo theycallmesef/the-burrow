@@ -10,6 +10,11 @@ export function singleLine(text: string, field: string): string {
   return trimmed;
 }
 
+/** Trimmed, with each line break and the spaces around it as one space. */
+export function joinLines(text: string): string {
+  return text.trim().replace(/\s*[\r\n\u2028\u2029]\s*/g, ' ');
+}
+
 export function normalizeLine(text: string): string {
   return text.replace(/[\r\n\u2028\u2029]/g, ' ');
 }

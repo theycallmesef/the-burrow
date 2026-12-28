@@ -6,7 +6,9 @@
  *   1. data/family.json (and data/family.local.json when present) schema
  *      (non-empty houseName, dailyTitle, coinName, members array with unique
  *      usernames and valid roles/PINs, accepting admin/member and parent/child,
- *      and a versesFile, when set, that is a file in data/ with a verse in it).
+ *      a versesFile, when set, that is a file in data/ with a verse in it, and
+ *      names, blurbs and house words within shared/limits.ts). House words set by
+ *      the environment are held to the same limits.
  *      data/family.stress.json too, with every value put to the app's own rules.
  *   2. Every room in ROOMS (server/modules/map/rooms.ts) has matching geometry
  *      in MAP_PLAN (server/modules/map/plan.ts) and an SVG file at
@@ -20,7 +22,8 @@
  *      client file writes a module or role name (GUARDED_WORDS) as a literal
  *      in a string or JSX text instead of reading it from the skin.
  *   6. Every look pack (design/looks/<id>/): manifest, skin keys, token block
- *      parity with the base theme, art that replaces a real file.
+ *      parity with the base theme, art that replaces a real file, house words
+ *      within their limits once `{surname}` is filled in.
  *   7. Census (tools/census.ts): counts of rule violations held to a baseline.
  *   8. TypeScript type-check (`bunx tsc --noEmit`).
  *
@@ -40,7 +43,15 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { ROOMS } from '../server/modules/map/rooms.ts';
 import { MAP_PLAN } from '../server/modules/map/plan.ts';
-import { normalizeFamilyRole, readVerses } from '../server/seed.ts';
+import {
+  envHouseWordProblems,
+  houseWordProblems,
+  lookHouseWordProblems,
+  normalizeFamilyRole,
+  personTextProblems,
+  readVerses,
+  resolveFamilyConfigPath,
+} from '../server/seed.ts';
 import ts from 'typescript';
 import { missingSkinKeys, SKIN_KEYS, SKINS } from '../shared/skin.ts';
 import { findSkinLiterals, scriptKindOf, SKIN_READERS } from './skin-literals.ts';
@@ -98,6 +109,7 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
       issues.push({ check: 'family', message: `${labelName}: "${field}" must be a non-empty string` });
     }
   }
+  for (const problem of houseWordProblems(data ?? {})) issues.push({ check: 'family', message: `${labelName}: ${problem}` });
 
   if (!Array.isArray(data?.members) || data.members.length === 0) {
     issues.push({ check: 'family', message: `${labelName}: "members" must be a non-empty array` });
@@ -106,7 +118,8 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
 
   const seenUsernames = new Set<string>();
   data.members.forEach((member: any, idx: number) => {
-    const label = `${labelName} members[${idx}]`;
+    const named = typeof member?.name === 'string' && member.name.trim() ? ` (${member.name.trim()})` : '';
+    const label = `${labelName} members[${idx}]${named}`;
     if (typeof member?.name !== 'string' || member.name.trim().length === 0) {
       issues.push({ check: 'family', message: `${label}: "name" must be a non-empty string` });
     }
@@ -141,6 +154,7 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
         if (glyphIssue) issues.push({ check: 'family', message: `${label}: ${glyphIssue}` });
       }
     }
+    for (const problem of personTextProblems(member ?? {})) issues.push({ check: 'family', message: `${label}: ${problem}` });
     if (member?.title !== undefined) {
       const titleIssue = titleProblem(member.title);
       if (titleIssue) {
@@ -200,6 +214,11 @@ export function verifyFamilyJson(familyPath?: string, rootDir = REPO_ROOT): Veri
     issues.push(...stressIssues);
   }
   return issues;
+}
+
+/** The house words the environment sets over the family file's, held to the same limits. */
+export function verifyHouseWordEnv(): VerifyIssue[] {
+  return envHouseWordProblems().map((message) => ({ check: 'family' as const, message }));
 }
 
 export function verifyMapRooms(extraRoomIds: string[] = [], rootDir = REPO_ROOT): VerifyIssue[] {
@@ -641,11 +660,20 @@ export function guideSettingIssues(guide: string): string[] {
  */
 export const KNOWN_GROUND_ISSUES: readonly string[] = [];
 
-export function verifyLooks(dir: string = LOOKS_DIR, known: readonly string[] = KNOWN_GROUND_ISSUES): VerifyIssue[] {
+/** Every look's house words, with the surname from `familyPath` filled in. A file that cannot be read is verifyFamilyJson's to report. */
+function lookHouseWordIssues(dir: string, familyPath: string): string[] {
+  try {
+    return [...loadLooks(dir).values()].flatMap((look) => lookHouseWordProblems(look, familyPath));
+  } catch {
+    return [];
+  }
+}
+
+export function verifyLooks(dir: string = LOOKS_DIR, known: readonly string[] = KNOWN_GROUND_ISSUES, familyPath = resolveFamilyConfigPath()): VerifyIssue[] {
   const guide = guideSettingIssues(readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8'));
   const found = lookIssues(dir);
   const fixed = (dir === LOOKS_DIR ? known : []).filter((issue) => !found.includes(issue)).map((issue) => `no longer happens, remove it from KNOWN_GROUND_ISSUES: ${issue}`);
-  return [...found.filter((issue) => !known.includes(issue)), ...fixed, ...guide].map((message) => ({ check: 'looks' as const, message }));
+  return [...found.filter((issue) => !known.includes(issue)), ...fixed, ...guide, ...lookHouseWordIssues(dir, familyPath)].map((message) => ({ check: 'looks' as const, message }));
 }
 
 /**
@@ -809,12 +837,13 @@ if (import.meta.main) {
     issues.push(...verifyMediaClean(REPO_ROOT));
   } else {
     issues.push(...verifyFamilyJson(opts.familyFile ? resolve(opts.familyFile) : undefined, REPO_ROOT));
+    issues.push(...verifyHouseWordEnv());
     issues.push(...verifyMapRooms(opts.checkRoomIds, REPO_ROOT));
     issues.push(...verifyClientCss(opts.checkCssFiles, REPO_ROOT));
     issues.push(...verifyWallBlockNames(REPO_ROOT));
     issues.push(...verifyAgentsDoc(REPO_ROOT));
     issues.push(...verifySkins());
-    issues.push(...verifyLooks());
+    issues.push(...verifyLooks(undefined, undefined, opts.familyFile ? resolve(opts.familyFile) : undefined));
     for (const line of lookFallbackLines()) console.log(line);
     issues.push(...verifySkinLiterals(REPO_ROOT));
     issues.push(...verifyTableExistsQueries(REPO_ROOT));

@@ -28,7 +28,7 @@ Every name the screens show is a key in `DEFAULT_SKIN` (`shared/skin.ts`). Give 
 { "tasks": "Chores", "theOwlery": "the Post Box", "coinName": "Oak Acorns" }
 ```
 
-A value carries its own article ("the Owlery"), so a look can say "Comms" with none. Read the comments above each key in `shared/skin.ts`: they say where the word appears. Your family config (`data/family.local.json`) and the `BURROW_HOUSE_NAME`, `BURROW_DAILY_TITLE` and `BURROW_COIN_NAME` settings still win over the pack's words. A value may hold `{surname}`: it becomes the `surname` in your family config, or else the last word of its house name ("The Burrow" gives "Burrow"), so `"houseName": "Clan {surname}"` reads "Clan Rouggly". A house name left at the shipped default ("The Burrow") in the family config counts as not set, so your pack's shows; any other name still wins.
+A value carries its own article ("the Owlery"), so a look can say "Comms" with none. Read the comments above each key in `shared/skin.ts`: they say where the word appears. Your family config (`data/family.local.json`) and the `BURROW_HOUSE_NAME`, `BURROW_DAILY_TITLE` and `BURROW_COIN_NAME` settings still win over the pack's words. A value may hold `{surname}`: it becomes the `surname` in your family config, or else the last word of its house name ("The Burrow" gives "Burrow"), so `"houseName": "Clan {surname}"` reads "Clan Rouggly". The house name, daily title and coin name may each be at most 40 characters (`shared/limits.ts`) once the surname is in; `verify-custom` checks every look. A house name left at the shipped default ("The Burrow") in the family config counts as not set, so your pack's shows; any other name still wins.
 
 #### Flavour sentences
 
