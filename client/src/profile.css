@@ -1,0 +1,74 @@
+/* A person's Profile page: its buttons on the ground, its few words, and the edit form (ProfileEdit.tsx, #198;
+   approved mockup design/mockups/family-profiles.html). The page's older rules are the fc- ones in app.css. */
+.pf-name { display: block; letter-spacing: .18em; }
+.pf-name[data-cut="true"] { overflow: hidden; text-overflow: ellipsis; }
+.pf-ground-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  background-color: transparent;
+  border: 1px solid var(--on-bg-3);
+  border-radius: var(--radius-sm);
+  color: var(--on-bg);
+  font: 15px/1.4 var(--body);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pf-ground-btn:hover { text-decoration: underline; text-underline-offset: .2em; }
+.pf-ground-btn:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 3px; }
+.pf-ground-btn svg.i { width: 18px; height: 18px; }
+.pf-notice { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 16px; color: var(--on-ok); font-size: 16px; }
+.pf-notice svg.i { width: 16px; height: 16px; stroke-width: 3; }
+
+.fc-profile-glyph .person-badge { width: 100%; height: 100%; }
+.fc-profile-card > .person-title { margin: 2px 0 0; color: var(--ink-2); font-size: 16px; text-align: center; overflow-wrap: anywhere; }
+.pf-blurb { max-width: 46ch; margin: 8px auto 18px; color: var(--ink); text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
+
+.pf-form { width: 100%; max-width: 720px; min-width: 0; margin-inline: auto; }
+.pf-form h2 { margin: 0 0 13px; color: var(--ink); font-size: 19px; font-weight: 400; line-height: 1.3; }
+.pf-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.pf-field { min-width: 0; }
+.pf-field > label, .pf-fields .av-field > legend { display: block; margin: 0 0 6px; padding: 0; color: var(--ink); font-size: 16px; font-weight: 600; }
+.pf-field :is(input, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--ink-3);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 24px;
+}
+.pf-field textarea { min-height: 84px; resize: vertical; }
+/* One line of text that wraps, so a long name is whole on a phone. ProfileEdit.tsx grows it in a browser without field-sizing. */
+.pf-field .pf-one-line { min-height: 48px; field-sizing: content; resize: none; }
+.pf-field :is(input, textarea):hover { border-color: var(--ink); }
+.pf-field :is(input, textarea):focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.pf-field :is(input, textarea)[aria-invalid="true"] { padding: 10px 11px; border: 2px solid var(--accent-ink); }
+.pf-hint { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
+.pf-err { display: flex; gap: 6px; margin: 6px 0 0; color: var(--accent-ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.pf-err::before {
+  content: '!' / '';
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  line-height: 1;
+}
+.pf-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.pf-form > .pf-err { margin-top: 16px; }
+.pf-save { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.pf-form .btn:hover:not([aria-disabled="true"]) { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 599px) { .pf-save .btn { width: 100%; } }
+@media (min-width: 600px) { .pf-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -11,10 +11,31 @@ import {
   type Progress,
 } from '../api.ts';
 import { Masthead, PersonGlyph, PersonTitle } from '../ui.tsx';
-import { word, Word, wordBare } from '../skin.ts';
+import { word, Word, wordBare, wordInSentence } from '../skin.ts';
+import { Icon } from '../icons.tsx';
+import { fillWords } from '../../../shared/wall-settings.ts';
+import { useTypeFit, type TypeStep } from '../wall/home/fit.ts';
+import { ProfileEdit, type ProfileFields } from './ProfileEdit.tsx';
 import { back } from '../navigation.ts';
 import { familyLine, formatBirthday } from './Family.tsx';
 import { LayeredLetter, letterLayers, positionedTextReadingOrder, postDay, voiceLength } from './Owlery.tsx';
+
+/** The name at the head of the page, the everyday type first (app.css `.wordmark`): the letters close up, then the type steps down. */
+const PROFILE_NAME_STEPS: readonly TypeStep[] = [
+  { size: 22, tracking: .18 },
+  { size: 22, tracking: .1 },
+  { size: 20, tracking: .08 },
+  { size: 18, tracking: .06 },
+  { size: 18, tracking: .02 },
+  { size: 17, tracking: 0 },
+  { size: 16, tracking: 0 },
+];
+
+function ProfileName({ name }: { name: string }) {
+  const mark = useRef<HTMLSpanElement>(null);
+  useTypeFit(mark, PROFILE_NAME_STEPS, name);
+  return <span ref={mark} className="pf-name">{name}</span>;
+}
 
 export type ProfileLetter = {
   direction: 'from' | 'to';
@@ -61,14 +82,19 @@ export function Profile({
   me,
   slug,
   go,
+  onSelfSaved,
 }: {
   me: Person;
   slug: string;
   go: (path: string) => void;
+  /** The viewer changed their own profile, which the shell shows too. */
+  onSelfSaved: () => void;
 }) {
   const [data, setData] = useState<ProfileData | null>(null);
   const [missing, setMissing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -76,6 +102,8 @@ export function Profile({
     setData(null);
     setMissing(false);
     setNotice(null);
+    setEditing(false);
+    setSaved(false);
 
     api.people()
       .then(async (people) => {
@@ -114,7 +142,7 @@ export function Profile({
       })
       .catch((error: unknown) => {
         if (current) {
-          setNotice(error instanceof Error ? error.message : 'that family card did not open');
+          setNotice(error instanceof Error ? error.message : word('profileOpenFailed'));
         }
       });
 
@@ -125,17 +153,26 @@ export function Profile({
 
   useEffect(() => {
     if (data || missing) headingRef.current?.focus();
-  }, [data, missing]);
+  }, [data, missing, editing]);
+
+  function landed(fields: ProfileFields | null) {
+    setEditing(false);
+    if (!fields || !data) return;
+    const person = { ...data.person, ...fields };
+    setData({ ...data, person, people: data.people.map((row) => (row.id === person.id ? person : row)) });
+    setSaved(true);
+    if (person.id === me.id) onSelfSaved();
+  }
 
   if (missing) {
     return (
       <main className="touch fc-profile">
-        <h1 className="pvisually-hidden" ref={headingRef} tabIndex={-1}>Family profile not found</h1>
+        <h1 className="pvisually-hidden" ref={headingRef} tabIndex={-1}>{word('profileNotFound')}</h1>
         <Masthead title="Family Cards" />
         <div className="fc-ground-actions">
-          <button className="fc-back" type="button" onClick={() => back('/family', go)}>← back to the family</button>
+          <button className="pf-ground-btn" type="button" onClick={() => back('/family', go)}>{word('profileBack')}</button>
         </div>
-        <p className="fc-ground-note">{`Nobody by that name lives in ${word('houseName')}.`}</p>
+        <p className="fc-ground-note">{fillWords(word('profileNobody'), { houseName: wordInSentence('houseName') })}</p>
       </main>
     );
   }
@@ -143,7 +180,7 @@ export function Profile({
   if (!data) {
     return (
       <main className="touch fc-profile">
-        <h1 className="pvisually-hidden" tabIndex={-1}>Opening a family profile</h1>
+        <h1 className="pvisually-hidden" tabIndex={-1}>{word('profileOpening')}</h1>
         <Masthead title="Family Cards" />
         {notice ? <p className="fc-ground-note" aria-live="polite">{notice}</p> : null}
       </main>
@@ -152,35 +189,64 @@ export function Profile({
 
   const { person, people, progress, owl, letters, activity } = data;
 
+  const heading = fillWords(word('profileHeading'), { name: person.name });
+  const head = (
+    <>
+      <h1 className="pvisually-hidden" ref={headingRef} tabIndex={-1}>{heading}</h1>
+      <Masthead title={<ProfileName name={person.name} />} sub={familyLine(person, people)} />
+    </>
+  );
+
+  if (editing) {
+    return (
+      <main className="touch fc-profile" aria-label={heading}>
+        {head}
+        <div className="fc-profile-stack">
+          <ProfileEdit person={person} own={person.id === me.id} onDone={landed} />
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main className="touch fc-profile" aria-label={`${person.name}'s family card`}>
-      <h1 className="pvisually-hidden" ref={headingRef} tabIndex={-1}>
-        {person.name}'s family profile
-      </h1>
-      <Masthead title={person.name} sub={familyLine(person, people)} />
+    <main className="touch fc-profile" aria-label={heading}>
+      {head}
       <div className="fc-ground-actions">
-        <button className="fc-back" type="button" onClick={() => back('/family', go)}>← back to the family</button>
+        <button className="pf-ground-btn" type="button" onClick={() => back('/family', go)}>{word('profileBack')}</button>
+        {me.role === 'admin' ? (
+          <button
+            className="pf-ground-btn"
+            type="button"
+            data-edit=""
+            aria-label={fillWords(word('profileEditLabel'), { name: person.name })}
+            onClick={() => { setSaved(false); setEditing(true); }}
+          >
+            <Icon name="quill" />{word('profileEdit')}
+          </button>
+        ) : null}
       </div>
+      {saved ? <p className="pf-notice" role="status"><Icon name="check" /><span>{word('profileSaved')}</span></p> : null}
 
       <div className="fc-profile-stack">
         <section className="card fc-profile-card" aria-labelledby="fc-facts">
           <div className="fc-profile-glyph"><PersonGlyph glyph={person.glyph} /></div>
           <PersonTitle title={person.title} />
-          <h2 id="fc-facts">Their facts</h2>
+          {person.blurb ? <p className="pf-blurb">{person.blurb}</p> : null}
+          <h2 id="fc-facts">{word('profileFacts')}</h2>
           <dl className="fc-facts">
-            <div><dt>Birthday</dt><dd>{formatBirthday(person.birthday)}</dd></div>
-            <div><dt>Joined</dt><dd>{formatJoined(person.created_at)}</dd></div>
+            <div><dt>{word('profileBirthday')}</dt><dd>{formatBirthday(person.birthday)}</dd></div>
+            <div><dt>{word('profileJoined')}</dt><dd>{formatJoined(person.created_at)}</dd></div>
           </dl>
-          {owl ? <p className="fc-owl-line">{`Their ${word('owl')} is `}{owl.name}</p> : null}
+          {owl ? <p className="fc-owl-line">{fillWords(word('profileOwlLine'), { owl: word('owl'), name: owl.name })}</p> : null}
         </section>
 
         <section className="card fc-profile-card" aria-labelledby="fc-memory">
-          <h2 id="fc-memory">Memorisation</h2>
+          <h2 id="fc-memory">{word('profileMemorisation')}</h2>
           <dl className="fc-facts">
-            <div><dt>Verses known</dt><dd>{progress?.mastered ?? '—'}</dd></div>
-            <div><dt>Due today</dt><dd>{progress?.due ?? '—'}</dd></div>
+            <div><dt>{word('profileVersesKnown')}</dt><dd>{progress?.mastered ?? '—'}</dd></div>
+            <div><dt>{word('profileDueToday')}</dt><dd>{progress?.due ?? '—'}</dd></div>
             <div>
-              <dt>Studied today</dt>
+              <dt>{word('profileStudiedToday')}</dt>
               <dd>{progress ? formatStudiedToday(progress.studied_today).replace(' · ', ' reviews · ') : '—'}</dd>
             </div>
           </dl>
@@ -190,13 +256,13 @@ export function Profile({
 
         {person.id !== me.id ? (
           <section className="card fc-profile-card" aria-labelledby="fc-letters">
-            <h2 id="fc-letters">{`${Word('letters')} between you`}</h2>
+            <h2 id="fc-letters">{fillWords(word('profileLettersBetween'), { Letters: Word('letters') })}</h2>
             {letters.length > 0 ? (
               <div className="fc-letters">
                 {letters.map(({ direction, letter }) => (
                   <article className="fc-letter" key={letter.id}>
                     <div className="fc-letter-route">
-                      {direction === 'from' ? `From ${person.name}` : `To ${person.name}`}
+                      {fillWords(word(direction === 'from' ? 'profileLetterFrom' : 'profileLetterTo'), { name: person.name })}
                       {' · '}
                       {postDay(letter.sent_at)}
                     </div>
@@ -272,9 +338,9 @@ export function ProfileActivity({ activity }: { activity: ActivityPerson }) {
 
   return (
     <section className="card fc-profile-card fc-activity" aria-labelledby="fc-activity">
-      <h2 id="fc-activity" className="sentence-heading">What I’ve been up to</h2>
+      <h2 id="fc-activity" className="sentence-heading">{word('profileActivity')}</h2>
       {lines.length ? <ul className="fc-activity-list">{lines.map((line) => <li key={line}>{line}</li>)}</ul> : (
-        <p className="fc-empty">Nothing to count here this week.</p>
+        <p className="fc-empty">{word('profileActivityNone')}</p>
       )}
     </section>
   );

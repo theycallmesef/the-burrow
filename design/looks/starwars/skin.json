@@ -146,5 +146,10 @@
   "owlerySentLanded": "Pinged {when} — still encrypted",
   "owlerySentEveryone": "Sent to all channels",
   "owlerySentEmpty": "No {letters} have gone out with your {owl} yet.",
-  "avatarBadges": "Clan badges"
+  "avatarBadges": "Clan badges",
+
+  "profileBack": "← back to the clan",
+  "profileHeading": "{name}'s clan profile",
+  "profileOpening": "Opening a clan profile",
+  "profileNotFound": "Clan profile not found"
 }

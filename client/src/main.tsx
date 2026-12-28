@@ -11,6 +11,7 @@ import './owlery-canvas.css';
 import './family-shell.css';
 import './burrow-dropdown.css';
 import './avatar-picker.css';
+import './profile.css';
 
 // Every look pack's colour/type block (design/looks/<id>/tokens.css) rides in the bundle, so a new
 // pack is a new folder and nothing else. The server picks which one paints (BURROW_THEME).

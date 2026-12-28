@@ -629,24 +629,7 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   line-height: 1.4;
   opacity: 1;
 }
-.fc-ground-actions { padding: 0 16px 12px; }
-.fc-back {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 7px 0;
-  cursor: pointer;
-  background-color: transparent;
-  border: 0;
-  color: var(--on-bg);
-  font-family: var(--display);
-  font-size: var(--type-caption);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.fc-back:focus-visible {
-  outline: 2px solid var(--on-accent);
-  outline-offset: 3px;
-}
+.fc-ground-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 0 16px 14px; }
 .fc-ground-note {
   margin: 8px 16px;
   color: var(--on-bg);
@@ -671,14 +654,17 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 }
 .fc-profile-glyph {
   display: grid;
-  width: 84px;
-  height: 84px;
-  margin: 0 auto 14px;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 10px;
   place-items: center;
+  overflow: hidden;
   background-color: var(--surface-3);
   border: 1px solid var(--line-soft);
-  border-radius: 50%;
-  font-size: 42px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  font-size: 52px;
+  line-height: 1;
 }
 .fc-profile-line {
   margin: -6px 0 12px;
@@ -707,6 +693,7 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   color: var(--ink-2);
   font-family: var(--hand);
   font-size: 18px;
+  overflow-wrap: anywhere;
 }
 .fc-prayer-group + .fc-prayer-group {
   margin-top: 16px;
@@ -6794,18 +6781,6 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   .ow-trinkets > .ow-trinket-next { grid-column: 1 / -1; }
 
   /* ── Family ── */
-  /* A-14: the way back is the shared .back: 14 px display type in its quiet
-     keyline, as on the decks page. */
-  .fc-back {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--on-bg-3);
-    border-radius: var(--radius-sm);
-    font: 14px/1.4 var(--display);
-    letter-spacing: normal;
-    text-transform: none;
-  }
   /* A-17: a card's last fact row draws no rule of its own, so the card's
      border is its only bottom edge. */
   .fc-facts div:last-child { border-bottom: 0; }
