@@ -4,6 +4,7 @@
  * and title, through their own route (#199). Account fields (password, PIN, role, keeper scopes) stay on the Desk.
  */
 import { useId, useState, type FormEvent } from 'react';
+import { OWN_PROFILE_FIELDS } from '../../../shared/profile.ts';
 import { api, type FamilyPerson } from '../api.ts';
 import { editedField, shownFields, type FieldEdits } from '../draft.ts';
 import { word } from '../skin.ts';
@@ -16,9 +17,6 @@ const formOf = (person: ProfileFields): ProfileForm => ({
   birthday: person.birthday ?? '',
   blurb: person.blurb ?? '',
 });
-
-const PARENT_FIELDS: readonly (keyof ProfileFields)[] = ['name', 'glyph', 'title', 'birthday', 'blurb'];
-const CHILD_FIELDS: readonly (keyof ProfileFields)[] = ['glyph', 'title'];
 
 /** Only what now differs goes out, so a field somebody else saved meanwhile is not put back. */
 function patchOf(form: ProfileForm, person: ProfileFields, fields: readonly (keyof ProfileFields)[]): Partial<ProfileFields> {
@@ -47,7 +45,7 @@ export function ProfileEdit({ person, own, byParent, onDone }: {
 
   function save(event: FormEvent<HTMLFormElement>) {
     if (!accepts(event)) return;
-    const patch = patchOf(form, person, byParent ? PARENT_FIELDS : CHILD_FIELDS);
+    const patch = patchOf(form, person, OWN_PROFILE_FIELDS[byParent ? 'admin' : 'member']);
     if (Object.keys(patch).length === 0) { onDone(null); return; }
     void send(
       () => (byParent ? api.adminUpdatePerson(person.id, patch) : api.updateMyProfile(patch)),

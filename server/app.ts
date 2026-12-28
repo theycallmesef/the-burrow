@@ -10,7 +10,7 @@ import { audit, newestAuditId, recentAudit } from './audit.ts';
 import { recentSaves, wallSettingsFor } from './wall-settings.ts';
 import { blocksStatus, hiddenBlocks, setHiddenBlocks } from './wall-blocks.ts';
 import { checkHidden } from '../shared/wall-blocks.ts';
-import { activityForUser, auditMeta, handleAdmin } from './admin.ts';
+import { activityForUser, personEditMeta, handleAdmin } from './admin.ts';
 import { ANSWERED_AS_HEADER } from '../shared/answered-as.ts';
 import {
   actorPerson,
@@ -394,7 +394,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     requireScope(actor, 'core:write');
     if (actor.kind !== 'user') throw forbidden('only a person edits their own profile');
     const { user, changed } = updateOwnProfile(db, actor.user, await body<UserPatch>());
-    if (Object.keys(changed).length > 0) audit(db, actor, 'profile.edit', user.id, auditMeta(changed));
+    if (Object.keys(changed).length > 0) audit(db, actor, 'profile.edit', user.id, personEditMeta(changed));
     const { name, glyph, title, birthday, blurb } = user;
     return json({ name, glyph, title, birthday, blurb });
   }

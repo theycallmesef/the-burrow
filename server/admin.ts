@@ -370,7 +370,7 @@ function keepOneActiveAdmin(db: DB, user: User): void {
 }
 
 /** What a profile edit's audit row says: each changed value, but a birthday or a few words only as changed. */
-export function auditMeta(changed: UserPatch): Record<string, unknown> {
+export function personEditMeta(changed: UserPatch): Record<string, unknown> {
   const meta: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(changed)) {
     meta[key] = key === 'birthday' || key === 'blurb' ? true : value;
@@ -595,7 +595,7 @@ export async function handleAdmin(
       }
       return updateUser(db, current.id, patch);
     })();
-    audit(db, actor, 'admin.person.edit', current.id, auditMeta(update.changed));
+    audit(db, actor, 'admin.person.edit', current.id, personEditMeta(update.changed));
     return adminPerson(db, update.user);
   }
 

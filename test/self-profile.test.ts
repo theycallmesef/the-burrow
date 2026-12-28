@@ -69,7 +69,7 @@ describe('a child', () => {
   test('meets the Keeper\'s Desk\'s own refusals', async () => {
     const { id } = await desk(otherChild);
     for (const patch of [
-      { title: 'x'.repeat(TITLE_MAX + 1) }, { title: 'two\nlines' }, { glyph: 'badge:' }, { glyph: '' }, {}, [], null,
+      { title: 'x'.repeat(TITLE_MAX + 1) }, { title: 'two\nlines' }, { glyph: 'hello' }, { glyph: '🐙🐙' }, { glyph: 'badge:' }, { glyph: '' }, {}, [], null,
     ]) {
       const refused = await edit(otherChild, patch);
       expect(refused.status, JSON.stringify(patch)).toBe(400);

@@ -32,7 +32,7 @@ export function glyphProblem(glyph: string): string | null {
 
 /**
  * One emoji: a single visible character that is a picture, a flag or a keycap. What a person may type as an avatar;
- * `glyphProblem` stays looser, since people already carry marks like "✦".
+ * `glyphProblem` stays looser, since people already carry marks like "✦"; the server asks this of a changed avatar.
  */
 export function isOneEmoji(text: string): boolean {
   return [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(text)].length === 1
