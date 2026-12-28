@@ -149,7 +149,7 @@ function markTarget(ctx: Ctx, b: Record<string, unknown>, allowPast = false) {
     throw badRequest(allowPast ? 'choose a day in the two-week record' : 'tick today only');
   const current = taskById(ctx.db, String(b.task_id));
   if(current.archived_at&&!allowPast)throw badRequest('that task is archived');
-  if(!allowPast&&!assigned(current,user,day))throw badRequest('that task is not on their list today');
+  if(!allowPast&&!assigned(ctx.db,current,user,day))throw badRequest('that task is not on their list today');
   const occurrence=occurrenceVersion(ctx.db,current,user,day,allowPast),task=occurrence?.task,part=b.part??'anytime';
   if (!task)
     throw badRequest('that task is not on their list that day');

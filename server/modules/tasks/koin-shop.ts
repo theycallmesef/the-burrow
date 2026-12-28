@@ -24,7 +24,7 @@ import { nameFor, namePeople } from '../../lib/guests.ts';
 import { dayOf } from '../calendar/time.ts';
 import { isShopPicture, SHOP_MOST_PRICE, SHOP_MOST_WAITING } from '../../../shared/koin-shop.ts';
 import { familyEver } from './model.ts';
-import { addKoinRow, balanceOf } from './koin.ts';
+import { addKoinRow, balanceOf, givenBackByTakeBack } from './koin.ts';
 
 export type ShopItem = { id: string; name: string; picture: string; price: number };
 type ItemRow = ShopItem & { archived_at: string | null };
@@ -81,7 +81,8 @@ export function takeOutItem(db: DB, id: string): void {
 }
 
 type Hold = { seq: number; user_id: string; amount: number; item_id: string; item_name: string; at: string };
-type Answer = { kind: 'spend' | 'refund'; reason: string | null; by_person: string; at: string };
+/** The row that answered a request; `answer_seq` is its own place in the ledger, `user_id` whose request it was. */
+type Answer = { answer_seq: number; user_id: string; kind: 'spend' | 'refund'; reason: string | null; by_person: string; at: string };
 
 function waitingHolds(db: DB, user: string | null): Hold[] {
   return db.query<Hold, string[]>(
@@ -96,12 +97,16 @@ export function releaseAsks(db: DB, user: string, who: { by: string; actor: stri
     addKoinRow(db, { user_id: user, kind: 'refund', amount: -hold.amount, decides: hold.seq, reason: 'released', by_person: who.by, actor: who.actor, via: 'phone' });
 }
 
-/** How a request was answered: yes, no, or given back by a take-back (ISC-136) or on being archived (#201). */
-export type Outcome = 'yes' | 'no' | 'released';
-const outcomeOf = (answer: Pick<Answer, 'kind' | 'reason'>): Outcome => (answer.kind === 'spend' ? 'yes' : answer.reason === 'released' ? 'released' : 'no');
+/** How a request was answered: yes, no, given back by a take-back (`released`, ISC-136), or given back when she was archived (#201). */
+export type Outcome = 'yes' | 'no' | 'released' | 'archived';
+function outcomeOf(db: DB, answer: Pick<Answer, 'answer_seq' | 'user_id' | 'kind' | 'reason'>): Outcome {
+  if (answer.kind === 'spend') return 'yes';
+  if (answer.reason !== 'released') return 'no';
+  return givenBackByTakeBack(db, answer.user_id, answer.answer_seq) ? 'released' : 'archived';
+}
 
 function answerOf(db: DB, hold: number): Answer | null {
-  return db.query<Answer, [number]>("SELECT kind, reason, by_person, at FROM tasks_koin WHERE decides = ? AND kind IN ('spend','refund')").get(hold) ?? null;
+  return db.query<Answer, [number]>("SELECT seq AS answer_seq, user_id, kind, reason, by_person, at FROM tasks_koin WHERE decides = ? AND kind IN ('spend','refund')").get(hold) ?? null;
 }
 
 export type ShopWait = { seq: number; item_id: string; item_name: string; price: number; at: string };
@@ -124,9 +129,9 @@ export function wallShop(db: DB, user: string, at = Date.now()): WallShop {
   const balance = balanceOf(db, user), waiting = waitingHolds(db, user);
   const since = new Date(at - 7 * 86_400_000).toISOString();
   const answered = db.query<Hold & Answer & { answer_at: string }, [string, string]>(
-    `SELECT h.seq, h.user_id, h.amount, h.item_id, h.item_name, h.at, d.kind, d.reason, d.by_person, d.at AS answer_at
+    `SELECT h.seq, h.user_id, h.amount, h.item_id, h.item_name, h.at, d.seq AS answer_seq, d.kind, d.reason, d.by_person, d.at AS answer_at
        FROM tasks_koin h JOIN tasks_koin d ON d.decides = h.seq WHERE h.kind = 'hold' AND h.user_id = ? AND d.at >= ? ORDER BY d.seq DESC LIMIT 6`,
-  ).all(user, since).map((r): ShopAnswered => ({ seq: r.seq, item_name: r.item_name, price: -r.amount, outcome: outcomeOf(r), by: r.by_person === user ? null : names.get(r.by_person) ?? null, at: r.answer_at }));
+  ).all(user, since).map((r): ShopAnswered => ({ seq: r.seq, item_name: r.item_name, price: -r.amount, outcome: outcomeOf(db, r), by: r.by_person === user ? null : names.get(r.by_person) ?? null, at: r.answer_at }));
   const full = waiting.length >= SHOP_MOST_WAITING;
   return {
     user_id: user, balance, most_waiting: SHOP_MOST_WAITING, answered,
@@ -183,7 +188,7 @@ export function answerRequest(db: DB, seq: number, yes: boolean, r: { by: string
     const answer = answerOf(db, seq)!;
     // guests: filtered by helper: the name of the parent who answered first goes through nameFor for the parent answering now
     const first = db.query<{ name: string }, [string]>('SELECT name FROM users WHERE id = ?').get(answer.by_person)?.name;
-    return { state: 'already', outcome: outcomeOf(answer), by: first === undefined ? null : nameFor(db, answer.by_person, first, r.by), user_id: hold.user_id };
+    return { state: 'already', outcome: outcomeOf(db, answer), by: first === undefined ? null : nameFor(db, answer.by_person, first, r.by), user_id: hold.user_id };
   };
   if (answerOf(db, seq)) return already();
   try {
@@ -207,11 +212,11 @@ export function parentAsks(db: DB, at = Date.now()): { waiting: ParentAsk[]; ans
   const today = dayOf(at);
   const sinceIso = new Date(at - 36 * 3600_000).toISOString();
   const answered = db.query<Hold & Answer & { answer_at: string }, [string]>(
-    `SELECT h.seq, h.user_id, h.amount, h.item_id, h.item_name, h.at, d.kind, d.reason, d.by_person, d.at AS answer_at
+    `SELECT h.seq, h.user_id, h.amount, h.item_id, h.item_name, h.at, d.seq AS answer_seq, d.kind, d.reason, d.by_person, d.at AS answer_at
        FROM tasks_koin h JOIN tasks_koin d ON d.decides = h.seq WHERE h.kind = 'hold' AND d.at >= ? ORDER BY d.seq DESC`,
   ).all(sinceIso).filter((r) => dayOf(Date.parse(r.answer_at)) === today);
   return {
     waiting: waitingHolds(db, null).map((h) => ({ seq: h.seq, user_id: h.user_id, name: names.get(h.user_id) ?? '', item_name: h.item_name, price: -h.amount, at: h.at, balance: balanceOf(db, h.user_id) })),
-    answered_today: answered.map((r) => ({ seq: r.seq, user_id: r.user_id, name: names.get(r.user_id) ?? '', item_name: r.item_name, price: -r.amount, outcome: outcomeOf(r), by: names.get(r.by_person) ?? null, at: r.answer_at })),
+    answered_today: answered.map((r) => ({ seq: r.seq, user_id: r.user_id, name: names.get(r.user_id) ?? '', item_name: r.item_name, price: -r.amount, outcome: outcomeOf(db, r), by: names.get(r.by_person) ?? null, at: r.answer_at })),
   };
 }

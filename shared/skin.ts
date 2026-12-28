@@ -440,7 +440,8 @@ export const DEFAULT_SKIN = {
   familyAdding: 'Adding…',
   familyAddFailed: 'Not added. Try again.',
   familyAddRefused: 'Not added: {reason}.',
-  /** Who has left the household, folded at its foot, for parents. */
+  /** Who has left the household, folded at its foot, for parents. `familyArchived` is also their state on the Keeper's
+   *  Desk, and `{familyArchived}` in the archive confirmation. */
   familyArchived: 'Archived',
   familyArchivedLead: 'People who no longer live here. Everything they did is kept.',
   familyBringBack: 'Bring back',
@@ -448,6 +449,7 @@ export const DEFAULT_SKIN = {
   familyBringingBack: 'Bringing back…',
   familyBroughtBack: '{name} is back in the family.',
   familyBringBackFailed: '{name} could not be brought back. Try again.',
+  familyBringBackRefused: '{name} could not be brought back: {reason}.',
   /** A person's Profile page. `{name}` is theirs, but in the owl line it is their messenger's. */
   profileBack: '← back to the family',
   profileEdit: 'Edit',
@@ -503,6 +505,7 @@ export const DEFAULT_SKIN = {
   profileArchiveKeep: 'Keep them here',
   profileArchiving: 'Archiving…',
   profileArchiveFailed: 'Not archived. Try again.',
+  profileArchiveRefused: 'Not archived: {reason}.',
   profileArchivedDone: '{name} is archived.',
 } as const;
 

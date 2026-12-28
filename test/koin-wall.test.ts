@@ -249,5 +249,7 @@ describe('requests given back when a child is archived (#201)', () => {
     expect(story.rows.slice(0, 2).map((r) => [r.item_name, r.because_task])).toEqual([['A made-up kite', null], ['A made-up board game', 'Made-up Kitchen zone']]);
     expect(story.notice).toMatchObject({ released: ['A made-up board game'], owes: 0 });
     expect(story.balance).toBe(5);
+    const { wallShop } = await import('../server/modules/tasks/koin-shop.ts');
+    expect(wallShop(h.db, userId('Nora')).answered.map((a) => [a.item_name, a.outcome])).toEqual([['A made-up kite', 'archived'], ['A made-up board game', 'released']]);
   });
 });

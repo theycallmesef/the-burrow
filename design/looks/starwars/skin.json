@@ -164,6 +164,7 @@
   "familyBringingBack": "Bringing home…",
   "familyBroughtBack": "{name} is back with the clan.",
   "familyBringBackFailed": "{name} could not be brought home. Try again.",
+  "familyBringBackRefused": "{name} could not be brought home: {reason}.",
 
   "profileAdded": "{name} has joined the clan.",
   "profileBack": "← back to the clan",
@@ -178,5 +179,6 @@
   "profileArchiveUndo": "You can bring them home from {familyArchived}, at the foot of the clan page.",
   "profileArchiving": "Sending…",
   "profileArchiveFailed": "That did not work. Try again.",
+  "profileArchiveRefused": "That did not work: {reason}.",
   "profileArchivedDone": "{name} is off-world."
 }

@@ -100,6 +100,9 @@ describe('the family page', () => {
     await page.press('button[data-back]');
     await page.settle(() => page.text().includes(`${gone.name} could not be brought back. Try again.`));
     expect(page.cards()).not.toContain(gone.name);
+    page.answer.next = async () => Response.json({ error: 'forbidden', message: 'only a parent may' }, { status: 403 });
+    await page.press('button[data-back]');
+    await page.settle(() => page.text().includes(`${gone.name} could not be brought back: only a parent may.`));
     await page.press('button[data-back]');
     await page.settle(() => page.cards().includes(gone.name));
   });
@@ -148,6 +151,10 @@ describe('the edit form', () => {
     await page.settle(() => page.dialog()!.textContent.includes('Not archived. Try again.'));
     expect(page.isAsking()).toBe(true);
     expect(page.archived).toEqual([]);
+    // One the server refuses says why: trying again would not help.
+    page.answer.next = async () => Response.json({ error: 'forbidden', message: 'only a parent may' }, { status: 403 });
+    await page.press('button[data-archive-yes]');
+    await page.settle(() => page.dialog()!.textContent.includes('Not archived: only a parent may.'));
   });
 
   test('a parent\'s own has no Archive, and says why', async () => {
@@ -164,6 +171,20 @@ describe('the edit form', () => {
     setSkin({ ...DEFAULT_SKIN, ...Object.fromEntries([...keys, ...own].map((key) => [key, `Test ${key}`])) });
     const page = await editing(parent, asker);
     for (const key of keys) expect(page.text()).toContain(`Test ${key}`);
+    await closeScreens();
+    const asks: SkinKey[] = ['profileArchiveAsks', 'profileArchiveSelf', 'profileArchiveRefused', 'profileArchiveFailed'];
+    setSkin({ ...DEFAULT_SKIN, ...Object.fromEntries(asks.map((key) => [key, `Test ${key}`])) });
+    // Not `asker`: a test above gave their asks back.
+    const asked = await editing(parent, writer);
+    await asked.settle(() => asked.text().includes('Test profileArchiveAsks'));
+    for (const [status, key] of [[403, 'profileArchiveRefused'], [500, 'profileArchiveFailed']] as const) {
+      asked.answer.next = async () => Response.json({ error: 'no', message: 'no' }, { status });
+      await asked.press('button[data-archive-yes]');
+      await asked.settle(() => asked.text().includes(`Test ${key}`));
+    }
+    await closeScreens();
+    setSkin({ ...DEFAULT_SKIN, profileArchiveSelf: 'Test profileArchiveSelf' });
+    expect((await editing(parent, parent)).text()).toContain('Test profileArchiveSelf');
     await closeScreens();
     setSkin({ ...DEFAULT_SKIN, ...Object.fromEntries(own.map((key) => [key, `Test ${key}`])) });
     const list = await family(parent, 'Somebody');

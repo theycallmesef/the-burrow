@@ -434,7 +434,7 @@ These need a signed-in Keeper's cookie, not a bearer token:
 | `POST /api/admin/people/:id/secret` | `{ secret }`; replace the person's password |
 | `POST /api/admin/people/:id/unlock` | clear sign-in lockout |
 | `PUT /api/admin/people/:id/grants` | `{ grants }`; change guest module access |
-| `POST /api/admin/people/:id/disable` | archive a person: sessions end, sign-in closes, they leave every list and the wall, and a child's waiting asks are given back; refused for yourself and for the last parent |
+| `POST /api/admin/people/:id/disable` | archive a person: sessions end, sign-in closes, they leave every list and the wall, a child's waiting asks are given back, and their turns go to the next person; refused for yourself and for the last parent |
 | `POST /api/admin/people/:id/enable` | bring an archived person back |
 | `GET /api/admin/illuminator` | image usage and daily cap |
 | `PATCH /api/admin/illuminator` | `{ image_daily_cap }`; set the image cap |

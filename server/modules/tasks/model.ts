@@ -1,5 +1,6 @@
 import type { DB } from '../../db.ts';
 import { badRequest, notFound } from '../../lib/http.ts';
+import { getUser } from '../../actor.ts';
 import { rid } from '../../lib/ids.ts';
 import { dayOf, shiftDay, instantOf } from '../calendar/time.ts';
 import { parseRule, validateRule, ruleWords, ruleSignature, type TaskRule } from '../../../shared/tasks-words.ts';
@@ -237,27 +238,49 @@ export function folded(task: Task, events: readonly Event[]) {
   }
   return { done, sent_back, note, steps: task.steps.map(s => ({ ...s, done: steps.has(s.id) })) };
 }
-export function assigned(task: Task, user: string, day: string): boolean { return task.mode === 'each' ? task.who.includes(user) : turnFor(task, day) === user; }
-export function dueFor(db: DB, task: Task, user: string, day: string): boolean {
-  if ((task.archived_at && day>dayOf(Date.parse(task.archived_at))) || !isDue(task.rule, task.anchor, day) || !assigned(task, user, day))
+/** Whether somebody was archived by this day (#201): the days before, they were still here. */
+function archivedBy(db: DB, user: string, day: string): boolean {
+  const gone = getUser(db, user)?.disabled_at;
+  return !!gone && dayOf(Date.parse(gone)) <= day;
+}
+function finishedOn(db: DB, task: Task, user: string, day: string): boolean {
+  const version = occurrenceVersion(db, task, user, day, true)?.task;
+  return !!version && taskParts(version).every(part => folded(version, eventsFor(db, version, user, day, part)).done);
+}
+/**
+ * Whose turn it is. An archived person keeps their place in the order, but is skipped: their turn is done by the next
+ * person still here (#201). What they finished before leaving is not asked of anybody again.
+ */
+function turnOf(db: DB, task: Task, day: string): string | null {
+  const turn = turnFor(task, day);
+  if (!turn || !archivedBy(db, turn, day) || finishedOn(db, task, turn, day) || finishedOnceBefore(db, task, turn, day))
+    return turn;
+  const at = task.who.indexOf(turn);
+  const nextInOrder = [...task.who.slice(at + 1), ...task.who.slice(0, at)];
+  return nextInOrder.find(id => !archivedBy(db, id, day)) ?? turn;
+}
+export function assigned(db: DB, task: Task, user: string, day: string): boolean { return task.mode === 'each' ? task.who.includes(user) : turnOf(db, task, day) === user; }
+/** A one-off this person finished on an earlier day. It belongs to that day; earlier days stay in the record. */
+function finishedOnceBefore(db: DB, task: Task, user: string, day: string): boolean {
+  if (task.rule.freq !== 'once')
     return false;
-  if (task.rule.freq === 'once') {
-    // One-off completion belongs to its completion day; earlier days stay in the record.
-    const days = db.query<{
-      day: string;
-    }, [
-      string,
-      string,
-      string
-    ]>('SELECT DISTINCT day FROM tasks_events WHERE task_id=? AND user_id=? AND day < ?').all(task.id, user, day);
-    if (days.some(d => {
-      if(d.day<task.anchor)return false;
-      const version=occurrenceVersion(db,task,user,d.day,true)?.task;
-      return version?.rule.freq==='once'&&version.anchor===task.anchor&&ruleSignature(version.rule)===ruleSignature(task.rule)&&taskParts(version).every(p=>folded(version,eventsFor(db,version,user,d.day,p)).done);
-    }))
-      return false;
-  }
-  return true;
+  const days = db.query<{
+    day: string;
+  }, [
+    string,
+    string,
+    string
+  ]>('SELECT DISTINCT day FROM tasks_events WHERE task_id=? AND user_id=? AND day < ?').all(task.id, user, day);
+  return days.some(d => {
+    if(d.day<task.anchor)return false;
+    const version=occurrenceVersion(db,task,user,d.day,true)?.task;
+    return version?.rule.freq==='once'&&version.anchor===task.anchor&&ruleSignature(version.rule)===ruleSignature(task.rule)&&finishedOn(db,task,user,d.day);
+  });
+}
+export function dueFor(db: DB, task: Task, user: string, day: string): boolean {
+  if ((task.archived_at && day>dayOf(Date.parse(task.archived_at))) || !isDue(task.rule, task.anchor, day) || !assigned(db, task, user, day))
+    return false;
+  return !finishedOnceBefore(db, task, user, day);
 }
 export function streakFor(db: DB, task: Task, user: string, day: string): number {
   if (!task.habit)
@@ -296,7 +319,7 @@ export function listFor(db: DB, user: string, day = todayKey(), at = Date.now(),
   // tick asks (`partsKoin`), so it never promises pay the tick will not give: an open row, what ticking
   // it pays; a done row, what its tick paid; null for nothing. The login-free board carries no pay.
   return [...tasksIn(db).flatMap(task => {
-    if(task.archived_at||!assigned(task,user,day))return [];
+    if(task.archived_at||!assigned(db,task,user,day))return [];
     const version = occurrenceDefinition(db, task, user, day);
     if (!version || !dueFor(db, version, user, day))
       return [];

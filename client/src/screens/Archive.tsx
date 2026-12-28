@@ -6,30 +6,34 @@ import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { api, type AdminPerson, type FamilyPerson } from '../api.ts';
 import { Icon } from '../icons.tsx';
-import { word } from '../skin.ts';
+import { word, type SkinKey } from '../skin.ts';
 import { PersonGlyph, PersonTitle } from '../ui.tsx';
+import { whyFailed } from './PersonForm.tsx';
 import { readKoinFamily } from './wall-settings/koin/koin-client.ts';
 
-/** A button that sends one thing: it keeps its width while it works, and a second press does nothing. */
-function useSendButton() {
+/**
+ * A button that sends one thing: it keeps its width while it works, and a second press does nothing. A refusal is said
+ * with the server's reason, in `refused`'s words; anything else in `failed`'s, which ask to try again.
+ */
+function useSendButton(refused: SkinKey, failed: SkinKey) {
   const button = useRef<HTMLButtonElement>(null);
   const sending = useRef(false);
   const [width, setWidth] = useState<number | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   return {
-    failed,
+    failure,
     sending,
     isSending: width !== null,
     props: { ref: button, 'aria-disabled': width !== null || undefined, style: width ? { minWidth: width } : undefined },
     async send(work: () => Promise<unknown>, landed: () => void): Promise<void> {
       if (sending.current) return;
       sending.current = true;
-      setFailed(false);
+      setFailure(null);
       setWidth(button.current?.offsetWidth ?? 0);
-      const worked = await work().then(() => true, () => false);
+      const why = await work().then(() => null, (problem: unknown) => whyFailed(problem, refused, failed));
       sending.current = false;
       setWidth(null);
-      if (worked) landed(); else setFailed(true);
+      if (why === null) landed(); else setFailure(why);
     },
   };
 }
@@ -66,7 +70,7 @@ export function ArchiveDialog({ person, dialog, onArchived }: {
 }) {
   const id = useId();
   const asks = useWaitingAsks(person);
-  const { failed, sending, isSending, props, send } = useSendButton();
+  const { failure, sending, isSending, props, send } = useSendButton('profileArchiveRefused', 'profileArchiveFailed');
   return (
     <dialog
       ref={dialog}
@@ -81,7 +85,7 @@ export function ArchiveDialog({ person, dialog, onArchived }: {
         {asks ? <p>{fillWords(word(asks === 1 ? 'profileArchiveAsksOne' : 'profileArchiveAsks'), { n: asks, coin: word('coin') })}</p> : null}
         <p>{fillWords(word('profileArchiveUndo'), { familyArchived: word('familyArchived') })}</p>
       </div>
-      {failed ? <p className="pf-err" role="alert">{word('profileArchiveFailed')}</p> : null}
+      {failure ? <p className="pf-err" role="alert">{failure}</p> : null}
       <div className="pf-dialog-buttons">
         <button className="btn btn-quiet" type="button" data-keep="" aria-disabled={isSending || undefined} onClick={() => { if (!sending.current) dialog.current?.close(); }}>
           {word('profileArchiveKeep')}
@@ -109,7 +113,7 @@ export function ArchivedSection({ people, onBroughtBack }: { people: readonly Ad
 }
 
 function ArchivedPerson({ person, onBroughtBack }: { person: AdminPerson; onBroughtBack: () => void }) {
-  const { failed, isSending, props, send } = useSendButton();
+  const { failure, isSending, props, send } = useSendButton('familyBringBackRefused', 'familyBringBackFailed');
   return (
     <li>
       <div className="pf-archived-glyph"><PersonGlyph glyph={person.glyph} /></div>
@@ -124,7 +128,7 @@ function ArchivedPerson({ person, onBroughtBack }: { person: AdminPerson; onBrou
       >
         {word(isSending ? 'familyBringingBack' : 'familyBringBack')}
       </button>
-      {failed ? <p className="pf-err" role="alert">{fillWords(word('familyBringBackFailed'), { name: person.name })}</p> : null}
+      {failure ? <p className="pf-err" role="alert">{fillWords(failure, { name: person.name })}</p> : null}
     </li>
   );
 }

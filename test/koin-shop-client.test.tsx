@@ -256,11 +256,15 @@ describe('the parents\' phone: the asks (ISC-83, ISC-140)', () => {
     expect(html).toContain('<button type="button" class="btn koin-send">Approve</button><button type="button" class="btn btn-quiet koin-send">Send back</button>');
     expect(html).toContain('<b>Dot · A made-up kite</b><span>Yes, Sam, 3:44 PM</span>');
     expect(answeredWords({ ...asks.answered_today[0]!, outcome: 'no', by: 'Alex' })).toBe('Sent back by Alex, 3:44 PM');
+    expect(answeredWords({ ...asks.answered_today[0]!, outcome: 'released' })).toBe('Given back when a task was taken back, 3:44 PM');
+    expect(answeredWords({ ...asks.answered_today[0]!, outcome: 'archived' })).toBe('Given back, 3:44 PM');
   });
 
   test('the other parent answered first: the tap says who and how', () => {
     expect(answerReplyWords({ state: 'already', outcome: 'yes', by: 'Sam', user_id: 'u' }, 'A treat', 'Cora')).toBe('Sam already said yes.');
     expect(answerReplyWords({ state: 'already', outcome: 'no', by: 'Alex', user_id: 'u' }, 'A treat', 'Cora')).toBe('Alex already sent it back.');
+    expect(answerReplyWords({ state: 'already', outcome: 'released', by: 'Alex', user_id: 'u' }, 'A treat', 'Cora')).toBe('A treat had already gone back to Cora when a task was taken back.');
+    expect(answerReplyWords({ state: 'already', outcome: 'archived', by: 'Alex', user_id: 'u' }, 'A treat', 'Cora')).toBe('A treat had already gone back to Cora.');
     expect(answerReplyWords({ state: 'done', outcome: 'yes', user_id: 'u' }, 'A treat', 'Cora')).toBe('Yes. Cora gets A treat.');
     expect(answerReplyWords({ state: 'done', outcome: 'no', user_id: 'u' }, 'A treat', 'Cora')).toBe("Sent back. Cora's Koin for A treat went back to her.");
   });
