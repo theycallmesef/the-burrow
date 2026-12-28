@@ -2,6 +2,7 @@ import type { DB } from './db.ts';
 import { singleLine } from './lib/text.ts';
 import { cleanUsername, isUsername, NAME_TAKEN, PASSWORD_MIN, USERNAME_TAKEN } from '../shared/account.ts';
 import { BADGE_PREFIX, glyphProblem, isOneEmoji } from '../shared/glyph.ts';
+import { tooLong } from '../shared/limits.ts';
 import { PROFILE_FIELDS_BY_ROLE } from '../shared/profile.ts';
 import { calledValue, pronounValue, titleValue, type Pronoun } from './lib/person-words.ts';
 import { getUser } from './actor.ts';
@@ -282,6 +283,13 @@ function requiredText(value: unknown, field: string): string {
   return value.trim();
 }
 
+function nameValue(value: unknown): string {
+  const name = singleLine(requiredText(value, 'name'), 'name');
+  const problem = tooLong('name', name);
+  if (problem) throw badRequest(problem);
+  return name;
+}
+
 function roleValue(value: unknown): Role {
   if (value !== 'admin' && value !== 'member' && value !== 'guest') {
     throw badRequest('role must be admin, member, or guest');
@@ -316,8 +324,14 @@ function optionalDate(value: unknown): string | null {
 function optionalBlurb(value: unknown): string | null {
   if (value === null || value === '') return null;
   if (typeof value !== 'string') throw badRequest('blurb must be words or empty');
+  const problem = tooLong('blurb', value);
+  if (problem) throw badRequest(problem);
   return value.trim() || null;
 }
+
+/** What a patch sends back as it is stored, but for the spaces around it. */
+const isKept = (value: unknown, stored: unknown) =>
+  value === stored || (typeof value === 'string' && typeof stored === 'string' && value.trim() === stored.trim());
 
 function sortValue(value: unknown): number {
   if (!Number.isInteger(value)) throw badRequest('sort must be a whole number');
@@ -333,7 +347,7 @@ export function createUser(
   input: CreateUserInput,
   secretHash: string | null = null,
 ): User {
-  const name = singleLine(requiredText(input.name, 'name'), 'name');
+  const name = nameValue(input.name);
   const slug = slugify(name);
   if (!slug) throw badRequest('name must make a usable slug');
   const id = did('user', slug);
@@ -402,7 +416,9 @@ export function updateUser(
   for (const key of allowed) {
     if (!(key in patch)) continue;
     const value = patch[key];
-    if (key === 'name') next.name = singleLine(requiredText(value, 'name'), 'name');
+    // Only a changed field is checked: a name from before the limits stays until somebody edits it.
+    if (isKept(value, current[key])) continue;
+    if (key === 'name') next.name = nameValue(value);
     else if (key === 'username') next.username = usernameValue(value);
     else if (key === 'glyph') next.glyph = glyphValue(value);
     else if (key === 'birthday') next.birthday = optionalDate(value);

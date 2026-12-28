@@ -485,6 +485,8 @@ export const DEFAULT_SKIN = {
   profileTitle: 'Title',
   profileTitleHint: 'Shown under the name. Up to {n} characters.',
   profileTitleLong: 'Too long. Use up to {n} characters.',
+  /** Under a name or a few words close to the limit, here and on the Keeper's Desk. `{n}` is how many more fit. */
+  profileCharsLeft: '{n} left',
   profileBirthdayBad: 'That is not a whole date. Fill it in, or clear it.',
   profileBlurb: 'A few words',
   /** Under a child's own form, which has only their avatar and title. */

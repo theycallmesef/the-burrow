@@ -150,6 +150,18 @@ test('ISC-28 desk: the Keeper desk edits a person\'s pronoun and called word; a 
   expect(personDraft({ ...form, called: ' Daddy ' })).toMatchObject({ called: 'Daddy' });
 });
 
+test('the Keeper desk\'s name and few words stop at their limits, and say how many are left near it (#213)', () => {
+  const draw = (name: string, blurb: string, guest = false) => {
+    const value = { name, blurb, username: 'x', glyph: '⭐', role: 'member' as const, birthday: '', sort: '1', pronoun: 'her' as const, called: '', title: '', secret: '' };
+    return renderToStaticMarkup(createElement(PersonFields, { value, onChange: () => {}, includeSecret: false, guest }));
+  };
+  const near = draw('n'.repeat(37), 'b'.repeat(35));
+  expect(near).toMatch(new RegExp(`<input[^>]*maxLength="${LIMITS.name}"[^>]*value="n+"/><small>3 left</small>`));
+  expect(near).toMatch(new RegExp(`<textarea[^>]*maxLength="${LIMITS.blurb}"[^>]*>b+</textarea><small>5 left</small>`));
+  expect(draw('n'.repeat(29), 'b'.repeat(29))).not.toContain(' left</small>');
+  expect(draw('n'.repeat(37), '', true)).toContain('<small>3 left</small>');
+});
+
 test('ISC-28 older export: a pre-Phase-48 export restores with the parents\' words; a newer one is taken as written', async () => {
   const { app, call, as } = household();
   const read = (path: string) => {

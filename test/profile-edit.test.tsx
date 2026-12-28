@@ -221,6 +221,27 @@ describe('mistakes show in the form, and nothing is sent', () => {
     expect(page.writes).toEqual([]);
   });
 
+  test('the name and a few words stop at their limits, and say how many are left within 10 of it', async () => {
+    const page = await open(parent, child);
+    await page.edit();
+    const hint = (name: string) => {
+      const id = page.field(name).getAttribute('aria-describedby');
+      return id ? page.all(`[id="${id}"]`)[0]!.textContent : null;
+    };
+    for (const name of ['name', 'blurb']) {
+      expect(on(page.field(name)).maxLength as unknown, name).toBe(LIMITS[name as 'name' | 'blurb']);
+      await page.type(name, 'x'.repeat(29));
+      expect(hint(name), name).toBeNull();
+      await page.type(name, 'x'.repeat(30));
+      expect(hint(name), name).toBe('10 left');
+      await page.type(name, 'x'.repeat(40));
+      expect(hint(name), name).toBe('0 left');
+    }
+    setSkin({ ...DEFAULT_SKIN, profileCharsLeft: 'room for {n}' });
+    await page.type('name', 'x'.repeat(37));
+    expect(hint('name')).toBe('room for 3');
+  });
+
   test('a half-typed birthday and text that is not one emoji hold the save', async () => {
     const page = await open(parent, child);
     await page.edit();

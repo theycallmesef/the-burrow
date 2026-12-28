@@ -37,6 +37,7 @@ import { GuidedSettings } from '../GuidedSettings.tsx';
 import { KeeperMapArea } from './KeeperMap.tsx';
 import { TasksKeeperArea } from './TasksKeeper.tsx';
 import { MusicKeeperArea } from './Music.tsx';
+import { leftHint } from './PersonForm.tsx';
 
 type AdminView = 'people' | 'memory' | 'map' | 'tasks' | 'stats' | 'history' | 'keys' | 'music';
 type PersonForm = {
@@ -1080,8 +1081,8 @@ export function PersonFields({
 }) {
   return (
     <div className="ad-fields">
-      <Field label="Name">
-        <input value={value.name} required onChange={(event) => onChange('name', event.currentTarget.value)} />
+      <Field label="Name" hint={leftHint('name', value.name)}>
+        <input value={value.name} required maxLength={LIMITS.name} onChange={(event) => onChange('name', event.currentTarget.value)} />
       </Field>
       <Field label="Username">
         <input
@@ -1130,8 +1131,8 @@ export function PersonFields({
               onChange={(event) => onChange('title', event.currentTarget.value)}
             />
           </Field>
-          <Field label="A few words" wide>
-            <textarea value={value.blurb} rows={3} onChange={(event) => onChange('blurb', event.currentTarget.value)} />
+          <Field label="A few words" wide hint={leftHint('blurb', value.blurb)}>
+            <textarea value={value.blurb} rows={3} maxLength={LIMITS.blurb} onChange={(event) => onChange('blurb', event.currentTarget.value)} />
           </Field>
         </>
       )}
@@ -2135,16 +2136,19 @@ function AgentKeysArea() {
 function Field({
   label,
   wide,
+  hint,
   children,
 }: {
   label: string;
   wide?: boolean;
+  hint?: string;
   children: React.ReactNode;
 }) {
   return (
     <label className={`ad-field ${wide ? 'ad-field-wide' : ''}`}>
       <span>{label}</span>
       {children}
+      {hint ? <small>{hint}</small> : null}
     </label>
   );
 }

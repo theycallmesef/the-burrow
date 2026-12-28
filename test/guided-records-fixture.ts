@@ -13,7 +13,7 @@ export const GUIDED_TABLES = ['guided_sessions', 'guided_passages', 'guided_days
 
 /** Only synthetic rows; safe to add to a disposable restore of any nightly export. */
 export function addGuidedRecords(db: DB) {
-  const user = createUser(db, { name: `${RECORDS_PERSON} before rename`, username: 'zzz.guided.records.x9f41c28',
+  const user = createUser(db, { name: `${RECORDS_PERSON} before`, username: 'zzz.guided.records.x9f41c28',
     role: 'member', auth_kind: 'password', glyph: 'x' }).id;
   db.query('UPDATE users SET name = ? WHERE id = ?').run(RECORDS_PERSON, user);
   const deck = upsertDeck(db, RECORDS_DECK);

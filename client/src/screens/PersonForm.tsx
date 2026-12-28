@@ -4,7 +4,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { titleProblem } from '../../../shared/glyph.ts';
-import { LIMITS } from '../../../shared/limits.ts';
+import { charsLeft, LIMITS, type LimitedField } from '../../../shared/limits.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { ApiError, type ProfileFields } from '../api.ts';
 import { AvatarPicker } from '../AvatarPicker.tsx';
@@ -25,6 +25,12 @@ export const fieldsOf = (form: ProfileForm): ProfileFields => ({
   birthday: form.birthday || null,
   blurb: form.blurb.trim() || null,
 });
+
+/** "3 left", once an input is close to its limit. */
+export function leftHint(field: LimitedField, value: string): string | undefined {
+  const left = charsLeft(field, value);
+  return left === null ? undefined : fillWords(word('profileCharsLeft'), { n: left });
+}
 
 /** What is wrong with the profile fields. `badDate` is the browser's own verdict: a half-typed date reads as empty. */
 export const profileMistakes = (form: ProfileForm, badDate: boolean): Record<CheckedField, string | null> => ({
@@ -184,7 +190,7 @@ export function ProfileFieldset({ id, form, error, afterName, childOnly = false,
   }
   return (
     <>
-      <Field id={`${id}-name`} label={word('profileName')} error={error('name')}>
+      <Field id={`${id}-name`} label={word('profileName')} hint={leftHint('name', form.name)} error={error('name')}>
         {(aria) => (
           <textarea
             {...aria}
@@ -193,6 +199,7 @@ export function ProfileFieldset({ id, form, error, afterName, childOnly = false,
             name="name"
             rows={1}
             required
+            maxLength={LIMITS.name}
             autoComplete="off"
             value={form.name}
             onKeyDown={enterSaves}
@@ -220,9 +227,9 @@ export function ProfileFieldset({ id, form, error, afterName, childOnly = false,
           )}
         </Field>
       </div>
-      <Field id={`${id}-blurb`} label={word('profileBlurb')}>
+      <Field id={`${id}-blurb`} label={word('profileBlurb')} hint={leftHint('blurb', form.blurb)}>
         {(aria) => (
-          <textarea {...aria} name="blurb" rows={3} value={form.blurb} onChange={(event) => onChange('blurb', event.currentTarget.value)} />
+          <textarea {...aria} name="blurb" rows={3} maxLength={LIMITS.blurb} value={form.blurb} onChange={(event) => onChange('blurb', event.currentTarget.value)} />
         )}
       </Field>
     </>
