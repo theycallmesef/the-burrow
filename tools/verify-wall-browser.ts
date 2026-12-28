@@ -298,6 +298,11 @@ const FRONT_CUT = `(() => {
   return grown.concat(cut);
 })()`;
 
+async function assertFrontUncut(cdp: CdpSession, context: string): Promise<void> {
+  const cut = await cdp.eval<string[]>(FRONT_CUT);
+  if (cut.length > 0) throw new Error(`[${context}] The front page cuts:\n  ${cut.join('\n  ')}`);
+}
+
 /** The wall as it stands: 1920×1080 with nothing to scroll, and no error heard since the page opened. */
 async function assertWall(cdp: CdpSession, context: string): Promise<void> {
   const [width, height] = await cdp.eval<[number, number]>('[document.documentElement.scrollWidth, document.documentElement.scrollHeight]');
@@ -604,15 +609,13 @@ async function driveHouse(cdp: CdpSession, baseUrl: string, house: House, { allV
     await evidence('daily-burrow-1920x1080');
     if (writeScreenshots) await cdp.screenshot(join(ROOT, 'docs/screenshots/daily-burrow.png'));
     await assertWall(cdp, 'daily-burrow-front-page');
-    const frontCut = await cdp.eval<string[]>(FRONT_CUT);
-    if (frontCut.length > 0) throw new Error(`[daily-burrow-front-page] The front page cuts:\n  ${frontCut.join('\n  ')}`);
+    await assertFrontUncut(cdp, 'daily-burrow-front-page');
     // The kit's masthead picture hides the family's own title: fail the picture, as a file that will not load does, and the title is set in type (#210).
     await cdp.eval(`document.querySelector('.wall-front-masthead')?.dispatchEvent(new Event('error'))`);
     await cdp.waitFor(`document.querySelector('.wall-front-name') !== null`, 5_000);
     await evidence('daily-burrow-text-masthead-1920x1080');
     await assertWall(cdp, 'daily-burrow-text-masthead');
-    const typeCut = await cdp.eval<string[]>(FRONT_CUT);
-    if (typeCut.length > 0) throw new Error(`[daily-burrow-text-masthead] The front page cuts:\n  ${typeCut.join('\n  ')}`);
+    await assertFrontUncut(cdp, 'daily-burrow-text-masthead');
     console.log('✓ The Daily Burrow front page verified at 1920×1080');
 
     // 7. Mobile portal `/` at 390x844

@@ -6,7 +6,7 @@
  * test/wall-memories.test.tsx names this file among the wall's pictures that
  * are not memories. When the kit holds no masthead, or its file will not load,
  * the title is set in the wall's own serif instead, never an empty box. A title
- * too long for one line at that size steps down, then onto two lines, then ends
+ * too long for one line at 120 px steps down, then onto two lines, then ends
  * in an ellipsis, as the wall header's house name does (home/fit.ts, #210).
  */
 import { useRef, useState } from 'react';

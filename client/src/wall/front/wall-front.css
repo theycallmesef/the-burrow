@@ -44,10 +44,11 @@
 .wall-front-title { width: 1400px; height: 194px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; font-size: 120px; font-weight: 700; letter-spacing: .02em; line-height: 1; white-space: nowrap; overflow: clip; }
 /* A long title: Masthead.tsx steps its size down (home/fit.ts), then sets it on two lines; the clip's box is two
    1.15em lines and .1em for the last one's descenders. Past the smallest step it breaks anywhere and ends in an
-   ellipsis, with no tracking, which would push the last dot out of the box. */
+   ellipsis, its lines from the left: Chrome centres a line without its ellipsis, which then runs out of the box.
+   The tracking is set again here so it follows the smaller type; inherited, it stays the 120 px title's. */
 .wall-front-name { max-width: 100%; letter-spacing: .02em; }
 .wall-front-name[data-lines="2"] { max-height: 2.4em; overflow: hidden; white-space: normal; padding-bottom: .1em; line-height: 1.15; text-align: center; text-wrap: balance; }
-.wall-front-name[data-cut="true"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; letter-spacing: 0; }
+.wall-front-name[data-cut="true"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; text-align: start; }
 .wall-front-masthead { display: block; width: 1400px; height: 194px; }
 .wall-front-ear {
   margin: 21px 0 24px; border: 2px solid var(--news-rule); box-shadow: inset 0 0 0 4px var(--news-paper), inset 0 0 0 5px var(--news-rule);

@@ -1203,7 +1203,7 @@ describe('a long daily title in the masthead (#210)', () => {
     const sizes = MASTHEAD_STEPS.map((step) => step.size);
     expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
     expect(pickLineStep(MASTHEAD_STEPS, () => true)).toEqual({ size: 120, lines: 1, cut: false });
-    expect(pickLineStep(MASTHEAD_STEPS, (step) => step.lines === 2)).toEqual({ size: 66, lines: 2, cut: false });
+    expect(pickLineStep(MASTHEAD_STEPS, (step) => step.lines === 2)).toEqual({ size: 64, lines: 2, cut: false });
     expect(pickLineStep(MASTHEAD_STEPS, () => false)).toEqual({ size: 40, lines: 2, cut: true });
   });
 
@@ -1212,7 +1212,9 @@ describe('a long daily title in the masthead (#210)', () => {
     // The box of two lines, in em; the head's rules leave 15.3 px to 175.8 px clear.
     const box = Number(/\.wall-front-name\[data-lines="2"\] \{[^}]*max-height: ([\d.]+)em; overflow: hidden; white-space: normal;/.exec(css)![1]);
     const tallest = Math.max(...MASTHEAD_STEPS.filter((step) => step.lines === 2).map((step) => step.size));
-    expect(tallest * box).toBeLessThanOrEqual(175.8 - 15.3);
+    const above = (MASTHEAD_PX.height - tallest * box) / 2;
+    expect(above).toBeGreaterThanOrEqual(15.3);
+    expect(above + tallest * box).toBeLessThanOrEqual(175.8);
     expect(css).toMatch(/\.wall-front-name\[data-cut="true"\] \{[^}]*-webkit-line-clamp: 2;/);
   });
 
@@ -1230,7 +1232,7 @@ describe('a long daily title in the masthead (#210)', () => {
       return { size: name.style.fontSize, lines: name.getAttribute('data-lines'), cut: name.hasAttribute('data-cut') };
     };
     try {
-      expect(await draw(STRESS.dailyTitle)).toEqual({ size: '66px', lines: '2', cut: false });
+      expect(await draw(STRESS.dailyTitle)).toEqual({ size: '64px', lines: '2', cut: false });
       expect(await draw(Array(4).fill(STRESS.dailyTitle).join(' '))).toEqual({ size: '40px', lines: '2', cut: true });
       expect(await draw('The Daily Burrow')).toEqual({ size: '120px', lines: '1', cut: false });
     } finally {
