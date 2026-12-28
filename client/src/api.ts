@@ -561,6 +561,9 @@ export type Letter = {
   id: string;
   sender: string;
   audience: string;
+  /** Their names, only when they are archived: the people list no longer has them (#201). */
+  sender_name?: string;
+  audience_name?: string;
   body_text: string | null;
   ink: LetterInk | null;
   stamps: { placed: LetterStamp[] } | null;

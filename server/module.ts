@@ -63,6 +63,13 @@ type ModuleParts = {
    */
   dailyHabits?: (ctx: DailyHabitsCtx) => ProvidedHabit[];
   /**
+   * Optional: somebody was archived (#201). Called inside the archive's own
+   * transaction, so what this module settles for them lands with it or not at
+   * all. What they did stays: a module only closes what would otherwise wait
+   * forever (Tasks gives back the coin their unanswered asks hold).
+   */
+  personArchived?: (ctx: PersonArchivedCtx) => void;
+  /**
    * Optional: the settings a parent (or this module's keeper) makes for the
    * kitchen wall from a signed-in phone (#23). The Wall settings hub lists them
    * with their live status; removing the module removes its rows. A module that
@@ -96,6 +103,9 @@ export type WallSetting = {
 
 /** What a wall setting's summary is asked with. */
 export type WallSettingCtx = { db: DB; now: Date };
+
+/** Who was archived, and the parent who did it. */
+export type PersonArchivedCtx = { db: DB; userId: string; by: string; actor: Actor };
 
 /** What the daily-habits hook is asked with. */
 export type DailyHabitsCtx = { db: DB; userId: string; day: string; at: number };

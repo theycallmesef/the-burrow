@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { getUser } from '../../actor.ts';
 import { guestVisible, maskGuest, nameFor } from '../../lib/guests.ts';
 import { join } from 'node:path';
 import { wallSettings as owleryWallSettings } from './wall-settings.ts';
@@ -338,7 +339,7 @@ export function claimOwl(
 ): Owl {
   if (owlFor(db, userId)) throw refuse('owleryRefuseClaimed');
   // guests: already filters guests: SQL restricts the household roster
-  if (!db.query("SELECT 1 FROM users WHERE id = ? AND role <> 'guest'").get(userId)) {
+  if (!db.query("SELECT 1 FROM users WHERE id = ? AND role <> 'guest' AND disabled_at IS NULL").get(userId)) {
     throw badRequest('choose somebody who lives here');
   }
   const chosenPortrait = validPortrait(portrait);
@@ -375,7 +376,7 @@ export function allOwls(db: DB, at?: Date): Owl[] | Array<Owl & { care: OwlCareS
       `SELECT o.user_id, o.portrait, o.name
          FROM owlery_owls o
          JOIN users u ON u.id = o.user_id
-        WHERE u.role <> 'guest'
+        WHERE u.role <> 'guest' AND u.disabled_at IS NULL
         ORDER BY u.sort, u.name`,
     )
     .all();
@@ -427,7 +428,7 @@ export function sendLetter(
   if (
     audience !== 'everyone' &&
     // guests: already filters guests: SQL restricts the household roster
-    !db.query("SELECT 1 FROM users WHERE id = ? AND role <> 'guest'").get(audience)
+    !db.query("SELECT 1 FROM users WHERE id = ? AND role <> 'guest' AND disabled_at IS NULL").get(audience)
   ) {
     throw badRequest('choose somebody who lives here');
   }
@@ -550,6 +551,12 @@ export function readableBy(
   };
 }
 
+/** The name of an archived person, whom the people list no longer names (#201); nothing for anybody else. */
+function archivedName(db: DB, id: string, viewer: string): string | undefined {
+  const person = getUser(db, id);
+  return person && person.disabled_at !== null && person.role !== 'guest' ? nameFor(db, id, person.name, viewer) : undefined;
+}
+
 /**
  * One explicit allowlist for every letter-bearing response. The issue-batch
  * ISA amendment deliberately gives a personal letter's sender opened-state,
@@ -558,9 +565,13 @@ export function readableBy(
 export function serializeLetter(db: DB, row: LetterRow, viewer: string, at = new Date()) {
   const senderReceipt = viewer === row.sender && row.audience !== 'everyone';
   const sender = maskGuest(db, { id: row.sender, name: null }, viewer).id;
+  const sender_name = archivedName(db, row.sender, viewer);
+  const audience_name = archivedName(db, row.audience, viewer);
   return {
     id: row.id,
     sender,
+    ...(sender_name === undefined ? {} : { sender_name }),
+    ...(audience_name === undefined ? {} : { audience_name }),
     audience: row.audience === 'everyone'
       ? 'everyone'
       : maskGuest(db, { id: row.audience, name: null }, viewer).id,
@@ -1148,7 +1159,7 @@ function publicPanel(ctx: ViewCtx) {
       `SELECT recipient.id, CASE WHEN l.audience = 'everyone' THEN 'Everyone' ELSE recipient.name END AS "to"
          FROM owlery_letters l
          LEFT JOIN users recipient ON recipient.id = l.audience
-        WHERE l.deliver_at > ?
+        WHERE l.deliver_at > ? AND recipient.disabled_at IS NULL
         ORDER BY l.deliver_at`,
     )
     .all(atIso)
@@ -1173,7 +1184,7 @@ function publicPanel(ctx: ViewCtx) {
       `SELECT sender_user.id AS sender_id, sender_user.name AS sender, l.body_text, l.ink_json, l.stamps_json, l.objects_json,
               o.name AS carried_by, l.deliver_at
          FROM owlery_letters l
-         JOIN users sender_user ON sender_user.id = l.sender
+         JOIN users sender_user ON sender_user.id = l.sender AND sender_user.disabled_at IS NULL
          JOIN owlery_owls o ON o.user_id = l.sender
         WHERE l.audience = 'everyone'
           AND l.deliver_at <= ?

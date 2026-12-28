@@ -1157,7 +1157,7 @@ export function stuckCards(db: DB, at = new Date(), userId?: string): StuckCard[
          JOIN users u ON u.id = rs.user_id
          JOIN cards c ON c.id = rs.card_id
          JOIN notes n ON n.id = c.note_id
-        WHERE u.role <> 'guest'
+        WHERE u.role <> 'guest' AND u.disabled_at IS NULL
           AND rs.leech = 1
           AND (?1 = '' OR rs.user_id = ?1)
         ORDER BY rs.lapses DESC, u.sort`,

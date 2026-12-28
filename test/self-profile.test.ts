@@ -1,7 +1,7 @@
 // A person edits their own profile (#199): what `PATCH /api/me/profile` lets each role change, and the trace it leaves.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import type { ActivityLogPage, AdminPerson } from '../client/src/api.ts';
-import { TITLE_MAX } from '../shared/glyph.ts';
+import { LIMITS } from '../shared/limits.ts';
 import { STRESS, type StressMember } from './fixtures/stress-family.ts';
 import { stressHouse } from './fixtures/stress-house.ts';
 
@@ -69,7 +69,7 @@ describe('a child', () => {
   test('meets the Keeper\'s Desk\'s own refusals', async () => {
     const { id } = await desk(otherChild);
     for (const patch of [
-      { title: 'x'.repeat(TITLE_MAX + 1) }, { title: 'two\nlines' }, { glyph: 'hello' }, { glyph: '🐙🐙' }, { glyph: 'badge:' }, { glyph: '' }, {}, [], null,
+      { title: 'x'.repeat(LIMITS.title + 1) }, { title: 'two\nlines' }, { glyph: 'hello' }, { glyph: '🐙🐙' }, { glyph: 'badge:' }, { glyph: '' }, {}, [], null,
     ]) {
       const refused = await edit(otherChild, patch);
       expect(refused.status, JSON.stringify(patch)).toBe(400);

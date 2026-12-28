@@ -1,3 +1,5 @@
+import { tooLong } from './limits.ts';
+
 /**
  * A person's glyph is an emoji, or `badge:<id>`: a badge of the active look pack
  * (design/looks/<id>/art/look/badges/<id>.svg). One parser for server and client.
@@ -5,8 +7,6 @@
  */
 export const BADGE_PREFIX = 'badge:';
 const BADGE_ID = /^[a-z][a-z0-9-]{0,39}$/;
-
-export const TITLE_MAX = 32;
 
 export type ParsedGlyph = { kind: 'emoji'; text: string } | { kind: 'badge'; id: string };
 
@@ -45,6 +45,5 @@ export function titleProblem(value: unknown): string | null {
   if (typeof value !== 'string') return 'title must be text';
   const title = value.trim();
   if (/[\r\n\u2028\u2029]/.test(title)) return 'title must be one line';
-  if ([...title].length > TITLE_MAX) return `title must be at most ${TITLE_MAX} characters`;
-  return null;
+  return tooLong('title', title);
 }

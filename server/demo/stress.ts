@@ -1,19 +1,22 @@
 /**
  * The stress set: what the demo data holds when the stress family lives here
  * (`isStressDemo()` in `index.ts`), each value at the app's own limit and never
- * past it. A field the app sets no limit for is `STRESS_TEXT` characters.
+ * past it. A field the app sets no limit for is `UNLIMITED_TEXT` characters.
  *
  * Values only: nothing here reads or writes the database. A limit is the app's own
  * constant, imported or passed in; the few written out here (how many countdowns,
  * how far ahead, the temperatures) are held to the app's by test/stress-set.test.ts.
  */
-import { STRESS_TEXT } from '../../shared/stress.ts';
+import { LIMITS } from '../../shared/limits.ts';
 import { HA_FORECAST_MAX_DAYS, type HAForecastDay } from '../ha.ts';
 import { MUSIC_TEXT_MAX } from '../lib/music-identity.ts';
 import { daysFromTo, instantOf, shiftDay } from '../modules/calendar/time.ts';
 import { EVENT_TITLE_MAX } from '../modules/calendar/types.ts';
 import type { MusicItem } from '../modules/music/store.ts';
 import type { DemoCalendarEventRecord } from './index.ts';
+
+/** How long to write a field the app sets no limit for (a place, a grocery item, a speaker): as long as a person's name. */
+export const UNLIMITED_TEXT = LIMITS.name;
 
 const MORE = ' and then once more from the very beginning for everyone who came in late';
 
@@ -50,7 +53,7 @@ const TIMED: readonly (readonly [start: string, end: string, title: string, feed
 
 /** Fifteen events on every day from `from` to `to`, all-day ones first. */
 export function stressCalendarEventRecords(from: string, to: string, zone: string): DemoCalendarEventRecord[] {
-  const location = fill('The Old Assembly Hall behind the Post Office', STRESS_TEXT);
+  const location = fill('The Old Assembly Hall behind the Post Office', UNLIMITED_TEXT);
   return daysFromTo(from, to).flatMap((day) => [
     ...ALL_DAY.map((title, i): DemoCalendarEventRecord => ({
       id: `demo-stress-${day}-all-${i}`,
@@ -125,8 +128,8 @@ const GROCERIES = [
 
 export const STRESS_GROCERIES: readonly { id: string; name: string; qty_note: string }[] = GROCERIES.map((name, i) => ({
   id: `demo_stress_gri_${i + 1}`,
-  name: fill(name, STRESS_TEXT, ' from the far end of the market hall'),
-  qty_note: fill(`${i + 2} of the largest`, STRESS_TEXT, ' they have, or else whatever is left'),
+  name: fill(name, UNLIMITED_TEXT, ' from the far end of the market hall'),
+  qty_note: fill(`${i + 2} of the largest`, UNLIMITED_TEXT, ' they have, or else whatever is left'),
 }));
 
 // ── faces ────────────────────────────────────────────────────────────────────
@@ -170,13 +173,13 @@ export const STRESS_PLAYLISTS: readonly MusicItem[] = [
 
 /** A speaker's name, made from its everyday one so each stays its own. */
 export function stressSpeakerName(name: string): string {
-  return fill(name, STRESS_TEXT, ' speaker on the shelf beside the window');
+  return fill(name, UNLIMITED_TEXT, ' speaker on the shelf beside the window');
 }
 
 // ── the map and the weather ──────────────────────────────────────────────────
 
 /** The one room with a long name; the others keep theirs, so a long label is seen beside short ones. */
-export const STRESS_ROOM = { id: 'kitchen', label: fill('The Great Kitchen and Breakfast Conservatory', STRESS_TEXT) } as const;
+export const STRESS_ROOM = { id: 'kitchen', label: fill('The Great Kitchen and Breakfast Conservatory', UNLIMITED_TEXT) } as const;
 
 /** The sky with the longest word on the wall, and the widest temperatures it accepts (it refuses 200 and past). */
 export const STRESS_WEATHER = { condition: 'partlycloudy', high: -198, low: -199 } as const;
@@ -184,7 +187,7 @@ export const STRESS_WEATHER = { condition: 'partlycloudy', high: -198, low: -199
 /** The front page's own weather line. */
 export const STRESS_FRONT_WEATHER = {
   temp: STRESS_WEATHER.low,
-  summary: fill('Partly cloudy with a chance of falling acorns', STRESS_TEXT),
+  summary: fill('Partly cloudy with a chance of falling acorns', UNLIMITED_TEXT),
   high: STRESS_WEATHER.high,
   low: STRESS_WEATHER.low,
 };

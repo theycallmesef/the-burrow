@@ -71,7 +71,7 @@ export function storyWords(row: KoinStoryRow): { what: string; detail: string | 
     case 'hold': return { what: row.item_name ?? `Something from ${word('theShop')}`, detail: 'you asked', word: 'set aside', number: signed(row.amount) };
     case 'spend': return { what: row.item_name ?? `Something from ${word('theShop')}`, detail: `${row.by ?? 'A parent'} said yes`, word: 'spent', number: null };
     case 'refund': return row.reason === 'released'
-      ? { what: row.item_name ?? `Something from ${word('theShop')}`, detail: `given back when ${row.because_task ?? 'a task'} was taken back`, word: 'came back', number: signed(row.amount) }
+      ? { what: row.item_name ?? `Something from ${word('theShop')}`, detail: row.because_task ? `given back when ${row.because_task} was taken back` : 'given back', word: 'came back', number: signed(row.amount) }
       : { what: row.item_name ?? `Something from ${word('theShop')}`, detail: `${row.by ?? 'A parent'} said not this time`, word: 'came back', number: signed(row.amount) };
   }
 }
@@ -108,7 +108,7 @@ export function storyDay(day: string, today: string): string {
 
 // ---------- the shop behind her PIN (release G4: ISC-82, ISC-83, ISC-84, ISC-122, ISC-126) ----------
 
-export type ShopOutcome = 'yes' | 'no' | 'released';
+export type ShopOutcome = 'yes' | 'no' | 'released' | 'archived';
 export type WallShopItem = { id: string; name: string; picture: string; price: number; can: boolean; more: number; asked: boolean };
 export type WallShop = {
   user_id: string; balance: number; most_waiting: number;
@@ -158,13 +158,14 @@ export function askWords(answer: Pick<AskAnswer, 'state' | 'more' | 'price'>, it
   }
 }
 
-/** A request's answer, as the wall says it (ISC-83): who said yes, who said not this time, or given back by a take-back.
+/** A request's answer, as the wall says it (ISC-83): who said yes, who said not this time, or given back by a take-back or on being archived (#201).
  * `title` is `who` and `said` together; her purse draws them apart, so a long name is cut and never the answer. */
 export function answerWords(a: WallShop['answered'][number]): { who: string; said: string; title: string; line: string } {
   const words = (who: string, said: string, line: string) => ({ who, said, title: `${who} ${said}`, line });
   const who = a.by ?? 'A parent';
   if (a.outcome === 'yes') return words(who, 'said yes!', `The ${a.item_name} is yours.`);
   if (a.outcome === 'no') return words(who, 'said not this time', `Your ${a.price} ${word('coin')} came back to you.`);
+  if (a.outcome === 'archived') return words(a.item_name, 'came back', `Your ${a.price} ${word('coin')} came back to you.`);
   return words(a.item_name, 'came back', `A task was taken back, so your ${a.price} ${word('coin')} came back first.`);
 }
 

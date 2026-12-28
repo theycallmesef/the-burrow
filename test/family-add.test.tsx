@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import type { AdminPerson, FamilyPerson } from '../client/src/api.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { DEFAULT_SKIN, type SkinKey } from '../shared/skin.ts';
-import { TITLE_MAX } from '../shared/glyph.ts';
+import { LIMITS } from '../shared/limits.ts';
 import { STRESS, type StressMember } from './fixtures/stress-family.ts';
 import { stressHouse } from './fixtures/stress-house.ts';
 import { closeScreens, on, openScreen } from './fixtures/stress-screen.ts';
@@ -23,7 +23,7 @@ async function open(member: StressMember) {
   const added: string[] = [];
   const screen = await openScreen(house, member, async (me) => {
     const { Family } = await import('../client/src/screens/Family.tsx');
-    return <Family me={me} go={(path) => { went.push(path); }} onAdded={(slug) => { added.push(slug); }} />;
+    return <Family me={me} go={(path) => { went.push(path); }} justArchived={null} onAdded={(slug) => { added.push(slug); }} />;
   });
   await screen.settle(() => screen.all('.fcard').length > 0 && screen.text().includes(DEFAULT_SKIN.profileStudiedToday));
   return {
@@ -122,7 +122,7 @@ describe('adding', () => {
     const someone = (await house.get<FamilyPerson[]>('/api/people', parent)).find((p) => p.username === STRESS.empty.username)!;
     const screen = await openScreen(house, parent, async (me) => {
       const { Profile } = await import('../client/src/screens/Profile.tsx');
-      return <Profile me={me} slug={someone.slug} justAdded go={() => {}} onSelfSaved={() => {}} />;
+      return <Profile me={me} slug={someone.slug} justAdded go={() => {}} onSelfSaved={() => {}} onArchived={() => {}} />;
     });
     await screen.settle(() => screen.all('[role="status"]').length > 0);
     expect(screen.all('[role="status"]')[0]!.textContent).toBe(`${someone.name} is in the family.`);
@@ -148,10 +148,10 @@ describe('mistakes show in the form', () => {
   test('a name with no A to Z, a long title, a bad username and text that is not one emoji', async () => {
     const page = await open(parent);
     await page.add();
-    await page.fill({ name: '王芳', title: 'x'.repeat(TITLE_MAX + 1), username: 'two words', password: 'short' });
+    await page.fill({ name: '王芳', title: 'x'.repeat(LIMITS.title + 1), username: 'two words', password: 'short' });
     for (const name of ['name', 'title', 'username', 'password']) await page.leave(name);
     expect(page.wrong('name')).toBe('Use at least one letter from A to Z, or a number, in the name.');
-    expect(page.wrong('title')).toBe(`Too long. Use up to ${TITLE_MAX} characters.`);
+    expect(page.wrong('title')).toBe(`Too long. Use up to ${LIMITS.title} characters.`);
     expect(page.wrong('username')).toBe('Use small letters, numbers and dots, like first.last.');
     expect(page.wrong('password')).toBe('Too short. Use at least 8 characters.');
     await page.typeEmoji('hello');

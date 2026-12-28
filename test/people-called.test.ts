@@ -13,6 +13,7 @@ import { allMigrations } from '../server/modules/index.ts';
 import { wallActor } from '../server/modules/tasks/pin.ts';
 import { restore } from '../server/restore-drill.ts';
 import { seedUsers, userId } from '../server/seed.ts';
+import { LIMITS } from '../shared/limits.ts';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { AdminPerson } from '../client/src/api.ts';
@@ -141,6 +142,7 @@ test('ISC-28 desk: the Keeper desk edits a person\'s pronoun and called word; a 
   expect(html).toContain('<option value="him" selected="">him (he)</option>');
   expect(html).toContain('The kids call them');
   expect(html).toContain('value="Daddy"');
+  expect(html).toMatch(new RegExp(`<input[^>]*maxLength="${LIMITS.called}"[^>]*value="Daddy"`));
   const guestHtml = renderToStaticMarkup(createElement(PersonFields, { value: form, onChange: () => {}, includeSecret: false, guest: true }));
   expect(guestHtml).not.toContain('Prayed for as');
   expect(guestHtml).not.toContain('The kids call them');
