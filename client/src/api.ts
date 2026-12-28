@@ -274,6 +274,9 @@ export type StudiedToday = { reviews: number; minutes: number };
 /** `guided`: passages the guided practice would serve from this deck today. */
 export type DeckStudy = { id: string; name: string; due: number; fresh: number; guided?: number };
 
+/** The place in the family's order after everybody in it, where a new person goes. */
+export const sortAfter = (people: readonly { sort: number }[]): number => Math.max(0, ...people.map((person) => person.sort)) + 10;
+
 export function formatStudiedToday(today: StudiedToday): string {
   if (today.reviews === 0) return '0 · 0 min';
   if (today.minutes < 1) return `${today.reviews} · under a minute`;

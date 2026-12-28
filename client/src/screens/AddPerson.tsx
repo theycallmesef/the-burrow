@@ -6,7 +6,7 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { canMakeAddress, cleanUsername, isUsername, NAME_TAKEN, PASSWORD_MIN, USERNAME_MAX, USERNAME_TAKEN } from '../../../shared/account.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
-import { api, ApiError, type AdminPerson } from '../api.ts';
+import { api, ApiError, sortAfter, type AdminPerson } from '../api.ts';
 import { Icon } from '../icons.tsx';
 import { word } from '../skin.ts';
 import { Field, fieldsOf, ProfileFieldset, profileMistakes, SaveBar, usePersonForm, whyFailed, type CheckedField, type ProfileForm } from './PersonForm.tsx';
@@ -23,7 +23,7 @@ async function create(form: AddForm): Promise<AdminPerson> {
     ...fieldsOf(form),
     role: form.role,
     username: cleanUsername(form.username),
-    sort: Math.max(0, ...everybody.map((person) => person.sort)) + 10,
+    sort: sortAfter(everybody),
     auth_kind: 'password',
     secret: form.password,
   });
