@@ -145,5 +145,6 @@
   "owlerySentFlying": "Rolling to {name} — {carrier} knows the shortcuts",
   "owlerySentLanded": "Pinged {when} — still encrypted",
   "owlerySentEveryone": "Sent to all channels",
-  "owlerySentEmpty": "No {letters} have gone out with your {owl} yet."
+  "owlerySentEmpty": "No {letters} have gone out with your {owl} yet.",
+  "avatarBadges": "Clan badges"
 }

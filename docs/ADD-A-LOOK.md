@@ -99,7 +99,7 @@ A person's glyph in the family roster may be `badge:<id>` instead of an emoji; t
 { "t-visor": "T-visor helmet" }
 ```
 
-The id is lower-case letters, digits and `-`. The label is the badge's accessible name. A badge the active look lacks draws a neutral default mark. `bun run verify-custom` checks that every picture has a label and every label has a picture. A person may also carry a display-only `"title"` in the roster ("Commander"), shown under their name.
+The id is lower-case letters, digits and `-`. The label is the badge's accessible name. The avatar picker (on the Keeper's Desk) offers a look's badges first, in the order `badges.json` lists them. A badge the active look lacks draws a neutral default mark. `bun run verify-custom` checks that every picture has a label and every label has a picture. A person may also carry a display-only `"title"` in the roster ("Commander"), shown under their name.
 
 ## Check it
 

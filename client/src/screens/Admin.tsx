@@ -26,6 +26,7 @@ import {
 } from '../api.ts';
 import { afterSave, edited, editedField, readSince, saveLanded, shown, shownFields, type Edit, type FieldEdits } from '../draft.ts';
 import { kept } from '../kept.ts';
+import { AvatarPicker } from '../AvatarPicker.tsx';
 import { Masthead, PersonGlyph, plural } from '../ui.tsx';
 import { TITLE_MAX } from '../../../shared/glyph.ts';
 import { Icon } from '../icons.tsx';
@@ -598,6 +599,8 @@ function PeopleArea() {
   // An answer to a roster read sent before the last successful write here never lands: it is read again (draft.ts).
   const saves = useRef(0);
   const editGeneration = useRef(0);
+  // Goes up each time a form is opened, so its fields start fresh even when the same one is opened again.
+  const [formRound, setFormRound] = useState(0);
   const pendingRef = useRef(false);
 
   function load() {
@@ -617,15 +620,27 @@ function PeopleArea() {
 
   useEffect(load, []);
 
-  function openEdit(person: AdminPerson) {
-    if (pendingRef.current) return;
+  /** Open one form fresh and close the other: a person's card to edit, or a blank to add. */
+  function openForm(form: { edit: string } | { add: PersonForm }) {
     editGeneration.current += 1;
-    setEditingId(person.id);
+    setFormRound((round) => round + 1);
+    setEditingId('edit' in form ? form.edit : null);
+    setAdding('add' in form ? form.add : null);
     setEditFields(null);
-    setAdding(null);
     setAddConfirm(false);
     setSecretFlow(null);
+  }
+
+  function openEdit(person: AdminPerson) {
+    if (pendingRef.current) return;
+    openForm({ edit: person.id });
     setNotice(null);
+  }
+
+  function openAdd(blank: typeof blankPerson) {
+    if (pendingRef.current) return;
+    const lastSort = Math.max(0, ...(people ?? []).map((person) => person.sort));
+    openForm({ add: blank(lastSort + 10) });
   }
 
   function changeEdit<K extends keyof PersonForm>(key: K, value: PersonForm[K]) {
@@ -838,16 +853,7 @@ function PeopleArea() {
           className="ad-button ad-button-primary btn"
           type="button"
           disabled={pending}
-          onClick={() => {
-            if (pendingRef.current) return;
-            editGeneration.current += 1;
-            const lastSort = Math.max(0, ...(people ?? []).map((person) => person.sort));
-            setAdding(blankPerson(lastSort + 10));
-            setEditingId(null);
-            setEditFields(null);
-            setSecretFlow(null);
-            setAddConfirm(false);
-          }}
+          onClick={() => openAdd(blankPerson)}
         >
           Add a person
         </button>
@@ -876,16 +882,7 @@ function PeopleArea() {
             className="ad-button ad-button-primary btn"
             type="button"
             disabled={pending}
-            onClick={() => {
-              if (pendingRef.current) return;
-              editGeneration.current += 1;
-              const lastSort = Math.max(0, ...(people ?? []).map((person) => person.sort));
-              setAdding(blankGuest(lastSort + 10));
-              setEditingId(null);
-              setEditFields(null);
-              setSecretFlow(null);
-              setAddConfirm(false);
-            }}
+            onClick={() => openAdd(blankGuest)}
           >
             Add a guest
           </button>
@@ -925,6 +922,7 @@ function PeopleArea() {
             </button>
           </div>
           <PersonFields
+            key={formRound}
             value={edit}
             onChange={changeEdit}
             includeSecret={false}
@@ -1032,6 +1030,7 @@ function PeopleArea() {
           ) : (
             <>
               <PersonFields
+                key={formRound}
                 value={adding}
                 onChange={changeAdd}
                 includeSecret
@@ -1092,9 +1091,7 @@ export function PersonFields({
           onChange={(event) => onChange('username', event.currentTarget.value)}
         />
       </Field>
-      <Field label="Glyph">
-        <input value={value.glyph} required onChange={(event) => onChange('glyph', event.currentTarget.value)} />
-      </Field>
+      <AvatarPicker className="ad-field-wide" value={value.glyph} onChange={(glyph) => onChange('glyph', glyph)} />
       {guest ? null : (
         <>
           <Field label="Birthday">
@@ -2170,7 +2167,7 @@ function blankPerson(sort: number): PersonForm {
   return {
     name: '',
     username: '',
-    glyph: '✦',
+    glyph: '⭐',
     role: 'member',
     birthday: '',
     blurb: '',
