@@ -242,6 +242,29 @@ describe('mistakes show in the form, and nothing is sent', () => {
     expect(hint('name')).toBe('room for 3');
   });
 
+  test('a name and a few words from before the limits: left alone they save, shortened too little they say so', async () => {
+    const old = STRESS.earners[4] ?? STRESS.empty;
+    const { id } = await desk(old);
+    house.app.db.query('UPDATE users SET name = ?, blurb = ? WHERE id = ?').run('n'.repeat(45), 'b'.repeat(45), id);
+    const page = await open(parent, old);
+    await page.edit();
+    for (const name of ['name', 'blurb']) {
+      const letter = name[0]!;
+      await page.type(name, letter.repeat(44));
+      await page.save(undefined, name);
+      expect(page.wrong(name), name).toBe('Too long. Use up to 40 characters.');
+      expect(page.writes).toEqual([]);
+      // Typed back as it was: the browser still finds it long, and it may stay.
+      await page.type(name, letter.repeat(45));
+      expect(page.wrong(name), name).toBeNull();
+    }
+    await page.type('title', 'Captain');
+    await page.save(undefined, 'name');
+    await page.settle(() => !page.form());
+    expect(page.writes.map((write) => write.body)).toEqual([{ title: 'Captain' }]);
+    expect(await desk(old)).toMatchObject({ name: 'n'.repeat(45), blurb: 'b'.repeat(45), title: 'Captain' });
+  });
+
   test('a half-typed birthday and text that is not one emoji hold the save', async () => {
     const page = await open(parent, child);
     await page.edit();

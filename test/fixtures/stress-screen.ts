@@ -65,12 +65,15 @@ export async function openScreen(house: House, member: StressMember, draw: (me: 
     type: (name: string, value: string) => act(async () => { on(field(name)).onChange!({ currentTarget: { value } }); }),
     leave: (name: string, valid = true) => act(async () => { on(field(name)).onBlur!({ currentTarget: { validity: { valid } } }); }),
     press: (selector: string) => act(async () => { on(all(selector)[0]!).onClick!({ preventDefault() {}, stopPropagation() {} }); }),
-    /** Press Save. `held` is a field the browser itself holds the form back for. */
-    save: (held?: string) => act(async () => {
+    /** Press Save. `held` is a field the browser itself holds the form back for, `long` one it finds over its `maxLength`. */
+    save: (held?: string, long?: string) => act(async () => {
       on(all('form')[0]!).onSubmit!({
         preventDefault() {},
         currentTarget: {
-          checkValidity: () => { if (held) on(field(held)).onInvalid!({}); return !held; },
+          elements: [
+            { validity: { tooLong: false }, checkValidity: () => { if (held) on(field(held)).onInvalid!({}); return !held; } },
+            { validity: { tooLong: Boolean(long) }, checkValidity: () => !long },
+          ],
           querySelector: () => null,
         },
       });

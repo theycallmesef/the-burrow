@@ -40,8 +40,9 @@ export function ProfileEdit({ person, own, byParent, onDone, onArchived }: {
   const asking = useRef<HTMLDialogElement>(null);
   const [edits, setEdits] = useState<FieldEdits<ProfileForm>>(null);
   const [badDate, setBadDate] = useState(false);
-  const form = shownFields(edits, formOf(person));
-  const { formBox, button, failure, savingWidth, isSaving, error, say, unsay, accepts, send, leave } = usePersonForm(profileMistakes(form, badDate));
+  const stored = formOf(person);
+  const form = shownFields(edits, stored);
+  const { formBox, button, failure, savingWidth, isSaving, error, say, unsay, accepts, send, leave } = usePersonForm(profileMistakes(form, badDate, stored));
 
   function change<K extends keyof ProfileForm>(key: K, value: ProfileForm[K]) {
     unsay(key);

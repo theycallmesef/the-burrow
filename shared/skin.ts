@@ -484,6 +484,7 @@ export const DEFAULT_SKIN = {
   profileNameNeeded: 'Type a name.',
   profileTitle: 'Title',
   profileTitleHint: 'Shown under the name. Up to {n} characters.',
+  /** For a title, a name or a few words. */
   profileTitleLong: 'Too long. Use up to {n} characters.',
   /** Under a name or a few words close to the limit, here and on the Keeper's Desk. `{n}` is how many more fit. */
   profileCharsLeft: '{n} left',

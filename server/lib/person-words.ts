@@ -1,6 +1,6 @@
 import type { DB } from '../db.ts';
 import { titleProblem } from '../../shared/glyph.ts';
-import { tooLong } from '../../shared/limits.ts';
+import { tooLong, type LimitedField } from '../../shared/limits.ts';
 import { badRequest } from './http.ts';
 
 /**
@@ -88,6 +88,13 @@ export function calledWord(db: DB, personId: string | null, viewerId: string | n
   return row?.called?.trim() ? row.called.trim() : null;
 }
 
+/** `value`, refused when it is longer than `field` may be. */
+export function withinLimit(field: LimitedField, value: string): string {
+  const problem = tooLong(field, value);
+  if (problem) throw badRequest(problem);
+  return value;
+}
+
 /** Normalise a desk value: trimmed, one line, at most LIMITS.called; blank is null. */
 export function calledValue(value: unknown): string | null {
   if (value === null || value === undefined) return null;
@@ -95,9 +102,7 @@ export function calledValue(value: unknown): string | null {
   const word = value.trim();
   if (!word) return null;
   if (/[\r\n\u2028\u2029]/.test(word)) throw badRequest('called must be one line');
-  const problem = tooLong('called', word);
-  if (problem) throw badRequest(problem);
-  return word;
+  return withinLimit('called', word);
 }
 
 /** Normalise a title: trimmed, one line, at most LIMITS.title; blank is null. Display-only (#7). */

@@ -1,10 +1,11 @@
 /**
  * What the forms about a person share (approved mockup design/mockups/family-profiles.html, #196): the profile fields,
- * when a mistake is said, and the Save button. Used by ProfileEdit.tsx (#198) and AddPerson.tsx (#200).
+ * when a mistake is said, and the Save button. Used by ProfileEdit.tsx (#198) and AddPerson.tsx (#200);
+ * the Keeper's Desk (Admin.tsx) takes its "n left" hint.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { titleProblem } from '../../../shared/glyph.ts';
-import { charsLeft, LIMITS, type LimitedField } from '../../../shared/limits.ts';
+import { charsLeft, LIMITS, tooLong, type LimitedField } from '../../../shared/limits.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { ApiError, type ProfileFields } from '../api.ts';
 import { AvatarPicker } from '../AvatarPicker.tsx';
@@ -15,7 +16,7 @@ export type { ProfileFields };
 /** The profile fields as typed: an empty one is an empty text. */
 export type ProfileForm = { name: string; glyph: string; title: string; birthday: string; blurb: string };
 /** The profile fields that can hold a mistake of their own; the avatar picker says its own. */
-export type CheckedField = 'name' | 'title' | 'birthday';
+export type CheckedField = 'name' | 'title' | 'birthday' | 'blurb';
 
 /** The profile fields as they are kept: trimmed, and nothing for an empty one. */
 export const fieldsOf = (form: ProfileForm): ProfileFields => ({
@@ -32,12 +33,22 @@ export function leftHint(field: LimitedField, value: string): string | undefined
   return left === null ? undefined : fillWords(word('profileCharsLeft'), { n: left });
 }
 
-/** What is wrong with the profile fields. `badDate` is the browser's own verdict: a half-typed date reads as empty. */
-export const profileMistakes = (form: ProfileForm, badDate: boolean): Record<CheckedField, string | null> => ({
-  name: form.name.trim() ? null : word('profileNameNeeded'),
-  title: titleProblem(form.title) ? fillWords(word('profileTitleLong'), { n: LIMITS.title }) : null,
-  birthday: badDate ? word('profileBirthdayBad') : null,
-});
+const longWords = (field: LimitedField) => fillWords(word('profileTitleLong'), { n: LIMITS[field] });
+
+/**
+ * What is wrong with the profile fields. `badDate` is the browser's own verdict: a half-typed date reads as empty.
+ * `stored` is what an edit began from: a name or a few words from before the limits may stay as they are.
+ */
+export function profileMistakes(form: ProfileForm, badDate: boolean, stored?: ProfileForm): Record<CheckedField, string | null> {
+  const long = (field: 'name' | 'blurb') =>
+    (tooLong(field, form[field]) && form[field].trim() !== stored?.[field].trim() ? longWords(field) : null);
+  return {
+    name: form.name.trim() ? long('name') : word('profileNameNeeded'),
+    title: titleProblem(form.title) ? longWords('title') : null,
+    birthday: badDate ? word('profileBirthdayBad') : null,
+    blurb: long('blurb'),
+  };
+}
 
 /** A refusal gives the server's reason, in `refused`'s words; anything else can only be tried again. */
 export function whyFailed(problem: unknown, refused: SkinKey, failed: SkinKey): string {
@@ -77,7 +88,9 @@ export function usePersonForm<K extends string>(wrong: Readonly<Record<K, string
       setSaid(Object.keys(wrong) as K[]);
       // Asks the fields the browser judges (the date, the picker's emoji); each says its own mistake. The date's last
       // verdict may be old by now, so only this one counts.
-      const accepted = event.currentTarget.checkValidity();
+      // Its verdict on `maxLength` does not: it counts an emoji as two or more and never lets an old long name stay.
+      const fields = [...event.currentTarget.elements] as HTMLInputElement[];
+      const accepted = fields.filter((field) => !field.validity?.tooLong && !field.checkValidity()).length === 0;
       const mistakes = (Object.keys(wrong) as K[]).some((key) => key !== 'birthday' && wrong[key]);
       if (accepted && !mistakes) return true;
       setHeld((times) => times + 1);
@@ -227,9 +240,9 @@ export function ProfileFieldset({ id, form, error, afterName, childOnly = false,
           )}
         </Field>
       </div>
-      <Field id={`${id}-blurb`} label={word('profileBlurb')} hint={leftHint('blurb', form.blurb)}>
+      <Field id={`${id}-blurb`} label={word('profileBlurb')} hint={leftHint('blurb', form.blurb)} error={error('blurb')}>
         {(aria) => (
-          <textarea {...aria} name="blurb" rows={3} maxLength={LIMITS.blurb} value={form.blurb} onChange={(event) => onChange('blurb', event.currentTarget.value)} />
+          <textarea {...aria} name="blurb" rows={3} maxLength={LIMITS.blurb} value={form.blurb} onChange={(event) => onChange('blurb', event.currentTarget.value)} onBlur={() => onLeave('blurb')} />
         )}
       </Field>
     </>

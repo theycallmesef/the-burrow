@@ -2,9 +2,8 @@ import type { DB } from './db.ts';
 import { singleLine } from './lib/text.ts';
 import { cleanUsername, isUsername, NAME_TAKEN, PASSWORD_MIN, USERNAME_TAKEN } from '../shared/account.ts';
 import { BADGE_PREFIX, glyphProblem, isOneEmoji } from '../shared/glyph.ts';
-import { tooLong } from '../shared/limits.ts';
 import { PROFILE_FIELDS_BY_ROLE } from '../shared/profile.ts';
-import { calledValue, pronounValue, titleValue, type Pronoun } from './lib/person-words.ts';
+import { calledValue, pronounValue, titleValue, withinLimit, type Pronoun } from './lib/person-words.ts';
 import { getUser } from './actor.ts';
 import { did, rid, now, sha256, slugify } from './lib/ids.ts';
 import { badRequest, forbidden, notFound, tooMany, unauthorized } from './lib/http.ts';
@@ -284,10 +283,7 @@ function requiredText(value: unknown, field: string): string {
 }
 
 function nameValue(value: unknown): string {
-  const name = singleLine(requiredText(value, 'name'), 'name');
-  const problem = tooLong('name', name);
-  if (problem) throw badRequest(problem);
-  return name;
+  return withinLimit('name', singleLine(requiredText(value, 'name'), 'name'));
 }
 
 function roleValue(value: unknown): Role {
@@ -324,14 +320,8 @@ function optionalDate(value: unknown): string | null {
 function optionalBlurb(value: unknown): string | null {
   if (value === null || value === '') return null;
   if (typeof value !== 'string') throw badRequest('blurb must be words or empty');
-  const problem = tooLong('blurb', value);
-  if (problem) throw badRequest(problem);
-  return value.trim() || null;
+  return withinLimit('blurb', value.trim()) || null;
 }
-
-/** What a patch sends back as it is stored, but for the spaces around it. */
-const isKept = (value: unknown, stored: unknown) =>
-  value === stored || (typeof value === 'string' && typeof stored === 'string' && value.trim() === stored.trim());
 
 function sortValue(value: unknown): number {
   if (!Number.isInteger(value)) throw badRequest('sort must be a whole number');
@@ -416,8 +406,14 @@ export function updateUser(
   for (const key of allowed) {
     if (!(key in patch)) continue;
     const value = patch[key];
-    // Only a changed field is checked: a name from before the limits stays until somebody edits it.
-    if (isKept(value, current[key])) continue;
+    // Only a changed field is checked: what somebody has from before a rule stays until it is edited. Taking the spaces
+    // around it away is no edit.
+    const stored = current[key];
+    if (value === stored) continue;
+    if (typeof value === 'string' && value.trim() && typeof stored === 'string' && value.trim() === stored.trim()) {
+      (next as Record<string, unknown>)[key] = value.trim();
+      continue;
+    }
     if (key === 'name') next.name = nameValue(value);
     else if (key === 'username') next.username = usernameValue(value);
     else if (key === 'glyph') next.glyph = glyphValue(value);

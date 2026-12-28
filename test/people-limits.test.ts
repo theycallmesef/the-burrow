@@ -61,7 +61,7 @@ describe('editing someone', () => {
 
   test('what is stored over the limit may be sent back unchanged, but not changed to something else over it', async () => {
     const { id } = (await people()).find((p) => p.username === STRESS.earners[1]!.username)!;
-    // Kept from before the limits: the seed used to store a family file's words as they were written.
+    // From before the limits, or seeded: a family file's words are stored as they were written, spaces and all.
     const old = { name: `${'n'.repeat(45)} `, blurb: 'b'.repeat(45), called: 'c'.repeat(30) };
     house.app.db.query('UPDATE users SET name = ?, blurb = ?, called = ? WHERE id = ?').run(old.name, old.blurb, old.called, id);
 
@@ -69,7 +69,7 @@ describe('editing someone', () => {
     expect(saved.status).toBe(200);
     expect(saved.body).toMatchObject({ ...old, title: 'Chief' });
     // The Profile page sends a name without the spaces around it.
-    expect((await edit(id, { name: old.name.trim(), title: 'Captain' })).status).toBe(200);
+    expect((await edit(id, { name: old.name.trim(), title: 'Captain' })).body).toMatchObject({ name: old.name.trim(), title: 'Captain' });
 
     for (const field of ['name', 'blurb'] as const) {
       const refused = await edit(id, { [field]: 'z'.repeat(44) });
