@@ -11,10 +11,12 @@ import {
   upsertNote,
 } from './modules/scriptorium/index.ts';
 import { did, now, slugify } from './lib/ids.ts';
+import { joinLines } from './lib/text.ts';
 import { activeLook, type LookPack } from './looks.ts';
 import { brandingOf, DEFAULT_SKIN, resolveSkin, type HouseBranding, type Skin } from '../shared/skin.ts';
 import { setSecret } from './auth.ts';
 import { glyphProblem, titleProblem } from '../shared/glyph.ts';
+import { tooLong } from '../shared/limits.ts';
 import { seedTasks } from './modules/tasks/seed.ts';
 import { seedStressLetters } from './modules/owlery/seed.ts';
 
@@ -89,7 +91,11 @@ function configWord(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-export function readFamilyConfig(configPath = resolveFamilyConfigPath()): FamilyConfig {
+/**
+ * The family file as a server reads it: a name, blurb or house word over its limit is let through,
+ * so a house already living with one still starts. The seed reads it with `readFamilyConfig`.
+ */
+export function readFamilyConfigUnchecked(configPath = resolveFamilyConfigPath()): FamilyConfig {
   const raw = JSON.parse(readFileSync(configPath, 'utf8')) as Partial<FamilyConfig> & {
     members?: (Partial<SeedUser> & { role?: RawFamilyRole; pronoun?: string | null })[];
   };
@@ -106,13 +112,13 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
       if (bad) throw new Error(`family config: ${String(m.name ?? `member ${idx + 1}`)}: ${bad}`);
       const pronoun = normalizePronoun(m.pronoun);
       return {
-        name: String(m.name ?? ''),
+        name: joinLines(String(m.name ?? '')),
         username: String(m.username ?? ''),
         role: normalizeFamilyRole(m.role),
         auth: 'password' as const,
         glyph: typeof m.glyph === 'string' && m.glyph.trim() ? m.glyph : '🙂',
         birthday: m.birthday ?? null,
-        blurb: typeof m.blurb === 'string' ? m.blurb : '',
+        blurb: typeof m.blurb === 'string' ? joinLines(m.blurb) : '',
         sort: typeof m.sort === 'number' ? m.sort : (idx + 1) * 10,
         deck: m.deck ?? true,
         ...(pronoun ? { pronoun } : {}),
@@ -128,6 +134,43 @@ export function readFamilyConfig(configPath = resolveFamilyConfigPath()): Family
     habits: raw.habits ?? [],
     shop: raw.shop ?? [],
   };
+}
+
+/** The family file as the seed reads it: refused when a name, a blurb or a house word from any source is over its limit. */
+export function readFamilyConfig(configPath = resolveFamilyConfigPath()): FamilyConfig {
+  const config = readFamilyConfigUnchecked(configPath);
+  const problems = [
+    ...houseWordProblems(config),
+    ...config.members.flatMap((m) => personTextProblems(m).map((problem) => `${m.name}: ${problem}`)),
+    ...envHouseWordProblems(),
+    ...lookHouseWordProblems(activeLook(), configPath),
+  ];
+  if (problems.length) throw new Error(`family config: ${problems.join('; ')}`);
+  return config;
+}
+
+/** Why a person's name or blurb is too long, measured as the seed would store it. */
+export function personTextProblems(person: { name?: unknown; blurb?: unknown }): string[] {
+  return (['name', 'blurb'] as const).flatMap((field) => {
+    const value = person[field];
+    return (typeof value === 'string' && tooLong(field, joinLines(value))) || [];
+  });
+}
+
+/** Why any of these house words is too long; one that is absent is fine. */
+export function houseWordProblems(words: Partial<Record<keyof HouseBranding, unknown>>): string[] {
+  return BRANDING_ENV.flatMap(([field]) => tooLong(field, configWord(words[field])) ?? []);
+}
+
+/** The same for the house words the environment sets, naming the variable. */
+export function envHouseWordProblems(): string[] {
+  return BRANDING_ENV.flatMap(([field, env]) => houseWordProblems({ [field]: process.env[env] }).map((problem) => `${env}: ${problem}`));
+}
+
+/** The same for a look's own house words, with this family's surname filled in. */
+export function lookHouseWordProblems(look: LookPack, configPath = resolveFamilyConfigPath()): string[] {
+  return houseWordProblems(fillSurname(look.skin, familySurname(configPath)))
+    .map((problem) => `looks/${look.id}/skin.json: ${problem} (with {surname} filled in)`);
 }
 
 export function readBranding(configPath?: string): HouseBranding {
@@ -185,6 +228,10 @@ export function readSkin(configPath = resolveFamilyConfigPath()): Readonly<Skin>
   if (skinCache?.key !== key || skinCache.look !== look) {
     const surname = familySurname(configPath);
     skinCache = { key, look, skin: Object.freeze(resolveSkin(fillSurname(look.skin, surname), brandingOverrides(configPath))) };
+    // Never a refusal: a typo must not turn the kitchen wall off.
+    for (const problem of houseWordProblems(skinCache.skin)) {
+      console.warn(`[burrow] WARNING: ${problem}, so screens may cut it. Shorten it in ${configPath}, the environment or the look (bun run verify-custom says which).`);
+    }
   }
   return skinCache.skin;
 }
@@ -195,7 +242,7 @@ export function initialCredentialsPath(dbPath = defaultDbPath()): string {
   return join(dirname(dbPath), 'initial-credentials.txt');
 }
 
-export const FAMILY: SeedUser[] = readFamilyConfig().members;
+export const FAMILY: SeedUser[] = readFamilyConfigUnchecked().members;
 
 export function userId(name: string): string {
   return did('user', slugify(name));
@@ -452,9 +499,11 @@ export async function issueSecrets(db: DB): Promise<string[]> {
 
 if (import.meta.main) {
   const dbPath = defaultDbPath();
+  const setSecretFlag = process.argv.indexOf('--set-secret');
+  // Before the database is opened: a refused family must not leave an empty house behind, which Docker would then start.
+  const members = setSecretFlag === -1 ? readFamilyConfig().members : [];
   const db = openDb(dbPath, allMigrations());
 
-  const setSecretFlag = process.argv.indexOf('--set-secret');
   if (setSecretFlag !== -1) {
     const slug = process.argv[setSecretFlag + 1];
     const value = process.argv[setSecretFlag + 2];
@@ -474,7 +523,6 @@ if (import.meta.main) {
     process.exit(0);
   }
 
-  const members = readFamilyConfig().members;
   const counts = seed(db);
   const issued = await issueSecrets(db);
 

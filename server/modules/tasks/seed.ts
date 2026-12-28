@@ -1,9 +1,10 @@
 import { hasTable, type DB } from '../../db.ts';
+import { joinLines } from '../../lib/text.ts';
 import { family, saveTask, todayKey, type Task } from './model.ts';
 import { pictureFor } from '../../../shared/tasks-pictures.ts';
 import { instantOf, shiftDay } from '../calendar/time.ts';
 import { isDemoMode } from '../../demo/index.ts';
-import { readFamilyConfig } from '../../seed.ts';
+import { readFamilyConfigUnchecked } from '../../seed.ts';
 import { anyKoin } from './koin-restore.ts';
 import { addKoinRow, balanceOf } from './koin.ts';
 import { KOIN_MOST_BY_HAND } from './koin-pay.ts';
@@ -11,7 +12,7 @@ import { shopItems } from './koin-shop.ts';
 import { SHOP_MOST_WAITING } from '../../../shared/koin-shop.ts';
 import { STRESS_BALANCES } from '../../../shared/stress.ts';
 
-export const ZONES: readonly [string, readonly string[]][] = readFamilyConfig().zones;
+export const ZONES: readonly [string, readonly string[]][] = readFamilyConfigUnchecked().zones;
 
 const STARTER_BALANCES = [12, 18, 9, 15] as const;
 
@@ -64,7 +65,10 @@ export function seedTasks(db: DB): void {
     return;
   if (db.query("SELECT 1 FROM tasks_meta WHERE key='seeded'").get())
     return;
-  const config = readFamilyConfig();
+  // A server and a restore come through here too, so an over-limit word is not refused; `seedUsers` already has.
+  const config = readFamilyConfigUnchecked();
+  // An owner is found by name, so it is tidied as the names are.
+  const zones = config.zones.map(([room, owners]) => [room, owners.map(joinLines)] as const);
   const people = family(db);
   const kids = config.members.filter((m) => m.role === 'member');
   const ids = new Map(people.map((p) => [p.name, p.id]));
@@ -111,7 +115,7 @@ export function seedTasks(db: DB): void {
       };
       saveTask(db, task, anchor);
     };
-    config.zones.forEach(([room, owners], i) =>
+    zones.forEach(([room, owners], i) =>
       add(`task_seed_zone_${i}`, `${room} zone`, owners.map((n) => ids.get(n)!).filter(Boolean), 5, false, 3),
     );
     const allKids = kids.filter((k) => k.tasks !== false).map((k) => ids.get(k.name)!);
@@ -145,7 +149,7 @@ export function seedTasks(db: DB): void {
       earningKids.forEach((kid, idx) => {
         const uid = ids.get(kid.name)!;
         const target = STARTER_BALANCES[idx % STARTER_BALANCES.length]!;
-        const zoneIdx = config.zones.findIndex(([, owners]) => owners.includes(kid.name));
+        const zoneIdx = zones.findIndex(([, owners]) => owners.includes(kid.name));
         const taskId = zoneIdx >= 0 ? `task_seed_zone_${zoneIdx}` : 'task_seed_bed';
         const vRow = db.query<{ seq: number; worth: number | null }, [string]>(
           'SELECT v.seq, t.worth FROM tasks_versions v JOIN tasks_tasks t ON t.id = v.task_id WHERE v.task_id = ? ORDER BY v.seq DESC LIMIT 1',

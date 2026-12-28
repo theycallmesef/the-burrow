@@ -6,7 +6,9 @@
  *   1. data/family.json (and data/family.local.json when present) schema
  *      (non-empty houseName, dailyTitle, coinName, members array with unique
  *      usernames and valid roles/PINs, accepting admin/member and parent/child,
- *      and a versesFile, when set, that is a file in data/ with a verse in it).
+ *      a versesFile, when set, that is a file in data/ with a verse in it, and
+ *      names, blurbs and house words within shared/limits.ts). House words set by
+ *      the environment are held to the same limits.
  *      data/family.stress.json too, with every value put to the app's own rules.
  *   2. Every room in ROOMS (server/modules/map/rooms.ts) has matching geometry
  *      in MAP_PLAN (server/modules/map/plan.ts) and an SVG file at
@@ -20,7 +22,8 @@
  *      client file writes a module or role name (GUARDED_WORDS) as a literal
  *      in a string or JSX text instead of reading it from the skin.
  *   6. Every look pack (design/looks/<id>/): manifest, skin keys, token block
- *      parity with the base theme, art that replaces a real file.
+ *      parity with the base theme, art that replaces a real file, house words
+ *      within their limits once `{surname}` is filled in.
  *   7. Census (tools/census.ts): counts of rule violations held to a baseline.
  *   8. TypeScript type-check (`bunx tsc --noEmit`).
  *
@@ -40,7 +43,16 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { ROOMS } from '../server/modules/map/rooms.ts';
 import { MAP_PLAN } from '../server/modules/map/plan.ts';
-import { normalizeFamilyRole, readVerses } from '../server/seed.ts';
+import { joinLines } from '../server/lib/text.ts';
+import {
+  envHouseWordProblems,
+  houseWordProblems,
+  lookHouseWordProblems,
+  normalizeFamilyRole,
+  personTextProblems,
+  readVerses,
+  resolveFamilyConfigPath,
+} from '../server/seed.ts';
 import ts from 'typescript';
 import { missingSkinKeys, SKIN_KEYS, SKINS } from '../shared/skin.ts';
 import { findSkinLiterals, scriptKindOf, SKIN_READERS } from './skin-literals.ts';
@@ -98,6 +110,7 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
       issues.push({ check: 'family', message: `${labelName}: "${field}" must be a non-empty string` });
     }
   }
+  for (const problem of houseWordProblems(data ?? {})) issues.push({ check: 'family', message: `${labelName}: ${problem}` });
 
   if (!Array.isArray(data?.members) || data.members.length === 0) {
     issues.push({ check: 'family', message: `${labelName}: "members" must be a non-empty array` });
@@ -106,7 +119,9 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
 
   const seenUsernames = new Set<string>();
   data.members.forEach((member: any, idx: number) => {
-    const label = `${labelName} members[${idx}]`;
+    const name = typeof member?.name === 'string' ? joinLines(member.name) : '';
+    const named = name ? ` (${name})` : '';
+    const label = `${labelName} members[${idx}]${named}`;
     if (typeof member?.name !== 'string' || member.name.trim().length === 0) {
       issues.push({ check: 'family', message: `${label}: "name" must be a non-empty string` });
     }
@@ -141,6 +156,7 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
         if (glyphIssue) issues.push({ check: 'family', message: `${label}: ${glyphIssue}` });
       }
     }
+    for (const problem of personTextProblems(member ?? {})) issues.push({ check: 'family', message: `${label}: ${problem}` });
     if (member?.title !== undefined) {
       const titleIssue = titleProblem(member.title);
       if (titleIssue) {
@@ -170,19 +186,20 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
   return issues;
 }
 
+/** A household's file must never say it is the stress family: that would give its people fixed, public passwords. */
+function householdIssues(path: string, label: string): VerifyIssue[] {
+  const found = validateSingleFamilyFile(path, label);
+  if (found.length === 0 && JSON.parse(readFileSync(path, 'utf8')).stress === true) {
+    found.push({ check: 'family', message: `${label}: "stress" belongs only in data/family.stress.json` });
+  }
+  return found;
+}
+
 export function verifyFamilyJson(familyPath?: string, rootDir = REPO_ROOT): VerifyIssue[] {
   if (familyPath) {
     return validateSingleFamilyFile(familyPath, relative(rootDir, familyPath) || 'data/family.json');
   }
   const issues: VerifyIssue[] = [];
-  /** A household's file must never say it is the stress family: that would give its people fixed, public passwords. */
-  const householdIssues = (path: string, label: string): VerifyIssue[] => {
-    const found = validateSingleFamilyFile(path, label);
-    if (found.length === 0 && JSON.parse(readFileSync(path, 'utf8')).stress === true) {
-      found.push({ check: 'family', message: `${label}: "stress" belongs only in data/family.stress.json` });
-    }
-    return found;
-  };
   issues.push(...householdIssues(join(rootDir, 'data', 'family.json'), 'data/family.json'));
 
   const localPath = join(rootDir, 'data', 'family.local.json');
@@ -200,6 +217,18 @@ export function verifyFamilyJson(familyPath?: string, rootDir = REPO_ROOT): Veri
     issues.push(...stressIssues);
   }
   return issues;
+}
+
+/** The family file this house reads, when it is not one of those in data/ (BURROW_FAMILY_CONFIG, or Docker's, beside the database). */
+export function verifyFamilyInUse(rootDir = REPO_ROOT): VerifyIssue[] {
+  const path = resolve(resolveFamilyConfigPath());
+  const checked = ['family.json', 'family.local.json', 'family.stress.json'].map((name) => join(rootDir, 'data', name));
+  return checked.includes(path) ? [] : householdIssues(path, path);
+}
+
+/** The house words the environment sets over the family file's, held to the same limits. */
+export function verifyHouseWordEnv(): VerifyIssue[] {
+  return envHouseWordProblems().map((message) => ({ check: 'family' as const, message }));
 }
 
 export function verifyMapRooms(extraRoomIds: string[] = [], rootDir = REPO_ROOT): VerifyIssue[] {
@@ -641,11 +670,21 @@ export function guideSettingIssues(guide: string): string[] {
  */
 export const KNOWN_GROUND_ISSUES: readonly string[] = [];
 
-export function verifyLooks(dir: string = LOOKS_DIR, known: readonly string[] = KNOWN_GROUND_ISSUES): VerifyIssue[] {
+/** Every look's house words, with the surname from `familyPath` filled in. A file that cannot be read is the family check's to report. */
+function lookHouseWordIssues(dir: string, familyPath: string): string[] {
+  const looks = [...loadLooks(dir).values()];
+  try {
+    return looks.flatMap((look) => lookHouseWordProblems(look, familyPath));
+  } catch {
+    return [];
+  }
+}
+
+export function verifyLooks(dir: string = LOOKS_DIR, known: readonly string[] = KNOWN_GROUND_ISSUES, familyPath = resolveFamilyConfigPath()): VerifyIssue[] {
   const guide = guideSettingIssues(readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8'));
   const found = lookIssues(dir);
   const fixed = (dir === LOOKS_DIR ? known : []).filter((issue) => !found.includes(issue)).map((issue) => `no longer happens, remove it from KNOWN_GROUND_ISSUES: ${issue}`);
-  return [...found.filter((issue) => !known.includes(issue)), ...fixed, ...guide].map((message) => ({ check: 'looks' as const, message }));
+  return [...found.filter((issue) => !known.includes(issue)), ...fixed, ...guide, ...lookHouseWordIssues(dir, familyPath)].map((message) => ({ check: 'looks' as const, message }));
 }
 
 /**
@@ -808,13 +847,16 @@ if (import.meta.main) {
   if (opts.mediaClean && opts.checkRoomIds.length === 0 && opts.checkCssFiles.length === 0 && !opts.familyFile) {
     issues.push(...verifyMediaClean(REPO_ROOT));
   } else {
-    issues.push(...verifyFamilyJson(opts.familyFile ? resolve(opts.familyFile) : undefined, REPO_ROOT));
+    const familyFile = opts.familyFile ? resolve(opts.familyFile) : undefined;
+    issues.push(...verifyFamilyJson(familyFile, REPO_ROOT));
+    if (!familyFile) issues.push(...verifyFamilyInUse());
+    issues.push(...verifyHouseWordEnv());
     issues.push(...verifyMapRooms(opts.checkRoomIds, REPO_ROOT));
     issues.push(...verifyClientCss(opts.checkCssFiles, REPO_ROOT));
     issues.push(...verifyWallBlockNames(REPO_ROOT));
     issues.push(...verifyAgentsDoc(REPO_ROOT));
     issues.push(...verifySkins());
-    issues.push(...verifyLooks());
+    issues.push(...verifyLooks(undefined, undefined, familyFile));
     for (const line of lookFallbackLines()) console.log(line);
     issues.push(...verifySkinLiterals(REPO_ROOT));
     issues.push(...verifyTableExistsQueries(REPO_ROOT));

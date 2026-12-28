@@ -91,6 +91,9 @@ export async function resetFamily(
     await checkServerRunning();
   }
 
+  // A family the seed would refuse is refused here, before the old database is archived.
+  readFamilyConfig(configPath);
+
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   let backupPath: string | null = null;
 
