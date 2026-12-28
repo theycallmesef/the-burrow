@@ -38,12 +38,12 @@ export function householdLoad(
       `SELECT rs.due
          FROM review_state rs
          JOIN users u ON u.id = rs.user_id
-        WHERE u.role <> 'guest' AND rs.suspended = 0 AND rs.due >= ?1 AND rs.due <= ?2
+        WHERE u.role <> 'guest' AND u.disabled_at IS NULL AND rs.suspended = 0 AND rs.due >= ?1 AND rs.due <= ?2
        UNION ALL
        SELECT vs.due
          FROM verse_state vs
          JOIN users u ON u.id = vs.user_id
-        WHERE u.role <> 'guest' AND vs.suspended = 0 AND vs.due >= ?3 AND vs.due <= ?4`,
+        WHERE u.role <> 'guest' AND u.disabled_at IS NULL AND vs.suspended = 0 AND vs.due >= ?3 AND vs.due <= ?4`,
     )
     .all(from, to, from, to);
   const load = new Map<string, number>();

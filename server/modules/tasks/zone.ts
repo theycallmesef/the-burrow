@@ -299,7 +299,7 @@ function running(db: DB): ZoneSessionRow | null {
 function girlsOf(db: DB, id: string): GirlRow[] {
   // guests: already filters guests: session girls are chosen only from family() (members, no guests) at start.
   return db.query<GirlRow, [string]>(`SELECT g.* FROM tasks_zone_girls g JOIN users u ON u.id=g.user_id
-    WHERE g.session_id=? ORDER BY u.sort,u.name`).all(id);
+    WHERE g.session_id=? AND u.disabled_at IS NULL ORDER BY u.sort,u.name`).all(id);
 }
 function claimed(db: DB, id: string, key: string): boolean {
   return !!db.query('SELECT 1 FROM tasks_zone_moments WHERE session_id=? AND key=?').get(id, key);

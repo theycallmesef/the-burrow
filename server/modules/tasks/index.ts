@@ -11,7 +11,7 @@ import { isProvidedHabit } from '../../daily-habits.ts';
 import { now, sha256 } from '../../lib/ids.ts';
 import { dayOf, shiftDay } from '../calendar/time.ts';
 import { validTaskDay } from './rules.ts';
-import { assigned, currentPart, definitionOn, occurrenceDefinition, occurrenceVersion, dueFor, editedTask, eventsFor, family, folded, listFor, objectBody, person, saveTask, streakFor, taskById, taskParts, tasksIn, todayKey, type Part } from './model.ts';
+import { assigned, currentPart, definitionOn, occurrenceDefinition, occurrenceVersion, dueFor, editedTask, eventsFor, family, familyEver, folded, listFor, objectBody, person, saveTask, streakFor, taskById, taskParts, tasksIn, todayKey, type Part } from './model.ts';
 import { seedTasks } from './seed.ts';
 import { openWall, setPin, wallActor } from './pin.ts';
 import { readAloud } from './prefs.ts';
@@ -20,7 +20,7 @@ import { exportTasks, restoreTasks } from './restore.ts';
 import { koinVia, paidNet, settleKoin } from './koin.ts';
 import { koinRoutes, refuseAgentKoinArchive, refuseAgentKoinEdit, refuseAgentPin } from './koin-routes.ts';
 import { koinBoardOf, koinStory } from './koin-wall.ts';
-import { askForItem, parentAsks, wallShop } from './koin-shop.ts';
+import { askForItem, parentAsks, releaseAsks, wallShop } from './koin-shop.ts';
 import { earnsKoin } from './koin-pay.ts';
 import { inNets } from '../../lib/nets.ts';
 import { saveZoneSettings, startZoneClock, zoneAfterMark, zoneBriefly, zoneCaller, zoneControl, zoneGirlOpen, zoneNow, zoneSettings, zoneUnlock, zoneView, type ZoneAction, type ZoneCaller, type ZoneControlResponse, type ZoneGirlOpen } from './zone.ts';
@@ -109,8 +109,10 @@ function familyPayload(ctx: Ctx) {
   }) };
 }
 function recordPayload(ctx: Ctx) {
-  parent(ctx);
+  const keeper = parent(ctx);
   const user = person(ctx.db, ctx.url.searchParams.get('user'));
+  // Whoever pardoned a day is named even once archived (#201).
+  const names = new Map(namePeople(ctx.db, familyEver(ctx.db), keeper).map(p => [p.id, p.name]));
   const days = Array.from({ length: 14 }, (_, i) => shiftDay(todayKey(), i - 13));
   const tasks = tasksIn(ctx.db).map(task => {
     const cells = days.map(day => {
@@ -126,7 +128,7 @@ function recordPayload(ctx: Ctx) {
         string,
         string
       ]>('SELECT by_person,at FROM tasks_pardons WHERE task_id=? AND user_id=? AND day=?').get(task.id, user, day);
-      return { day, state: pardon ? 'pardoned' as const : parts.every(p => p.done) ? 'done' as const : parts.some(p => p.sent_back) ? 'sent_back' as const : 'not_done' as const, parts, pardon: pardon ?? null };
+      return { day, state: pardon ? 'pardoned' as const : parts.every(p => p.done) ? 'done' as const : parts.some(p => p.sent_back) ? 'sent_back' as const : 'not_done' as const, parts, pardon: pardon ? { ...pardon, by_name: names.get(pardon.by_person) ?? null } : null };
     });
     return { id: task.id, name: task.name, picture: task.picture, habit: task.habit, streak: task.habit ? streakFor(ctx.db, task, user, todayKey()) : null, cells };
   }).filter(task => task.cells.some(c => c.state !== 'not_due'));
@@ -147,7 +149,7 @@ function markTarget(ctx: Ctx, b: Record<string, unknown>, allowPast = false) {
     throw badRequest(allowPast ? 'choose a day in the two-week record' : 'tick today only');
   const current = taskById(ctx.db, String(b.task_id));
   if(current.archived_at&&!allowPast)throw badRequest('that task is archived');
-  if(!allowPast&&!assigned(current,user,day))throw badRequest('that task is not on their list today');
+  if(!allowPast&&!assigned(ctx.db,current,user,day))throw badRequest('that task is not on their list today');
   const occurrence=occurrenceVersion(ctx.db,current,user,day,allowPast),task=occurrence?.task,part=b.part??'anytime';
   if (!task)
     throw badRequest('that task is not on their list that day');
@@ -466,6 +468,8 @@ export const tasks: BurrowModule = { id: 'tasks', title: 'Tasks', wallSettings, 
     const isParent = !!u && !u.disabled_at && u.role === 'admin';
     return isParent ? { ...base, koin_asks_waiting: parentAsks(db, today.getTime()).waiting.length } : base;
   }, panel: ({ db, today }) => board(db, today.getTime()), panelApi, exportContent: exportTasks, restore: restoreTasks,
+  // Their asks would wait forever, holding coin: no parent is shown them again (#201).
+  personArchived: ({ db, userId, by, actor }) => releaseAsks(db, userId, { by, actor: actorRef(actor) }),
   // Zone Mode's clock, rebuilt from the database (C15). Unref'd: it never holds the process open.
   start: (db: DB) => startZoneClock(db) };
 export type { ZoneModeView, ZoneSettings, ZoneControlResponse } from './zone.ts';

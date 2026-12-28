@@ -556,7 +556,8 @@ function PeopleRoster({
   if (people.length === 0) return <p className="meta ad-roster-empty">{empty}</p>;
   return people.map((person) => {
     const disabled = person.disabled_at !== null;
-    const state = disabled ? 'disabled' : person.locked ? 'locked' : 'ready';
+    // Archived is a member's or a parent's word; a guest who may not sign in is disabled.
+    const state = disabled ? (person.role === 'guest' ? 'disabled' : word('familyArchived')) : person.locked ? 'locked' : 'ready';
     const detail = person.role === 'guest'
       ? `${person.grants.length} ${person.grants.length === 1 ? 'room' : 'rooms'}`
       : person.role === 'admin' ? 'keeper' : 'member';

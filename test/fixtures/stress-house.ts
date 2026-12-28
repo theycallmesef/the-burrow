@@ -45,14 +45,18 @@ export async function stressHouse() {
     send('/api/session', { method: 'POST', body: JSON.stringify({ username: member.username, secret: member.password }) });
 
   const cookies = new Map<string, string>();
-  /** What a member's screen reads at `path`; with no member, what the wall reads. */
+  /** What a member's screen reads at `path`; with no member, what the wall reads. A session that has ended (they were archived) is signed in again. */
   const get = async <T>(path: string, member?: StressMember): Promise<T> => {
-    if (member && !cookies.has(member.username)) {
-      const res = await signIn(member);
-      if (res.status !== 200) throw new Error(`sign in ${member.username}: ${res.status} ${await res.text()}`);
-      cookies.set(member.username, res.headers.get('set-cookie')!.split(';')[0]!);
-    }
-    const res = await send(path, member ? { headers: { cookie: cookies.get(member.username)! } } : {});
+    const read = async () => {
+      if (member && !cookies.has(member.username)) {
+        const res = await signIn(member);
+        if (res.status !== 200) throw new Error(`sign in ${member.username}: ${res.status} ${await res.text()}`);
+        cookies.set(member.username, res.headers.get('set-cookie')!.split(';')[0]!);
+      }
+      return send(path, member ? { headers: { cookie: cookies.get(member.username)! } } : {});
+    };
+    let res = await read();
+    if (res.status === 401 && member && cookies.delete(member.username)) res = await read();
     if (res.status !== 200) throw new Error(`${path}: ${res.status} ${await res.text()}`);
     return await res.json() as T;
   };

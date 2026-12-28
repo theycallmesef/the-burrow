@@ -103,6 +103,14 @@ export function settleKoin(db: DB, s: Settle): void {
   }
 }
 
+/**
+ * Whether a take-back gave this request back (its refund row's `seq`): it does so only while she is below zero, see
+ * `releaseHolds`. One given back at zero or more was given back when she was archived (#201, `releaseAsks`).
+ */
+export function givenBackByTakeBack(db: DB, user: string, seq: number): boolean {
+  return db.query<{ n: number }, [string, number]>('SELECT COALESCE(SUM(amount), 0) AS n FROM tasks_koin WHERE user_id = ? AND seq < ?').get(user, seq)!.n < 0;
+}
+
 /** While she is below zero, her newest waiting request is given back, one at a time (ISC-136). */
 function releaseHolds(db: DB, user: string, who: Pick<Row, 'by_person' | 'actor' | 'via'>): void {
   for (;;) {

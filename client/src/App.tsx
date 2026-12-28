@@ -276,6 +276,8 @@ export function App() {
   const [signOutFailed, setSignOutFailed] = useState(false);
   /** The profile address of whoever was just added, until the profiles are left. */
   const [justAdded, setJustAdded] = useState<string | null>(null);
+  /** The name of whoever was just archived, until the family page is left. */
+  const [justArchived, setJustArchived] = useState<string | null>(null);
 
   const wallPage = path === '/panel' || path.startsWith('/panel/');
   usePaintedSeason(wallPage || !seasonHeard ? null : season);
@@ -305,6 +307,7 @@ export function App() {
 
   useEffect(() => setMoreOpen(false), [path]);
   useEffect(() => { if (!path.startsWith('/family/')) setJustAdded(null); }, [path]);
+  useEffect(() => { if (path !== '/family') setJustArchived(null); }, [path]);
   useEffect(() => setSignOutFailed(false), [path]);
 
   const sideDoors = useRef<HTMLElement | null>(null);
@@ -439,9 +442,10 @@ export function App() {
     <RemembrallRouter me={me} path={door.path} search={door.search} go={go} />
   ) : null) ?? (
     path === '/family' ? (
-      <Family me={me} go={go} onAdded={(slug) => { setJustAdded(slug); go(`/family/${encodeURIComponent(slug)}`); }} />
+      <Family me={me} go={go} justArchived={justArchived} onAdded={(slug) => { setJustAdded(slug); go(`/family/${encodeURIComponent(slug)}`); }} />
     ) : familySlug ? (
-      <Profile me={me} slug={familySlug} justAdded={justAdded === familySlug} go={go} onSelfSaved={() => { void loadSession(); }} />
+      <Profile me={me} slug={familySlug} justAdded={justAdded === familySlug} go={go} onSelfSaved={() => { void loadSession(); }}
+        onArchived={(name) => { setJustArchived(name); go('/family'); }} />
     ) : path === '/owlery' ? (
       <Owlery me={me} />
     ) : path === '/map' ? (

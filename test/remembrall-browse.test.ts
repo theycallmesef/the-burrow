@@ -46,6 +46,9 @@ describe('ISC-17 · Browse lists every deck in the house and lets a person start
       ['cards', 'id', 'kind', 'may_change_options', 'may_edit_cards', 'members', 'name', 'notes', 'slug', 'studying'],
     );
     expect(maya.decks.find((d: any) => d.name === 'Catechism').members).toBe(1);
+    // An archived person is not counted (#201).
+    h.db.query('UPDATE users SET disabled_at = ? WHERE id = ?').run(new Date().toISOString(), LEO);
+    expect((await h.call(MAYA, 'GET', '/study/browse')).body.decks.find((d: any) => d.name === 'Catechism').members).toBe(0);
   });
 
   test('she starts a deck from Browse and it is on her deck list; she stops it and it leaves, her schedule kept', async () => {
