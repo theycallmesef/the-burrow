@@ -30,7 +30,8 @@ import { kept } from '../kept.ts';
 import { AvatarPicker } from '../AvatarPicker.tsx';
 import { Masthead, PersonGlyph, plural } from '../ui.tsx';
 import { PASSWORD_MIN } from '../../../shared/account.ts';
-import { LIMITS } from '../../../shared/limits.ts';
+import { LIMITS, tooLong, type OverLimitField } from '../../../shared/limits.ts';
+import { fillWords } from '../../../shared/wall-settings.ts';
 import { Icon } from '../icons.tsx';
 import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { GuidedSettings } from '../GuidedSettings.tsx';
@@ -540,6 +541,10 @@ function ActivityStatsArea() {
   );
 }
 
+/** "Name is longer than 40: shorten it", for a value kept from before the limits. */
+const overWarning = (field: OverLimitField) =>
+  fillWords(word(field === 'name' ? 'deskNameOver' : 'deskBlurbOver'), { n: LIMITS[field] });
+
 function PeopleRoster({
   people,
   pending,
@@ -579,6 +584,10 @@ function PeopleRoster({
             {' · a password'}
             {!person.has_secret ? ' · sign-in not set' : ''}
           </small>
+          {/* A guest's form has no few words to shorten. */}
+          {person.over_limit.filter((field) => person.role !== 'guest' || field === 'name').map((field) => (
+            <small className="ad-over" key={field}>{overWarning(field)}</small>
+          ))}
         </span>
         <span className={`ad-state ${state === 'ready' ? '' : 'ad-state-warn'}`}>
           {state}
@@ -588,7 +597,7 @@ function PeopleRoster({
   });
 }
 
-function PeopleArea() {
+export function PeopleArea() {
   const [people, setPeople] = useState<AdminPerson[] | null>(() => kept(() => api.adminPeople()) ?? null);
   const [scopeOptions, setScopeOptions] = useState<ScopeOption[]>(() => kept(() => api.adminScopes()) ?? []);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -1079,9 +1088,12 @@ export function PersonFields({
   includeSecret: boolean;
   guest: boolean;
 }) {
+  const lengthNote = (field: OverLimitField) => (tooLong(field, value[field])
+    ? { warning: overWarning(field) }
+    : { hint: leftHint(field, value[field]) });
   return (
     <div className="ad-fields">
-      <Field label="Name" hint={leftHint('name', value.name)}>
+      <Field label="Name" {...lengthNote('name')}>
         <input value={value.name} required maxLength={LIMITS.name} onChange={(event) => onChange('name', event.currentTarget.value)} />
       </Field>
       <Field label="Username">
@@ -1131,7 +1143,7 @@ export function PersonFields({
               onChange={(event) => onChange('title', event.currentTarget.value)}
             />
           </Field>
-          <Field label="A few words" wide hint={leftHint('blurb', value.blurb)}>
+          <Field label="A few words" wide {...lengthNote('blurb')}>
             <textarea value={value.blurb} rows={3} maxLength={LIMITS.blurb} onChange={(event) => onChange('blurb', event.currentTarget.value)} />
           </Field>
         </>
@@ -2137,11 +2149,13 @@ function Field({
   label,
   wide,
   hint,
+  warning,
   children,
 }: {
   label: string;
   wide?: boolean;
   hint?: string;
+  warning?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -2149,6 +2163,7 @@ function Field({
       <span>{label}</span>
       {children}
       {hint ? <small>{hint}</small> : null}
+      {warning ? <small className="ad-over">{warning}</small> : null}
     </label>
   );
 }

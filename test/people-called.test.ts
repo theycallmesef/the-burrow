@@ -134,7 +134,7 @@ test('ISC-28: the called word is seeded, set at the Keeper desk, exported as its
 test('ISC-28 desk: the Keeper desk edits a person\'s pronoun and called word; a guest has neither field', () => {
   const alex: AdminPerson = {
     id: ALEX, name: 'Alex', username: 'alex', glyph: '👤', role: 'admin', auth_kind: 'password', slug: 'alex',
-    birthday: null, blurb: null, sort: 1, has_secret: true, locked: false, disabled_at: null, grants: [],
+    birthday: null, blurb: null, sort: 1, has_secret: true, locked: false, over_limit: [], disabled_at: null, grants: [],
     pronoun: 'him', called: 'Daddy',
   };
   const form = formFrom(alex);

@@ -4037,6 +4037,8 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   text-transform: none;
   color: var(--ink-2);
 }
+.ad-person-copy .ad-over,
+.ad-field > .ad-over { color: var(--accent-ink); font-weight: 600; }
 .ad-page .narration-cap input,
 .ad-page .guided-settings input,
 .ad-field input,
