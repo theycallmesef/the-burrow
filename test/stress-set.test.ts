@@ -15,7 +15,7 @@ import { FORECAST_DAYS } from '../server/modules/map/weather.ts';
 import { musicItem } from '../server/modules/music/store.ts';
 import { cleanNames, MAX_NAME, MAX_NAMES } from '../server/modules/pensieve/faces.ts';
 import { peopleInTitle } from '../client/src/wall/people/match.ts';
-import { LIMITS } from '../shared/limits.ts';
+import { UNLIMITED_TEXT } from '../server/demo/stress.ts';
 
 const length = (text: string) => [...text].length;
 const NOON = new Date('2026-07-15T19:00:00.000Z');
@@ -59,7 +59,7 @@ describe('the stress family, demo mode on', () => {
     expect(today.some((e) => e.start !== null && Date.parse(e.start) > NOON.getTime())).toBe(true);
     expect(new Set(today.map((e) => e.id)).size).toBe(today.length);
     for (const { title, location } of today) {
-      expect([length(title), length(location!)], title).toEqual([EVENT_TITLE_MAX, LIMITS.name]);
+      expect([length(title), length(location!)], title).toEqual([EVENT_TITLE_MAX, UNLIMITED_TEXT]);
       expect(readEventFields({ title, day: blocks.calendar.date, all_day: true }, NOON.getTime()).title).toBe(title);
     }
     expect((await house.get<any>('/api/m/calendar/today', parent)).events.map((e: Event) => e.id)).toEqual(today.map((e) => e.id));
@@ -97,7 +97,7 @@ describe('the stress family, demo mode on', () => {
     const wall = await house.get<any>('/api/panel/m/grocery/state');
     expect(wall.items.length).toBeGreaterThanOrEqual(30);
     expect(new Set(wall.items.map((i: { name: string }) => i.name)).size).toBe(wall.items.length);
-    for (const item of wall.items) expect([length(item.name), length(item.qty_note)], item.name).toEqual([LIMITS.name, LIMITS.name]);
+    for (const item of wall.items) expect([length(item.name), length(item.qty_note)], item.name).toEqual([UNLIMITED_TEXT, UNLIMITED_TEXT]);
     expect((await house.get<any>('/api/panel')).blocks.grocery.needs).toBe(wall.items.length);
     expect((await house.get<any>('/api/m/grocery/state', parent)).items.map((i: { id: string }) => i.id)).toEqual(wall.items.map((i: { id: string }) => i.id));
   });
@@ -123,7 +123,7 @@ describe('the stress family, demo mode on', () => {
 
   test('the playing track, its artist, the lists and every speaker have long names', async () => {
     const wall = await house.get<any>('/api/panel/m/music/state');
-    for (const room of wall.rooms) expect(length(room.name), room.name).toBe(LIMITS.name);
+    for (const room of wall.rooms) expect(length(room.name), room.name).toBe(UNLIMITED_TEXT);
     expect(new Set(wall.rooms.map((r: { name: string }) => r.name)).size).toBe(wall.rooms.length);
     const playing = wall.rooms.find((r: { state: string }) => r.state === 'Playing');
     expect([length(playing.title), length(playing.artist)]).toEqual([MUSIC_TEXT_MAX, MUSIC_TEXT_MAX]);
@@ -135,7 +135,7 @@ describe('the stress family, demo mode on', () => {
   });
 
   test('one map room has a long name everywhere the Map says it, and the weather is at its widest', async () => {
-    const long = (places: { label: string }[]) => places.filter((p) => length(p.label) === LIMITS.name).map((p) => p.label);
+    const long = (places: { label: string }[]) => places.filter((p) => length(p.label) === UNLIMITED_TEXT).map((p) => p.label);
     const { map, pensieve } = (await house.get<any>('/api/panel')).blocks;
     const mapping = await house.get<any>('/api/m/map/mapping', parent);
     const rooms = (view: any) => view.floors.flatMap((f: { rooms: unknown[] }) => f.rooms);
@@ -145,7 +145,7 @@ describe('the stress family, demo mode on', () => {
     expect(map.weather.now).toMatchObject({ condition: 'partlycloudy', temperature: -199, stale: false });
     expect(map.weather.forecast).toHaveLength(FORECAST_DAYS);
     for (const day of map.weather.forecast) expect(day).toMatchObject({ condition: 'partlycloudy', high: -198, low: -199 });
-    expect(length(pensieve.front.weather.summary)).toBe(LIMITS.name);
+    expect(length(pensieve.front.weather.summary)).toBe(UNLIMITED_TEXT);
   });
 
   test('reading it all, and clearing a face, writes none of it to a table', async () => {
@@ -179,8 +179,8 @@ describe('never over anything else', () => {
       dinner: (grocery.dinner ?? []).some((d: { dish: string }) => length(d.dish) === DISH_MAX),
       groceries: grocery.needs >= 30,
       faces: pensieve.people.some((p: { names: string[] }) => p.names.length > 1),
-      music: music.rooms.some((r: { name: string }) => length(r.name) === LIMITS.name) || music.lists.length > 0 && length(music.lists[0].title) === MUSIC_TEXT_MAX,
-      map: length(label) === LIMITS.name,
+      music: music.rooms.some((r: { name: string }) => length(r.name) === UNLIMITED_TEXT) || music.lists.length > 0 && length(music.lists[0].title) === MUSIC_TEXT_MAX,
+      map: length(label) === UNLIMITED_TEXT,
       weather: map.weather?.now?.temperature === -199,
     };
   };
@@ -220,14 +220,14 @@ describe('never over anything else', () => {
   test('a parent\'s Map refresh stores everyday names, never a stress one', async () => {
     const cookie = (await house.signIn(parent)).headers.get('set-cookie')!.split(';')[0]!;
     const speakers = (await house.get<any>('/api/panel')).blocks.map.devices.filter((d: { kind: string }) => d.kind === 'media');
-    expect(speakers.some((d: { display_name: string }) => length(d.display_name) === LIMITS.name)).toBe(true);
+    expect(speakers.some((d: { display_name: string }) => length(d.display_name) === UNLIMITED_TEXT)).toBe(true);
     const refreshed = await house.app.fetch(new Request('http://burrow.local/api/m/map/mapping/refresh', {
       method: 'POST', headers: { host: 'burrow.local', origin: 'http://burrow.local', 'content-type': 'application/json', cookie }, body: '{}',
     }));
     expect(refreshed.status).toBe(200);
     const stored = house.app.db.query<{ display_name: string }, []>('SELECT display_name FROM map_entities').all();
     expect(stored.length).toBeGreaterThan(0);
-    for (const { display_name } of stored) expect(length(display_name), display_name).toBeLessThan(LIMITS.name);
+    for (const { display_name } of stored) expect(length(display_name), display_name).toBeLessThan(UNLIMITED_TEXT);
   });
 
   test('what the house writes itself takes the stress list\'s place', async () => {

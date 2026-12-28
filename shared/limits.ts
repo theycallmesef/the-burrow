@@ -1,4 +1,4 @@
-/** The most characters each limited field may have: one list for server, client and tools. */
+/** The most characters a person's profile fields and the house words may have: one list for server, client and tools. */
 export const LIMITS = {
   name: 40,
   blurb: 40,
