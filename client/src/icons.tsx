@@ -204,6 +204,7 @@ const PATHS = {
   dot: <circle cx="12" cy="12" r="4" />,
   // tracked issue: the urgent mark (always with the word "Urgent"), a tick for Prayed, a clock for the last day.
   flag: <><path d="M5 21V4" /><path d="M5 4.5h12l-2.5 4 2.5 4H5" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
   check: <path d="M20 6L9 17l-5-5" />,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   // tracked issue (design/prayer-folders-mockup.html): a folder on each folder tab, a lock on who can see it.

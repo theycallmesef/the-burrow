@@ -10,7 +10,7 @@ export class HttpError extends Error {
   }
 }
 
-export const badRequest = (m: string) => new HttpError(400, m, 'bad_request');
+export const badRequest = (m: string, code = 'bad_request') => new HttpError(400, m, code);
 export const unauthorized = (m = 'who are you?') => new HttpError(401, m, 'unauthorized');
 export const forbidden = (m = 'not allowed') => new HttpError(403, m, 'forbidden');
 export const notFound = (m = 'no such thing') => new HttpError(404, m, 'not_found');

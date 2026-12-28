@@ -11,12 +11,12 @@ const css = readFileSync(new URL('../client/src/app.css', import.meta.url), 'utf
 
 describe('a family card’s name (#172)', () => {
   test('starts at the stylesheet’s everyday type, and a cut name ends in an ellipsis', () => {
-    const rule = /\.fcard h3 \{([^}]*)\}/.exec(css)![1]!;
+    const rule = /\.fcard h2 \{([^}]*)\}/.exec(css)![1]!;
     expect(FAMILY_NAME_STEPS[0]).toEqual({
       size: Number(/font-size: (\d+)px/.exec(rule)![1]),
       tracking: Number(/letter-spacing: ([\d.]+)em/.exec(rule)![1]),
     });
-    expect(css).toMatch(/\.fcard h3\[data-cut="true"\] \{ overflow: hidden; text-overflow: ellipsis; \}/);
+    expect(css).toMatch(/\.fcard h2\[data-cut="true"\] \{ overflow: hidden; text-overflow: ellipsis; \}/);
   });
 
   test('mounted: an everyday name keeps its type, the stress name steps down uncut, a wider word is cut, and a new width fits again', async () => {
@@ -27,7 +27,7 @@ describe('a family card’s name (#172)', () => {
     const { act } = await import('react');
     const root = createRoot(dom.container as unknown as HTMLElement);
     const read = () => {
-      const name = dom.container.querySelectorAll('h3')[0]!;
+      const name = dom.container.querySelectorAll('h2')[0]!;
       return { size: name.style.fontSize, tracking: name.style.letterSpacing, cut: name.hasAttribute('data-cut') };
     };
     const draw = async (name: string) => {

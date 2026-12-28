@@ -274,6 +274,8 @@ export function App() {
   }));
   const [screenGen, setScreenGen] = useState(0);
   const [signOutFailed, setSignOutFailed] = useState(false);
+  /** The profile address of whoever was just added, while that profile is the page showing. */
+  const [justAdded, setJustAdded] = useState<string | null>(null);
 
   const wallPage = path === '/panel' || path.startsWith('/panel/');
   usePaintedSeason(wallPage || !seasonHeard ? null : season);
@@ -302,6 +304,7 @@ export function App() {
   }, []);
 
   useEffect(() => setMoreOpen(false), [path]);
+  useEffect(() => { if (!path.startsWith('/family/')) setJustAdded(null); }, [path]);
   useEffect(() => setSignOutFailed(false), [path]);
 
   const sideDoors = useRef<HTMLElement | null>(null);
@@ -436,9 +439,9 @@ export function App() {
     <RemembrallRouter me={me} path={door.path} search={door.search} go={go} />
   ) : null) ?? (
     path === '/family' ? (
-      <Family me={me} go={go} seenAs={!!impersonating} />
+      <Family me={me} go={go} onAdded={(slug) => { setJustAdded(slug); go(`/family/${encodeURIComponent(slug)}`); }} />
     ) : familySlug ? (
-      <Profile me={me} slug={familySlug} go={go} onSelfSaved={() => { void loadSession(); }} />
+      <Profile me={me} slug={familySlug} justAdded={justAdded === familySlug} go={go} onSelfSaved={() => { void loadSession(); }} />
     ) : path === '/owlery' ? (
       <Owlery me={me} />
     ) : path === '/map' ? (

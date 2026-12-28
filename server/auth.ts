@@ -1,5 +1,6 @@
 import type { DB } from './db.ts';
 import { singleLine } from './lib/text.ts';
+import { cleanUsername, isUsername, NAME_TAKEN, PASSWORD_MIN, USERNAME_TAKEN } from '../shared/account.ts';
 import { glyphProblem } from '../shared/glyph.ts';
 import { calledValue, pronounValue, titleValue, type Pronoun } from './lib/person-words.ts';
 import { getUser } from './actor.ts';
@@ -284,13 +285,8 @@ function roleValue(value: unknown): Role {
 
 function usernameValue(value: unknown): string {
   if (typeof value !== 'string') throw badRequest('username must look like first.last');
-  const username = value.trim().toLowerCase();
-  if (
-    username.length > 40 ||
-    !/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$/.test(username)
-  ) {
-    throw badRequest('username must look like first.last');
-  }
+  const username = cleanUsername(value);
+  if (!isUsername(username)) throw badRequest('username must look like first.last');
   return username;
 }
 
@@ -356,7 +352,7 @@ export function createUser(
         )
         .get(id, slug)
     ) {
-      throw badRequest(`the slug "${slug}" is already taken`);
+      throw badRequest(`the slug "${slug}" is already taken`, NAME_TAKEN);
     }
     if (
       db
@@ -364,7 +360,7 @@ export function createUser(
         .query<{ id: string }, [string]>('SELECT id FROM users WHERE username = ? LIMIT 1')
         .get(username)
     ) {
-      throw badRequest(`the username "${username}" is already taken`);
+      throw badRequest(`the username "${username}" is already taken`, USERNAME_TAKEN);
     }
     db.query(
       `INSERT INTO users
@@ -430,7 +426,7 @@ export function updateUser(
           )
           .get(changed.username, id)
       ) {
-        throw badRequest(`the username "${changed.username}" is already taken`);
+        throw badRequest(`the username "${changed.username}" is already taken`, USERNAME_TAKEN);
       }
       const assignments = keys.map((key) => `${key} = ?`).join(', ');
       const values = keys.map((key) => changed[key] ?? null) as (string | number | null)[];
@@ -878,8 +874,8 @@ export async function hashSecret(secret: string): Promise<string> {
 }
 
 export function assertPassword(secret: unknown): asserts secret is string {
-  if (typeof secret !== 'string' || secret.length < 8) {
-    throw badRequest('a password needs at least 8 characters');
+  if (typeof secret !== 'string' || secret.length < PASSWORD_MIN) {
+    throw badRequest(`a password needs at least ${PASSWORD_MIN} characters`);
   }
 }
 

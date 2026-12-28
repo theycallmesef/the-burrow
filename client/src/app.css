@@ -526,25 +526,29 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 
 .fcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: var(--sp-4); padding: 0 var(--page-gutter) var(--sp-4); }
 .fcard {
-  width: 100%; min-width: 0; position: relative; overflow: hidden; padding: var(--card-padding);
+  width: 100%; min-width: 0; position: relative; overflow: hidden; padding: var(--sp-5) var(--card-padding) var(--card-padding);
   background-color: var(--surface);
   background-image: linear-gradient(168deg, var(--surface-2), var(--surface));
   border: 5px double var(--gold);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
-.fcard .portrait {
-  height: 158px; display: grid; place-items: center; position: relative; overflow: hidden;
-  border-radius: var(--radius-sm);
+/* One surface, one frame: the avatar is a circle straight on it, the facts are divided rows (#200). */
+.fcard .fc-avatar {
+  display: grid; place-items: center; flex: none; align-self: center;
+  width: 96px; height: 96px; overflow: hidden;
   background-color: var(--surface-3);
   border: 1px solid var(--line-soft);
+  border-radius: var(--radius-pill);
+  color: var(--ink-2); font-size: 52px; line-height: 1;
 }
-.fcard .glyph { font-size: 62px; }
-.fcard h3 { font-family: var(--display); font-size: 23px; letter-spacing: .16em; text-transform: uppercase; text-align: center; margin: 16px 0 2px; color: var(--ink); font-weight: 400; }
-.fcard h3[data-cut="true"] { overflow: hidden; text-overflow: ellipsis; }
-.fcard .yr { text-align: center; font-family: var(--display); font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold-ink); margin: 0; }
-.fcard dl { margin: 16px 0 0; font-size: 12.5px; }
-.fcard dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dotted var(--line-soft); }
+.fc-avatar .person-badge { width: 100%; height: 100%; }
+.fcard h2 { font-family: var(--display); font-size: 23px; line-height: 1.3; letter-spacing: .16em; text-transform: uppercase; text-align: center; margin: 14px 0 0; color: var(--ink); font-weight: 400; }
+.fcard h2[data-cut="true"] { overflow: hidden; text-overflow: ellipsis; }
+.fcard > .person-title { margin: 2px 0 0; color: var(--ink-2); font-size: 15px; text-align: center; overflow-wrap: anywhere; }
+.fcard .yr { text-align: center; font-family: var(--display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-ink); margin: 6px 0 0; }
+.fcard dl { margin: 14px 0 0; font-size: 14px; }
+.fcard dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px dotted var(--line-soft); }
 .fcard dt { color: var(--ink-2); }
 .fcard dd { margin: 0; color: var(--ink); text-align: right; }
 .fcard .fc-owl-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
@@ -568,6 +572,7 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   z-index: 1;
   border-radius: var(--radius);
 }
+.fc-card-link:hover { outline: 2px solid var(--gold-ink); outline-offset: -4px; }
 .fc-card-link:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -7px;
@@ -614,11 +619,11 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   color: var(--ink);
-  font-family: var(--display);
-  font-size: 11px;
+  font: 13px/1.3 var(--display);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
+.fc-send:hover:not(:disabled) { text-decoration: underline; text-underline-offset: .2em; }
 .fc-send:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

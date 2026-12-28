@@ -148,6 +148,17 @@
   "owlerySentEmpty": "No {letters} have gone out with your {owl} yet.",
   "avatarBadges": "Clan badges",
 
+  "familyPageTitle": "The Clan",
+  "familyPageSubline": "everyone in the covert",
+  "familyLineParent": "armorer of the clan",
+  "familyLineChildMore": "one of the foundlings",
+  "familyAdd": "Add to the clan",
+  "familyAddSub": "A new member of the covert",
+  "familyAddHeading": "Who is joining the clan?",
+  "familyNameTaken": "This name is already used here. If the person is off-world, bring them home instead.",
+  "familyAddSave": "Add to the clan",
+
+  "profileAdded": "{name} has joined the clan.",
   "profileBack": "← back to the clan",
   "profileHeading": "{name}'s clan profile",
   "profileOpening": "Opening a clan profile",

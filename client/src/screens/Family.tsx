@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   api,
-  formatStudiedToday,
   isRefusal,
   type FamilyPerson,
   type Mailbox,
@@ -9,17 +8,23 @@ import {
   type Person,
   type PrayerWeek,
   type Progress,
+  type StudiedToday,
   type WellnessDay,
 } from '../api.ts';
 import { kept } from '../kept.ts';
 import { Masthead, PersonGlyph, PersonTitle } from '../ui.tsx';
-import { word, Word } from '../skin.ts';
+import { word, Word, type SkinKey } from '../skin.ts';
+import { Icon } from '../icons.tsx';
+import { fillWords } from '../../../shared/wall-settings.ts';
 import { useTypeFit, type TypeStep } from '../wall/home/fit.ts';
+import { AddPerson } from './AddPerson.tsx';
 import { owlCornerCopy, owleryWords } from './Owlery.tsx';
 
-const ORDINAL = ['the first', 'the second', 'the third', 'the fourth', 'the fifth', 'the littlest'];
+const CHILD_LINES: readonly SkinKey[] = [
+  'familyLineChild1', 'familyLineChild2', 'familyLineChild3', 'familyLineChild4', 'familyLineChild5', 'familyLineChild6',
+];
 
-/** A card name's type, the everyday one first (app.css `.fcard h3`): the letters close up, then the type steps down. */
+/** A card name's type, the everyday one first (app.css `.fcard h2`): the letters close up, then the type steps down. */
 export const FAMILY_NAME_STEPS: readonly TypeStep[] = [
   { size: 23, tracking: .16 },
   { size: 23, tracking: .1 },
@@ -36,7 +41,7 @@ export const FAMILY_NAME_STEPS: readonly TypeStep[] = [
 export function FamilyCardName({ name }: { name: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useTypeFit(heading, FAMILY_NAME_STEPS, name);
-  return <h3 ref={heading}>{name}</h3>;
+  return <h2 ref={heading}>{name}</h2>;
 }
 
 export type FamilyMailboxState =
@@ -56,10 +61,10 @@ export function familySendState(
 ): FamilySendState {
   if (personId === meId) return { kind: 'none' };
   if (state.kind === 'loading') {
-    return { kind: 'disabled', label: `${Word('theOwlery')} is opening…` };
+    return { kind: 'disabled', label: fillWords(word('familyOwleryOpening'), { TheOwlery: Word('theOwlery') }) };
   }
   if (state.kind === 'failed') {
-    return { kind: 'disabled', label: `${Word('theOwlery')} could not open — try again soon` };
+    return { kind: 'disabled', label: fillWords(word('familyOwleryFailed'), { TheOwlery: Word('theOwlery') }) };
   }
   if (state.mailbox.owl && state.mailbox.owl_away) {
     return {
@@ -67,7 +72,7 @@ export function familySendState(
       label: owleryWords('owleryFamilyAway', { name: state.mailbox.owl.name }),
     };
   }
-  return { kind: 'send', label: `✉ Send a ${word('letter')}` };
+  return { kind: 'send', label: fillWords(word('profileSendLetter'), { letter: word('letter') }) };
 }
 
 export function prayerCountWords(count: number): string {
@@ -81,9 +86,18 @@ export function prayersToday(week: PrayerWeek | null, personId: string): number 
 }
 
 export function familyLine(person: FamilyPerson, people: readonly FamilyPerson[]): string {
-  if (person.role === 'admin') return 'keeper of the burrow';
+  if (person.role === 'admin') return word('familyLineParent');
   const rank = people.filter((candidate) => candidate.role === 'member').indexOf(person);
-  return ORDINAL[rank] ?? 'one of the kids';
+  return word(CHILD_LINES[rank] ?? 'familyLineChildMore');
+}
+
+/** Today's study as the family page and a profile say it. */
+export function studiedLine(today: StudiedToday): string {
+  const underAMinute = today.reviews > 0 && today.minutes < 1;
+  return fillWords(word(underAMinute ? 'profileStudiedShort' : 'profileStudied'), {
+    reviews: today.reviews,
+    minutes: today.reviews === 0 ? 0 : Math.round(today.minutes),
+  });
 }
 
 export function familyOwlLine(owl: Owl & { care: NonNullable<Owl['care']> }): {
@@ -242,17 +256,20 @@ export function FamilyWellness({ name, days }: { name: string; days: readonly We
 }
 
 /**
- * One card per person — the most collectible thing in here.
+ * Everybody in the family, each opening their profile; a parent also adds someone here (#200; approved mockup
+ * design/mockups/family-profiles.html, #196).
  *
  * A field we do not know is an em dash, never a guess.
  */
 export function Family({
   me,
   go,
+  onAdded,
 }: {
   me: Person;
   go: (path: string) => void;
-  seenAs?: boolean;
+  /** Somebody was added: open their profile, which says so. */
+  onAdded: (slug: string) => void;
 }) {
   const [people, setPeople] = useState<FamilyPerson[]>(() => kept(() => api.people()) ?? []);
   const [progress, setProgress] = useState<Progress[]>(() => kept(() => api.progress()) ?? []);
@@ -272,11 +289,39 @@ export function Family({
       .catch((error: unknown) => setMailboxState((now) => (now.kind === 'ready' && !isRefusal(error) ? now : { kind: 'failed' })));
   }, []);
 
+  const [adding, setAdding] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const tile = useRef<HTMLButtonElement>(null);
+  const wasAdding = useRef(false);
+  // The form opens at its top; closed again, the page is back at the tile that opened it.
+  useEffect(() => {
+    if (adding) {
+      window.scrollTo(0, 0);
+      heading.current?.focus({ preventScroll: true });
+    } else if (wasAdding.current) {
+      tile.current?.focus();
+    }
+    wasAdding.current = adding;
+  }, [adding]);
+
+  if (adding) {
+    return (
+      <main className="touch fc-profile" aria-label={word('familyAdd')}>
+        <h1 className="pvisually-hidden" ref={heading} tabIndex={-1}>{word('familyAdd')}</h1>
+        <Masthead title={word('familyAdd')} sub={word('familyPageTitle')} />
+        <div className="fc-profile-stack">
+          <AddPerson onAdded={onAdded} onCancel={() => setAdding(false)} />
+        </div>
+      </main>
+    );
+  }
+
   const byId = new Map(progress.map((p) => [p.id, p]));
 
   return (
     <div className="touch wide">
-      <Masthead title="Family Cards" sub="one for everybody" />
+      <h1 className="pvisually-hidden">{word('familyPageTitle')}</h1>
+      <Masthead title={word('familyPageTitle')} sub={word('familyPageSubline')} />
       <div className="fcards">
         {people.map((p) => {
           const prog = byId.get(p.id);
@@ -289,25 +334,23 @@ export function Family({
               <a
                 className="fc-card-link"
                 href={profilePath}
-                aria-label={`Open ${p.name}'s family card`}
+                aria-label={fillWords(word('familyOpenProfile'), { name: p.name })}
                 onClick={(event) => {
                   event.preventDefault();
                   go(profilePath);
                 }}
               />
-              <div className="portrait">
-                <div className="glyph"><PersonGlyph glyph={p.glyph} /></div>
-              </div>
+              <div className="fc-avatar"><PersonGlyph glyph={p.glyph} /></div>
               <FamilyCardName name={p.name} />
               <PersonTitle title={p.title} />
               <p className="yr">{familyLine(p, people)}</p>
               <dl>
-                <div><dt>Birthday</dt><dd>{formatBirthday(p.birthday)}</dd></div>
-                <div><dt>Verses known</dt><dd>{prog ? prog.mastered : '—'}</dd></div>
-                <div><dt>Due today</dt><dd>{prog ? prog.due : '—'}</dd></div>
+                <div><dt>{word('profileBirthday')}</dt><dd>{formatBirthday(p.birthday)}</dd></div>
+                <div><dt>{word('profileVersesKnown')}</dt><dd>{prog ? prog.mastered : '—'}</dd></div>
+                <div><dt>{word('profileDueToday')}</dt><dd>{prog ? prog.due : '—'}</dd></div>
                 <div>
-                  <dt>Studied today</dt>
-                  <dd>{prog ? formatStudiedToday(prog.studied_today).replace(' · ', ' reviews · ') : '—'}</dd>
+                  <dt>{word('profileStudiedToday')}</dt>
+                  <dd>{prog ? studiedLine(prog.studied_today) : '—'}</dd>
                 </div>
                 {owlLine ? (
                   <div className="fc-owl-row">
@@ -336,6 +379,13 @@ export function Family({
             </article>
           );
         })}
+        {me.role === 'admin' ? (
+          <button ref={tile} className="pf-add" type="button" data-add="" onClick={() => setAdding(true)}>
+            <span className="pf-plus"><Icon name="plus" /></span>
+            <span className="pf-add-name">{word('familyAdd')}</span>
+            <span className="pf-add-sub">{word('familyAddSub')}</span>
+          </button>
+        ) : null}
       </div>
     </div>
   );
