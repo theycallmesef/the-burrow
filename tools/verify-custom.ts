@@ -216,6 +216,13 @@ export function verifyFamilyJson(familyPath?: string, rootDir = REPO_ROOT): Veri
   return issues;
 }
 
+/** The family file this house reads, when it is not one of those in data/ (BURROW_FAMILY_CONFIG, or Docker's, beside the database). */
+export function verifyFamilyInUse(rootDir = REPO_ROOT): VerifyIssue[] {
+  const path = resolve(resolveFamilyConfigPath());
+  const checked = ['family.json', 'family.local.json', 'family.stress.json'].map((name) => join(rootDir, 'data', name));
+  return checked.includes(path) ? [] : validateSingleFamilyFile(path, path);
+}
+
 /** The house words the environment sets over the family file's, held to the same limits. */
 export function verifyHouseWordEnv(): VerifyIssue[] {
   return envHouseWordProblems().map((message) => ({ check: 'family' as const, message }));
@@ -660,10 +667,11 @@ export function guideSettingIssues(guide: string): string[] {
  */
 export const KNOWN_GROUND_ISSUES: readonly string[] = [];
 
-/** Every look's house words, with the surname from `familyPath` filled in. A file that cannot be read is verifyFamilyJson's to report. */
+/** Every look's house words, with the surname from `familyPath` filled in. A file that cannot be read is the family check's to report. */
 function lookHouseWordIssues(dir: string, familyPath: string): string[] {
+  const looks = [...loadLooks(dir).values()];
   try {
-    return [...loadLooks(dir).values()].flatMap((look) => lookHouseWordProblems(look, familyPath));
+    return looks.flatMap((look) => lookHouseWordProblems(look, familyPath));
   } catch {
     return [];
   }
@@ -836,14 +844,16 @@ if (import.meta.main) {
   if (opts.mediaClean && opts.checkRoomIds.length === 0 && opts.checkCssFiles.length === 0 && !opts.familyFile) {
     issues.push(...verifyMediaClean(REPO_ROOT));
   } else {
-    issues.push(...verifyFamilyJson(opts.familyFile ? resolve(opts.familyFile) : undefined, REPO_ROOT));
+    const familyFile = opts.familyFile ? resolve(opts.familyFile) : undefined;
+    issues.push(...verifyFamilyJson(familyFile, REPO_ROOT));
+    if (!familyFile) issues.push(...verifyFamilyInUse());
     issues.push(...verifyHouseWordEnv());
     issues.push(...verifyMapRooms(opts.checkRoomIds, REPO_ROOT));
     issues.push(...verifyClientCss(opts.checkCssFiles, REPO_ROOT));
     issues.push(...verifyWallBlockNames(REPO_ROOT));
     issues.push(...verifyAgentsDoc(REPO_ROOT));
     issues.push(...verifySkins());
-    issues.push(...verifyLooks(undefined, undefined, opts.familyFile ? resolve(opts.familyFile) : undefined));
+    issues.push(...verifyLooks(undefined, undefined, familyFile));
     for (const line of lookFallbackLines()) console.log(line);
     issues.push(...verifySkinLiterals(REPO_ROOT));
     issues.push(...verifyTableExistsQueries(REPO_ROOT));

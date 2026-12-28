@@ -95,7 +95,7 @@ function configWord(value: unknown): string {
  * The family file as a server reads it: a name, blurb or house word over its limit is let through,
  * so a house already living with one still starts. The seed reads it with `readFamilyConfig`.
  */
-export function loadFamilyConfig(configPath = resolveFamilyConfigPath()): FamilyConfig {
+export function readFamilyConfigUnchecked(configPath = resolveFamilyConfigPath()): FamilyConfig {
   const raw = JSON.parse(readFileSync(configPath, 'utf8')) as Partial<FamilyConfig> & {
     members?: (Partial<SeedUser> & { role?: RawFamilyRole; pronoun?: string | null })[];
   };
@@ -138,7 +138,7 @@ export function loadFamilyConfig(configPath = resolveFamilyConfigPath()): Family
 
 /** The family file as the seed reads it: refused when a name, a blurb or a house word from any source is over its limit. */
 export function readFamilyConfig(configPath = resolveFamilyConfigPath()): FamilyConfig {
-  const config = loadFamilyConfig(configPath);
+  const config = readFamilyConfigUnchecked(configPath);
   const problems = [
     ...houseWordProblems(config),
     ...config.members.flatMap((m) => personTextProblems(m).map((problem) => `${m.name}: ${problem}`)),
@@ -242,7 +242,7 @@ export function initialCredentialsPath(dbPath = defaultDbPath()): string {
   return join(dirname(dbPath), 'initial-credentials.txt');
 }
 
-export const FAMILY: SeedUser[] = loadFamilyConfig().members;
+export const FAMILY: SeedUser[] = readFamilyConfigUnchecked().members;
 
 export function userId(name: string): string {
   return did('user', slugify(name));

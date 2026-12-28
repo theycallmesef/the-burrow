@@ -10,7 +10,7 @@ import { setLooksDir } from '../server/looks.ts';
 import { allMigrations } from '../server/modules/index.ts';
 import { readFamilyConfig, readSkin, seed } from '../server/seed.ts';
 import { resetFamily } from '../tools/reset-family.ts';
-import { verifyFamilyJson, verifyHouseWordEnv, verifyLooks } from '../tools/verify-custom.ts';
+import { verifyFamilyInUse, verifyFamilyJson, verifyHouseWordEnv, verifyLooks } from '../tools/verify-custom.ts';
 import { setEnv } from './fixtures/stress-house.ts';
 
 const NO_WORDS = { BURROW_HOUSE_NAME: undefined, BURROW_DAILY_TITLE: undefined, BURROW_COIN_NAME: undefined, BURROW_THEME: undefined };
@@ -96,6 +96,22 @@ describe('a family file over a limit is refused by verify-custom and the seed, n
     });
     expect(verifyFamilyJson(path)).toEqual([]);
     expect(() => seeded()).not.toThrow();
+  });
+
+  test('the file the house reads is checked when it is not one of those in data/', () => {
+    familyFile((f) => { f.coinName = 'x'.repeat(41); });
+    expect(messages(verifyFamilyInUse())).toContain('coinName must be at most 40 characters');
+    env({ BURROW_FAMILY_CONFIG: join(import.meta.dir, '../data/family.json') });
+    expect(verifyFamilyInUse()).toEqual([]);
+  });
+
+  test('bun run seed leaves no empty database behind, which Docker would start as a house', () => {
+    const path = familyFile((f) => { f.coinName = 'x'.repeat(41); });
+    const db = join(dirname(path), 'burrow.sqlite');
+    const run = Bun.spawnSync([process.execPath, 'server/seed.ts'], { cwd: join(import.meta.dir, '..'), env: { ...process.env, BURROW_DB: db } });
+    expect(run.exitCode).not.toBe(0);
+    expect(run.stderr.toString()).toContain('coinName must be at most 40 characters');
+    expect(existsSync(db)).toBe(false);
   });
 
   test('reset-family refuses it before it touches the database', async () => {

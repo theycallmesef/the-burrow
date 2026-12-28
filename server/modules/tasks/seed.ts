@@ -4,7 +4,7 @@ import { family, saveTask, todayKey, type Task } from './model.ts';
 import { pictureFor } from '../../../shared/tasks-pictures.ts';
 import { instantOf, shiftDay } from '../calendar/time.ts';
 import { isDemoMode } from '../../demo/index.ts';
-import { loadFamilyConfig } from '../../seed.ts';
+import { readFamilyConfigUnchecked } from '../../seed.ts';
 import { anyKoin } from './koin-restore.ts';
 import { addKoinRow, balanceOf } from './koin.ts';
 import { KOIN_MOST_BY_HAND } from './koin-pay.ts';
@@ -12,7 +12,7 @@ import { shopItems } from './koin-shop.ts';
 import { SHOP_MOST_WAITING } from '../../../shared/koin-shop.ts';
 import { STRESS_BALANCES } from '../../../shared/stress.ts';
 
-export const ZONES: readonly [string, readonly string[]][] = loadFamilyConfig().zones;
+export const ZONES: readonly [string, readonly string[]][] = readFamilyConfigUnchecked().zones;
 
 const STARTER_BALANCES = [12, 18, 9, 15] as const;
 
@@ -66,7 +66,7 @@ export function seedTasks(db: DB): void {
   if (db.query("SELECT 1 FROM tasks_meta WHERE key='seeded'").get())
     return;
   // A server and a restore come through here too, so an over-limit word is not refused; `seedUsers` already has.
-  const config = loadFamilyConfig();
+  const config = readFamilyConfigUnchecked();
   // An owner is found by name, so it is tidied as the names are.
   const zones = config.zones.map(([room, owners]) => [room, owners.map(joinLines)] as const);
   const people = family(db);
