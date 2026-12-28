@@ -123,6 +123,10 @@ _Avoid_: theme, skin (for the whole), pack (for the idea; a pack is its folder)
 A look's words: every user-facing name for a module, role, action or currency. A look without its own word for something uses the default look's word.
 _Avoid_: vocabulary, strings, labels
 
+**House words**:
+The household's own names for itself: the house name, the daily title and the coin name. The family sets them, and the look's words weave them in.
+_Avoid_: branding, house settings
+
 **Type role**:
 One job type does on a page, and the look chooses its face: display for names, wordmarks and caps labels; body for sentences, lists and buttons, including a heading that is a whole sentence; mono for codes such as a PIN; scripture for the words of a verse; hand for the words of a letter. A look that leaves a role unchosen uses the default look's face.
 _Avoid_: font role, font token, typeface slot
