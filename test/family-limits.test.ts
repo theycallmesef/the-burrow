@@ -1,7 +1,7 @@
 // The family file, the environment and the looks held to the length limits (#214):
 // what verify-custom and the seed refuse, what the seed tidies, and a running server that only warns.
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createApp } from '../server/app.ts';
@@ -72,7 +72,7 @@ const messages = (issues: { message: string }[]) => issues.map((issue) => issue.
 
 describe('a family file over a limit is refused by verify-custom and the seed, naming the person or word', () => {
   const cases: [string, (f: Raw) => void, RegExp][] = [
-    ['name', (f) => { f.members[1]!.name = `Maya ${'x'.repeat(36)}`; }, /Maya x+.*: name must be at most 40 characters/],
+    ['name', (f) => { f.members[1]!.name = `Maya ${'x'.repeat(36)}`; }, /\(?Maya x+\)?: name must be at most 40 characters/],
     ['blurb', (f) => { f.members[1]!.blurb = 'x'.repeat(41); }, /Maya.*: blurb must be at most 40 characters/],
     ['house name', (f) => { f.houseName = 'x'.repeat(41); }, /houseName must be at most 40 characters/],
     ['daily title', (f) => { f.dailyTitle = 'x'.repeat(41); }, /dailyTitle must be at most 40 characters/],
@@ -103,6 +103,12 @@ describe('a family file over a limit is refused by verify-custom and the seed, n
     expect(messages(verifyFamilyInUse())).toContain('coinName must be at most 40 characters');
     env({ BURROW_FAMILY_CONFIG: join(import.meta.dir, '../data/family.json') });
     expect(verifyFamilyInUse()).toEqual([]);
+  });
+
+  test('the file the house reads may not say it is the stress family, whose passwords are public', () => {
+    const stress = readFileSync(join(import.meta.dir, '../data/family.stress.json'), 'utf8');
+    familyFile((f) => { Object.assign(f, JSON.parse(stress)); });
+    expect(messages(verifyFamilyInUse())).toContain('"stress" belongs only in data/family.stress.json');
   });
 
   test('bun run seed leaves no empty database behind, which Docker would start as a house', () => {

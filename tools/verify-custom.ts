@@ -43,6 +43,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { ROOMS } from '../server/modules/map/rooms.ts';
 import { MAP_PLAN } from '../server/modules/map/plan.ts';
+import { joinLines } from '../server/lib/text.ts';
 import {
   envHouseWordProblems,
   houseWordProblems,
@@ -118,7 +119,8 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
 
   const seenUsernames = new Set<string>();
   data.members.forEach((member: any, idx: number) => {
-    const named = typeof member?.name === 'string' && member.name.trim() ? ` (${member.name.trim()})` : '';
+    const name = typeof member?.name === 'string' ? joinLines(member.name) : '';
+    const named = name ? ` (${name})` : '';
     const label = `${labelName} members[${idx}]${named}`;
     if (typeof member?.name !== 'string' || member.name.trim().length === 0) {
       issues.push({ check: 'family', message: `${label}: "name" must be a non-empty string` });
@@ -184,19 +186,20 @@ function validateSingleFamilyFile(familyPath: string, labelName: string): Verify
   return issues;
 }
 
+/** A household's file must never say it is the stress family: that would give its people fixed, public passwords. */
+function householdIssues(path: string, label: string): VerifyIssue[] {
+  const found = validateSingleFamilyFile(path, label);
+  if (found.length === 0 && JSON.parse(readFileSync(path, 'utf8')).stress === true) {
+    found.push({ check: 'family', message: `${label}: "stress" belongs only in data/family.stress.json` });
+  }
+  return found;
+}
+
 export function verifyFamilyJson(familyPath?: string, rootDir = REPO_ROOT): VerifyIssue[] {
   if (familyPath) {
     return validateSingleFamilyFile(familyPath, relative(rootDir, familyPath) || 'data/family.json');
   }
   const issues: VerifyIssue[] = [];
-  /** A household's file must never say it is the stress family: that would give its people fixed, public passwords. */
-  const householdIssues = (path: string, label: string): VerifyIssue[] => {
-    const found = validateSingleFamilyFile(path, label);
-    if (found.length === 0 && JSON.parse(readFileSync(path, 'utf8')).stress === true) {
-      found.push({ check: 'family', message: `${label}: "stress" belongs only in data/family.stress.json` });
-    }
-    return found;
-  };
   issues.push(...householdIssues(join(rootDir, 'data', 'family.json'), 'data/family.json'));
 
   const localPath = join(rootDir, 'data', 'family.local.json');
@@ -220,7 +223,7 @@ export function verifyFamilyJson(familyPath?: string, rootDir = REPO_ROOT): Veri
 export function verifyFamilyInUse(rootDir = REPO_ROOT): VerifyIssue[] {
   const path = resolve(resolveFamilyConfigPath());
   const checked = ['family.json', 'family.local.json', 'family.stress.json'].map((name) => join(rootDir, 'data', name));
-  return checked.includes(path) ? [] : validateSingleFamilyFile(path, path);
+  return checked.includes(path) ? [] : householdIssues(path, path);
 }
 
 /** The house words the environment sets over the family file's, held to the same limits. */

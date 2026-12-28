@@ -85,7 +85,7 @@ The real point of Video 577 isn't that you should copy our exact house—it's th
 2. **[`AGENTS.md` / `CLAUDE.md` — The AI Agent Operating Manual](AGENTS.md)**
    - Auto-loaded by Claude Code, Codex, Cursor, and Antigravity. Teaches your AI the `"shared content, per-person state"` SQLite pattern, the 1-line module contract, the 1920×1080 no-scroll wall geometry rules, and the CSS/React guardrails.
 3. **`bun run verify-custom` (`tools/verify-custom.ts`)**
-   - Automated validator that every prompt runs to verify `data/family.json` (and `data/family.local.json`), Map room/SVG parity, CSS token rules, `AGENTS.md` references, and TypeScript compilation.
+   - Automated validator that every prompt runs to verify `data/family.json` (and `data/family.local.json`, or the family file `BURROW_FAMILY_CONFIG` names), the length of names, blurbs and house words, Map room/SVG parity, CSS token rules, `AGENTS.md` references, and TypeScript compilation.
 
 ---
 
