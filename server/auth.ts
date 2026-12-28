@@ -441,6 +441,24 @@ export function updateUser(
   return { user: getUser(db, id)!, changed };
 }
 
+/** What a person may change about themselves (#199), by role; the rest is a parent's, on the Keeper's Desk. */
+const OWN_PROFILE_FIELDS: Readonly<Record<Role, readonly (keyof UserPatch)[]>> = {
+  admin: ['name', 'glyph', 'title', 'birthday', 'blurb'],
+  member: ['glyph', 'title'],
+  guest: [],
+};
+
+/** Edit the signed-in person's own profile: the Keeper's Desk edit, for the fields their role may change. */
+export function updateOwnProfile(db: DB, user: User, patch: UserPatch): { user: User; changed: UserPatch } {
+  const mine = OWN_PROFILE_FIELDS[user.role];
+  if (mine.length === 0) throw forbidden('a guest has no profile to edit');
+  if (patch && typeof patch === 'object' && !Array.isArray(patch)) {
+    const refused = Object.keys(patch).find((key) => !mine.includes(key as keyof UserPatch));
+    if (refused) throw forbidden(`you cannot change your own ${refused}`);
+  }
+  return updateUser(db, user.id, patch);
+}
+
 function readCookie(req: Request, name: string): string | null {
   let reads = cookieReads.get(req);
   if (!reads) { reads = new Map(); cookieReads.set(req, reads); }

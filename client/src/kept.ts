@@ -898,6 +898,7 @@ export function marksFor(path: string, method: string, extra?: { readonly also?:
   const m = method.toUpperCase();
   if (extra?.none) return [];                                                         // rule 6
   if (m === 'POST' && p === '/api/m/scriptorium/preview') return [];                  // rule 5: a read sent as POST
+  if (m === 'PATCH' && p === '/api/me/profile') return 'all';                         // rule 4: people show on every page
   if (underPrefix(p, '/api/admin/') || underPrefix(p, '/api/session/')) return 'all'; // rule 4
   const marks = new Set<string>(AGGREGATES);                                          // rule 2
   const mod = m === 'POST' && p === '/api/perch/seen' ? null : moduleOf(p);           // rule 5: aggregates only

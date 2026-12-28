@@ -10,7 +10,7 @@ import { audit, newestAuditId, recentAudit } from './audit.ts';
 import { recentSaves, wallSettingsFor } from './wall-settings.ts';
 import { blocksStatus, hiddenBlocks, setHiddenBlocks } from './wall-blocks.ts';
 import { checkHidden } from '../shared/wall-blocks.ts';
-import { activityForUser, handleAdmin } from './admin.ts';
+import { activityForUser, auditMeta, handleAdmin } from './admin.ts';
 import { ANSWERED_AS_HEADER } from '../shared/answered-as.ts';
 import {
   actorPerson,
@@ -27,7 +27,9 @@ import {
   resolveActor,
   sessionIdFor,
   prepareSessionRequest,
+  updateOwnProfile,
   type Actor,
+  type UserPatch,
 } from './auth.ts';
 import { badRequest, errorResponse, forbidden, json, matchPath, notFound } from './lib/http.ts';
 import { now } from './lib/ids.ts';
@@ -385,6 +387,16 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const userId =
       actor.kind === 'user' ? actor.user.id : agentPerson(db, actor, null);
     return json(activityForUser(db, userId));
+  }
+
+  // The signed-in person's own profile (#199). A person's cookie only: an agent has no profile of its own.
+  if (path === '/api/me/profile' && req.method === 'PATCH') {
+    requireScope(actor, 'core:write');
+    if (actor.kind !== 'user') throw forbidden('only a person edits their own profile');
+    const { user, changed } = updateOwnProfile(db, actor.user, await body<UserPatch>());
+    if (Object.keys(changed).length > 0) audit(db, actor, 'profile.edit', user.id, auditMeta(changed));
+    const { name, glyph, title, birthday, blurb } = user;
+    return json({ name, glyph, title, birthday, blurb });
   }
 
   // ── the ambient wall panel: no login, by design (ISC-12) ──

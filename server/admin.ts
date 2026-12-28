@@ -232,6 +232,7 @@ function auditWords(action: string, target: string | null, skin: Skin): string {
   if (action === 'map.media') return `used the ${entityWords(target)}`;
   if (action === 'session.login') return 'signed in';
   if (action === 'session.logout') return 'signed out';
+  if (action === 'profile.edit') return 'changed their own profile';
   if (action.startsWith('scriptorium.')) return `tended ${capitalize(skin.theRemembrall)}`;
   if (action.startsWith('owlery.')) return `tended ${capitalize(skin.theOwlery)}`;
   if (action.startsWith('ai.') || action.includes('illuminator')) return 'made an illustration';
@@ -368,7 +369,8 @@ function keepOneActiveAdmin(db: DB, user: User): void {
   }
 }
 
-function auditMeta(changed: UserPatch): Record<string, unknown> {
+/** What a profile edit's audit row says: each changed value, but a birthday or a few words only as changed. */
+export function auditMeta(changed: UserPatch): Record<string, unknown> {
   const meta: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(changed)) {
     meta[key] = key === 'birthday' || key === 'blurb' ? true : value;

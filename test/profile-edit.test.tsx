@@ -1,4 +1,4 @@
-// A parent edits a profile on its own page (#198; approved mockup design/mockups/family-profiles.html, #196). The page is
+// A profile edited on its own page, by a parent (#198) and by a child on their own (#199; approved mockup design/mockups/family-profiles.html, #196). The page is
 // mounted for real over the app itself: what a viewer sees, and what a save leaves in the house.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
@@ -57,6 +57,44 @@ describe('who may edit', () => {
       expect(page.text()).toContain(subject.title);
       expect(page.editButton()).toBeUndefined();
     }
+  });
+});
+
+describe('a child on their own profile', () => {
+  test('gets the avatar choices, already open, and the title: nothing a parent keeps', async () => {
+    const page = await open(child, child);
+    expect(page.editButton()!.textContent).toBe('Edit');
+    await page.edit();
+    expect(page.text()).toContain('Edit your profile');
+    expect(page.field('title').tagName).toBe('INPUT');
+    for (const kept of ['name', 'birthday', 'blurb']) expect(page.field(kept)).toBeUndefined();
+    expect(page.all('.av-band')[0]!.hasAttribute('hidden')).toBe(false);
+    expect(page.text()).toContain('A parent can change your name, birthday and few words.');
+  });
+
+  test('saves both through their own route, sees them at once, and the shell is told', async () => {
+    const self = STRESS.earners[3]!;
+    const before = await desk(self);
+    const page = await open(self, self);
+    await page.edit();
+    await page.pick('🐙');
+    await page.type('title', 'Chief of Socks');
+    await page.save();
+    await page.settle(() => !page.form());
+    expect(page.writes).toEqual([{ path: '/api/me/profile', method: 'PATCH', body: { glyph: '🐙', title: 'Chief of Socks' } }]);
+    expect(await desk(self)).toEqual({ ...before, glyph: '🐙', title: 'Chief of Socks' });
+    expect(page.all('[role="status"]')[0]!.textContent).toBe('Saved.');
+    for (const shown of ['🐙', 'Chief of Socks', self.blurb]) expect(page.text()).toContain(shown);
+    expect(page.selfSaves()).toBe(1);
+  });
+
+  test('a title over the limit is said and nothing is sent', async () => {
+    const page = await open(child, child);
+    await page.edit();
+    await page.type('title', 'x'.repeat(TITLE_MAX + 1));
+    await page.save();
+    expect(page.wrong('title')).toBe(`Too long. Use up to ${TITLE_MAX} characters.`);
+    expect(page.writes).toEqual([]);
   });
 });
 
