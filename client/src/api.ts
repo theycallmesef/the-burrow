@@ -92,6 +92,9 @@ export type FamilyPerson = Person & {
   wellness?: WellnessDay[];
 };
 
+/** The part of a person their profile edits. */
+export type ProfileFields = Pick<FamilyPerson, 'name' | 'glyph' | 'title' | 'birthday' | 'blurb'>;
+
 export type NavItem = { label: string; glyph: string; href: string; order: number };
 
 /**
@@ -3952,6 +3955,9 @@ export const api = {
 
   // ── keeper's desk ──
   myActivity: () => call<ActivityPerson>('/api/me/activity'),
+  /** Your own profile: a child's avatar and title; a parent's name, birthday and few words too. */
+  updateMyProfile: (patch: Partial<ProfileFields>) =>
+    call<ProfileFields>('/api/me/profile', { method: 'PATCH', body: JSON.stringify(patch) }),
   adminActivityOverview: () => call<ActivityOverview>('/api/admin/stats/overview'),
   adminActivityLog: (page = 1, limit = 25) =>
     call<ActivityLogPage>(`/api/admin/stats/log?page=${page}&limit=${limit}`),

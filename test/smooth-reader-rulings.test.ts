@@ -164,6 +164,8 @@ describe('ruling (iii), odd spellings', () => {
       expect(marks === 'all' ? [] : marks, odd).toContain('/api/m/tasks/');
     }
     expect(marksFor('/api/./admin/people/x/disable', 'POST')).toBe('all');
+    // Your own avatar and title show wherever people do, as an edit at the Keeper's Desk does.
+    expect(marksFor('/api/me/profile', 'PATCH')).toBe('all');
     expect(covers(['/api/m/tasks/'], '/api/./m/tasks/today')).toBe(true);
     expect(covers(['/api/m/tasks/'], '/api//m/tasks/today?x=1')).toBe(true);
   });

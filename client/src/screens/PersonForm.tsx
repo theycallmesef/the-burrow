@@ -5,12 +5,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { TITLE_MAX, titleProblem } from '../../../shared/glyph.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
-import { ApiError, type FamilyPerson } from '../api.ts';
+import { ApiError, type ProfileFields } from '../api.ts';
 import { AvatarPicker } from '../AvatarPicker.tsx';
 import { word, type SkinKey } from '../skin.ts';
 import { refitOnWidth } from '../wall/home/fit.ts';
 
-export type ProfileFields = Pick<FamilyPerson, 'name' | 'glyph' | 'title' | 'birthday' | 'blurb'>;
+export type { ProfileFields };
 /** The profile fields as typed: an empty one is an empty text. */
 export type ProfileForm = { name: string; glyph: string; title: string; birthday: string; blurb: string };
 /** The profile fields that can hold a mistake of their own; the avatar picker says its own. */
@@ -133,12 +133,16 @@ function enterSaves(event: KeyboardEvent<HTMLTextAreaElement>) {
   event.currentTarget.form?.requestSubmit();
 }
 
-/** Name, avatar, title, birthday and a few words. `afterName` sits between the name and the avatar. */
-export function ProfileFieldset({ id, form, error, afterName, onChange, onLeave, onBadDate }: {
+/**
+ * Name, avatar, title, birthday and a few words. `afterName` sits between the name and the avatar. `childOnly` leaves a
+ * child's own two, the avatar choices already showing, and says who changes the rest.
+ */
+export function ProfileFieldset({ id, form, error, afterName, childOnly = false, onChange, onLeave, onBadDate }: {
   id: string;
   form: ProfileForm;
   error: (key: CheckedField) => string | null;
   afterName?: ReactNode;
+  childOnly?: boolean;
   onChange: <K extends keyof ProfileForm>(key: K, value: ProfileForm[K]) => void;
   onLeave: (key: CheckedField) => void;
   onBadDate: (bad: boolean) => void;
@@ -154,6 +158,29 @@ export function ProfileFieldset({ id, form, error, afterName, onChange, onLeave,
       box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`;
     });
   }, [form.name]);
+  const titleField = (
+    <Field id={`${id}-title`} label={word('profileTitle')} hint={fillWords(word('profileTitleHint'), { n: TITLE_MAX })} error={error('title')}>
+      {(aria) => (
+        <input
+          {...aria}
+          name="title"
+          autoComplete="off"
+          value={form.title}
+          onChange={(event) => onChange('title', oneLine(event.currentTarget.value))}
+          onBlur={() => onLeave('title')}
+        />
+      )}
+    </Field>
+  );
+  if (childOnly) {
+    return (
+      <>
+        <AvatarPicker value={form.glyph} onChange={(glyph) => onChange('glyph', glyph)} startOpen />
+        {titleField}
+        <p className="pf-hint pf-child-note">{word('profileChildNote')}</p>
+      </>
+    );
+  }
   return (
     <>
       <Field id={`${id}-name`} label={word('profileName')} error={error('name')}>
@@ -176,18 +203,7 @@ export function ProfileFieldset({ id, form, error, afterName, onChange, onLeave,
       {afterName}
       <AvatarPicker value={form.glyph} onChange={(glyph) => onChange('glyph', glyph)} />
       <div className="pf-pair">
-        <Field id={`${id}-title`} label={word('profileTitle')} hint={fillWords(word('profileTitleHint'), { n: TITLE_MAX })} error={error('title')}>
-          {(aria) => (
-            <input
-              {...aria}
-              name="title"
-              autoComplete="off"
-              value={form.title}
-              onChange={(event) => onChange('title', oneLine(event.currentTarget.value))}
-              onBlur={() => onLeave('title')}
-            />
-          )}
-        </Field>
+        {titleField}
         <Field id={`${id}-birthday`} label={word('profileBirthday')} error={error('birthday')}>
           {(aria) => (
             <input

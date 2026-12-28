@@ -7,6 +7,7 @@ import {
   type OutboxLetter,
   type Owl,
   type Person,
+  type ProfileFields,
   type Progress,
 } from '../api.ts';
 import { Masthead, PersonGlyph, PersonTitle } from '../ui.tsx';
@@ -14,7 +15,6 @@ import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { Icon } from '../icons.tsx';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { useTypeFit, type TypeStep } from '../wall/home/fit.ts';
-import type { ProfileFields } from './PersonForm.tsx';
 import { ProfileEdit } from './ProfileEdit.tsx';
 import { back } from '../navigation.ts';
 import { familyLine, formatBirthday, studiedLine } from './Family.tsx';
@@ -76,6 +76,11 @@ export function canSeeProfileActivity(
   personId: string,
 ): boolean {
   return viewer.id === personId || viewer.role === 'admin';
+}
+
+/** A parent edits anyone's profile, a child their own; a guest none. */
+export function canEditProfile(viewer: Pick<Person, 'id' | 'role'>, personId: string): boolean {
+  return viewer.role === 'admin' || (viewer.role === 'member' && viewer.id === personId);
 }
 
 export function Profile({
@@ -209,7 +214,7 @@ export function Profile({
       <main className="touch fc-profile" aria-label={heading}>
         {head}
         <div className="fc-profile-stack">
-          <ProfileEdit person={person} own={person.id === me.id} onDone={landed} onArchived={() => onArchived(person.name)} />
+          <ProfileEdit person={person} own={person.id === me.id} byParent={me.role === 'admin'} onDone={landed} onArchived={() => onArchived(person.name)} />
         </div>
       </main>
     );
@@ -220,7 +225,7 @@ export function Profile({
       {head}
       <div className="fc-ground-actions">
         <button className="pf-ground-btn" type="button" onClick={() => back('/family', go)}>{word('profileBack')}</button>
-        {me.role === 'admin' ? (
+        {canEditProfile(me, person.id) ? (
           <button
             className="pf-ground-btn"
             type="button"

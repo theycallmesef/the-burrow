@@ -56,6 +56,7 @@
 .pf-field :is(input, textarea):focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 .pf-field :is(input, textarea)[aria-invalid="true"] { padding: 10px 11px; border: 2px solid var(--accent-ink); }
 .pf-hint { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
+.pf-child-note { margin: 0; }
 .pf-err { display: flex; gap: 6px; margin: 6px 0 0; color: var(--accent-ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .pf-err::before {
   content: '!' / '';

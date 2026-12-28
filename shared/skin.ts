@@ -487,6 +487,8 @@ export const DEFAULT_SKIN = {
   profileTitleLong: 'Too long. Use up to {n} characters.',
   profileBirthdayBad: 'That is not a whole date. Fill it in, or clear it.',
   profileBlurb: 'A few words',
+  /** Under a child's own form, which has only their avatar and title. */
+  profileChildNote: 'A parent can change your name, birthday and few words.',
   profileSave: 'Save',
   profileSaving: 'Saving…',
   profileCancel: 'Cancel',
