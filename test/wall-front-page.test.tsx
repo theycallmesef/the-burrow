@@ -1209,12 +1209,18 @@ describe('a long daily title in the masthead (#210)', () => {
 
   test('two lines stay between the head\'s rules, and the last step ends in an ellipsis', () => {
     const css = source(`${FRONT_DIR}/wall-front.css`);
-    // The box of two lines, in em; the head's rules leave 15.3 px to 175.8 px clear.
+    // Each rule of the head, as its top and its height in px: the first two are over the title, the last two under it.
+    const head = /\.wall-front-head \{[^}]*\}/.exec(css)![0];
+    const rules = [...head.matchAll(/ 0 ([\d.]+)px \/ 100% ([\d.]+)px/g)].map(([, top, height]) => ({ top: Number(top), height: Number(height) }));
+    expect(rules).toHaveLength(4);
+    const clearFrom = rules[1]!.top + rules[1]!.height;
+    const clearTo = rules[2]!.top;
+    // The box of two lines, in em.
     const box = Number(/\.wall-front-name\[data-lines="2"\] \{[^}]*max-height: ([\d.]+)em; overflow: hidden; white-space: normal;/.exec(css)![1]);
     const tallest = Math.max(...MASTHEAD_STEPS.filter((step) => step.lines === 2).map((step) => step.size));
     const above = (MASTHEAD_PX.height - tallest * box) / 2;
-    expect(above).toBeGreaterThanOrEqual(15.3);
-    expect(above + tallest * box).toBeLessThanOrEqual(175.8);
+    expect(above).toBeGreaterThanOrEqual(clearFrom);
+    expect(above + tallest * box).toBeLessThanOrEqual(clearTo);
     expect(css).toMatch(/\.wall-front-name\[data-cut="true"\] \{[^}]*-webkit-line-clamp: 2;/);
   });
 
