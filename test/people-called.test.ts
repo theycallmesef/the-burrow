@@ -14,9 +14,11 @@ import { wallActor } from '../server/modules/tasks/pin.ts';
 import { restore } from '../server/restore-drill.ts';
 import { seedUsers, userId } from '../server/seed.ts';
 import { LIMITS } from '../shared/limits.ts';
+import { DEFAULT_SKIN } from '../shared/skin.ts';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { AdminPerson } from '../client/src/api.ts';
+import { setSkin } from '../client/src/skin.ts';
 import { formFrom, PersonFields, personDraft } from '../client/src/screens/Admin.tsx';
 
 /**
@@ -160,6 +162,9 @@ test('the Keeper desk\'s name and few words stop at their limits, and say how ma
   expect(near).toMatch(new RegExp(`<textarea[^>]*maxLength="${LIMITS.blurb}"[^>]*>b+</textarea><small>5 left</small>`));
   expect(draw('n'.repeat(29), 'b'.repeat(29))).not.toContain(' left</small>');
   expect(draw('n'.repeat(37), '', true)).toContain('<small>3 left</small>');
+  cleanups.push(() => setSkin(DEFAULT_SKIN));
+  setSkin({ ...DEFAULT_SKIN, profileCharsLeft: 'room for {n}' });
+  expect(draw('n'.repeat(37), '')).toContain('<small>room for 3</small>');
 });
 
 test('ISC-28 older export: a pre-Phase-48 export restores with the parents\' words; a newer one is taken as written', async () => {

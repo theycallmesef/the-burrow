@@ -381,6 +381,11 @@ export function createUser(
   })();
 }
 
+/** The same words as `stored`, but for the spaces around them. */
+function sameButForSpaces(value: unknown, stored: unknown): value is string {
+  return typeof value === 'string' && typeof stored === 'string' && value.trim() !== '' && value.trim() === stored.trim();
+}
+
 /**
  * Edit only the mutable profile columns. `id` and `slug` stay frozen so an
  * existing person's links and deterministic seed identity never move.
@@ -410,7 +415,7 @@ export function updateUser(
     // around it away is no edit.
     const stored = current[key];
     if (value === stored) continue;
-    if (typeof value === 'string' && value.trim() && typeof stored === 'string' && value.trim() === stored.trim()) {
+    if (sameButForSpaces(value, stored)) {
       (next as Record<string, unknown>)[key] = value.trim();
       continue;
     }

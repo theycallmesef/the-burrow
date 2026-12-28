@@ -33,20 +33,20 @@ export function leftHint(field: LimitedField, value: string): string | undefined
   return left === null ? undefined : fillWords(word('profileCharsLeft'), { n: left });
 }
 
-const longWords = (field: LimitedField) => fillWords(word('profileTitleLong'), { n: LIMITS[field] });
+const tooLongMessage = (field: LimitedField) => fillWords(word('profileTitleLong'), { n: LIMITS[field] });
 
 /**
  * What is wrong with the profile fields. `badDate` is the browser's own verdict: a half-typed date reads as empty.
- * `stored` is what an edit began from: a name or a few words from before the limits may stay as they are.
+ * `stored` is what an edit began from: what is there from before the limits may stay as it is.
  */
 export function profileMistakes(form: ProfileForm, badDate: boolean, stored?: ProfileForm): Record<CheckedField, string | null> {
-  const long = (field: 'name' | 'blurb') =>
-    (tooLong(field, form[field]) && form[field].trim() !== stored?.[field].trim() ? longWords(field) : null);
+  const changed = (field: 'name' | 'title' | 'blurb') => form[field].trim() !== stored?.[field].trim();
+  const lengthMistake = (field: 'name' | 'blurb') => (changed(field) && tooLong(field, form[field]) ? tooLongMessage(field) : null);
   return {
-    name: form.name.trim() ? long('name') : word('profileNameNeeded'),
-    title: titleProblem(form.title) ? longWords('title') : null,
+    name: form.name.trim() ? lengthMistake('name') : word('profileNameNeeded'),
+    title: changed('title') && titleProblem(form.title) ? tooLongMessage('title') : null,
     birthday: badDate ? word('profileBirthdayBad') : null,
-    blurb: long('blurb'),
+    blurb: lengthMistake('blurb'),
   };
 }
 
@@ -55,6 +55,15 @@ export function whyFailed(problem: unknown, refused: SkinKey, failed: SkinKey): 
   return problem instanceof ApiError && problem.status >= 400 && problem.status < 500
     ? fillWords(word(refused), { reason: problem.message.replace(/\.$/, '') })
     : word(failed);
+}
+
+/**
+ * Asks every field the browser judges (the date, the picker's emoji); each says its own mistake. The browser's verdict on
+ * `maxLength` does not count: it takes an emoji for two or more characters and never lets an old long name stay.
+ */
+function browserAccepts(form: HTMLFormElement): boolean {
+  const refused = ([...form.elements] as HTMLInputElement[]).filter((field) => !field.validity?.tooLong && !field.checkValidity());
+  return refused.length === 0;
 }
 
 /** Holding a form back while it has mistakes, and still while it saves. `K` names the fields that can be wrong. */
@@ -86,11 +95,8 @@ export function usePersonForm<K extends string>(wrong: Readonly<Record<K, string
       if (saving.current) return false;
       setFailure(null);
       setSaid(Object.keys(wrong) as K[]);
-      // Asks the fields the browser judges (the date, the picker's emoji); each says its own mistake. The date's last
-      // verdict may be old by now, so only this one counts.
-      // Its verdict on `maxLength` does not: it counts an emoji as two or more and never lets an old long name stay.
-      const fields = [...event.currentTarget.elements] as HTMLInputElement[];
-      const accepted = fields.filter((field) => !field.validity?.tooLong && !field.checkValidity()).length === 0;
+      // The date's last verdict may be old by now, so only this one counts.
+      const accepted = browserAccepts(event.currentTarget);
       const mistakes = (Object.keys(wrong) as K[]).some((key) => key !== 'birthday' && wrong[key]);
       if (accepted && !mistakes) return true;
       setHeld((times) => times + 1);

@@ -48,6 +48,16 @@ describe('adding someone', () => {
 });
 
 describe('editing someone', () => {
+  test('a parent\'s own profile edit has the same limits', async () => {
+    const before = [await people(), await audits()];
+    for (const field of ['name', 'blurb'] as const) {
+      const refused = await send('PATCH', '/api/me/profile', { [field]: 'x'.repeat(41) });
+      expect(refused.status, field).toBe(400);
+      expect(refused.body.message).toBe(says[field]);
+    }
+    expect([await people(), await audits()]).toEqual(before);
+  });
+
   test('a new name or blurb over the limit is refused, and nothing beside it is saved or audited', async () => {
     const { id } = (await people()).find((p) => p.username === STRESS.earners[0]!.username)!;
     const before = [await people(), await audits()];

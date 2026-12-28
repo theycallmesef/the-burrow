@@ -265,6 +265,23 @@ describe('mistakes show in the form, and nothing is sent', () => {
     expect(await desk(old)).toMatchObject({ name: 'n'.repeat(45), blurb: 'b'.repeat(45), title: 'Captain' });
   });
 
+  test('a title from before the limit stays while a few words change', async () => {
+    const old = STRESS.earners[3]!;
+    const { id } = await desk(old);
+    const title = 't'.repeat(LIMITS.title + 5);
+    house.app.db.query('UPDATE users SET title = ? WHERE id = ?').run(title, id);
+    const page = await open(parent, old);
+    await page.edit();
+    await page.type('title', `${title}t`);
+    await page.save();
+    expect(page.wrong('title')).toBe(`Too long. Use up to ${LIMITS.title} characters.`);
+    await page.type('title', title);
+    await page.type('blurb', 'Likes owls');
+    await page.save();
+    await page.settle(() => !page.form());
+    expect(await desk(old)).toMatchObject({ title, blurb: 'Likes owls' });
+  });
+
   test('a half-typed birthday and text that is not one emoji hold the save', async () => {
     const page = await open(parent, child);
     await page.edit();
