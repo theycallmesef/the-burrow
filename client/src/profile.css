@@ -1,4 +1,5 @@
-/* A person's Profile page: its buttons on the ground, its few words, and the edit form (ProfileEdit.tsx, #198;
+/* A person's Profile page: its buttons on the ground, its few words, and the forms about a person (PersonForm.tsx: the
+   edit form #198, the add form #200), with the family page's Add someone tile;
    approved mockup design/mockups/family-profiles.html). The page's older rules are the fc- ones in app.css. */
 .pf-name { display: block; letter-spacing: .18em; }
 .pf-name[data-cut="true"] { overflow: hidden; text-overflow: ellipsis; }
@@ -25,13 +26,15 @@
 
 .fc-profile-glyph .person-badge { width: 100%; height: 100%; }
 .fc-profile-card > .person-title { margin: 2px 0 0; color: var(--ink-2); font-size: 16px; text-align: center; overflow-wrap: anywhere; }
+.fc-profile-card > .person-title + h2 { margin-top: 18px; }
 .pf-blurb { max-width: 46ch; margin: 8px auto 18px; color: var(--ink); text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
 
 .pf-form { width: 100%; max-width: 720px; min-width: 0; margin-inline: auto; }
 .pf-form h2 { margin: 0 0 13px; color: var(--ink); font-size: 19px; font-weight: 400; line-height: 1.3; }
 .pf-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .pf-field { min-width: 0; }
-.pf-field > label, .pf-fields .av-field > legend { display: block; margin: 0 0 6px; padding: 0; color: var(--ink); font-size: 16px; font-weight: 600; }
+.pf-role { min-width: 0; margin: 0; padding: 0; border: 0; }
+.pf-field > label, .pf-fields :is(.av-field, .pf-role) > legend { display: block; margin: 0 0 6px; padding: 0; color: var(--ink); font-size: 16px; font-weight: 600; }
 .pf-field :is(input, textarea) {
   display: block;
   width: 100%;
@@ -67,6 +70,64 @@
   line-height: 1;
 }
 .pf-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+/* Parent or child: a tick and the weight say the choice, not colour alone. */
+.pf-choice { display: flex; gap: 8px; }
+.pf-choice label {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--ink-3);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pf-choice svg.i { width: 16px; height: 16px; stroke-width: 3; visibility: hidden; }
+.pf-choice label:hover { text-decoration: underline; text-underline-offset: .2em; }
+.pf-choice label:active { scale: var(--press-scale); opacity: var(--press-opacity); }
+.pf-choice label:has(:checked) { padding: 7px 11px; background-color: var(--surface-3); border: 2px solid var(--accent); font-weight: 600; }
+.pf-choice label:has(:checked) svg.i { visibility: visible; color: var(--accent-ink); }
+.pf-choice label:has(:focus-visible) { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .pf-choice label:active { scale: none; opacity: var(--press-still); } }
+.pf-sign { margin-top: 4px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+.pf-form .pf-sign h2 { margin-bottom: 4px; }
+.pf-sign .pf-hint { margin: 0; }
+.pf-password { display: flex; gap: 8px; }
+.pf-password input { flex: 1 1 0; }
+
+/* Add someone, last on the family page: on the ground, not a surface (a dashed keyline, no fill), so it takes the on-ground inks. */
+.pf-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 148px;
+  padding: var(--sp-5) var(--sp-4);
+  background-color: transparent;
+  border: 2px dashed var(--on-bg-2);
+  border-radius: var(--radius);
+  color: var(--on-bg);
+  font-family: var(--body);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pf-plus { display: grid; place-items: center; width: 56px; height: 56px; border: 2px solid var(--on-bg-2); border-radius: var(--radius-pill); }
+.pf-plus svg.i { width: 28px; height: 28px; }
+.pf-add-name { font: 16px/1.3 var(--display); letter-spacing: .12em; text-transform: uppercase; overflow-wrap: anywhere; }
+.pf-add-sub { color: var(--on-bg-2); font-size: 14px; }
+.pf-add:hover { border-style: solid; }
+.pf-add:hover .pf-add-name { text-decoration: underline; text-underline-offset: .2em; }
+.pf-add:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 3px; }
 .pf-form > .pf-err { margin-top: 16px; }
 .pf-save { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .pf-form .btn:hover:not([aria-disabled="true"]) { text-decoration: underline; text-underline-offset: .2em; }

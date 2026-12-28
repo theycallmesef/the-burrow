@@ -2,110 +2,40 @@
 // mounted for real over the app itself: what a viewer sees, and what a save leaves in the house.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import type { AdminPerson, FamilyPerson, Person } from '../client/src/api.ts';
-import { identify } from '../client/src/kept.ts';
+import type { AdminPerson, FamilyPerson } from '../client/src/api.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { DEFAULT_SKIN, type SkinKey } from '../shared/skin.ts';
 import { TITLE_MAX } from '../shared/glyph.ts';
 import { STRESS, type StressMember } from './fixtures/stress-family.ts';
 import { stressHouse } from './fixtures/stress-house.ts';
-import { installTinyDom, type TinyElement } from './fixtures/tiny-dom.ts';
+import { closeScreens, on, openScreen } from './fixtures/stress-screen.ts';
 
 const [parent, otherParent] = STRESS.parents as [StressMember, StressMember];
 const child = STRESS.earners[0]!;
 
 let house: Awaited<ReturnType<typeof stressHouse>>;
-const cleanups: (() => unknown)[] = [];
 // One house for the file (seeding hashes every password): a test that saves edits somebody no other test does.
 beforeAll(async () => { house = await stressHouse(); }, 60_000);
 afterAll(() => house.close());
-const cookies = new Map<string, string>();
-async function cookieOf(member: StressMember): Promise<string> {
-  if (!cookies.has(member.username)) cookies.set(member.username, (await house.signIn(member)).headers.get('set-cookie')!.split(';')[0]!);
-  return cookies.get(member.username)!;
-}
-afterEach(async () => { for (const c of cleanups.splice(0).reverse()) await c(); setSkin(null); identify(null); });
-
-/** The React handlers an element was drawn with: the tiny DOM sends no events of its own. */
-const on = (el: TinyElement) => {
-  const key = Object.keys(el).find((name) => name.startsWith('__reactProps$'))!;
-  return (el as unknown as Record<string, Record<string, (event?: unknown) => unknown>>)[key]!;
-};
+afterEach(closeScreens);
 
 /** `member`'s Profile page of `subject`, reading and writing through the app as that member's browser does. */
 async function open(member: StressMember, subject: StressMember) {
-  const cookie = await cookieOf(member);
-  const writes: { path: string; method: string; body: any }[] = [];
-  const answer: { next: (() => Promise<Response>) | null } = { next: null };
-  const fetchBefore = globalThis.fetch;
-  globalThis.fetch = (async (input: string, init: RequestInit = {}) => {
-    const method = init.method ?? 'GET';
-    if (method !== 'GET') {
-      writes.push({ path: String(input), method, body: JSON.parse(String(init.body)) });
-      if (answer.next) { const next = answer.next; answer.next = null; return next(); }
-    }
-    const headers = new Headers(init.headers);
-    for (const [name, value] of Object.entries({ cookie, host: 'burrow.local', origin: 'http://burrow.local' })) headers.set(name, value);
-    return house.app.fetch(new Request(`http://burrow.local${input}`, { ...init, headers }));
-  }) as typeof fetch;
-  cleanups.push(() => { globalThis.fetch = fetchBefore; });
-
-  const me = (await house.get<{ user: Person }>('/api/session', member)).user;
   const slug = (await house.get<FamilyPerson[]>('/api/people', parent)).find((p) => p.username === subject.username)!.slug;
-  identify({ person: me.id, viewedAs: null, role: me.role });
-  const dom = installTinyDom();
-  cleanups.push(() => dom.restore());
-  const { createRoot } = await import('react-dom/client');
-  const { act } = await import('react');
-  const { Profile } = await import('../client/src/screens/Profile.tsx');
-  const root = createRoot(dom.container as unknown as HTMLElement);
-  cleanups.push(() => act(async () => { root.unmount(); }));
   let selfSaves = 0;
-  await act(async () => { root.render(<Profile me={me} slug={slug} go={() => {}} onSelfSaved={() => { selfSaves += 1; }} />); });
-  const all = (selector: string) => dom.container.querySelectorAll(selector);
-  const settle = async (done: () => boolean) => {
-    for (let i = 0; i < 200 && !done(); i += 1) await act(async () => { await Bun.sleep(5); });
-    if (!done()) throw new Error(`never settled: ${dom.container.textContent}`);
-  };
-  await settle(() => all('.fc-facts').length > 0);
-
-  const field = (id: string) => all('input, textarea').find((el) => (on(el).name as unknown) === id)!;
-  const page = {
-    all, field, writes, answer, settle,
+  const screen = await openScreen(house, member, async (me) => {
+    const { Profile } = await import('../client/src/screens/Profile.tsx');
+    return <Profile me={me} slug={slug} justAdded={false} go={() => {}} onSelfSaved={() => { selfSaves += 1; }} />;
+  });
+  await screen.settle(() => screen.all('.fc-facts').length > 0);
+  return {
+    ...screen,
     selfSaves: () => selfSaves,
-    text: () => dom.container.textContent,
-    editButton: () => all('button[data-edit]')[0],
-    form: () => all('form')[0],
-    edit: () => act(async () => { on(page.editButton()!).onClick!(); }),
-    type: (id: string, value: string) => act(async () => { on(field(id)).onChange!({ currentTarget: { value } }); }),
-    leave: (id: string, valid = true) => act(async () => { on(field(id)).onBlur!({ currentTarget: { validity: { valid } } }); }),
-    /** Press Save. `held` is a field the browser itself holds the form back for. */
-    save: (held?: string) => act(async () => {
-      on(page.form()!).onSubmit!({
-        preventDefault() {},
-        currentTarget: {
-          checkValidity: () => { if (held) on(field(held)).onInvalid!({}); return !held; },
-          querySelector: () => null,
-        },
-      });
-    }),
-    pick: (glyph: string) => act(async () => { on(all('.av-pick input').find((el) => (on(el).value as unknown) === glyph)!).onChange!(); }),
-    /** Type in the picker's own field and leave it. */
-    typeEmoji: async (value: string) => {
-      const any = () => all('.av-any input')[0]!;
-      await act(async () => { on(any()).onChange!({ currentTarget: { value } }); });
-      await act(async () => { on(any()).onBlur!(); });
-    },
-    cancel: () => act(async () => { on(all('button[data-cancel]')[0]!).onClick!(); }),
-    /** What is wrong with a field, as a reader hears it. */
-    wrong: (id: string) => {
-      const el = field(id);
-      if (el.getAttribute('aria-invalid') !== 'true') return null;
-      const said = el.getAttribute('aria-describedby')!.split(' ').at(-1)!;
-      return all(`[id="${said}"]`)[0]!.textContent;
-    },
+    editButton: () => screen.all('button[data-edit]')[0],
+    form: () => screen.all('form')[0],
+    edit: () => screen.press('button[data-edit]'),
+    cancel: () => screen.press('button[data-cancel]'),
   };
-  return page;
 }
 
 const desk = async (member: StressMember) =>

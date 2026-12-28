@@ -3,6 +3,7 @@ import {
   api,
   formatStudiedToday,
   isRefusal,
+  sortAfter,
   type ActivityLogPage,
   type ActivityOverview,
   type AdminBulkAction,
@@ -28,6 +29,7 @@ import { afterSave, edited, editedField, readSince, saveLanded, shown, shownFiel
 import { kept } from '../kept.ts';
 import { AvatarPicker } from '../AvatarPicker.tsx';
 import { Masthead, PersonGlyph, plural } from '../ui.tsx';
+import { PASSWORD_MIN } from '../../../shared/account.ts';
 import { TITLE_MAX } from '../../../shared/glyph.ts';
 import { Icon } from '../icons.tsx';
 import { word, Word, wordBare, wordInSentence } from '../skin.ts';
@@ -639,8 +641,7 @@ function PeopleArea() {
 
   function openAdd(blank: typeof blankPerson) {
     if (pendingRef.current) return;
-    const lastSort = Math.max(0, ...(people ?? []).map((person) => person.sort));
-    openForm({ add: blank(lastSort + 10) });
+    openForm({ add: blank(sortAfter(people ?? [])) });
   }
 
   function changeEdit<K extends keyof PersonForm>(key: K, value: PersonForm[K]) {
@@ -982,8 +983,8 @@ function PeopleArea() {
           className="card ad-card ad-form"
           onSubmit={(event) => {
             event.preventDefault();
-            if (adding.secret.length < 8) {
-              setNotice('A password needs at least 8 characters.');
+            if (adding.secret.length < PASSWORD_MIN) {
+              setNotice(`A password needs at least ${PASSWORD_MIN} characters.`);
               return;
             }
             setAddConfirm(true);
@@ -1050,8 +1051,8 @@ function PeopleArea() {
           pending={pending}
           onChange={(secret) => setSecretFlow((current) => current ? { ...current, secret } : current)}
           onContinue={() => {
-            if (secretFlow.secret.length < 8) {
-              setNotice('A password needs at least 8 characters.');
+            if (secretFlow.secret.length < PASSWORD_MIN) {
+              setNotice(`A password needs at least ${PASSWORD_MIN} characters.`);
               return;
             }
             setSecretFlow({ ...secretFlow, step: 'confirm' });
@@ -1134,10 +1135,10 @@ export function PersonFields({
         </>
       )}
       {includeSecret ? (
-        <Field label="First password · at least 8 characters" wide>
+        <Field label={`First password · at least ${PASSWORD_MIN} characters`} wide>
           <input
             type="password"
-            minLength={8}
+            minLength={PASSWORD_MIN}
             required
             autoComplete="new-password"
             value={value.secret}
@@ -1186,10 +1187,10 @@ function SecretPanel({
       {flow.step === 'type' ? (
         <>
           <label className="ad-field">
-            <span>New password · at least 8 characters</span>
+            <span>New password · at least {PASSWORD_MIN} characters</span>
             <input
               type="password"
-              minLength={8}
+              minLength={PASSWORD_MIN}
               required
               autoComplete="new-password"
               value={flow.secret}

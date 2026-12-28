@@ -205,11 +205,11 @@ describe('keeper desk client policy', () => {
       /api\.adminCreatePerson\(\{\s*\.\.\.personDraft\(adding\),\s*auth_kind: 'password',\s*secret: adding\.secret,\s*\}\)/,
     );
 
-    expect(adminSource.match(/minLength=\{8\}/g)).toHaveLength(2);
-    expect(adminSource.match(/\.secret\.length < 8/g)).toHaveLength(2);
-    expect(adminSource.match(/at least 8 characters/g)?.length).toBeGreaterThanOrEqual(4);
-    expect(adminSource).toContain('<Field label="First password · at least 8 characters" wide>');
-    expect(adminSource).toContain('<span>New password · at least 8 characters</span>');
+    expect(adminSource.match(/minLength=\{PASSWORD_MIN\}/g)).toHaveLength(2);
+    expect(adminSource.match(/\.secret\.length < PASSWORD_MIN/g)).toHaveLength(2);
+    expect(adminSource.match(/at least \$?\{PASSWORD_MIN\} characters/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(adminSource).toContain('<Field label={`First password · at least ${PASSWORD_MIN} characters`} wide>');
+    expect(adminSource).toContain('<span>New password · at least {PASSWORD_MIN} characters</span>');
 
     expect(adminSource).not.toContain('Signs in with');
     expect(adminSource).not.toContain('auth_kind ===');

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   api,
-  formatStudiedToday,
   type ActivityPerson,
   type FamilyPerson,
   type Letter,
@@ -15,9 +14,10 @@ import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { Icon } from '../icons.tsx';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { useTypeFit, type TypeStep } from '../wall/home/fit.ts';
-import { ProfileEdit, type ProfileFields } from './ProfileEdit.tsx';
+import type { ProfileFields } from './PersonForm.tsx';
+import { ProfileEdit } from './ProfileEdit.tsx';
 import { back } from '../navigation.ts';
-import { familyLine, formatBirthday } from './Family.tsx';
+import { familyLine, formatBirthday, studiedLine } from './Family.tsx';
 import { LayeredLetter, letterLayers, positionedTextReadingOrder, postDay, voiceLength } from './Owlery.tsx';
 
 /** The name at the head of the page, the everyday type first (app.css `.wordmark`): the letters close up, then the type steps down. */
@@ -81,11 +81,14 @@ export function canSeeProfileActivity(
 export function Profile({
   me,
   slug,
+  justAdded,
   go,
   onSelfSaved,
 }: {
   me: Person;
   slug: string;
+  /** They were added a moment ago, on the family page: say so. */
+  justAdded: boolean;
   go: (path: string) => void;
   /** The viewer changed their own profile, which the shell shows too. */
   onSelfSaved: () => void;
@@ -94,7 +97,8 @@ export function Profile({
   const [missing, setMissing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const [saved, setSaved] = useState(false);
+  /** What just happened to them, said once above their profile. */
+  const [done, setDone] = useState<'profileAdded' | 'profileSaved' | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -103,7 +107,7 @@ export function Profile({
     setMissing(false);
     setNotice(null);
     setEditing(false);
-    setSaved(false);
+    setDone(justAdded ? 'profileAdded' : null);
 
     api.people()
       .then(async (people) => {
@@ -160,7 +164,7 @@ export function Profile({
     if (!fields || !data) return;
     const person = { ...data.person, ...fields };
     setData({ ...data, person, people: data.people.map((row) => (row.id === person.id ? person : row)) });
-    setSaved(true);
+    setDone('profileSaved');
     if (person.id === me.id) onSelfSaved();
   }
 
@@ -168,7 +172,7 @@ export function Profile({
     return (
       <main className="touch fc-profile">
         <h1 className="pvisually-hidden" ref={headingRef} tabIndex={-1}>{word('profileNotFound')}</h1>
-        <Masthead title="Family Cards" />
+        <Masthead title={word('familyPageTitle')} />
         <div className="fc-ground-actions">
           <button className="pf-ground-btn" type="button" onClick={() => back('/family', go)}>{word('profileBack')}</button>
         </div>
@@ -181,7 +185,7 @@ export function Profile({
     return (
       <main className="touch fc-profile">
         <h1 className="pvisually-hidden" tabIndex={-1}>{word('profileOpening')}</h1>
-        <Masthead title="Family Cards" />
+        <Masthead title={word('familyPageTitle')} />
         {notice ? <p className="fc-ground-note" aria-live="polite">{notice}</p> : null}
       </main>
     );
@@ -219,13 +223,13 @@ export function Profile({
             type="button"
             data-edit=""
             aria-label={fillWords(word('profileEditLabel'), { name: person.name })}
-            onClick={() => { setSaved(false); setEditing(true); }}
+            onClick={() => { setDone(null); setEditing(true); }}
           >
             <Icon name="quill" />{word('profileEdit')}
           </button>
         ) : null}
       </div>
-      {saved ? <p className="pf-notice" role="status"><Icon name="check" /><span>{word('profileSaved')}</span></p> : null}
+      {done ? <p className="pf-notice" role="status"><Icon name="check" /><span>{fillWords(word(done), { name: person.name })}</span></p> : null}
 
       <div className="fc-profile-stack">
         <section className="card fc-profile-card" aria-labelledby="fc-facts">
@@ -247,7 +251,7 @@ export function Profile({
             <div><dt>{word('profileDueToday')}</dt><dd>{progress?.due ?? '—'}</dd></div>
             <div>
               <dt>{word('profileStudiedToday')}</dt>
-              <dd>{progress ? formatStudiedToday(progress.studied_today).replace(' · ', ' reviews · ') : '—'}</dd>
+              <dd>{progress ? studiedLine(progress.studied_today) : '—'}</dd>
             </div>
           </dl>
         </section>
