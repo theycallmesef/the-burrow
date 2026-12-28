@@ -157,10 +157,26 @@
   "familyAddHeading": "Who is joining the clan?",
   "familyNameTaken": "This name is already used here. If the person is off-world, bring them home instead.",
   "familyAddSave": "Add to the clan",
+  "familyArchived": "Off-world",
+  "familyArchivedLead": "Clan members who have moved on. Everything they did is kept.",
+  "familyBringBack": "Bring home",
+  "familyBringBackLabel": "Bring {name} home",
+  "familyBringingBack": "Bringing home…",
+  "familyBroughtBack": "{name} is back with the clan.",
+  "familyBringBackFailed": "{name} could not be brought home. Try again.",
 
   "profileAdded": "{name} has joined the clan.",
   "profileBack": "← back to the clan",
   "profileHeading": "{name}'s clan profile",
   "profileOpening": "Opening a clan profile",
-  "profileNotFound": "Clan profile not found"
+  "profileNotFound": "Clan profile not found",
+  "profileArchive": "Send off-world",
+  "profileArchiveLead": "Left the covert? Everything they did is kept.",
+  "profileArchiveSelf": "You cannot send yourself off-world. Only another parent can.",
+  "profileArchiveAsk": "Send {name} off-world?",
+  "profileArchiveWhat": "They leave the clan page, the wall and every list, and can no longer sign in. Everything they did is kept.",
+  "profileArchiveUndo": "You can bring them home from {familyArchived}, at the foot of the clan page.",
+  "profileArchiving": "Sending…",
+  "profileArchiveFailed": "That did not work. Try again.",
+  "profileArchivedDone": "{name} is off-world."
 }

@@ -84,6 +84,7 @@ export function Profile({
   justAdded,
   go,
   onSelfSaved,
+  onArchived,
 }: {
   me: Person;
   slug: string;
@@ -92,6 +93,8 @@ export function Profile({
   go: (path: string) => void;
   /** The viewer changed their own profile, which the shell shows too. */
   onSelfSaved: () => void;
+  /** This person was archived: leave for the family page, which says so. */
+  onArchived: (name: string) => void;
 }) {
   const [data, setData] = useState<ProfileData | null>(null);
   const [missing, setMissing] = useState(false);
@@ -206,7 +209,7 @@ export function Profile({
       <main className="touch fc-profile" aria-label={heading}>
         {head}
         <div className="fc-profile-stack">
-          <ProfileEdit person={person} own={person.id === me.id} onDone={landed} />
+          <ProfileEdit person={person} own={person.id === me.id} onDone={landed} onArchived={() => onArchived(person.name)} />
         </div>
       </main>
     );

@@ -20,7 +20,7 @@ import { exportTasks, restoreTasks } from './restore.ts';
 import { koinVia, paidNet, settleKoin } from './koin.ts';
 import { koinRoutes, refuseAgentKoinArchive, refuseAgentKoinEdit, refuseAgentPin } from './koin-routes.ts';
 import { koinBoardOf, koinStory } from './koin-wall.ts';
-import { askForItem, parentAsks, wallShop } from './koin-shop.ts';
+import { askForItem, parentAsks, releaseAsks, wallShop } from './koin-shop.ts';
 import { earnsKoin } from './koin-pay.ts';
 import { inNets } from '../../lib/nets.ts';
 import { saveZoneSettings, startZoneClock, zoneAfterMark, zoneBriefly, zoneCaller, zoneControl, zoneGirlOpen, zoneNow, zoneSettings, zoneUnlock, zoneView, type ZoneAction, type ZoneCaller, type ZoneControlResponse, type ZoneGirlOpen } from './zone.ts';
@@ -466,6 +466,8 @@ export const tasks: BurrowModule = { id: 'tasks', title: 'Tasks', wallSettings, 
     const isParent = !!u && !u.disabled_at && u.role === 'admin';
     return isParent ? { ...base, koin_asks_waiting: parentAsks(db, today.getTime()).waiting.length } : base;
   }, panel: ({ db, today }) => board(db, today.getTime()), panelApi, exportContent: exportTasks, restore: restoreTasks,
+  // Their asks would wait forever, holding coin: no parent is shown them again (#201).
+  personArchived: ({ db, userId, by, actor }) => releaseAsks(db, userId, { by, actor: actorRef(actor) }),
   // Zone Mode's clock, rebuilt from the database (C15). Unref'd: it never holds the process open.
   start: (db: DB) => startZoneClock(db) };
 export type { ZoneModeView, ZoneSettings, ZoneControlResponse } from './zone.ts';

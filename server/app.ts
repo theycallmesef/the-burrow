@@ -20,7 +20,7 @@ import {
   hasScope,
   isAdmin,
   keeperByProxy,
-  listUsers,
+  currentUsers,
   login,
   logout,
   requireScope,
@@ -587,9 +587,10 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     requireScope(actor, 'core:read');
     // The family roster in the viewer's words: through the one name seam, so a
     // child's roster names Dad and Mom (Phase 48). The called word and the
-    // pronoun stay server-side; the roster's shape is unchanged.
+    // pronoun stay server-side; the roster's shape is unchanged. An archived
+    // person is not on it (#201); the Desk's own list still has them.
     return json(
-      namePeople(db, listUsers(db).filter((user) => user.role !== 'guest'), actorPerson(actor))
+      namePeople(db, currentUsers(db).filter((user) => user.role !== 'guest'), actorPerson(actor))
         .map(({ secret_hash: _drop, pronoun: _pronoun, called: _called, ...rest }) => rest),
     );
   }

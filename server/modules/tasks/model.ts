@@ -70,6 +70,11 @@ export function family(db: DB) {
   }, [
   ]>("SELECT id,name,glyph,role,username,title FROM users WHERE role <> 'guest' AND disabled_at IS NULL ORDER BY sort,name").all();
 }
+/** Everybody in the family's history, archived people too: only for naming who did something, never for a list. */
+export function familyEver(db: DB): { id: string; name: string }[] {
+  // guests: filtered by helper: household-only; every payload names these people through namePeople
+  return db.query<{ id: string; name: string }, []>("SELECT id,name FROM users WHERE role <> 'guest' ORDER BY sort,name").all();
+}
 export function person(db: DB, id: unknown): string {
   if (typeof id !== 'string' || !family(db).some(p => p.id === id))
     throw badRequest('choose someone in the family');

@@ -35,7 +35,7 @@ export const sendAnswer = (seq: number, yes: boolean) => call<AnswerReply>(`/api
 /** What a parent's tap says back (ISC-140): done, or who answered first and how. */
 export function answerReplyWords(reply: AnswerReply, item: string, girl: string): string {
   if (reply.state === 'done') return reply.outcome === 'yes' ? `Yes. ${girl} gets ${item}.` : `Sent back. ${girl}'s ${word('coin')} for ${item} went back to her.`;
-  if (reply.outcome === 'released') return `${item} had already gone back to ${girl} when a task was taken back.`;
+  if (reply.outcome === 'released') return `${item} had already gone back to ${girl}.`;
   return `${reply.by ?? 'Someone'} already ${reply.outcome === 'yes' ? 'said yes' : 'sent it back'}.`;
 }
 
@@ -44,7 +44,7 @@ export function answeredWords(a: KoinAnswered): string {
   const at = new Date(a.at).toLocaleTimeString('en-US', { timeZone: houseTimeZone(), hour: 'numeric', minute: '2-digit' });
   if (a.outcome === 'yes') return `Yes, ${a.by ?? 'a parent'}, ${at}`;
   if (a.outcome === 'no') return `Sent back by ${a.by ?? 'a parent'}, ${at}`;
-  return `Given back when a task was taken back, ${at}`;
+  return `Given back, ${at}`;
 }
 
 /** A price a parent types: a whole number from 1 to the shop's most. */

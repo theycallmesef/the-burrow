@@ -269,7 +269,7 @@ export function boundPerson(
   const user = db
     // guests: filtered by helper: raw binding is Keeper-only; family response builders mask guest identities
     .query<{ id: string; name: string }, [string]>(
-      'SELECT id, name FROM users WHERE username = ?',
+      'SELECT id, name FROM users WHERE username = ? AND disabled_at IS NULL',
     )
     .get(config.username);
   return user ?? null;
@@ -282,7 +282,7 @@ function labelFor(db: DB, config: FeedConfig): string {
 function personOf(db: DB, row: FeedRow): { id: string; name: string } | null {
   if (!row.person_id) return null;
   const user = getUser(db, row.person_id);
-  return user ? { id: user.id, name: user.name } : null;
+  return user && user.disabled_at === null ? { id: user.id, name: user.name } : null;
 }
 
 export function isStale(lastSyncedAt: string | null, at: number): boolean {
@@ -299,10 +299,12 @@ export function isStale(lastSyncedAt: string | null, at: number): boolean {
  * them stays in the environment.
  */
 export function viewFeed(db: DB, row: FeedRow, at: number): CalendarFeed {
+  const person = personOf(db, row);
   return {
     id: row.id,
-    label: row.label,
-    person: personOf(db, row),
+    // The stored label names the person; once they are archived (#201) the feed goes by its own word.
+    label: row.person_id && !person ? labelFor(db, feedConfig(row.id)) : row.label,
+    person,
     state: row.state,
     account_email: row.account_email,
     last_synced_at: row.last_synced_at,

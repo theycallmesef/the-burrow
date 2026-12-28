@@ -14,7 +14,7 @@
 import type { DB } from '../../db.ts';
 import { namePeople } from '../../lib/guests.ts';
 import { dayOf, shiftDay } from '../calendar/time.ts';
-import { family } from './model.ts';
+import { familyEver } from './model.ts';
 import { earnsKoin } from './koin-pay.ts';
 import { balanceOf, type KoinKind } from './koin.ts';
 
@@ -92,7 +92,7 @@ function mondayOf(day: string): string {
  * caller decides whose page it is (her PIN at the wall pins it to her).
  */
 export function koinStory(db: DB, user: string, before: number | null, at = Date.now()): KoinStory {
-  const names = new Map(namePeople(db, family(db), user).map((p) => [p.id, p.name]));
+  const names = new Map(namePeople(db, familyEver(db), user).map((p) => [p.id, p.name]));
   const select = `SELECT k.seq, k.kind, k.amount, k.at, k.by_person, k.reason, k.decides, t.name AS task_name, t.picture AS task_picture, e.kind AS event_kind,
       COALESCE(k.item_name, h.item_name) AS item_name
     FROM tasks_koin k LEFT JOIN tasks_tasks t ON t.id = k.task_id LEFT JOIN tasks_events e ON e.seq = k.event_seq
@@ -104,13 +104,19 @@ export function koinStory(db: DB, user: string, before: number | null, at = Date
     `SELECT t.name AS task_name, k.by_person, e.kind AS event_kind FROM tasks_koin k LEFT JOIN tasks_tasks t ON t.id = k.task_id
        LEFT JOIN tasks_events e ON e.seq = k.event_seq WHERE k.user_id = ? AND k.kind = 'take_back' AND k.seq < ? ORDER BY k.seq DESC LIMIT 1`,
   ).get(user, seq);
+  /**
+   * Whether a take-back gave this request back: it does so only while she is below zero (koin.ts
+   * `releaseHolds`). One given back at zero or more was given back when she was archived (#201).
+   */
+  const forTakeBack = (seq: number) =>
+    db.query<{ n: number }, [string, number]>('SELECT COALESCE(SUM(amount), 0) AS n FROM tasks_koin WHERE user_id = ? AND seq < ?').get(user, seq)!.n < 0;
   const by = (person: string) => (person === user ? null : names.get(person) ?? null);
   const rows = page.slice(0, KOIN_STORY_PAGE).map((r): KoinStoryRow => ({
     seq: r.seq, kind: r.kind, amount: r.amount, at: r.at, day: dayOf(Date.parse(r.at)),
     task_name: r.task_name, task_picture: r.task_picture, sent_back: r.event_kind === 'send_back', by: by(r.by_person),
     reason: r.kind === 'give' || r.kind === 'take' || r.kind === 'refund' ? r.reason : null,
     item_name: r.kind === 'hold' || r.kind === 'refund' || r.kind === 'spend' ? r.item_name : null,
-    because_task: r.kind === 'refund' && r.reason === 'released' ? takeBackBefore(r.seq)?.task_name ?? null : null,
+    because_task: r.kind === 'refund' && r.reason === 'released' && forTakeBack(r.seq) ? takeBackBefore(r.seq)?.task_name ?? null : null,
   }));
   const balance = balanceOf(db, user);
   // The newest take-back, and the requests given back right after it.
@@ -126,10 +132,10 @@ export function koinStory(db: DB, user: string, before: number | null, at = Date
       "SELECT COUNT(*) AS n FROM tasks_koin WHERE user_id = ? AND seq > ? AND NOT (kind = 'refund' AND reason = 'released')",
     ).get(user, back.seq)!.n;
     const news = after === 0 || dayOf(Date.parse(back.at)) === dayOf(at);
-    const released = !news ? [] : db.query<{ item_name: string }, [string, number, number]>(
-      `SELECT h.item_name FROM tasks_koin k JOIN tasks_koin h ON h.seq = k.decides WHERE k.user_id = ? AND k.kind = 'refund' AND k.reason = 'released'
+    const released = !news ? [] : db.query<{ seq: number; item_name: string }, [string, number, number]>(
+      `SELECT k.seq, h.item_name FROM tasks_koin k JOIN tasks_koin h ON h.seq = k.decides WHERE k.user_id = ? AND k.kind = 'refund' AND k.reason = 'released'
          AND k.seq > ? AND NOT EXISTS (SELECT 1 FROM tasks_koin n WHERE n.user_id = k.user_id AND n.seq > ? AND n.seq < k.seq AND n.kind <> 'refund') ORDER BY k.seq`,
-    ).all(user, back.seq, back.seq).map((r) => r.item_name);
+    ).all(user, back.seq, back.seq).filter((r) => forTakeBack(r.seq)).map((r) => r.item_name);
     if (balance < 0 || released.length)
       notice = { task_name: back.task_name, amount: -back.amount, by: by(back.by_person), sent_back: back.event_kind === 'send_back', owes: balance < 0 ? -balance : 0, released };
   }

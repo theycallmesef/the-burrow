@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   api,
   isRefusal,
+  type AdminPerson,
   type FamilyPerson,
   type Mailbox,
   type Owl,
@@ -18,6 +19,7 @@ import { Icon } from '../icons.tsx';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { useTypeFit, type TypeStep } from '../wall/home/fit.ts';
 import { AddPerson } from './AddPerson.tsx';
+import { ArchivedSection } from './Archive.tsx';
 import { owlCornerCopy, owleryWords } from './Owlery.tsx';
 
 const CHILD_LINES: readonly SkinKey[] = [
@@ -255,19 +257,26 @@ export function FamilyWellness({ name, days }: { name: string; days: readonly We
   );
 }
 
+/** The people no longer in the household. A guest who may not sign in was never in it: the Desk alone lists them. */
+const archivedOf = (people: readonly AdminPerson[] | undefined): AdminPerson[] =>
+  (people ?? []).filter((person) => person.disabled_at !== null && person.role !== 'guest');
+
 /**
- * Everybody in the family, each opening their profile; a parent also adds someone here (#200; approved mockup
- * design/mockups/family-profiles.html, #196).
+ * Everybody in the family, each opening their profile; a parent also adds someone here (#200) and brings back
+ * whoever was archived (#201; approved mockup design/mockups/family-profiles.html, #196).
  *
  * A field we do not know is an em dash, never a guess.
  */
 export function Family({
   me,
   go,
+  justArchived,
   onAdded,
 }: {
   me: Person;
   go: (path: string) => void;
+  /** The name of whoever was archived a moment ago, on their profile: say so. */
+  justArchived: string | null;
   /** Somebody was added: open their profile, which says so. */
   onAdded: (slug: string) => void;
 }) {
@@ -279,10 +288,32 @@ export function Family({
     return box ? { kind: 'ready', mailbox: box } : { kind: 'loading' };
   });
 
-  useEffect(() => {
+  const parent = me.role === 'admin';
+  const [archived, setArchived] = useState<AdminPerson[]>(() => archivedOf(parent ? kept(() => api.adminPeople()) : undefined));
+  /** What just happened to somebody, said once above the family. */
+  const [done, setDone] = useState<{ key: 'profileArchivedDone' | 'familyBroughtBack'; name: string } | null>(
+    justArchived === null ? null : { key: 'profileArchivedDone', name: justArchived },
+  );
+
+  /** Who is here, how they are doing and, for a parent, who has left. */
+  function readPeople() {
     const refused = (clear: () => void) => (error: unknown) => { if (isRefusal(error)) clear(); };
     api.people().then(setPeople).catch(refused(() => setPeople([])));
     api.progress().then(setProgress).catch(refused(() => setProgress([])));
+    if (parent) api.adminPeople().then((all) => setArchived(archivedOf(all))).catch(refused(() => setArchived([])));
+  }
+
+  function broughtBack(person: AdminPerson) {
+    setArchived((now) => now.filter((one) => one.id !== person.id));
+    setDone({ key: 'familyBroughtBack', name: person.name });
+    readPeople();
+    // Their row is gone from under the press: the page starts over at its top, where it says who is back.
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }
+
+  useEffect(() => {
+    readPeople();
     api.owls().then(({ owls }) => setOwls(owls)).catch(() => {});
     api.mailbox()
       .then((mailbox) => setMailboxState({ kind: 'ready', mailbox }))
@@ -320,8 +351,9 @@ export function Family({
 
   return (
     <div className="touch wide">
-      <h1 className="pvisually-hidden">{word('familyPageTitle')}</h1>
+      <h1 className="pvisually-hidden" ref={heading} tabIndex={-1}>{word('familyPageTitle')}</h1>
       <Masthead title={word('familyPageTitle')} sub={word('familyPageSubline')} />
+      {done ? <p className="pf-notice" role="status"><Icon name="check" /><span>{fillWords(word(done.key), { name: done.name })}</span></p> : null}
       <div className="fcards">
         {people.map((p) => {
           const prog = byId.get(p.id);
@@ -379,14 +411,15 @@ export function Family({
             </article>
           );
         })}
-        {me.role === 'admin' ? (
-          <button ref={tile} className="pf-add" type="button" data-add="" onClick={() => setAdding(true)}>
+        {parent ? (
+          <button ref={tile} className="pf-add" type="button" data-add="" onClick={() => { setDone(null); setAdding(true); }}>
             <span className="pf-plus"><Icon name="plus" /></span>
             <span className="pf-add-name">{word('familyAdd')}</span>
             <span className="pf-add-sub">{word('familyAddSub')}</span>
           </button>
         ) : null}
       </div>
+      <ArchivedSection people={archived} onBroughtBack={broughtBack} />
     </div>
   );
 }

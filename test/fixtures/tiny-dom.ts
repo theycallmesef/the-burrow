@@ -136,6 +136,9 @@ export class TinyElement extends TinyNode {
   getBoundingClientRect() { return { x: 0, y: 0, left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
   focus(): void {}
   blur(): void {}
+  /** A dialog: open or not, as its `open` attribute says. */
+  showModal(): void { this.attributes.set('open', ''); }
+  close(): void { this.attributes.delete('open'); }
   closest(): null { return null; }
   /** Nothing here is validated. */
   setCustomValidity(): void {}

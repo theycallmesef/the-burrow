@@ -440,6 +440,14 @@ export const DEFAULT_SKIN = {
   familyAdding: 'Adding…',
   familyAddFailed: 'Not added. Try again.',
   familyAddRefused: 'Not added: {reason}.',
+  /** Who has left the household, folded at its foot, for parents. */
+  familyArchived: 'Archived',
+  familyArchivedLead: 'People who no longer live here. Everything they did is kept.',
+  familyBringBack: 'Bring back',
+  familyBringBackLabel: 'Bring back {name}',
+  familyBringingBack: 'Bringing back…',
+  familyBroughtBack: '{name} is back in the family.',
+  familyBringBackFailed: '{name} could not be brought back. Try again.',
   /** A person's Profile page. `{name}` is theirs, but in the owl line it is their messenger's. */
   profileBack: '← back to the family',
   profileEdit: 'Edit',
@@ -482,6 +490,19 @@ export const DEFAULT_SKIN = {
   profileCancel: 'Cancel',
   profileSaveFailed: 'Not saved. Try again.',
   profileSaveRefused: 'Not saved: {reason}.',
+  /** Archiving, at the foot of a parent's form. `{n}` is how many asks they have waiting. */
+  profileArchive: 'Archive',
+  profileArchiveLead: 'No longer lives here? Archiving keeps everything they did.',
+  profileArchiveSelf: 'You cannot archive yourself. Only another parent can.',
+  profileArchiveAsk: 'Archive {name}?',
+  profileArchiveWhat: 'They leave the family page, the wall and every list, and can no longer sign in. Everything they did is kept.',
+  profileArchiveAsks: 'Their {n} waiting asks are cancelled, and they get back the {coin} held for them.',
+  profileArchiveAsksOne: 'Their 1 waiting ask is cancelled, and they get back the {coin} held for it.',
+  profileArchiveUndo: 'You can bring them back from {familyArchived}, at the foot of the family page.',
+  profileArchiveKeep: 'Keep them here',
+  profileArchiving: 'Archiving…',
+  profileArchiveFailed: 'Not archived. Try again.',
+  profileArchivedDone: '{name} is archived.',
 } as const;
 
 export type SkinKey = keyof typeof DEFAULT_SKIN;

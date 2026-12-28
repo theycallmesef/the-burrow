@@ -33,7 +33,7 @@ export async function openScreen(house: House, member: StressMember, draw: (me: 
   globalThis.fetch = (async (input: string, init: RequestInit = {}) => {
     const method = init.method ?? 'GET';
     if (method !== 'GET') {
-      writes.push({ path: String(input), method, body: JSON.parse(String(init.body)) });
+      writes.push({ path: String(input), method, body: init.body === undefined ? null : JSON.parse(String(init.body)) });
       if (answer.next) { const next = answer.next; answer.next = null; return next(); }
     }
     const headers = new Headers(init.headers);

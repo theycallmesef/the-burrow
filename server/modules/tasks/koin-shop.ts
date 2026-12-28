@@ -23,7 +23,7 @@ import { rid, now } from '../../lib/ids.ts';
 import { nameFor, namePeople } from '../../lib/guests.ts';
 import { dayOf } from '../calendar/time.ts';
 import { isShopPicture, SHOP_MOST_PRICE, SHOP_MOST_WAITING } from '../../../shared/koin-shop.ts';
-import { family } from './model.ts';
+import { familyEver } from './model.ts';
 import { addKoinRow, balanceOf } from './koin.ts';
 
 export type ShopItem = { id: string; name: string; picture: string; price: number };
@@ -90,7 +90,13 @@ function waitingHolds(db: DB, user: string | null): Hold[] {
   ).all(...(user ? [user] : []));
 }
 
-/** How a request was answered: yes, no, or given back by a take-back (ISC-136). */
+/** Every request still waiting for this person is given back whole: they were archived (#201). New rows only, oldest first. */
+export function releaseAsks(db: DB, user: string, who: { by: string; actor: string }): void {
+  for (const hold of waitingHolds(db, user))
+    addKoinRow(db, { user_id: user, kind: 'refund', amount: -hold.amount, decides: hold.seq, reason: 'released', by_person: who.by, actor: who.actor, via: 'phone' });
+}
+
+/** How a request was answered: yes, no, or given back by a take-back (ISC-136) or on being archived (#201). */
 export type Outcome = 'yes' | 'no' | 'released';
 const outcomeOf = (answer: Pick<Answer, 'kind' | 'reason'>): Outcome => (answer.kind === 'spend' ? 'yes' : answer.reason === 'released' ? 'released' : 'no');
 
@@ -114,7 +120,7 @@ export type WallShop = {
 
 /** Her shop at the wall (ISC-82, ISC-83): what she can get, in her own numbers, and her requests with their answers. */
 export function wallShop(db: DB, user: string, at = Date.now()): WallShop {
-  const names = new Map(namePeople(db, family(db), user).map((p) => [p.id, p.name]));
+  const names = new Map(namePeople(db, familyEver(db), user).map((p) => [p.id, p.name]));
   const balance = balanceOf(db, user), waiting = waitingHolds(db, user);
   const since = new Date(at - 7 * 86_400_000).toISOString();
   const answered = db.query<Hold & Answer & { answer_at: string }, [string, string]>(

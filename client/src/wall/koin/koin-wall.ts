@@ -71,7 +71,7 @@ export function storyWords(row: KoinStoryRow): { what: string; detail: string | 
     case 'hold': return { what: row.item_name ?? `Something from ${word('theShop')}`, detail: 'you asked', word: 'set aside', number: signed(row.amount) };
     case 'spend': return { what: row.item_name ?? `Something from ${word('theShop')}`, detail: `${row.by ?? 'A parent'} said yes`, word: 'spent', number: null };
     case 'refund': return row.reason === 'released'
-      ? { what: row.item_name ?? `Something from ${word('theShop')}`, detail: `given back when ${row.because_task ?? 'a task'} was taken back`, word: 'came back', number: signed(row.amount) }
+      ? { what: row.item_name ?? `Something from ${word('theShop')}`, detail: row.because_task ? `given back when ${row.because_task} was taken back` : 'given back', word: 'came back', number: signed(row.amount) }
       : { what: row.item_name ?? `Something from ${word('theShop')}`, detail: `${row.by ?? 'A parent'} said not this time`, word: 'came back', number: signed(row.amount) };
   }
 }

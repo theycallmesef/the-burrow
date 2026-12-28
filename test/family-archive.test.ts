@@ -1,0 +1,220 @@
+// A parent archives someone who has left the household and brings them back (#201), asked through the app as the
+// family's browsers and the wall do. The people are the stress family, whose earners each have asks waiting.
+import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test';
+import type { AdminPerson, FamilyPerson } from '../client/src/api.ts';
+import type { KoinFamily } from '../client/src/screens/wall-settings/koin/koin-client.ts';
+import { koinStory } from '../server/modules/tasks/koin-wall.ts';
+import { STRESS, type StressMember } from './fixtures/stress-family.ts';
+import { setEnv, stressHouse } from './fixtures/stress-house.ts';
+
+const [parent, otherParent] = STRESS.parents as [StressMember, StressMember];
+const [child, sibling, asker, given] = STRESS.earners as [StressMember, StressMember, StressMember, StressMember];
+
+let house: Awaited<ReturnType<typeof stressHouse>>;
+// One house for the file (seeding hashes every password). Everybody archived in a test is back for the next; only the
+// coin of whoever was archived differs by then, so the test of asks archives somebody no other test does.
+beforeAll(async () => { house = await stressHouse(); }, 60_000);
+afterAll(() => house.close());
+afterEach(async () => {
+  for (const gone of (await house.get<AdminPerson[]>('/api/admin/people', parent)).filter((p) => p.disabled_at !== null)) await send(`/api/admin/people/${gone.id}/enable`, parent);
+});
+
+const cookies = new Map<string, string>();
+/** A signed-in member's write. Archiving ends their sessions, so a refused one signs in again. */
+async function send(path: string, member: StressMember, body: unknown = {}): Promise<Response> {
+  const signIn = async () => { cookies.set(member.username, (await house.signIn(member)).headers.get('set-cookie')!.split(';')[0]!); };
+  if (!cookies.has(member.username)) await signIn();
+  const write = () => house.app.fetch(new Request(`http://burrow.local${path}`, {
+    method: 'POST', body: JSON.stringify(body),
+    headers: { host: 'burrow.local', origin: 'http://burrow.local', 'content-type': 'application/json', cookie: cookies.get(member.username)! },
+  }));
+  const res = await write();
+  if (res.status !== 401) return res;
+  await signIn();
+  return write();
+}
+const audited = async (action: string) => (await house.get<{ target: string }[]>(`/api/admin/audit?action=${action}`, parent))[0]!.target;
+const desk = async (member: StressMember) =>
+  (await house.get<AdminPerson[]>('/api/admin/people', parent)).find((p) => p.username === member.username)!;
+const archive = async (member: StressMember, by = parent) => send(`/api/admin/people/${(await desk(member)).id}/disable`, by);
+const bringBack = async (member: StressMember, by = parent) => send(`/api/admin/people/${(await desk(member)).id}/enable`, by);
+const roster = async (viewer: StressMember) => (await house.get<FamilyPerson[]>('/api/people', viewer)).map((p) => p.name);
+const koin = () => house.get<KoinFamily>('/api/m/tasks/koin/family', parent);
+const ledger = () => house.app.db.query<Record<string, unknown> & { user_id: string; kind: string; amount: number }, []>('SELECT * FROM tasks_koin ORDER BY seq').all();
+
+describe('archiving', () => {
+  test('takes a child off every list and the wall, and closes their sign-in', async () => {
+    const { id } = await desk(child);
+    const before = JSON.stringify(await house.get('/api/panel'));
+    expect(before).toContain(child.name);
+    const cookie = (await house.signIn(child)).headers.get('set-cookie')!.split(';')[0]!;
+    const open = () => house.app.fetch(new Request('http://burrow.local/api/people', { headers: { host: 'burrow.local', cookie } }));
+    expect((await open()).status).toBe(200);
+
+    expect((await archive(child)).status).toBe(200);
+
+    expect(await roster(parent)).toEqual(STRESS.members.filter((m) => m !== child).map((m) => m.name));
+    expect(await roster(sibling)).not.toContain(child.name);
+    const wall = JSON.stringify(await house.get('/api/panel'));
+    expect(wall).not.toContain(child.name);
+    expect(wall).not.toContain(id);
+    for (const path of ['/api/m/scriptorium/progress', '/api/m/owlery/owls', '/api/m/scriptorium/ladder', '/api/m/tasks/family', '/api/m/scriptorium/stuck', '/api/admin/stats/overview', '/api/admin/illuminator']) {
+      expect([path, JSON.stringify(await house.get(path, parent)).includes(id)]).toEqual([path, false]);
+    }
+    // The coin page still says whose each task is, as the assignment stays; its people and asks leave them out.
+    const { people, asks } = await koin();
+    expect(JSON.stringify([people, asks.waiting])).not.toContain(id);
+    expect((await house.signIn(child)).status).toBe(401);
+    // The session they had open ended with it.
+    expect((await open()).status).toBe(401);
+  });
+
+  test('takes a parent off the lists too, and is audited', async () => {
+    const { id } = await desk(otherParent);
+    expect((await archive(otherParent)).status).toBe(200);
+    expect(await roster(child)).not.toContain(otherParent.name);
+    expect((await house.signIn(otherParent)).status).toBe(401);
+    expect(await audited('admin.person.disable')).toBe(id);
+  });
+
+  test('no letter can be sent to them', async () => {
+    const { id } = await desk(child);
+    await archive(child);
+    const res = await send('/api/m/owlery/letters', sibling, { audience: id, body_text: 'Are you there?' });
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain('choose somebody who lives here');
+  });
+
+  test('is a parent\'s alone', async () => {
+    expect((await archive(sibling, child)).status).toBe(403);
+    expect(await roster(parent)).toContain(sibling.name);
+  });
+});
+
+describe('who cannot be archived', () => {
+  test('yourself, while another parent is here', async () => {
+    const res = await archive(parent);
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain('you cannot archive yourself');
+    expect(await roster(parent)).toContain(parent.name);
+  });
+
+  test('the last parent', async () => {
+    await archive(otherParent);
+    const res = await archive(parent);
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain('nobody holding the keys');
+    expect(await roster(parent)).toContain(parent.name);
+  });
+});
+
+describe('a child\'s waiting asks', () => {
+  test('are cancelled and their coin returned, by new rows alone', async () => {
+    const { id } = await desk(asker);
+    const before = await koin();
+    const waiting = before.asks.waiting.filter((a) => a.user_id === id);
+    expect(waiting).toHaveLength(3);
+    const held = waiting.reduce((sum, a) => sum + a.price, 0);
+    const balance = before.people.find((p) => p.id === id)!.balance;
+    const rows = ledger();
+
+    await archive(asker);
+
+    const after = ledger();
+    expect(after.slice(0, rows.length)).toEqual(rows);
+    const added = after.slice(rows.length);
+    expect(added.map((r) => [r.user_id, r.kind, r.amount, r.decides])).toEqual(waiting.map((a) => [id, 'refund', a.price, a.seq]));
+    expect(added.every((r) => r.by_person !== id)).toBe(true);
+    const asks = (await koin()).asks.waiting;
+    expect(asks).toEqual(before.asks.waiting.filter((a) => a.user_id !== id));
+
+    await bringBack(asker);
+    expect((await koin()).people.find((p) => p.id === id)!.balance).toBe(balance + held);
+    // Archived again with nothing waiting, nothing more is written.
+    await archive(asker);
+    expect(ledger()).toHaveLength(after.length);
+
+    // Their own coin page does not blame a task for it.
+    const story = koinStory(house.app.db, id, null);
+    expect(story.rows.slice(0, 3).map((r) => [r.kind, r.reason, r.because_task])).toEqual(Array(3).fill(['refund', 'released', null]));
+  });
+});
+
+describe('the wall', () => {
+  test('no longer shows a letter they sent to everyone, nor names them as the work calendar\'s person', async () => {
+    const { viewFeeds, feedRow, seedFeeds } = await import('../server/modules/calendar/feeds.ts');
+    const before = setEnv({ BURROW_CAL_WORK_PERSON: otherParent.username, BURROW_CAL_WORK_LABEL: undefined });
+    try {
+      const { db } = house.app;
+      const { id } = await desk(otherParent);
+      db.query("INSERT INTO owlery_owls (user_id, portrait, name, claimed_at) VALUES (?, 1, 'Pip', ?) ON CONFLICT DO NOTHING").run(id, new Date().toISOString());
+      const sent = new Date(Date.now() - 3_600_000).toISOString();
+      db.query("INSERT INTO owlery_letters (id, sender, audience, body_text, sent_at, deliver_at) VALUES ('made-up-letter', ?, 'everyone', 'A made-up hello', ?, ?)").run(id, sent, sent);
+      seedFeeds(db, Date.now());
+      const wall = async () => JSON.stringify(await house.get('/api/panel'));
+      const work = () => viewFeeds(db, Date.now()).find((feed) => feed.id === 'work')!;
+      expect(await wall()).toContain('A made-up hello');
+      expect(feedRow(db, 'work')!.person_id).toBe(id);
+      expect(work().label).toContain(otherParent.name);
+      await archive(otherParent);
+      expect(await wall()).not.toContain('A made-up hello');
+      expect(await wall()).not.toContain(otherParent.name);
+      expect(work()).toMatchObject({ person: null, label: 'Work · work' });
+      await bringBack(otherParent);
+      expect(work().label).toContain(otherParent.name);
+    } finally { setEnv(before); }
+  });
+});
+
+describe('what they did', () => {
+  test('keeps an archived person\'s name on the letters between them and others', async () => {
+    const [{ id }, reader] = [await desk(sibling), child];
+    const letters = async () => (await house.get<{ sealed: { sender: string; sender_name?: string }[] }>('/api/m/owlery/mailbox', reader)).sealed.filter((l) => l.sender === id);
+    const before = await letters();
+    expect(before.length).toBeGreaterThan(0);
+    // Somebody on the people list is named from it.
+    expect(before.every((l) => l.sender_name === undefined)).toBe(true);
+    await archive(sibling);
+    const after = await letters();
+    expect(after).toHaveLength(before.length);
+    expect(after.every((l) => l.sender_name === sibling.name)).toBe(true);
+  });
+
+  test('keeps an archived parent\'s name on the coin they gave', async () => {
+    const { id } = await desk(given);
+    const gift = { user_id: id, amount: 7, reason: 'For a made-up kindness', request_key: crypto.randomUUID() };
+    expect((await send('/api/m/tasks/koin/hand', otherParent, gift)).status).toBe(200);
+    const newest = () => koinStory(house.app.db, id, null).rows[0]!;
+    expect(newest()).toMatchObject({ kind: 'give', amount: 7, by: expect.any(String) });
+    const { by } = newest();
+    await archive(otherParent);
+    expect(newest().by).toBe(by);
+  });
+});
+
+describe('bringing back', () => {
+  test('restores a child with their sign-in, letters and tasks, audited', async () => {
+    const { id } = await desk(child);
+    const tasks = async () => (await house.get<{ lists: { id: string; total: number }[] }>('/api/m/tasks/family', parent)).lists.find((l) => l.id === id)?.total;
+    const [lists, assigned] = [await roster(parent), await tasks()];
+    const letters = async () => (await house.get<{ sealed: unknown[] }>('/api/m/owlery/mailbox', parent)).sealed.length;
+    const kept = await letters();
+    expect(assigned).toBeGreaterThan(0);
+    await archive(child);
+    expect(await tasks()).toBeUndefined();
+    expect((await bringBack(child)).status).toBe(200);
+    expect(await roster(parent)).toEqual(lists);
+    expect(await tasks()).toBe(assigned!);
+    expect((await house.signIn(child)).status).toBe(200);
+    expect(JSON.stringify(await house.get('/api/panel'))).toContain(child.name);
+    expect(await letters()).toBe(kept);
+    expect(await audited('admin.person.enable')).toBe(id);
+  });
+
+  test('is a parent\'s alone', async () => {
+    await archive(otherParent);
+    expect((await bringBack(otherParent, child)).status).toBe(403);
+    expect((await bringBack(otherParent)).status).toBe(200);
+    expect((await house.signIn(otherParent)).status).toBe(200);
+  });
+});

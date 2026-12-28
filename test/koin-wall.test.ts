@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { cleanupTasks } from './fixtures/tasks.ts';
 import { koinHouse, DAY } from './fixtures/koin.ts';
 import { userId } from '../server/seed.ts';
-import { KOIN_STORY_PAGE } from '../server/modules/tasks/koin-wall.ts';
+import { KOIN_STORY_PAGE, koinStory } from '../server/modules/tasks/koin-wall.ts';
 
 afterEach(cleanupTasks);
 
@@ -230,5 +230,24 @@ describe('a take-back the wall explains (ISC-88, ISC-136)', () => {
     const clean = koinHouse();
     clean.switchOn('Eli');
     expect((await (await clean.call('Eli', '/api/m/tasks/koin')).json() as any).notice).toBeNull();
+  });
+});
+
+describe('requests given back when a child is archived (#201)', () => {
+  test('right after a take-back, only what the take-back gave back is put down to it', async () => {
+    const h = koinHouse();
+    h.switchOn('Nora');
+    const id = await h.task({ name: 'Made-up Kitchen zone', who: [userId('Nora')], worth: 10 });
+    await h.tick('Nora', id);
+    await give(h, 'Nora', 5, 'For a made-up kindness');
+    ask(h, 'Nora', 3, 'A made-up kite');
+    ask(h, 'Nora', 8, 'A made-up board game');
+    await h.tick('Nora', id, false);
+    const { releaseAsks } = await import('../server/modules/tasks/koin-shop.ts');
+    releaseAsks(h.db, userId('Nora'), { by: userId('Sam'), actor: `user:${userId('Sam')}` });
+    const story = koinStory(h.db, userId('Nora'), null);
+    expect(story.rows.slice(0, 2).map((r) => [r.item_name, r.because_task])).toEqual([['A made-up kite', null], ['A made-up board game', 'Made-up Kitchen zone']]);
+    expect(story.notice).toMatchObject({ released: ['A made-up board game'], owes: 0 });
+    expect(story.balance).toBe(5);
   });
 });

@@ -245,6 +245,11 @@ export function listUsers(db: DB): User[] {
   return db.query<User, []>('SELECT * FROM users ORDER BY sort, name').all();
 }
 
+/** Everybody who may use the house today: an archived person, or a guest who may not sign in, is on no list but the Desk's. */
+export function currentUsers(db: DB): User[] {
+  return listUsers(db).filter((user) => user.disabled_at === null);
+}
+
 export type CreateUserInput = {
   name: string;
   username: string;
