@@ -275,11 +275,12 @@ const LISTS_WITH_NO_TASK = `Array.from(document.querySelectorAll('.tasks-board-c
   });
 }).map((card) => card.querySelector('.tasks-who-name').textContent)`;
 
-/** What the front page cuts (#162): a line of the chore report, the weather ear or the foot that runs past its box, or a head its ears have pushed taller. */
+/** What the front page cuts (#162): a line of the masthead's title, the chore report, the weather ear or the foot that runs past its box, or a head its ears have pushed taller. */
 const FRONT_CUT = `(() => {
   const head = document.querySelector('.wall-front-head');
   const grown = head.scrollHeight > head.clientHeight ? ['.wall-front-head is ' + head.scrollHeight + 'px of ' + head.clientHeight] : [];
   const cut = [
+    ['.wall-front-title', '.wall-front-name'],
     ['.wall-front-chores', '.wall-front-kick, .wall-ring, .wall-front-gname, .wall-front-gcount'],
     ['.wall-front-ear[data-front-ear="weather"]', '.wall-front-k, .wall-front-wxrow > *, .wall-front-s'],
     ['.wall-front-foot', '.wall-front-foot > *, .wall-front-mid > *'],
@@ -289,13 +290,18 @@ const FRONT_CUT = `(() => {
       const range = document.createRange();
       range.selectNodeContents(part);
       // A line that ends in an ellipsis is cut on purpose, so its own box counts; any other line counts by its words.
-      const drawn = getComputedStyle(part).textOverflow === 'ellipsis' || !part.textContent || part.matches('.wall-ring') ? part : range;
+      const drawn = getComputedStyle(part).textOverflow === 'ellipsis' || !part.textContent || part.matches('.wall-ring, [data-cut="true"]') ? part : range;
       const { left, right, top, bottom } = drawn.getBoundingClientRect();
       return left < box.left - 1 || right > box.right + 1 || top < box.top - 1 || bottom > box.bottom + 1;
     }).map((part) => holder + ' cuts "' + part.textContent + '"');
   });
   return grown.concat(cut);
 })()`;
+
+async function assertFrontUncut(cdp: CdpSession, context: string): Promise<void> {
+  const cut = await cdp.eval<string[]>(FRONT_CUT);
+  if (cut.length > 0) throw new Error(`[${context}] The front page cuts:\n  ${cut.join('\n  ')}`);
+}
 
 /** The wall as it stands: 1920×1080 with nothing to scroll, and no error heard since the page opened. */
 async function assertWall(cdp: CdpSession, context: string): Promise<void> {
@@ -603,8 +609,13 @@ async function driveHouse(cdp: CdpSession, baseUrl: string, house: House, { allV
     await evidence('daily-burrow-1920x1080');
     if (writeScreenshots) await cdp.screenshot(join(ROOT, 'docs/screenshots/daily-burrow.png'));
     await assertWall(cdp, 'daily-burrow-front-page');
-    const frontCut = await cdp.eval<string[]>(FRONT_CUT);
-    if (frontCut.length > 0) throw new Error(`[daily-burrow-front-page] The front page cuts:\n  ${frontCut.join('\n  ')}`);
+    await assertFrontUncut(cdp, 'daily-burrow-front-page');
+    // The kit's masthead picture hides the family's own title: fail the picture, as a file that will not load does, and the title is set in type (#210).
+    await cdp.eval(`document.querySelector('.wall-front-masthead')?.dispatchEvent(new Event('error'))`);
+    await cdp.waitFor(`document.querySelector('.wall-front-name') !== null`, 5_000);
+    await evidence('daily-burrow-text-masthead-1920x1080');
+    await assertWall(cdp, 'daily-burrow-text-masthead');
+    await assertFrontUncut(cdp, 'daily-burrow-text-masthead');
     console.log('✓ The Daily Burrow front page verified at 1920×1080');
 
     // 7. Mobile portal `/` at 390x844

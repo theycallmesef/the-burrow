@@ -14,7 +14,7 @@ export type KoinEntry = { seq: number; kind: KoinEntryKind; amount: number; at: 
 export type KoinGirl = { id: string; name: string; glyph: string; earns: boolean; balance: number; history: KoinEntry[] };
 export type KoinTask = { id: string; name: string; picture: string; who: string[]; mode: 'each' | 'turns'; parts: string[]; pays: number | null; needs_setting: boolean };
 export type KoinItem = { id: string; name: string; picture: string; price: number };
-export type KoinOutcome = 'yes' | 'no' | 'released';
+export type KoinOutcome = 'yes' | 'no' | 'released' | 'archived';
 export type KoinAsk = { seq: number; user_id: string; name: string; item_name: string; price: number; at: string; balance: number };
 export type KoinAnswered = { seq: number; user_id: string; name: string; item_name: string; price: number; outcome: KoinOutcome; by: string | null; at: string };
 export type KoinFamily = { people: KoinGirl[]; tasks: KoinTask[]; shop: KoinItem[]; asks: { waiting: KoinAsk[]; answered_today: KoinAnswered[] } };
@@ -36,6 +36,7 @@ export const sendAnswer = (seq: number, yes: boolean) => call<AnswerReply>(`/api
 export function answerReplyWords(reply: AnswerReply, item: string, girl: string): string {
   if (reply.state === 'done') return reply.outcome === 'yes' ? `Yes. ${girl} gets ${item}.` : `Sent back. ${girl}'s ${word('coin')} for ${item} went back to her.`;
   if (reply.outcome === 'released') return `${item} had already gone back to ${girl} when a task was taken back.`;
+  if (reply.outcome === 'archived') return `${item} had already gone back to ${girl}.`;
   return `${reply.by ?? 'Someone'} already ${reply.outcome === 'yes' ? 'said yes' : 'sent it back'}.`;
 }
 
@@ -44,7 +45,8 @@ export function answeredWords(a: KoinAnswered): string {
   const at = new Date(a.at).toLocaleTimeString('en-US', { timeZone: houseTimeZone(), hour: 'numeric', minute: '2-digit' });
   if (a.outcome === 'yes') return `Yes, ${a.by ?? 'a parent'}, ${at}`;
   if (a.outcome === 'no') return `Sent back by ${a.by ?? 'a parent'}, ${at}`;
-  return `Given back when a task was taken back, ${at}`;
+  if (a.outcome === 'released') return `Given back when a task was taken back, ${at}`;
+  return `Given back, ${at}`;
 }
 
 /** A price a parent types: a whole number from 1 to the shop's most. */

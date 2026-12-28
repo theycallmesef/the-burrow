@@ -96,6 +96,12 @@ export const lineSteps = (one: readonly number[], two: readonly number[]): reado
  */
 export const HOUSE_NAME_STEPS = lineSteps([46, 44, 42, 40, 38, 36, 34], [30, 28, 26, 24, 22]);
 
+/**
+ * The Daily Burrow's title in its text masthead, the everyday one first (wall-front.css `.wall-front-title`, 120 px):
+ * one line down to 72 px, then two, the largest of which still fits between the head's rules.
+ */
+export const MASTHEAD_STEPS = lineSteps([120, 112, 104, 96, 88, 80, 72], [64, 60, 56, 52, 48, 44, 40]);
+
 /** The first step that fits; when none does, the last, marked cut (it ends in an ellipsis). */
 export function pickLineStep(steps: readonly LineStep[], fits: (step: LineStep) => boolean): LineStep & { cut: boolean } {
   const { step, cut } = pickStep(steps, fits);

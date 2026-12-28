@@ -1,5 +1,6 @@
 import type { DB } from './db.ts';
 import { audit, type AuditRow } from './audit.ts';
+import { actorPerson } from './actor.ts';
 import {
   FAMILY_ONLY_MODULES,
   assertPassword,
@@ -12,6 +13,7 @@ import {
   listGrants,
   listSessions,
   listTokens,
+  currentUsers,
   listUsers,
   mintableScopes,
   mintToken,
@@ -126,7 +128,7 @@ export function activityOverview(
 ): ActivityOverview {
   const week_starts = eightWeekStarts(at);
   const includedWeeks = new Set(week_starts);
-  const people = listUsers(db).map<ActivityPerson>((user) => ({
+  const people = currentUsers(db).map<ActivityPerson>((user) => ({
     user_id: user.id,
     name: user.name,
     glyph: user.glyph,
@@ -450,7 +452,7 @@ function illuminatorSettings(db: DB, actor: Actor) {
   const image_daily_cap = aiImageUsage(db, actor, at).cap;
   return {
     image_daily_cap,
-    usage: listUsers(db).map((user) => ({
+    usage: currentUsers(db).map((user) => ({
       user_id: user.id,
       name: user.name,
       glyph: user.glyph,
@@ -566,10 +568,15 @@ export async function handleAdmin(
 
   const disableRoute = matchPath('/people/:id/disable', sub);
   if (disableRoute && req.method === 'POST') {
+    const by = actorPerson(actor);
+    if (!by) throw forbidden("the keeper's desk is for grown-ups");
     const user = db.transaction(() => {
       const current = personOrThrow(db, disableRoute.id!);
       keepOneActiveAdmin(db, current);
-      return setDisabled(db, current.id, true);
+      if (current.id === by) throw badRequest('you cannot archive yourself');
+      const archived = setDisabled(db, current.id, true);
+      for (const module of MODULES) module.personArchived?.({ db, userId: archived.id, by, actor });
+      return archived;
     })();
     audit(db, actor, 'admin.person.disable', user.id, {});
     return adminPerson(db, user);

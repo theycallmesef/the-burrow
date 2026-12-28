@@ -899,7 +899,7 @@ export function stuckVerses(db: DB, userId?: string): StuckVerse[] {
          FROM verse_state vs
          JOIN users u ON u.id = vs.user_id
          JOIN notes n ON n.id = vs.note_id
-        WHERE u.role <> 'guest' AND vs.leech = 1 AND (?1 = '' OR vs.user_id = ?1)
+        WHERE u.role <> 'guest' AND u.disabled_at IS NULL AND vs.leech = 1 AND (?1 = '' OR vs.user_id = ?1)
         ORDER BY vs.lapses DESC, u.sort`,
     )
     .all(userId ?? '');

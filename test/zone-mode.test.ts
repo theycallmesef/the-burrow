@@ -418,3 +418,13 @@ test('C25: parents edit minutes, music and the ten lines; an empty music runs vo
   expect(h.cues().at(-1)!.variables).toEqual({ cue: 'start', message: 'Zones! 25 minutes, girls.' });
   expect(v.session.house).toEqual({ lights: 'ok', voice: 'ok', music: 'off' });
 });
+
+test('#201: somebody archived while a session runs is no longer in it; the others are', async () => {
+  const h = zoneHouse();
+  await h.control('start');
+  const girls = async () => ((await (await h.call('Sam', '/api/m/tasks/zone-mode')).json()) as any).session.girls.map((g: any) => g.user_id);
+  const before = await girls();
+  expect(before).toContain(userId('Eli'));
+  h.app.db.query('UPDATE users SET disabled_at = ? WHERE id = ?').run(new Date(T0).toISOString(), userId('Eli'));
+  expect(await girls()).toEqual(before.filter((id: string) => id !== userId('Eli')));
+});

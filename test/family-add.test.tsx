@@ -23,7 +23,7 @@ async function open(member: StressMember) {
   const added: string[] = [];
   const screen = await openScreen(house, member, async (me) => {
     const { Family } = await import('../client/src/screens/Family.tsx');
-    return <Family me={me} go={(path) => { went.push(path); }} onAdded={(slug) => { added.push(slug); }} />;
+    return <Family me={me} go={(path) => { went.push(path); }} justArchived={null} onAdded={(slug) => { added.push(slug); }} />;
   });
   await screen.settle(() => screen.all('.fcard').length > 0 && screen.text().includes(DEFAULT_SKIN.profileStudiedToday));
   return {
@@ -122,7 +122,7 @@ describe('adding', () => {
     const someone = (await house.get<FamilyPerson[]>('/api/people', parent)).find((p) => p.username === STRESS.empty.username)!;
     const screen = await openScreen(house, parent, async (me) => {
       const { Profile } = await import('../client/src/screens/Profile.tsx');
-      return <Profile me={me} slug={someone.slug} justAdded go={() => {}} onSelfSaved={() => {}} />;
+      return <Profile me={me} slug={someone.slug} justAdded go={() => {}} onSelfSaved={() => {}} onArchived={() => {}} />;
     });
     await screen.settle(() => screen.all('[role="status"]').length > 0);
     expect(screen.all('[role="status"]')[0]!.textContent).toBe(`${someone.name} is in the family.`);

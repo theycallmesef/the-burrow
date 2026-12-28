@@ -727,6 +727,7 @@ export const studyRoutes: Route[] = [
       const person = studyPerson(ctx);
       const parent = mayParent(ctx.db, ctx.actor);
       const editor = mayEditCards(ctx.actor);
+      // guests: returns no other person's name: only how many people study each deck
       const decks = ctx.db
         .query<DeckRow & { notes: number; cards: number; members: number; studying: number }, [string]>(
           `SELECT d.*,
@@ -735,7 +736,8 @@ export const studyRoutes: Route[] = [
                   (SELECT COUNT(*) FROM scriptorium_cards c JOIN scriptorium_notes n ON n.id = c.note_id
                      LEFT JOIN scriptorium_verses v ON v.id = n.verse_id
                     WHERE n.deck_id = d.id AND c.empty = 0 AND (n.verse_id IS NULL OR v.status = 'live')) AS cards,
-                  (SELECT COUNT(*) FROM scriptorium_deck_members m WHERE m.deck_id = d.id) AS members,
+                  (SELECT COUNT(*) FROM scriptorium_deck_members m JOIN users u ON u.id = m.user_id
+                    WHERE m.deck_id = d.id AND u.disabled_at IS NULL) AS members,
                   EXISTS (SELECT 1 FROM scriptorium_deck_members m WHERE m.deck_id = d.id AND m.user_id = ?1) AS studying
              FROM scriptorium_decks d ORDER BY d.sort, d.name, d.id`,
         )

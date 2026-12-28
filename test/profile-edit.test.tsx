@@ -25,7 +25,7 @@ async function open(member: StressMember, subject: StressMember) {
   let selfSaves = 0;
   const screen = await openScreen(house, member, async (me) => {
     const { Profile } = await import('../client/src/screens/Profile.tsx');
-    return <Profile me={me} slug={slug} justAdded={false} go={() => {}} onSelfSaved={() => { selfSaves += 1; }} />;
+    return <Profile me={me} slug={slug} justAdded={false} go={() => {}} onSelfSaved={() => { selfSaves += 1; }} onArchived={() => {}} />;
   });
   await screen.settle(() => screen.all('.fc-facts').length > 0);
   return {

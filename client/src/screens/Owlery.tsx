@@ -62,12 +62,13 @@ type LetterLayerSource = Pick<
 >;
 type OwlCareState = Pick<OwlCare, 'resting' | 'hungry' | 'ruffled'>;
 
-export function owlerySenderName(sender: string, roster: ReadonlyMap<string, Pick<Person, 'name'>>) {
-  return roster.get(sender)?.name ?? (sender || 'Someone');
+/** `archived` is the name a letter carries for somebody the people list no longer has (#201). */
+export function owlerySenderName(sender: string, roster: ReadonlyMap<string, Pick<Person, 'name'>>, archived?: string) {
+  return roster.get(sender)?.name ?? archived ?? (sender || 'Someone');
 }
 
-export function owleryAudienceName(audience: string, roster: ReadonlyMap<string, Pick<Person, 'name'>>) {
-  return audience === 'everyone' ? 'everyone' : owlerySenderName(audience, roster);
+export function owleryAudienceName(audience: string, roster: ReadonlyMap<string, Pick<Person, 'name'>>, archived?: string) {
+  return audience === 'everyone' ? 'everyone' : owlerySenderName(audience, roster, archived);
 }
 
 export function owleryCarrierName(carrier: string | null) {
@@ -1942,7 +1943,7 @@ export function LetterView({
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const roster = new Map(people.map((person) => [person.id, person]));
-  const from = owlerySenderName(letter.sender, roster);
+  const from = owlerySenderName(letter.sender, roster, letter.sender_name);
   const opened = openedLetter ?? letter;
 
   async function breakSeal() {
@@ -2018,13 +2019,16 @@ export function LetterView({
             Delivered by {owleryCarrierName(opened.carried_by)} · {postDay(opened.deliver_at)} ·{' '}
             {postHour(opened.deliver_at)}
           </div>
-          <button
-            className="ow-seal-button ow-reply"
-            type="button"
-            onClick={() => sendBack(opened.sender)}
-          >
-            {owleryWords('owleryReadReply')}
-          </button>
+          {/* Nobody carries a letter to an archived person, so there is no writing back. */}
+          {opened.sender_name === undefined ? (
+            <button
+              className="ow-seal-button ow-reply"
+              type="button"
+              onClick={() => sendBack(opened.sender)}
+            >
+              {owleryWords('owleryReadReply')}
+            </button>
+          ) : null}
         </article>
         <p className="ow-quiet">{owleryWords('owleryReadKept')}</p>
       </div>
@@ -2124,8 +2128,8 @@ export function ChestView({
         ) : (
           <div className="ow-chest">
             {letters.map((kept) => {
-              const from = owlerySenderName(kept.sender, roster);
-              const audience = owleryAudienceName(kept.audience, roster);
+              const from = owlerySenderName(kept.sender, roster, kept.sender_name);
+              const audience = owleryAudienceName(kept.audience, roster, kept.audience_name);
               return (
                 <article className="ow-chest-card" key={kept.id}>
                   <div className="ow-chest-route">
@@ -2176,7 +2180,7 @@ export function OutboxView({
       return letter.audience === 'everyone'
         ? owleryWords('owlerySentFlyingEveryone')
         : owleryWords('owlerySentFlying', {
-            name: owleryAudienceName(letter.audience, roster),
+            name: owleryAudienceName(letter.audience, roster, letter.audience_name),
             carrier: owleryCarrierName(letter.carried_by),
           });
     }
@@ -2209,7 +2213,7 @@ export function OutboxView({
         ) : letters ? (
           <div className="ow-chest ow-outbox">
             {letters.map((letter) => {
-              const audience = owleryAudienceName(letter.audience, roster);
+              const audience = owleryAudienceName(letter.audience, roster, letter.audience_name);
               return (
                 <article className="ow-chest-card" key={letter.id}>
                   <div className="ow-chest-route">To {audience}</div>
@@ -2351,7 +2355,7 @@ export function MailboxView({
   onOutbox: () => void;
 }) {
   const roster = new Map(people.map((person) => [person.id, person]));
-  const senderName = (letter: Letter) => owlerySenderName(letter.sender, roster);
+  const senderName = (letter: Letter) => owlerySenderName(letter.sender, roster, letter.sender_name);
   const owlName = { name: mailbox.owl.name };
   const cornerCopy = mailbox.care
     ? owlCornerCopy(mailbox.care, mailbox.owl.name)
