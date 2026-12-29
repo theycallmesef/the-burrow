@@ -17,3 +17,9 @@ export function tooLong(field: LimitedField, value: string): string | null {
   const most = LIMITS[field];
   return [...value.trim()].length > most ? `${field} must be at most ${most} characters` : null;
 }
+
+/** How many more characters an input for `field` takes, once that is 10 or fewer; else null. Counted as `maxLength` counts. */
+export function charsLeft(field: LimitedField, value: string): number | null {
+  const left = Math.max(0, LIMITS[field] - value.length);
+  return left <= 10 ? left : null;
+}

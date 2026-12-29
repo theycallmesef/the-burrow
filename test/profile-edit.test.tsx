@@ -221,6 +221,67 @@ describe('mistakes show in the form, and nothing is sent', () => {
     expect(page.writes).toEqual([]);
   });
 
+  test('the name and a few words stop at their limits, and say how many are left within 10 of it', async () => {
+    const page = await open(parent, child);
+    await page.edit();
+    const hint = (name: string) => {
+      const id = page.field(name).getAttribute('aria-describedby');
+      return id ? page.all(`[id="${id}"]`)[0]!.textContent : null;
+    };
+    for (const name of ['name', 'blurb']) {
+      expect(on(page.field(name)).maxLength as unknown, name).toBe(LIMITS[name as 'name' | 'blurb']);
+      await page.type(name, 'x'.repeat(29));
+      expect(hint(name), name).toBeNull();
+      await page.type(name, 'x'.repeat(30));
+      expect(hint(name), name).toBe('10 left');
+      await page.type(name, 'x'.repeat(40));
+      expect(hint(name), name).toBe('0 left');
+    }
+    setSkin({ ...DEFAULT_SKIN, profileCharsLeft: 'room for {n}' });
+    await page.type('name', 'x'.repeat(37));
+    expect(hint('name')).toBe('room for 3');
+  });
+
+  test('a name and a few words from before the limits: left alone they save, shortened too little they say so', async () => {
+    const old = STRESS.earners[4] ?? STRESS.empty;
+    const { id } = await desk(old);
+    house.app.db.query('UPDATE users SET name = ?, blurb = ? WHERE id = ?').run('n'.repeat(45), 'b'.repeat(45), id);
+    const page = await open(parent, old);
+    await page.edit();
+    for (const name of ['name', 'blurb']) {
+      const letter = name[0]!;
+      await page.type(name, letter.repeat(44));
+      await page.save(undefined, name);
+      expect(page.wrong(name), name).toBe('Too long. Use up to 40 characters.');
+      expect(page.writes).toEqual([]);
+      // Typed back as it was: the browser still finds it long, and it may stay.
+      await page.type(name, letter.repeat(45));
+      expect(page.wrong(name), name).toBeNull();
+    }
+    await page.type('title', 'Captain');
+    await page.save(undefined, 'name');
+    await page.settle(() => !page.form());
+    expect(page.writes.map((write) => write.body)).toEqual([{ title: 'Captain' }]);
+    expect(await desk(old)).toMatchObject({ name: 'n'.repeat(45), blurb: 'b'.repeat(45), title: 'Captain' });
+  });
+
+  test('a title from before the limit stays while a few words change', async () => {
+    const old = STRESS.earners[3]!;
+    const { id } = await desk(old);
+    const title = 't'.repeat(LIMITS.title + 5);
+    house.app.db.query('UPDATE users SET title = ? WHERE id = ?').run(title, id);
+    const page = await open(parent, old);
+    await page.edit();
+    await page.type('title', `${title}t`);
+    await page.save();
+    expect(page.wrong('title')).toBe(`Too long. Use up to ${LIMITS.title} characters.`);
+    await page.type('title', title);
+    await page.type('blurb', 'Likes owls');
+    await page.save();
+    await page.settle(() => !page.form());
+    expect(await desk(old)).toMatchObject({ title, blurb: 'Likes owls' });
+  });
+
   test('a half-typed birthday and text that is not one emoji hold the save', async () => {
     const page = await open(parent, child);
     await page.edit();

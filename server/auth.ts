@@ -3,7 +3,7 @@ import { singleLine } from './lib/text.ts';
 import { cleanUsername, isUsername, NAME_TAKEN, PASSWORD_MIN, USERNAME_TAKEN } from '../shared/account.ts';
 import { BADGE_PREFIX, glyphProblem, isOneEmoji } from '../shared/glyph.ts';
 import { PROFILE_FIELDS_BY_ROLE } from '../shared/profile.ts';
-import { calledValue, pronounValue, titleValue, type Pronoun } from './lib/person-words.ts';
+import { calledValue, pronounValue, titleValue, withinLimit, type Pronoun } from './lib/person-words.ts';
 import { getUser } from './actor.ts';
 import { did, rid, now, sha256, slugify } from './lib/ids.ts';
 import { badRequest, forbidden, notFound, tooMany, unauthorized } from './lib/http.ts';
@@ -282,6 +282,10 @@ function requiredText(value: unknown, field: string): string {
   return value.trim();
 }
 
+function nameValue(value: unknown): string {
+  return withinLimit('name', singleLine(requiredText(value, 'name'), 'name'));
+}
+
 function roleValue(value: unknown): Role {
   if (value !== 'admin' && value !== 'member' && value !== 'guest') {
     throw badRequest('role must be admin, member, or guest');
@@ -316,7 +320,7 @@ function optionalDate(value: unknown): string | null {
 function optionalBlurb(value: unknown): string | null {
   if (value === null || value === '') return null;
   if (typeof value !== 'string') throw badRequest('blurb must be words or empty');
-  return value.trim() || null;
+  return withinLimit('blurb', value.trim()) || null;
 }
 
 function sortValue(value: unknown): number {
@@ -333,7 +337,7 @@ export function createUser(
   input: CreateUserInput,
   secretHash: string | null = null,
 ): User {
-  const name = singleLine(requiredText(input.name, 'name'), 'name');
+  const name = nameValue(input.name);
   const slug = slugify(name);
   if (!slug) throw badRequest('name must make a usable slug');
   const id = did('user', slug);
@@ -377,6 +381,11 @@ export function createUser(
   })();
 }
 
+/** The same words as `stored`, but for the spaces around them. */
+function sameButForSpaces(value: unknown, stored: unknown): value is string {
+  return typeof value === 'string' && typeof stored === 'string' && value.trim() !== '' && value.trim() === stored.trim();
+}
+
 /**
  * Edit only the mutable profile columns. `id` and `slug` stay frozen so an
  * existing person's links and deterministic seed identity never move.
@@ -402,7 +411,15 @@ export function updateUser(
   for (const key of allowed) {
     if (!(key in patch)) continue;
     const value = patch[key];
-    if (key === 'name') next.name = singleLine(requiredText(value, 'name'), 'name');
+    // Only a changed field is checked: what somebody has from before a rule stays until it is edited. Taking the spaces
+    // around it away is no edit.
+    const stored = current[key];
+    if (value === stored) continue;
+    if (sameButForSpaces(value, stored)) {
+      (next as Record<string, unknown>)[key] = value.trim();
+      continue;
+    }
+    if (key === 'name') next.name = nameValue(value);
     else if (key === 'username') next.username = usernameValue(value);
     else if (key === 'glyph') next.glyph = glyphValue(value);
     else if (key === 'birthday') next.birthday = optionalDate(value);
