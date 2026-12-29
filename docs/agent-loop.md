@@ -48,7 +48,7 @@ Hand-claimed PRs should say `Closes #n` so the stale reaper sees them.
 | `status.sh` (or `loop.sh --status`) | Read-only: is a loop running on this host, each `claimed` issue with its `claim/<n>` run id, age and PR, orphan claim branches, `needs-human` issues |
 | `loop.sh [--kind K] [--max N] [--once-empty]` | Repeat `run.sh`. `--max N` stops after N issues worked (default 10); `--once-empty` exits on an empty queue; stops after 3 failures in a row; retries an infra failure (exit 4) after 60s then 120s, stops on the third in a row. One per host (`flock`) |
 
-Env: `AGENT_REPO` (default `theycallmesef/the-burrow`), `AGENT_STALE_SECS` (21600), `AGENT_STAGE_SECS` (per-stage budget, 3600; stage 1 gets 2×), `AGENT_RESUME_MAX` (3, 0 = never resume), `AGENT_LOOP_SLEEP_SECS` (600), `AGENT_GH_SECS` (90, per `gh` call), `AGENT_INFRA_RETRY_SECS` (60, first wait after an infra failure; doubles).
+Env: `AGENT_REPO` (default `theycallmesef/the-burrow`), `AGENT_STALE_SECS` (21600), `AGENT_STAGE_SECS` (per-stage budget, 3600; stage 1 gets 2×), `AGENT_RESUME_MAX` (3, 0 = never resume), `AGENT_LOOP_SLEEP_SECS` (600), `AGENT_GH_SECS` (90, per `gh` call), `AGENT_INFRA_RETRY_SECS` (60, first wait after an infra failure; doubles), `AGENT_KOIN_SEEDS` (20, seeds for `test/koin-property.test.ts` in the stages' containers; below 150 the test skips its every-case-reached checks, CI runs 150).
 
 | Script | Exit codes |
 | --- | --- |

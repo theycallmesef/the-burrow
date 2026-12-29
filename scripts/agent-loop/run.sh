@@ -6,7 +6,8 @@
 # `stacked` label, `Stacked on #<pr>` header); unstack it by hand after the parent merges.
 #   run.sh [bug|feature|both]      (default both: bugs first, then lowest number)
 # Env: AGENT_REPO (default theycallmesef/the-burrow), AGENT_STALE_SECS (21600),
-#      AGENT_STAGE_SECS (per-stage budget, default 3600; stage 1 gets 2x), AGENT_RESUME_MAX (3).
+#      AGENT_STAGE_SECS (per-stage budget, default 3600; stage 1 gets 2x), AGENT_RESUME_MAX (3),
+#      AGENT_KOIN_SEEDS (koin-property seeds in the stages' containers, default 20; CI runs 150).
 # Exit 0 shipped · 1 issue failed (released, needs-human) · 2 bad args/env · 3 nothing ready
 #      · 4 infra failure (missing tool, origin or gh) · 130 interrupted.
 # Docs: docs/agent-loop.md
@@ -38,8 +39,10 @@ posint() { # <name> <value>
 stale_secs="${AGENT_STALE_SECS:-21600}"
 stage_secs="${AGENT_STAGE_SECS:-3600}"
 resume_max="${AGENT_RESUME_MAX:-3}"
+koin_seeds="${AGENT_KOIN_SEEDS:-20}"
 posint AGENT_STALE_SECS "$stale_secs"
 posint AGENT_STAGE_SECS "$stage_secs"
+posint AGENT_KOIN_SEEDS "$koin_seeds"
 case "$resume_max" in '' | *[!0-9]*) echo "run: AGENT_RESUME_MAX must be a whole number, got '$resume_max'" >&2; exit 2 ;; esac
 stale_secs=$((stale_secs + 0))
 stage_secs=$((stage_secs + 0))
@@ -357,7 +360,8 @@ expect_result() { # <stage> <jsonl> <prefix> [number]
 # Facts every headless session needs: its own memory dir is not loaded in a worktree.
 env_note="Headless run in a git worktree of the-burrow: nobody answers questions; never ask one.
 Bun is NOT installed on this host. Run every bun/bunx command in a container from the worktree root:
-  podman run --rm -v \"\$PWD\":/app:Z -w /app docker.io/oven/bun:1 sh -c '<bun commands>'
+  podman run --rm -e KOIN_SEEDS=$koin_seeds -v \"\$PWD\":/app:Z -w /app docker.io/oven/bun:1 sh -c '<bun commands>'
+Always pass -e KOIN_SEEDS=$koin_seeds: it cuts test/koin-property.test.ts from about 5 minutes to under a minute (CI runs the full count).
 (use it for bun test, bunx tsc --noEmit, bun run verify-custom, bun run build, and the seed/export gates).
 The image has no git, so test/export-not-ignored.test.ts always fails there; check its git check-ignore probes on the host instead.
 'bun run export' leaves export/ behind and that fails test/verify-custom.test.ts: delete export/ after running the gates.
