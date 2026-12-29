@@ -127,6 +127,14 @@ _Avoid_: vocabulary, strings, labels
 The household's own names for itself: the house name, the daily title and the coin name. The family sets them, and the look's words weave them in.
 _Avoid_: branding, house settings
 
+**Icon**:
+A small one-colour line picture that names an action or a place, such as tasks, letters or sign-out. A look may redraw any icon; one it leaves alone keeps the default look's.
+_Avoid_: glyph (a person's avatar), symbol
+
+**Mascot**:
+A look's helper character, who cheers a finished day and keeps an empty list company. The default look has none; the Star Wars look's is a droid.
+_Avoid_: droid (that look's mascot), helper, character
+
 **Type role**:
 One job type does on a page, and the look chooses its face: display for names, wordmarks and caps labels; body for sentences, lists and buttons, including a heading that is a whole sentence; mono for codes such as a PIN; scripture for the words of a verse; hand for the words of a letter. A look that leaves a role unchosen uses the default look's face.
 _Avoid_: font role, font token, typeface slot
