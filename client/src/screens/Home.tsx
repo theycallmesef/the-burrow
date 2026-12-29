@@ -23,6 +23,7 @@ import {
   type HomeItem,
 } from '../home-plan.ts';
 import { CalendarDayBody } from './CalendarToday.tsx';
+import { Mascot } from '../wall/mascot/Mascot.tsx';
 import '../home.css';
 import { MusicHomeCard } from './Music.tsx';
 import { TasksTodayCard } from './Tasks.tsx';
@@ -132,7 +133,7 @@ export function HomeUpNext({ plan, go }: { plan: DayPlan; go: (href: string) => 
     if (plan.done.length > 0) {
       return (
         <section className="home-sheet home-next home-alldone" aria-label="Up next">
-          <Seal className="seal home-bigseal" />
+          <div className="home-alldone-marks"><Seal className="seal home-bigseal" /><Mascot /></div>
           <h2 className="home-next-title sentence-heading">All done for today.</h2>
           <p className="home-next-sub">{doneLine(plan.done)}</p>
         </section>

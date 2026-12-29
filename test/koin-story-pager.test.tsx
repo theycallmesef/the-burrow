@@ -13,7 +13,7 @@ const ROW = (seq: number): KoinStoryRow => ({
   sent_back: false, by: null, reason: null, item_name: null, because_task: null,
 });
 const PAGE = (seqs: number[], older: boolean): KoinStory => ({
-  user_id: 'u-cora', balance: 12, waiting: 0, week: { since: '2026-11-16', earned: 12, given: 0, spent: 0, taken: 0 }, notice: null, rows: seqs.map(ROW), older,
+  user_id: 'u-cora', earns: true, balance: 12, waiting: 0, week: { since: '2026-11-16', earned: 12, given: 0, spent: 0, taken: 0 }, notice: null, rows: seqs.map(ROW), older,
 });
 
 async function mount() {

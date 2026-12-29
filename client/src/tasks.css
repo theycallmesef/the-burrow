@@ -314,8 +314,10 @@
 .tasks-ground-button.btn:not(.tasks-back) { background-color: var(--surface-3); color: var(--ink-2); border: 1px solid var(--line); }
 
 /* "All done for today." keeps its ✓ on the heading's line. */
-.tasks-next.tasks-all-done { flex-direction: row; align-items: baseline; flex-wrap: wrap; }
-.tasks-next.tasks-all-done > span { color: var(--accent-ink); font-size: 24px; line-height: 1; }
+.tasks-next.tasks-all-done { flex-direction: row; align-items: center; }
+.tasks-all-done-words { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2); min-width: 0; }
+.tasks-all-done-words > span { color: var(--accent-ink); font-size: 24px; line-height: 1; }
+.tasks-next.tasks-all-done > .look-mascot { width: 48px; height: 64px; }
 
 /* A closed disclosure card is one row: its summary is centred in it and
    leaves no strip under itself. */
@@ -377,8 +379,8 @@
   /* "All done for today. ✓" is one line box (A-09, G04): the ✓ is the
      heading's size and both take the font's own line height, so the tick
      sits on the words' line rather than 4 px under it. */
-  .tasks-next.tasks-all-done > :is(.page-title, span) { line-height: normal; }
-  .tasks-next.tasks-all-done > span { font-size: 28px; }
+  .tasks-all-done .tasks-all-done-words > :is(.page-title, span) { line-height: normal; }
+  .tasks-all-done-words > span { font-size: 28px; }
 
   /* The tick's 44 px target paints no tile of its own: the card's shading
      runs under it on every row (C-13). The 30 px box keeps its cream. */

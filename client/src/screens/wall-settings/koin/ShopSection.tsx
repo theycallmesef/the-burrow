@@ -14,6 +14,7 @@ import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { SHOP_PICTURES, shopPictureKey } from '../../../../../shared/koin-shop.ts';
+import { CoinAmount } from '../../../Coin.tsx';
 import { KitPicture } from '../../../wall/kit/KitPicture.tsx';
 import { KIT, type KitLists } from '../../../wall/kit/kit.ts';
 import { KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
@@ -63,7 +64,7 @@ export function ShopView({ shop, draft, saving, message, actions, kit = KIT }: {
       <section className="card koin-card" aria-label="The price list">
         {shop.length ? shop.map((item) => (
           <button type="button" key={item.id} className="btn btn-quiet koin-shoprow" onClick={() => actions.onOpen({ id: item.id, name: item.name, picture: item.picture, price: String(item.price) })}>
-            <span className="koin-picture-box" data-picture={shopPictureKey(item.picture)} aria-hidden="true"><KitPicture place="shop" name={shopPictureKey(item.picture)} on="card" size={PICTURE_PX} kit={kit} /></span><b>{item.name}</b><span className="koin-shoprow-price">{item.price} {word('coin')}</span><span className="koin-shoprow-go">Change</span>
+            <span className="koin-picture-box" data-picture={shopPictureKey(item.picture)} aria-hidden="true"><KitPicture place="shop" name={shopPictureKey(item.picture)} on="card" size={PICTURE_PX} kit={kit} /></span><b>{item.name}</b><span className="koin-shoprow-price"><CoinAmount amount={item.price} /></span><span className="koin-shoprow-go">Change</span>
           </button>
         )) : <p className="koin-empty">{Word('theShop')} is empty. Add the first thing the kids can ask for.</p>}
         <button type="button" className="btn koin-send" onClick={() => actions.onOpen({ id: null, name: '', picture: '', price: '' })}>Add a thing</button>

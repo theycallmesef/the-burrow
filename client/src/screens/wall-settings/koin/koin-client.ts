@@ -64,10 +64,10 @@ export function koinWords(balance: number): string {
   return balance < 0 ? `owes ${-balance}` : `${balance} ${word('coin')}`;
 }
 
-/** What a task pays, in words. */
-export function payWords(task: Pick<KoinTask, 'pays' | 'needs_setting'>): string {
-  if (task.needs_setting) return 'Not a whole number: set it again';
-  return task.pays === null ? 'Pays nothing' : `Pays ${task.pays} ${word('coin')}`;
+/** What a task pays: the words, and the amount that follows them when it pays. */
+export function payParts(task: Pick<KoinTask, 'pays' | 'needs_setting'>): { words: string; pays: number | null } {
+  if (task.needs_setting) return { words: 'Not a whole number: set it again', pays: null };
+  return task.pays === null ? { words: 'Pays nothing', pays: null } : { words: 'Pays', pays: task.pays };
 }
 
 /** The next pay one tap of More or Less makes, held to 0 to 500. */
@@ -90,17 +90,17 @@ export function handCheck(girl: KoinGirl, give: boolean, amount: number, reason:
   return { ok: true, label: give ? `Give ${girl.name} ${amount}` : `Take ${amount} from ${girl.name}`, after: girl.balance + (give ? amount : -amount) };
 }
 
-/** One history line, in words a parent reads. */
-export function entryWords(entry: KoinEntry): string {
+/** One history line, in words a parent reads: its signed amount, when it has one, and what comes after it. */
+export function entryParts(entry: KoinEntry): { amount: string | null; rest: string } {
   const n = Math.abs(entry.amount);
   switch (entry.kind) {
-    case 'earn': return `+${n} for ${entry.task_name ?? 'a task'}`;
-    case 'take_back': return `-${n}, ${entry.task_name ?? 'a task'} unticked or sent back`;
-    case 'give': return `+${n} by hand: ${entry.reason ?? ''}`;
-    case 'take': return `-${n} by hand: ${entry.reason ?? ''}`;
-    case 'hold': return `-${n} set aside for a request`;
-    case 'refund': return `+${n} given back from a request`;
-    case 'spend': return 'A request said yes to';
+    case 'earn': return { amount: `+${n}`, rest: ` for ${entry.task_name ?? 'a task'}` };
+    case 'take_back': return { amount: `-${n}`, rest: `, ${entry.task_name ?? 'a task'} unticked or sent back` };
+    case 'give': return { amount: `+${n}`, rest: ` by hand: ${entry.reason ?? ''}` };
+    case 'take': return { amount: `-${n}`, rest: ` by hand: ${entry.reason ?? ''}` };
+    case 'hold': return { amount: `-${n}`, rest: ' set aside for a request' };
+    case 'refund': return { amount: `+${n}`, rest: ' given back from a request' };
+    case 'spend': return { amount: null, rest: 'A request said yes to' };
   }
 }
 
