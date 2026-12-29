@@ -12,6 +12,8 @@ import {
   type StudiedToday,
   type WellnessDay,
 } from '../api.ts';
+import { readBalances } from '../balances.ts';
+import { CoinBalance } from '../Coin.tsx';
 import { kept } from '../kept.ts';
 import { Masthead, PersonGlyph, PersonTitle } from '../ui.tsx';
 import { word, Word, type SkinKey } from '../skin.ts';
@@ -283,6 +285,8 @@ export function Family({
   const [people, setPeople] = useState<FamilyPerson[]>(() => kept(() => api.people()) ?? []);
   const [progress, setProgress] = useState<Progress[]>(() => kept(() => api.progress()) ?? []);
   const [owls, setOwls] = useState<Owl[]>([]);
+  /** The balances the viewer may see: a parent every kid's, a kid their own. */
+  const [balances, setBalances] = useState<ReadonlyMap<string, number>>(new Map());
   const [mailboxState, setMailboxState] = useState<FamilyMailboxState>(() => {
     const box = kept(() => api.mailbox());
     return box ? { kind: 'ready', mailbox: box } : { kind: 'loading' };
@@ -300,6 +304,7 @@ export function Family({
     const refused = (clear: () => void) => (error: unknown) => { if (isRefusal(error)) clear(); };
     api.people().then(setPeople).catch(refused(() => setPeople([])));
     api.progress().then(setProgress).catch(refused(() => setProgress([])));
+    readBalances(me).then(setBalances).catch(refused(() => setBalances(new Map())));
     if (parent) api.adminPeople().then((all) => setArchived(archivedOf(all))).catch(refused(() => setArchived([])));
   }
 
@@ -357,6 +362,7 @@ export function Family({
       <div className="fcards">
         {people.map((p) => {
           const prog = byId.get(p.id);
+          const balance = balances.get(p.id);
           const profilePath = `/family/${encodeURIComponent(p.slug)}`;
           const sendState = familySendState(me.id, p.id, mailboxState);
           const owl = owls.find((candidate) => candidate.user_id === p.id);
@@ -384,6 +390,7 @@ export function Family({
                   <dt>{word('profileStudiedToday')}</dt>
                   <dd>{prog ? studiedLine(prog.studied_today) : '—'}</dd>
                 </div>
+                {balance === undefined ? null : <div><dt>{Word('coin')}</dt><dd><CoinBalance balance={balance} named /></dd></div>}
                 {owlLine ? (
                   <div className="fc-owl-row">
                     <dt>{owlLine.dt.replace(/(\S)\(/g, '$1 (')}</dt>

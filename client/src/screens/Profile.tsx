@@ -10,6 +10,8 @@ import {
   type ProfileFields,
   type Progress,
 } from '../api.ts';
+import { readBalances } from '../balances.ts';
+import { CoinBalance } from '../Coin.tsx';
 import { Masthead, PersonGlyph, PersonTitle } from '../ui.tsx';
 import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { Icon } from '../icons.tsx';
@@ -69,6 +71,8 @@ type ProfileData = {
   owl: Owl | null;
   letters: ProfileLetter[];
   activity: ActivityPerson | null;
+  /** Null when they have none, or the viewer may not see it. */
+  balance: number | null;
 };
 
 export function canSeeProfileActivity(
@@ -132,7 +136,7 @@ export function Profile({
                   overview.people.find((row) => row.user_id === person.id) ?? null,
               )
             : api.myActivity();
-        const [progress, owlResult, chestResult, outboxResult, activity] =
+        const [progress, owlResult, chestResult, outboxResult, activity, balances] =
           await Promise.all([
             api.progress(),
             api.owls(),
@@ -141,6 +145,7 @@ export function Profile({
               ? Promise.resolve({ letters: [] as OutboxLetter[] })
               : api.outbox(person.id),
             activityResult,
+            readBalances(me).catch(() => new Map<string, number>()), // The page opens without it.
           ]);
         if (!current) return;
         setData({
@@ -150,6 +155,7 @@ export function Profile({
           owl: owlResult.owls.find((owl) => owl.user_id === person.id) ?? null,
           letters: lettersBetween(me.id, person.id, chestResult.letters, outboxResult.letters),
           activity,
+          balance: balances.get(person.id) ?? null,
         });
       })
       .catch((error: unknown) => {
@@ -199,7 +205,7 @@ export function Profile({
     );
   }
 
-  const { person, people, progress, owl, letters, activity } = data;
+  const { person, people, progress, owl, letters, activity, balance } = data;
 
   const heading = fillWords(word('profileHeading'), { name: person.name });
   const head = (
@@ -248,6 +254,7 @@ export function Profile({
           <dl className="fc-facts">
             <div><dt>{word('profileBirthday')}</dt><dd>{formatBirthday(person.birthday)}</dd></div>
             <div><dt>{word('profileJoined')}</dt><dd>{formatJoined(person.created_at)}</dd></div>
+            {balance === null ? null : <div><dt>{Word('coin')}</dt><dd><CoinBalance balance={balance} named /></dd></div>}
           </dl>
           {owl ? <p className="fc-owl-line">{fillWords(word('profileOwlLine'), { owl: word('owl'), name: owl.name })}</p> : null}
         </section>

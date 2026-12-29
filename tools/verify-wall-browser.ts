@@ -627,6 +627,49 @@ async function driveHouse(cdp: CdpSession, baseUrl: string, house: House, { allV
   }
 }
 
+type Login = { username: string; password: string };
+
+/** Each coin on the page that is missing its picture or runs past the page's side (#226). */
+const COINS_WRONG = `Array.from(document.querySelectorAll('.coin')).filter((coin) => coin.getClientRects().length > 0).flatMap((coin) => {
+  const { left, right } = coin.getBoundingClientRect();
+  const drawn = coin.querySelector('.coin-picture > img');
+  return [
+    drawn && drawn.complete && drawn.naturalWidth > 0 ? '' : 'no picture by "' + coin.textContent + '"',
+    left < 0 || right > innerWidth ? '"' + coin.textContent + '" runs off the page' : '',
+  ].filter(Boolean);
+})`;
+
+/** The coin's picture at the portal's balances and prices, on a phone and at the desk, signed in as a child and as a parent (#226). */
+async function drivePortalCoins(cdp: CdpSession, baseUrl: string, { child, parent }: { child: Login; parent: Login }, evidenceDir: string): Promise<void> {
+  const coinPages = ['asks', 'give', 'pay', 'shop', 'earners'].map((tab) => [`coin-${tab}`, `/wall-settings/coin/${tab}`] as const);
+  for (const [who, login] of Object.entries({ child, parent })) {
+    await cdp.navigate(`${baseUrl}/`);
+    const slug = await cdp.eval<string>(`(async () => {
+      const res = await fetch('/api/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ username: login.username, secret: login.password }))} });
+      if (!res.ok) throw new Error('sign in: ' + res.status);
+      const people = await (await fetch('/api/people')).json();
+      return people.find((person) => person.username === ${JSON.stringify(child.username)}).slug;
+    })()`);
+    const profile = ['profile', `/family/${encodeURIComponent(slug)}`] as const;
+    const pages = who === 'child' ? [['tasks', '/tasks'] as const, profile] : [['family', '/family'] as const, profile, ...coinPages];
+    for (const [width, height] of [[390, 844], [1280, 800]] as const) {
+      await cdp.setViewport(width, height, width < 600);
+      for (const [name, path] of pages) {
+        const context = `portal-${who}-${name}-${width}x${height}`;
+        await cdp.navigate(`${baseUrl}${path}`, 200);
+        await cdp.waitFor(`Array.from(document.querySelectorAll('.coin')).some((coin) => coin.getClientRects().length > 0)`, 10_000);
+        await cdp.eval(`Array.from(document.querySelectorAll('.coin')).find((coin) => coin.getClientRects().length > 0).scrollIntoView({ block: 'center' })`);
+        await Bun.sleep(200);
+        await cdp.screenshot(join(evidenceDir, `${context}.png`));
+        const wrong = await cdp.eval<string[]>(COINS_WRONG);
+        if (wrong.length > 0) throw new Error(`[${context}] ${wrong.join('; ')}`);
+        cdp.assertClean(context);
+      }
+    }
+  }
+  console.log('✓ The coin beside every portal balance and price verified at 390×844 and 1280×800');
+}
+
 async function renderSocialPreview(cdp: CdpSession): Promise<void> {
   await cdp.setViewport(1280, 640, false);
   const svgContent = readFileSync(join(ROOT, 'docs/social-preview.svg'), 'utf8');
@@ -686,8 +729,9 @@ async function startStressRun(look: string): Promise<{ url: string; stop: () => 
 
 /** The wall against the stress family, once per look pack. Every look is tried before a failure is told. */
 async function verifyStress(shotsDir: string): Promise<void> {
-  const family = JSON.parse(readFileSync(join(ROOT, 'data/family.stress.json'), 'utf8')) as { members: { name: string; pin: string; earnsKoin?: boolean }[] };
-  const { name: person, pin } = family.members.find((member) => member.earnsKoin)!;
+  const family = JSON.parse(readFileSync(join(ROOT, 'data/family.stress.json'), 'utf8')) as { members: (Login & { name: string; pin: string; role: string; earnsKoin?: boolean })[] };
+  const child = family.members.find((member) => member.earnsKoin)!, parent = family.members.find((member) => member.role === 'admin')!;
+  const { name: person, pin } = child;
   const failures: string[] = [];
   for (const look of loadLooks().values()) {
     console.log(`\n${look.title} (${look.id})`);
@@ -695,7 +739,10 @@ async function verifyStress(shotsDir: string): Promise<void> {
     try {
       const run = await startStressRun(look.id);
       try {
-        await withChrome((cdp) => driveHouse(cdp, run.url, { person, pin, theme: look.theme }, { allViews: true, writeScreenshots: false, evidenceDir }));
+        await withChrome(async (cdp) => {
+          await driveHouse(cdp, run.url, { person, pin, theme: look.theme }, { allViews: true, writeScreenshots: false, evidenceDir });
+          await drivePortalCoins(cdp, run.url, { child, parent }, evidenceDir);
+        });
       } finally {
         await run.stop();
       }

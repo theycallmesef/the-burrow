@@ -12,12 +12,19 @@ import { word } from '../../../skin.ts';
 import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
+import { Coin } from '../../../Coin.tsx';
 import { GirlPicker, KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
-import { payWords, sendEarns, sendFailureWords, sendPay, stepPay, tasksOf, type KoinFamily, type KoinTask } from './koin-client.ts';
+import { payParts, sendEarns, sendFailureWords, sendPay, stepPay, tasksOf, type KoinFamily, type KoinTask } from './koin-client.ts';
 
 export const READY: boolean = true;
 
 export type PayActions = { onPick: (girl: string) => void; onEarns: (girl: string, earns: boolean) => void; onPay: (task: KoinTask, koin: number) => void };
+
+/** What a task pays, in words, the coin by the amount. */
+function PayWords({ task }: { task: Pick<KoinTask, 'pays' | 'needs_setting'> }) {
+  const { words, pays } = payParts(task);
+  return <>{words}{pays === null ? null : <> <Coin>{pays}</Coin> {word('coin')}</>}</>;
+}
 
 export function PayView({ family, picked, saving, message, actions }: { family: KoinFamily; picked: string | null; saving: string | null; message: string; actions: PayActions }) {
   const girl = family.people.find((p) => p.id === picked) ?? null;
@@ -35,7 +42,7 @@ export function PayView({ family, picked, saving, message, actions }: { family: 
             <div className="koin-pay" key={task.id} data-koin-task={task.id}>
               <div className="koin-pay-text">
                 <b>{/ zone$/i.test(task.name) ? <span className="koin-zone">Zone</span> : null}{task.name}</b>
-                <span>{payWords(task)}{task.who.length > 1 ? ' · the same for everyone who does it' : ''}</span>
+                <span><PayWords task={task} />{task.who.length > 1 ? ' · the same for everyone who does it' : ''}</span>
               </div>
               <div className="koin-step" role="group" aria-label={`What ${task.name} pays`}>
                 <button type="button" className="btn btn-quiet" aria-label={`Pay less for ${task.name}`} disabled={saving !== null || (task.pays ?? 0) <= 0} onClick={() => actions.onPay(task, stepPay(task.pays, -1))}>Less</button>
