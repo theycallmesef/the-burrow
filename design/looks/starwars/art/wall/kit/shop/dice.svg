@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="A board game">
+<title>A board game: two dice, one steel and one orange</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M39.1 4.0L88.9 4.0L124.0 39.1L124.0 88.9L88.9 124.0L39.1 124.0L4.0 88.9L4.0 39.1Z" fill="#e3b341" stroke="#6b4a0e" stroke-width="3.6"/>
+<path d="M41.8 10.5L86.2 10.5L117.5 41.8L117.5 86.2L86.2 117.5L41.8 117.5L10.5 86.2L10.5 41.8Z" fill="#1d3558" stroke="#b8891f" stroke-width="2.6"/>
+<circle cx="92" cy="36" r="1.8" fill="#f5f7f9"/><circle cx="36" cy="90" r="1.8" fill="#f5f7f9"/><circle cx="82" cy="25" r="1.3" fill="#f5f7f9"/>
+<g transform="translate(44 47) rotate(-14)">
+<path d="M-13 -20H13Q20 -20 20 -13V13Q20 20 13 20H-13Q-20 20 -20 13V-13Q-20 -20 -13 -20Z" fill="#f5f7f9" stroke="#4b545d" stroke-width="3.4"/>
+<path d="M-18 11Q-10 14 0 14T18 11V13Q18 18 13 18H-13Q-18 18 -18 13Z" fill="#c3cad1"/>
+<circle cx="-9" cy="-9" r="4" fill="#2f7de1"/>
+<circle cx="9" cy="-9" r="4" fill="#2f7de1"/>
+<circle cx="0" cy="0" r="4" fill="#2f7de1"/>
+<circle cx="-9" cy="9" r="4" fill="#2f7de1"/>
+<circle cx="9" cy="9" r="4" fill="#2f7de1"/>
+</g>
+<g transform="translate(82 80) rotate(13)">
+<path d="M-13 -20H13Q20 -20 20 -13V13Q20 20 13 20H-13Q-20 20 -20 13V-13Q-20 -20 -13 -20Z" fill="#f08a24" stroke="#7b3a0d" stroke-width="3.4"/>
+<path d="M-18 11Q-10 14 0 14T18 11V13Q18 18 13 18H-13Q-18 18 -18 13Z" fill="#d9701a"/>
+<circle cx="-9" cy="-9" r="4" fill="#f5f7f9"/>
+<circle cx="0" cy="0" r="4" fill="#f5f7f9"/>
+<circle cx="9" cy="9" r="4" fill="#f5f7f9"/>
+</g>
+</g>
+</svg>

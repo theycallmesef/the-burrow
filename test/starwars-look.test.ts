@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { FrontPageView } from '../client/src/wall/front/FrontPageView.tsx';
 import { WallFacesProvider } from '../client/src/wall/people/faces.tsx';
+import { KIT, KIT_ROOT } from '../client/src/wall/kit/kit.ts';
 import { fillEdition, fillIssue } from '../client/src/wall/front/front.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { MESSENGER_FILES, MESSENGER_ROOT } from '../client/src/screens/OwleryMessenger.tsx';
@@ -187,6 +188,21 @@ describe('the starwars look pack', () => {
       expect(text).not.toMatch(/<script|<image|xlink:href/i);
     }
     expect(readFileSync(look().art.get('/wall/kit/koin.svg')!, 'utf8')).toContain('Credits');
+  });
+
+  test('every shop reward picture is the pack\'s own, a surface and a ground version of each (#234)', () => {
+    expect([...lookBorrows(look()).kit].filter((file) => file.startsWith('shop/'))).toEqual([]);
+    for (const { key } of KIT.shop) {
+      const [surface, ground] = [`${key}.svg`, `${key}.ground.svg`].map((file) => {
+        const text = readFileSync(look().art.get(`${KIT_ROOT}/shop/${file}`)!, 'utf8');
+        expect(text, file).toMatch(/^<svg [^>]*viewBox="/);
+        expect(text, file).not.toMatch(/https?:\/\/(?!www\.w3\.org)|<script|<image|<foreignObject|href\s*=|\son\w+\s*=|url\(/i);
+        return text;
+      });
+      // The ground version carries the credit chip's cream edge, which lifts it off the gunmetal; the surface version needs none.
+      expect(ground, key).toContain('stroke="#fff8ea"');
+      expect(surface, key).not.toContain('#fff8ea');
+    }
   });
 
   test('the shell keeps the wall\'s skin: a signed-out session carries none and must not reset it', () => {

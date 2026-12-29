@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Stay up late">
+<title>Stay up late: a sleepy moon and a clock</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M39.1 4.0L88.9 4.0L124.0 39.1L124.0 88.9L88.9 124.0L39.1 124.0L4.0 88.9L4.0 39.1Z" fill="#e3b341" stroke="#6b4a0e" stroke-width="3.6"/>
+<path d="M41.8 10.5L86.2 10.5L117.5 41.8L117.5 86.2L86.2 117.5L41.8 117.5L10.5 86.2L10.5 41.8Z" fill="#1b1534" stroke="#b8891f" stroke-width="2.6"/>
+<path d="M66 23A34 34 0 1 0 88 77A29 29 0 0 1 66 23Z" fill="#f6d36b" stroke="#6b4a0e" stroke-width="3.4"/>
+<circle cx="39" cy="46" r="3.8" fill="#e3b341" stroke="#b8891f" stroke-width="2"/>
+<circle cx="35" cy="69" r="2.8" fill="#e3b341" stroke="#b8891f" stroke-width="2"/>
+<circle cx="50" cy="34" r="2.6" fill="#e3b341" stroke="#b8891f" stroke-width="1.8"/>
+<path d="M38 60Q43 65 48 60" fill="none" stroke="#6b4a0e" stroke-width="3"/>
+<path d="M44 74Q50 78 56 72" fill="none" stroke="#6b4a0e" stroke-width="3"/>
+<path d="M80.0 23.0L81.7 28.3L87.0 30.0L81.7 31.7L80.0 37.0L78.3 31.7L73.0 30.0L78.3 28.3Z" fill="#f5f7f9"/>
+<path d="M98.0 39.0L99.3 42.7L103.0 44.0L99.3 45.3L98.0 49.0L96.7 45.3L93.0 44.0L96.7 42.7Z" fill="#f5f7f9"/>
+<path d="M56.5 46.0L71.5 46.0L82.0 56.5L82.0 71.5L71.5 82.0L56.5 82.0L46.0 71.5L46.0 56.5Z" fill="#c3cad1" stroke="#4b545d" stroke-width="3.4" transform="translate(20 16)"/>
+<circle cx="84" cy="80" r="12.5" fill="#12212b" stroke="#4b545d" stroke-width="2"/>
+<path d="M84 72V80L90 83" fill="none" stroke="#6fe3ff" stroke-width="3"/>
+</g>
+</svg>
