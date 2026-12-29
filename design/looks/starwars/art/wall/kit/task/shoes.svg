@@ -10,6 +10,6 @@
 <rect x="31.5" y="9" width="17" height="8" rx="2.5" fill="#a3361c" stroke="#232a30" stroke-width="2.2"/>
 <path d="M39.5 24h6M39.5 30h6.5" fill="none" stroke="#1f5384" stroke-width="2.4"/>
 <path d="M48.5 41.5c4 .5 9 2 9 7.5v3H47.5z" fill="#f08a24" stroke="#232a30" stroke-width="1.8"/>
-<rect x="32.0" y="51" width="27" height="7" rx="2" fill="#232a30" stroke="#232a30" stroke-width="2.2"/>
+<rect x="32" y="51" width="27" height="7" rx="2" fill="#232a30" stroke="#232a30" stroke-width="2.2"/>
 </g>
 </svg>
