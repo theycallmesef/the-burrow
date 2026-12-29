@@ -127,7 +127,7 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 - `school`: the school line on Home
 - `bank`: the bank line on Home
 - `birthday`: the birthday line on Home
-- `wall-notice`: the line on Home that says a wall setting needs a look
+- `wall-status`: the Wall settings line on a Keeper’s Home
 - `perch`: the perch, when something waits
 - `coin`: the coin row in Wall settings
 - `countdown`: the countdowns row in Wall settings
@@ -136,14 +136,14 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 - `note`: the note row in Wall settings
 - `add-event`: the calendar events row in Wall settings
 - `night`: the night hours row in Wall settings
-- `add`: the add-a-person card on the family page
+- `add`: the add-a-person button on the family page
 - `edit`: Edit on a Profile page; the copywork line on Home
 - `search`: the photo search box
 - `close`: closes a sheet, a dialog or the photo viewer; a house part that failed, on the Zone Mode wall
-- `check`: a chosen avatar or role, a saved notice, a finished zone on the wall
+- `check`: a chosen avatar or role, a saved notice; the Done button and a house part that worked, on the Zone Mode wall
 - `move`: the handle that drags words or a stamp on a letter
 - `back`: leaves a verse review
-- `go`: the button of the Up next card on Home
+- `go`: the button under Up next on Home
 - `previous`: the previous card or photo; back from a list of photos
 - `next`: the next card or photo; the end of a row that opens a page; a section that unfolds
 - `play`: plays music; marks a video among the photos; starts Zone Mode

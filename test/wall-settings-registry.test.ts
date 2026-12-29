@@ -161,7 +161,7 @@ describe('the registry of wall settings', () => {
 
     test('a label with no skin key', () => expect(hit({ label: 'noSuchKey' as never }).join()).toContain('not a skin key'));
     test('a label a look blanks', () => expect(hit({}, { ...real, skins: { ...real.skins, planted: { wallLabelDinner: '  ' } } }).join()).toContain('blank in the planted look'));
-    test('an unknown icon', () => expect(hit({ icon: 'unicorn' }).join()).toContain('not a known icon'));
+    test('an unknown icon', () => expect(hit({ icon: 'unicorn' as never }).join()).toContain('not a known icon'));
     test('a block that is not on the wall', () => expect(hit({ block: 'garage' }).join()).toContain('not a block of the wall'));
     test('a place that is not on the wall', () => expect(hit({ place: 'garage' }).join()).toContain('not a place on the wall'));
     test('a scope that is not the keeper scope', () => expect(hit({ scope: 'tasks:keeper' }).join()).toContain('keeper scope'));

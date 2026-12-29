@@ -45,7 +45,7 @@ const PATHS: Record<IconRole, ReactNode> = {
       <path d="M3.5 7l8.5 6.5L20.5 7" />
     </>
   ),
-  'wall-notice': (
+  'wall-status': (
     <>
       <path d="M6 21V4h12v17" />
       <path d="M3.5 21h17" />

@@ -4,6 +4,7 @@ import type { TextNormalization } from './lib/text.ts';
 import type { JsonBodyOptions } from './lib/request-body.ts';
 import type { SkinKey } from '../shared/skin.ts';
 import type { WallStatus } from '../shared/wall-settings.ts';
+import type { IconRole } from '../shared/icon-roles.ts';
 
 /**
  * THE MODULE CONTRACT.
@@ -85,7 +86,7 @@ export type WallSetting = {
   /** Skin key of the row's label. */
   label: SkinKey;
   /** An icon role from `shared/icon-roles.ts`. */
-  icon: string;
+  icon: IconRole;
   /** The block of the wall it changes (`WALL_BLOCKS`), or `WHOLE_WALL`. */
   block: string;
   /** The place it changes, when it has one (`WALL_PLACES`). */

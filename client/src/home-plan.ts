@@ -356,7 +356,7 @@ function keeperLines(
   if (status) {
     out.push({
       key: 'keeper-wall',
-      icon: 'wall-notice',
+      icon: 'wall-status',
       title: word('navWall'),
       meta: fillWords(word(status.key), status.values),
       href: WALL_HUB,
