@@ -83,6 +83,8 @@ describe('the Desk', () => {
     await page.typeIn('Name', 'Maxi');
     expect(page.said('Name')).toEqual([]);
     expect(page.said('A few words')).toEqual([BLURB]);
+    await page.typeIn('A few words', 'b'.repeat(40));
+    expect(page.said('A few words')).toEqual(['0 left']);
   });
 
   test('the words are the skin\'s', async () => {
@@ -91,6 +93,17 @@ describe('the Desk', () => {
     await page.open(longBoth);
     expect(await page.warnings(longBoth)).toEqual(['trim the name to 40', 'trim the words to 40']);
     expect(page.said('Name')).toEqual(['trim the name to 40']);
+  });
+
+  test('an archived person is pointed out too', async () => {
+    const archive = (at: string | null) =>
+      house.app.db.query('UPDATE users SET disabled_at = ? WHERE username = ?').run(at, longBlurb.username);
+    archive(new Date().toISOString());
+    try {
+      expect(await (await desk()).warnings(longBlurb)).toEqual([BLURB]);
+    } finally {
+      archive(null);
+    }
   });
 
   test('a guest is warned about their name only: the form has no few words to shorten', async () => {
