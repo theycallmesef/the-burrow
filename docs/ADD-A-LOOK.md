@@ -103,7 +103,7 @@ The id is lower-case letters, digits and `-`. The label is the badge's accessibl
 
 ### Icons: named by role
 
-Every drawn icon has a name that says what it does, not what it pictures, so a look's own drawing of it need not copy the default's. A look cannot redraw an icon yet; these names are what it will use when it can. One role may show in several places, so draw it to suit them all. The reading, prayer, school and bank lines and the TV and copywork lines on Home come from optional modules this repo does not ship.
+Every icon in the shared set (`client/src/icons.tsx`) has a name that says what it does, not what it pictures, so a look's own drawing of it need not copy the default's. Small marks a screen draws for itself, such as the wall's dock buttons and the map's candles, are not in the set and have no role. A look cannot redraw an icon yet; these names are what it will use when it can. One role may show in several places, so draw it to suit them all. The reading, prayer, school and bank lines and the TV and copywork lines on Home come from optional modules this repo does not ship.
 
 <!-- icon-roles:start -->
 The icon roles and where each shows (`shared/icon-roles.ts` is the source; `verify-custom` fails if this list drifts from it):
@@ -140,7 +140,7 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 - `edit`: Edit on a Profile page; the copywork line on Home
 - `search`: the photo search box
 - `close`: closes a sheet, a dialog or the photo viewer; a house part that failed, on the Zone Mode wall
-- `check`: a chosen avatar or role, a saved notice; the Done button and a house part that worked, on the Zone Mode wall
+- `check`: a chosen avatar or role, a saved notice; the Done button, a finished zone and a house part that worked, on the Zone Mode wall
 - `move`: the handle that drags words or a stamp on a letter
 - `back`: leaves a verse review
 - `go`: the button under Up next on Home

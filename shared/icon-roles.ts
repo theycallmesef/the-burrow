@@ -41,7 +41,7 @@ export const ICON_ROLES = {
   edit: 'Edit on a Profile page; the copywork line on Home',
   search: 'the photo search box',
   close: 'closes a sheet, a dialog or the photo viewer; a house part that failed, on the Zone Mode wall',
-  check: 'a chosen avatar or role, a saved notice; the Done button and a house part that worked, on the Zone Mode wall',
+  check: 'a chosen avatar or role, a saved notice; the Done button, a finished zone and a house part that worked, on the Zone Mode wall',
   move: 'the handle that drags words or a stamp on a letter',
   back: 'leaves a verse review',
   go: 'the button under Up next on Home',

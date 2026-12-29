@@ -23,7 +23,8 @@
  *      in a string or JSX text instead of reading it from the skin.
  *   6. Every look pack (design/looks/<id>/): manifest, skin keys, token block
  *      parity with the base theme, art that replaces a real file, house words
- *      within their limits once `{surname}` is filled in.
+ *      within their limits once `{surname}` is filled in. The lists in
+ *      docs/ADD-A-LOOK.md (look settings, icon roles) match their typed source.
  *   7. Census (tools/census.ts): counts of rule violations held to a baseline.
  *   8. TypeScript type-check (`bunx tsc --noEmit`).
  *
@@ -657,7 +658,7 @@ export function verifySkins(skins: Record<string, Partial<Record<string, unknown
  * a complete token block of its own id, and art that replaces a real file (or is its own).
  */
 /** The add-a-look guide must carry exactly the lists generated from shared/look-settings.ts and shared/icon-roles.ts. */
-export function guideSettingIssues(guide: string): string[] {
+export function guideIssues(guide: string): string[] {
   const block = guideBlockOf(guide);
   if (block === null) return ['docs/ADD-A-LOOK.md: the list of look settings (between look-settings markers) is missing'];
   if (block !== lookSettingsGuide()) return ['docs/ADD-A-LOOK.md: the list of look settings differs from shared/look-settings.ts; paste lookSettingsGuide() between the look-settings markers'];
@@ -683,7 +684,7 @@ function lookHouseWordIssues(dir: string, familyPath: string): string[] {
 }
 
 export function verifyLooks(dir: string = LOOKS_DIR, known: readonly string[] = KNOWN_GROUND_ISSUES, familyPath = resolveFamilyConfigPath()): VerifyIssue[] {
-  const guide = guideSettingIssues(readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8'));
+  const guide = guideIssues(readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8'));
   const found = lookIssues(dir);
   const fixed = (dir === LOOKS_DIR ? known : []).filter((issue) => !found.includes(issue)).map((issue) => `no longer happens, remove it from KNOWN_GROUND_ISSUES: ${issue}`);
   return [...found.filter((issue) => !known.includes(issue)), ...fixed, ...guide, ...lookHouseWordIssues(dir, familyPath)].map((message) => ({ check: 'looks' as const, message }));
