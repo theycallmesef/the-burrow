@@ -26,6 +26,8 @@
  *      and icon pictures (an icon named for its role), house words within
  *      their limits once `{surname}` is filled in. The lists in
  *      docs/ADD-A-LOOK.md (look settings, icon roles) match their typed source.
+ *      Also prints, per look, the words and the art it borrows from the default
+ *      look (tools/look-borrows.ts): information, never a failure.
  *   7. Census (tools/census.ts): counts of rule violations held to a baseline.
  *   8. TypeScript type-check (`bunx tsc --noEmit`).
  *
@@ -63,6 +65,7 @@ import { iconRolesGuide } from '../shared/icon-roles.ts';
 import { guideBlockOf, lookSettingsGuide, TYPE_ROLES } from '../shared/look-settings.ts';
 import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 import { runCensus } from './census.ts';
+import { lookBorrowLines } from './look-borrows.ts';
 import { stressFamilyProblems } from './stress-family-check.ts';
 
 const REPO_ROOT = resolve(import.meta.dir, '..');
@@ -861,7 +864,7 @@ if (import.meta.main) {
     issues.push(...verifyAgentsDoc(REPO_ROOT));
     issues.push(...verifySkins());
     issues.push(...verifyLooks(undefined, undefined, familyFile));
-    for (const line of lookFallbackLines()) console.log(line);
+    for (const line of [...lookFallbackLines(), ...lookBorrowLines()]) console.log(line);
     issues.push(...verifySkinLiterals(REPO_ROOT));
     issues.push(...verifyTableExistsQueries(REPO_ROOT));
     const census = runCensus(REPO_ROOT);
