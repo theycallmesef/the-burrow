@@ -1291,6 +1291,8 @@ svg.perch-owl { width: 26px; height: 26px; color: var(--on-accent); }
   line-height: 1.35;
   text-align: left;
 }
+.perch-empty { display: flex; align-items: center; gap: 10px; }
+.perch-empty > .look-mascot { width: 36px; height: 48px; }
 .perch-line + .perch-line { border-top: 1px dotted var(--line-soft); }
 .perch-letter-line {
   cursor: pointer;

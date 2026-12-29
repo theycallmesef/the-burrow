@@ -12,8 +12,9 @@ import { word } from '../../../skin.ts';
 import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
+import { Coin, CoinAmount } from '../../../Coin.tsx';
 import { GirlPicker, KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
-import { entryWords, handCheck, koinWords, newRequestKey, sendFailureWords, sendHand, type KoinFamily } from './koin-client.ts';
+import { entryParts, handCheck, koinWords, newRequestKey, sendFailureWords, sendHand, type KoinEntry, type KoinFamily } from './koin-client.ts';
 
 export const READY: boolean = true;
 
@@ -21,6 +22,12 @@ export const HAND_CHOICES = [1, 2, 5, 10] as const;
 
 export type GiveDraft = { girl: string | null; give: boolean; amount: number; reason: string };
 export type GiveActions = { onDraft: (draft: GiveDraft) => void; onSend: () => void };
+
+/** One line of a kid's coin story, the coin by its amount. */
+function EntryLine({ entry }: { entry: KoinEntry }) {
+  const { amount, rest } = entryParts(entry);
+  return <>{amount ? <Coin>{amount}</Coin> : null}{rest}</>;
+}
 
 export function GiveView({ family, draft, saving, message, actions }: { family: KoinFamily; draft: GiveDraft; saving: boolean; message: string; actions: GiveActions }) {
   const girl = family.people.find((p) => p.id === draft.girl) ?? null;
@@ -45,12 +52,12 @@ export function GiveView({ family, draft, saving, message, actions }: { family: 
           <label className="tasks-field">Why (they read this at the wall)
             <input type="text" maxLength={140} value={draft.reason} disabled={saving} onChange={(e) => { const reason = e.currentTarget.value; set({ reason }); }} />
           </label>
-          {check?.ok ? <p className="koin-after">{girl.name}: {koinWords(girl.balance)}, then {koinWords(check.after)}</p> : null}
+          {check?.ok ? <p className="koin-after">{girl.name}: <CoinAmount amount={girl.balance} />, then <CoinAmount amount={check.after} /></p> : null}
           {check && !check.ok ? <p className="koin-why">{check.why}</p> : null}
           <button type="button" className="btn koin-send" disabled={saving || !check?.ok} onClick={actions.onSend}>{check?.ok ? check.label : draft.give ? 'Give' : 'Take'}</button>
           {girl.history.length ? (
             <details className="koin-history"><summary>{girl.name}'s newest {word('coin')}</summary>
-              <ul>{girl.history.slice(0, 10).map((entry) => <li key={entry.seq}>{entryWords(entry)}</li>)}</ul>
+              <ul>{girl.history.slice(0, 10).map((entry) => <li key={entry.seq}><EntryLine entry={entry} /></li>)}</ul>
             </details>
           ) : null}
         </section>

@@ -224,7 +224,7 @@ describe('the parents\' phone: the price list (ISC-81)', () => {
   test('each thing with its picture box, name and price; nothing is preset; one button adds a thing', () => {
     const html = render(createElement(ShopView, { shop: [{ id: 'i1', name: 'A made-up campfire', picture: 'campfire', price: 80 }], draft: null, saving: false, message: '', actions: { onOpen: noop, onDraft: noop, onSave: noop, onTakeOut: noop, onClose: noop } }));
     // Restated for the picture kit: the row draws the kit's shop/campfire in its 64 px box.
-    expect(html).toContain(`<span class="koin-picture-box" data-picture="campfire" aria-hidden="true">${PIC('shop', 'campfire', 64)}</span><b>A made-up campfire</b><span class="koin-shoprow-price">80 Koin</span>`);
+    expect(html).toContain(`<span class="koin-picture-box" data-picture="campfire" aria-hidden="true">${PIC('shop', 'campfire', 64)}</span><b>A made-up campfire</b><span class="koin-shoprow-price"><span class="coin"><span class="coin-picture" aria-hidden="true">${PIC('root', 'koin-small', 20)}</span>80</span> Koin</span>`);
     expect(html).toContain('>Add a thing</button>');
     expect(render(createElement(ShopView, { shop: [], draft: null, saving: false, message: '', actions: { onOpen: noop, onDraft: noop, onSave: noop, onTakeOut: noop, onClose: noop } }))).toContain('The shop is empty.');
   });
@@ -252,7 +252,7 @@ describe('the parents\' phone: the asks (ISC-83, ISC-140)', () => {
     const asks = { waiting: [{ seq: 41, user_id: 'u-cora', name: 'Cora', item_name: 'A made-up treat', price: 6, at: AT, balance: 10 }], answered_today: [{ seq: 40, user_id: 'u-dot', name: 'Dot', item_name: 'A made-up kite', price: 4, outcome: 'yes' as const, by: 'Sam', at: AT }] };
     const html = render(createElement(AsksView, { asks, saving: null, message: '', onAnswer: noop }));
     expect(html).toContain('<b>Cora</b> asked for this at the wall, 3:44 PM');
-    expect(html).toContain('Set aside 6 · left after 10 Koin');
+    expect(html.replace(/<[^>]*>/g, '')).toContain('Set aside 6 · left after 10 Koin');
     expect(html).toContain('<button type="button" class="btn koin-send">Approve</button><button type="button" class="btn btn-quiet koin-send">Send back</button>');
     expect(html).toContain('<b>Dot · A made-up kite</b><span>Yes, Sam, 3:44 PM</span>');
     expect(answeredWords({ ...asks.answered_today[0]!, outcome: 'no', by: 'Alex' })).toBe('Sent back by Alex, 3:44 PM');

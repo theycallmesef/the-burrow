@@ -1,0 +1,3 @@
+/* The look's mascot (Mascot.tsx), on the wall and the portal: a look turns it on in its tokens.css, so the default look
+   draws nothing. Each place that draws it gives it its size, in that place's stylesheet. */
+.look-mascot { display: none; flex: none; pointer-events: none; }

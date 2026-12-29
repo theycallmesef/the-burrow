@@ -51,6 +51,7 @@ import { Calendar } from './screens/Calendar.tsx';
 import { CalendarKeeper, canOpenCalendarKeeper } from './screens/CalendarKeeper.tsx';
 import { WallSettings } from './screens/wall-settings/WallSettings.tsx';
 import { WALL_SETTINGS_PATH } from './screens/wall-settings/sections.ts';
+import { Mascot } from './wall/mascot/Mascot.tsx';
 import { Music } from './screens/Music.tsx';
 import { Pensieve } from './screens/Pensieve.tsx';
 import './grocery.css';
@@ -753,7 +754,7 @@ export function MobileNavigation({
   );
 }
 
-function PerchBell({
+export function PerchBell({
   data,
   open,
   onToggle,
@@ -790,7 +791,10 @@ function PerchBell({
                 : `${letters} ${word('letters')} wait in ${word('theOwlery')}`}
             </button>
           ) : (
-            <p className="perch-line">Nothing waits. All is well.</p>
+            <div className="perch-empty">
+              <Mascot />
+              <p className="perch-line">Nothing waits. All is well.</p>
+            </div>
           )}
         </div>
       ) : null}

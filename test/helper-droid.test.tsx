@@ -77,6 +77,6 @@ describe('the droid art', () => {
 
   test('only starwars turns the mascot on; every other pack hides it', () => {
     expect(readFileSync(join(pack, 'tokens.css'), 'utf8')).toMatch(/data-theme="starwars"\] \.look-mascot \{ display: block; background: url\('\/look\/droid\.svg'\)/);
-    expect(readFileSync(join(import.meta.dir, '..', 'client/src/wall/wall.css'), 'utf8')).toMatch(/\.look-mascot \{ display: none;/);
+    expect(readFileSync(join(import.meta.dir, '..', 'client/src/wall/mascot/mascot.css'), 'utf8')).toMatch(/\.look-mascot \{ display: none;/);
   });
 });

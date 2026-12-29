@@ -1,0 +1,5 @@
+/* The coin's picture beside a number (Coin.tsx, #226): sized by the text it stands in, and never parted from its number. */
+.coin { white-space: nowrap; }
+.coin-picture { display: inline-block; width: 1.15em; height: 1.15em; margin-right: .25em; vertical-align: -.22em; }
+.coin-picture:empty { display: none; }
+.coin-picture > .wall-kit-picture { display: block; width: 100%; height: 100%; }

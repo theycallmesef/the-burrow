@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { FrontPageView } from '../client/src/wall/front/FrontPageView.tsx';
+import { kitFiles } from '../client/src/wall/kit/kit.ts';
 import { WallFacesProvider } from '../client/src/wall/people/faces.tsx';
 import { fillEdition, fillIssue } from '../client/src/wall/front/front.ts';
 import { setSkin } from '../client/src/skin.ts';
@@ -177,12 +178,17 @@ describe('the starwars look pack', () => {
     }
   });
 
-  test('the credit chip and the brand marks come from the pack, as SVG by their bytes', () => {
-    for (const name of ['koin', 'koin.ground', 'koin-small', 'koin-small.ground', 'masthead', 'family']) {
-      const path = `/wall/kit/${name}.svg`;
-      expect(look().art.has(path)).toBe(true);
+  test('the pack draws every icon role itself: none is borrowed from the default look (#231)', () => {
+    expect([...lookBorrows(look()).icons]).toEqual([]);
+  });
+
+  test('the credit chip, the brand marks and the place marks come from the pack, as SVG by their bytes', () => {
+    const placeMarks = kitFiles().filter((file) => file.startsWith('mark/'));
+    for (const name of ['koin.svg', 'koin.ground.svg', 'koin-small.svg', 'koin-small.ground.svg', 'masthead.svg', 'family.svg', ...placeMarks]) {
+      const path = `/wall/kit/${name}`;
+      expect(look().art.has(path), path).toBe(true);
       const text = readFileSync(look().art.get(path)!, 'utf8');
-      expect(text.trimStart().startsWith('<svg')).toBe(true);
+      expect(text.trimStart().startsWith('<svg'), path).toBe(true);
       expect(text, path).not.toMatch(UNSAFE_SVG);
     }
     expect(readFileSync(look().art.get('/wall/kit/koin.svg')!, 'utf8')).toContain('Credits');

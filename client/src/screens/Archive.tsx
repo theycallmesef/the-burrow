@@ -2,9 +2,10 @@
  * Archiving somebody who has left the household, and bringing them back (#201; approved mockup
  * design/mockups/family-profiles.html, #196). Both are the Keeper's Desk's own disable and enable; parents only.
  */
-import { useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { api, type AdminPerson, type FamilyPerson } from '../api.ts';
+import { Coin } from '../Coin.tsx';
 import { Icon } from '../icons.tsx';
 import { word, type SkinKey } from '../skin.ts';
 import { PersonGlyph, PersonTitle } from '../ui.tsx';
@@ -52,6 +53,13 @@ function useWaitingAsks(person: FamilyPerson): number {
   return waiting;
 }
 
+/** What archiving does to waiting asks, the coin's picture by the coin they get back. */
+function HeldCoin({ asks }: { asks: number }) {
+  const [before = '', ...after] = word(asks === 1 ? 'profileArchiveAsksOne' : 'profileArchiveAsks').split('{coin}');
+  const said = (words: string) => fillWords(words, { n: asks });
+  return <>{said(before)}{after.map((words, i) => <Fragment key={i}><Coin>{word('coin')}</Coin>{said(words)}</Fragment>)}</>;
+}
+
 /** The foot of a parent's edit form: Archive, or why there is none on their own. The confirmation is ArchiveDialog. */
 export function ArchiveFoot({ own, onAsk }: { own: boolean; onAsk: () => void }) {
   return (
@@ -82,7 +90,7 @@ export function ArchiveDialog({ person, dialog, onArchived }: {
       <h1 id={`${id}-ask`} className="sentence-heading">{fillWords(word('profileArchiveAsk'), { name: person.name })}</h1>
       <div id={`${id}-what`}>
         <p>{word('profileArchiveWhat')}</p>
-        {asks ? <p>{fillWords(word(asks === 1 ? 'profileArchiveAsksOne' : 'profileArchiveAsks'), { n: asks, coin: word('coin') })}</p> : null}
+        {asks ? <p><HeldCoin asks={asks} /></p> : null}
         <p>{fillWords(word('profileArchiveUndo'), { familyArchived: word('familyArchived') })}</p>
       </div>
       {failure ? <p className="pf-err" role="alert">{failure}</p> : null}
