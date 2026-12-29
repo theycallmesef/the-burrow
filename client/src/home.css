@@ -190,7 +190,9 @@
 .home-alldone { padding: var(--sp-6) var(--sp-5); text-align: center; }
 .home-alldone .home-next-title { font-size: 26px; }
 /* Out-specifies the plain `.home .seal` size below. */
-.home-alldone .seal.home-bigseal { display: block; width: 64px; height: 64px; margin: 0 auto var(--sp-4); }
+.home-alldone .seal.home-bigseal { display: block; width: 64px; height: 64px; margin: 0; }
+.home-alldone-marks { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.home-alldone-marks > .look-mascot { width: 60px; height: 80px; }
 
 /* ---------------- rows ---------------- */
 
