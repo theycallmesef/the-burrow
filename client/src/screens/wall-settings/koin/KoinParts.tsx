@@ -6,7 +6,7 @@
  */
 import { word } from '../../../skin.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CoinBalance } from '../../../Coin.tsx';
+import { CoinAmount } from '../../../Coin.tsx';
 import { longestWord } from '../long-words.ts';
 import { readKoinFamily, type KoinFamily, type KoinGirl } from './koin-client.ts';
 import './koin-settings.css';
@@ -35,7 +35,7 @@ export function GirlPicker({ girls, picked, onPick, note }: { girls: KoinGirl[];
         <button type="button" key={girl.id} className="btn btn-quiet koin-girl" aria-pressed={girl.id === picked} data-koin-girl={girl.id} onClick={() => onPick(girl.id)}>
           <span className="koin-ring" aria-hidden="true">{girl.name.slice(0, 1)}</span>
           <b>{girl.name}</b>
-          <span className="koin-girl-note">{!girl.earns ? 'not earning' : note === 'balance' ? <CoinBalance balance={girl.balance} /> : 'earning'}</span>
+          <span className="koin-girl-note">{!girl.earns ? 'not earning' : note === 'balance' ? <CoinAmount amount={girl.balance} /> : 'earning'}</span>
           {girl.id === picked ? <span className="koin-picked">picked</span> : null}
         </button>
       ))}

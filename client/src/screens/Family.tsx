@@ -13,7 +13,7 @@ import {
   type WellnessDay,
 } from '../api.ts';
 import { readBalances } from '../balances.ts';
-import { CoinBalance } from '../Coin.tsx';
+import { CoinAmount } from '../Coin.tsx';
 import { kept } from '../kept.ts';
 import { Masthead, PersonGlyph, PersonTitle } from '../ui.tsx';
 import { word, Word, type SkinKey } from '../skin.ts';
@@ -390,7 +390,7 @@ export function Family({
                   <dt>{word('profileStudiedToday')}</dt>
                   <dd>{prog ? studiedLine(prog.studied_today) : '—'}</dd>
                 </div>
-                {balance === undefined ? null : <div><dt>{Word('coin')}</dt><dd><CoinBalance balance={balance} named /></dd></div>}
+                {balance === undefined ? null : <div><dt>{Word('coin')}</dt><dd><CoinAmount amount={balance} nameless /></dd></div>}
                 {owlLine ? (
                   <div className="fc-owl-row">
                     <dt>{owlLine.dt.replace(/(\S)\(/g, '$1 (')}</dt>

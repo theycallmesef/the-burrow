@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { AdminPerson, TaskItem } from '../client/src/api.ts';
-import { Coin, CoinBalance } from '../client/src/Coin.tsx';
+import { Coin, CoinAmount } from '../client/src/Coin.tsx';
 import { TaskRow } from '../client/src/screens/TaskList.tsx';
 import { AsksView } from '../client/src/screens/wall-settings/koin/AsksSection.tsx';
 import { EarnersView } from '../client/src/screens/wall-settings/koin/EarnersSection.tsx';
@@ -46,9 +46,9 @@ describe('the coin component', () => {
   });
 
   test('a balance says the amount and the coin\'s name once; a debt says it is owed', () => {
-    expect(heard(draw(<CoinBalance balance={99_999} />))).toBe('99999 Koin');
-    expect(heard(draw(<CoinBalance balance={-3} />))).toBe('owes 3');
-    expect(beside(draw(<CoinBalance balance={-3} />))).toEqual(['3']);
+    expect(heard(draw(<CoinAmount amount={99_999} />))).toBe('99999 Koin');
+    expect(heard(draw(<CoinAmount amount={-3} />))).toBe('owes 3');
+    expect(beside(draw(<CoinAmount amount={-3} />))).toEqual(['3']);
   });
 });
 
@@ -74,7 +74,7 @@ describe('the coin beside every amount on the parents\' coin pages and a task\'s
     expect(heard(html)).toContain('A request said yes to');
   });
 
-  test('what a job pays, and no coin when it pays nothing or its pay cannot be read', () => {
+  test('what a job pays, and in words when it pays nothing or its pay cannot be read', () => {
     const tasks = [...FAMILY.tasks, { ...FAMILY.tasks[1]!, id: 't3', needs_setting: true }];
     const html = draw(<PayView family={{ ...FAMILY, tasks }} picked="u1" saving={null} message="" actions={{ onPick: none, onEarns: none, onPay: none }} />);
     expect(beside(html)).toEqual(['500']);
@@ -90,7 +90,7 @@ describe('the coin beside every amount on the parents\' coin pages and a task\'s
   });
 });
 
-describe('the balance on a person\'s card and Profile page', () => {
+describe('the balance on a family page and the Profile page', () => {
   const [parent] = STRESS.parents as [StressMember];
   const [rich, sibling] = STRESS.earners as [StressMember, StressMember];
   let house: Awaited<ReturnType<typeof stressHouse>>;

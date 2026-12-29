@@ -11,7 +11,7 @@ import { word } from '../../../skin.ts';
 import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
-import { CoinBalance } from '../../../Coin.tsx';
+import { CoinAmount } from '../../../Coin.tsx';
 import { KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
 import { sendEarns, sendFailureWords, type KoinFamily } from './koin-client.ts';
 
@@ -22,7 +22,7 @@ export function EarnersView({ family, saving, message, onEarns }: { family: Koin
     <section className="card koin-card" aria-label={`Who earns ${word('coin')}`}>
       {family.people.map((girl) => (
         <button type="button" key={girl.id} className="btn btn-quiet koin-switch" aria-pressed={girl.earns} disabled={saving !== null} data-koin-girl={girl.id} onClick={() => onEarns(girl.id, !girl.earns)}>
-          <span>{girl.name} earns {word('coin')}<small className="koin-switch-has"><CoinBalance balance={girl.balance} /></small></span><b className="koin-switch-word">{girl.earns ? 'On' : 'Off'}</b>
+          <span>{girl.name} earns {word('coin')}<small className="koin-switch-has"><CoinAmount amount={girl.balance} /></small></span><b className="koin-switch-word">{girl.earns ? 'On' : 'Off'}</b>
         </button>
       ))}
       <p className="koin-note">Switched off, a kid keeps what they have and earns nothing new. Parents never earn.</p>

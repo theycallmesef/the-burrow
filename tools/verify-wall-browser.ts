@@ -651,14 +651,15 @@ async function drivePortalCoins(cdp: CdpSession, baseUrl: string, { child, paren
       return people.find((person) => person.username === ${JSON.stringify(child.username)}).slug;
     })()`);
     const profile = ['profile', `/family/${encodeURIComponent(slug)}`] as const;
-    const pages = who === 'child' ? [['tasks', '/tasks'] as const, profile] : [['family', '/family'] as const, profile, ...coinPages];
+    const pages = who === 'child' ? [['home', '/'] as const, ['tasks', '/tasks'] as const, profile] : [['family', '/family'] as const, profile, ...coinPages];
     for (const [width, height] of [[390, 844], [1280, 800]] as const) {
       await cdp.setViewport(width, height, width < 600);
       for (const [name, path] of pages) {
         const context = `portal-${who}-${name}-${width}x${height}`;
-        await cdp.navigate(`${baseUrl}${path}`, 200);
+        await cdp.navigate(`${baseUrl}${path}`);
         await cdp.waitFor(`Array.from(document.querySelectorAll('.coin')).some((coin) => coin.getClientRects().length > 0)`, 10_000);
-        await cdp.eval(`Array.from(document.querySelectorAll('.coin')).find((coin) => coin.getClientRects().length > 0).scrollIntoView({ block: 'center' })`);
+        // The longest amount on the page is the one to look at.
+        await cdp.eval(`Array.from(document.querySelectorAll('.coin')).filter((coin) => coin.getClientRects().length > 0).sort((a, b) => b.textContent.length - a.textContent.length)[0].scrollIntoView({ block: 'center' })`);
         await Bun.sleep(200);
         await cdp.screenshot(join(evidenceDir, `${context}.png`));
         const wrong = await cdp.eval<string[]>(COINS_WRONG);

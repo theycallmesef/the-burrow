@@ -11,7 +11,7 @@ import {
   type Progress,
 } from '../api.ts';
 import { readBalances } from '../balances.ts';
-import { CoinBalance } from '../Coin.tsx';
+import { CoinAmount } from '../Coin.tsx';
 import { Masthead, PersonGlyph, PersonTitle } from '../ui.tsx';
 import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { Icon } from '../icons.tsx';
@@ -254,7 +254,7 @@ export function Profile({
           <dl className="fc-facts">
             <div><dt>{word('profileBirthday')}</dt><dd>{formatBirthday(person.birthday)}</dd></div>
             <div><dt>{word('profileJoined')}</dt><dd>{formatJoined(person.created_at)}</dd></div>
-            {balance === null ? null : <div><dt>{Word('coin')}</dt><dd><CoinBalance balance={balance} named /></dd></div>}
+            {balance === null ? null : <div><dt>{Word('coin')}</dt><dd><CoinAmount amount={balance} nameless /></dd></div>}
           </dl>
           {owl ? <p className="fc-owl-line">{fillWords(word('profileOwlLine'), { owl: word('owl'), name: owl.name })}</p> : null}
         </section>

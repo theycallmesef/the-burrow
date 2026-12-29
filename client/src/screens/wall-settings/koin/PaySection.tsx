@@ -12,7 +12,7 @@ import { word } from '../../../skin.ts';
 import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
-import { Coin } from '../../../Coin.tsx';
+import { CoinAmount } from '../../../Coin.tsx';
 import { GirlPicker, KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
 import { payParts, sendEarns, sendFailureWords, sendPay, stepPay, tasksOf, type KoinFamily, type KoinTask } from './koin-client.ts';
 
@@ -23,7 +23,7 @@ export type PayActions = { onPick: (girl: string) => void; onEarns: (girl: strin
 /** What a task pays, in words, the coin by the amount. */
 function PayWords({ task }: { task: Pick<KoinTask, 'pays' | 'needs_setting'> }) {
   const { words, pays } = payParts(task);
-  return <>{words}{pays === null ? null : <> <Coin>{pays}</Coin> {word('coin')}</>}</>;
+  return <>{words}{pays === null ? null : <> <CoinAmount amount={pays} /></>}</>;
 }
 
 export function PayView({ family, picked, saving, message, actions }: { family: KoinFamily; picked: string | null; saving: string | null; message: string; actions: PayActions }) {
@@ -46,6 +46,7 @@ export function PayView({ family, picked, saving, message, actions }: { family: 
               </div>
               <div className="koin-step" role="group" aria-label={`What ${task.name} pays`}>
                 <button type="button" className="btn btn-quiet" aria-label={`Pay less for ${task.name}`} disabled={saving !== null || (task.pays ?? 0) <= 0} onClick={() => actions.onPay(task, stepPay(task.pays, -1))}>Less</button>
+                {/* No coin here: the words beside have it, and with one a phone breaks Less and More mid-word. */}
                 <span className="koin-value">{task.pays ?? 0}</span>
                 <button type="button" className="btn btn-quiet" aria-label={`Pay more for ${task.name}`} disabled={saving !== null} onClick={() => actions.onPay(task, stepPay(task.pays, 1))}>More</button>
               </div>

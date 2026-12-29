@@ -20,8 +20,8 @@ export function Coin({ children }: { children: ReactNode }) {
   );
 }
 
-/** A balance with its coin: "99999 Koin", or "owes 3". `named` leaves the coin's name out where a label beside it says it. */
-export function CoinBalance({ balance, named = false }: { balance: number; named?: boolean }) {
-  if (balance < 0) return <>owes <Coin>{-balance}</Coin></>;
-  return <><Coin>{balance}</Coin>{named ? null : ` ${word('coin')}`}</>;
+/** A balance or a price with its coin: "99999 Koin", or "owes 3". `nameless` where a label beside it already says the coin's name. */
+export function CoinAmount({ amount, nameless = false }: { amount: number; nameless?: boolean }) {
+  if (amount < 0) return <>owes <Coin>{-amount}</Coin></>;
+  return <><Coin>{amount}</Coin>{nameless ? null : ` ${word('coin')}`}</>;
 }

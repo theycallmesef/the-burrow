@@ -12,7 +12,7 @@ import { word } from '../../../skin.ts';
 import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
-import { Coin, CoinBalance } from '../../../Coin.tsx';
+import { Coin, CoinAmount } from '../../../Coin.tsx';
 import { GirlPicker, KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
 import { entryParts, handCheck, koinWords, newRequestKey, sendFailureWords, sendHand, type KoinEntry, type KoinFamily } from './koin-client.ts';
 
@@ -52,7 +52,7 @@ export function GiveView({ family, draft, saving, message, actions }: { family: 
           <label className="tasks-field">Why (they read this at the wall)
             <input type="text" maxLength={140} value={draft.reason} disabled={saving} onChange={(e) => { const reason = e.currentTarget.value; set({ reason }); }} />
           </label>
-          {check?.ok ? <p className="koin-after">{girl.name}: <CoinBalance balance={girl.balance} />, then <CoinBalance balance={check.after} /></p> : null}
+          {check?.ok ? <p className="koin-after">{girl.name}: <CoinAmount amount={girl.balance} />, then <CoinAmount amount={check.after} /></p> : null}
           {check && !check.ok ? <p className="koin-why">{check.why}</p> : null}
           <button type="button" className="btn koin-send" disabled={saving || !check?.ok} onClick={actions.onSend}>{check?.ok ? check.label : draft.give ? 'Give' : 'Take'}</button>
           {girl.history.length ? (
