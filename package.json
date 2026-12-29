@@ -11,6 +11,7 @@
     "reset-family": "bun tools/reset-family.ts",
     "stress": "bun tools/stress.ts",
     "verify-custom": "bun tools/verify-custom.ts",
+    "contact-sheet": "bun tools/contact-sheet.tsx",
     "export": "bun server/export.ts",
     "restore-drill": "bun server/restore-drill.ts",
     "roundtrip": "bun server/roundtrip.ts",

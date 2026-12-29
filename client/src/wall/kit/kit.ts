@@ -10,9 +10,9 @@
  * (`<group>/<key>.ground.svg`). The root pictures (the coin, the whole family's
  * mark, the masthead) sit at the kit's root.
  *
- * Every file in the folder should be named here and every entry should have its
- * files, each an SVG by its bytes with nothing outside the Burrow in it. No test
- * sweeps the folder against this list yet.
+ * Every file in the folder is named here and every entry has its files
+ * (test/look-borrows.test.ts sweeps the folder against this list), each an SVG
+ * with nothing outside the Burrow in it.
  */
 import { word } from '../../skin.ts';
 
