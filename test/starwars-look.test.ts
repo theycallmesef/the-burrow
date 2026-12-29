@@ -10,8 +10,9 @@ import { fillEdition, fillIssue } from '../client/src/wall/front/front.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { MESSENGER_FILES, MESSENGER_ROOT } from '../client/src/screens/OwleryMessenger.tsx';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
-import { DEFAULT_SKIN, missingSkinKeys, resolveSkin, SKIN_KEYS } from '../shared/skin.ts';
+import { KIT, KIT_ROOT } from '../client/src/wall/kit/kit.ts';
 import { lookBorrows } from '../tools/look-borrows.ts';
+import { DEFAULT_SKIN, missingSkinKeys, resolveSkin, SKIN_KEYS } from '../shared/skin.ts';
 import { themeTokens, tokensCss } from './fixtures/christmas-looks.ts';
 
 const PACK = join(LOOKS_DIR, 'starwars');
@@ -21,6 +22,9 @@ const skin = () => resolveSkin(look().skin, undefined);
 /** Words from the saga and the spell book: none may reach a scripture surface. */
 const SAGA_WORDS = /\b(force|jedi|sith|mandalor\w*|armorer|droids?|credits?|clan|holo\w*|schematics?|protocols?|requisitions?|missions?)\b/i;
 const SPELL_WORDS = /\b(spells?|wands?|potions?|witch\w*|owls?|cast\w*|wizard\w*|magic\w*)\b/i;
+
+/** What no picture in the pack may hold: a script, a handler, a nested image or page, or a reference outside itself (the masthead's embedded font is a data: URL). */
+const UNSAFE_SVG = /https?:\/\/(?!www\.w3\.org)|<script|<image|<foreignObject|href\s*=|\son\w+\s*=|url\((?!\s*["']?(?:#|data:))/i;
 
 describe('the starwars look pack', () => {
   test('it is a pack, painting its own theme', () => {
@@ -169,7 +173,7 @@ describe('the starwars look pack', () => {
       const droid = readFileSync(join(PACK, 'art', path), 'utf8');
       expect(droid, path).toMatch(/^<svg [^>]*viewBox="0 0 (64 64|88 44)"/);
       expect(droid, path).toContain('currentColor');
-      expect(droid, path).not.toMatch(/<script|on\w+=|href=/i);
+      expect(droid, path).not.toMatch(UNSAFE_SVG);
       expect(droid, path).not.toBe(readFileSync(join(import.meta.dir, '..', 'client', 'public', path), 'utf8'));
     }
   });
@@ -185,10 +189,24 @@ describe('the starwars look pack', () => {
       expect(look().art.has(path), path).toBe(true);
       const text = readFileSync(look().art.get(path)!, 'utf8');
       expect(text.trimStart().startsWith('<svg'), path).toBe(true);
-      expect(text, path).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
-      expect(text, path).not.toMatch(/<script|<image|xlink:href/i);
+      expect(text, path).not.toMatch(UNSAFE_SVG);
     }
     expect(readFileSync(look().art.get('/wall/kit/koin.svg')!, 'utf8')).toContain('Credits');
+  });
+
+  test('every weather picture is the pack\'s own, a surface and a ground version of each (#233)', () => {
+    expect([...lookBorrows(look()).kit].filter((file) => file.startsWith('wx/'))).toEqual([]);
+    for (const { key } of KIT.wx) {
+      const [surface, ground] = [`${key}.svg`, `${key}.ground.svg`].map((file) => {
+        const text = readFileSync(look().art.get(`${KIT_ROOT}/wx/${file}`)!, 'utf8');
+        expect(text, file).toMatch(/^<svg [^>]*viewBox="/);
+        expect(text, file).not.toMatch(UNSAFE_SVG);
+        return text;
+      });
+      // The ground version carries the credit chip's cream edge, which lifts it off the gunmetal; the surface version needs none.
+      expect(ground, key).toContain('stroke="#fff8ea"');
+      expect(surface, key).not.toContain('#fff8ea');
+    }
   });
 
   test('the shell keeps the wall\'s skin: a signed-out session carries none and must not reset it', () => {

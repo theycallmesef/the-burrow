@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Partly cloudy">
+<title>Partly cloudy: a sun behind a steel cloud</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M56.7 22.5L60.5 22.5M52.4 32.9L55.1 35.6M42.0 37.2L42.0 41.0M31.6 32.9L28.9 35.6M27.3 22.5L23.5 22.5M31.6 12.1L28.9 9.4M42.0 7.8L42.0 4.0M52.4 12.1L55.1 9.4" fill="none" stroke="#6b4a0e" stroke-width="6.2"/>
+<path d="M56.7 22.5L60.5 22.5M52.4 32.9L55.1 35.6M42.0 37.2L42.0 41.0M31.6 32.9L28.9 35.6M27.3 22.5L23.5 22.5M31.6 12.1L28.9 9.4M42.0 7.8L42.0 4.0M52.4 12.1L55.1 9.4" fill="none" stroke="#f2a45c" stroke-width="3"/>
+<path d="M32.5 22.5a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0z" fill="#e3b341" stroke="#6b4a0e" stroke-width="2.6"/>
+<path d="M35.9 22.5a6.1 6.1 0 1 0 12.2 0a6.1 6.1 0 1 0 -12.2 0z" fill="#f6d36b"/>
+<path d="M15 44A9 9 0 0 1 14 26.1A14 14 0 0 1 40 22A12 12 0 0 1 49 44Z" fill="#f5f7f9" stroke="#4b545d" stroke-width="2.65" transform="translate(-2 13) scale(0.98)"/>
+<path d="M6.4 35H54.8A12 12 0 0 1 49 44H15A9 9 0 0 1 6.4 35Z" fill="#c3cad1" transform="translate(-2 13) scale(0.98)"/>
+<path d="M14 35H30M36 35H41" fill="none" stroke="#4b545d" stroke-width="2.04" transform="translate(-2 13) scale(0.98)"/>
+<path d="M15 44A9 9 0 0 1 14 26.1A14 14 0 0 1 40 22A12 12 0 0 1 49 44Z" fill="none" stroke="#4b545d" stroke-width="2.65" transform="translate(-2 13) scale(0.98)"/>
+</g>
+</svg>
