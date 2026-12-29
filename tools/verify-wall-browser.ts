@@ -629,43 +629,66 @@ async function driveHouse(cdp: CdpSession, baseUrl: string, house: House, { allV
 
 type Login = { username: string; password: string };
 
-/** Each coin on the page that is missing its picture or runs past the page's side (#226). */
-const COINS_WRONG = `Array.from(document.querySelectorAll('.coin')).filter((coin) => coin.getClientRects().length > 0).flatMap((coin) => {
+/** The coins on the page that are drawn: one inside a closed list has no box. */
+const COINS_SHOWN = `Array.from(document.querySelectorAll('.coin')).filter((coin) => coin.getClientRects().length > 0)`;
+
+/** Each coin on the page that is missing its picture, or runs past the page's side or the button or card it stands in (#226). */
+const COINS_WRONG = `${COINS_SHOWN}.flatMap((coin) => {
   const { left, right } = coin.getBoundingClientRect();
   const drawn = coin.querySelector('.coin-picture > img');
+  const holder = coin.closest('.btn, .card')?.getBoundingClientRect();
   return [
     drawn && drawn.complete && drawn.naturalWidth > 0 ? '' : 'no picture by "' + coin.textContent + '"',
     left < 0 || right > innerWidth ? '"' + coin.textContent + '" runs off the page' : '',
+    holder && (left < holder.left || right > holder.right) ? '"' + coin.textContent + '" runs out of its box' : '',
   ].filter(Boolean);
 })`;
 
+/** Signs the browser in to the portal, and answers where `child` is found there. */
+async function signInToPortal(cdp: CdpSession, baseUrl: string, login: Login, child: Login): Promise<{ id: string; slug: string }> {
+  await cdp.navigate(`${baseUrl}/`);
+  return cdp.eval(`(async () => {
+    const res = await fetch('/api/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ username: login.username, secret: login.password }))} });
+    if (!res.ok) throw new Error('sign in: ' + res.status);
+    const people = await (await fetch('/api/people')).json();
+    const { id, slug } = people.find((person) => person.username === ${JSON.stringify(child.username)});
+    return { id, slug };
+  })()`);
+}
+
+/** One portal page with a coin on it. `pick` is the kid to pick there first, for what the page shows only then. */
+type CoinPage = { name: string; path: string; pick?: string };
+
+/** Opens a coin page, saves its picture at the longest amount on it, and fails on a coin drawn wrong. */
+async function checkCoinPage(cdp: CdpSession, baseUrl: string, page: CoinPage, context: string, evidenceDir: string): Promise<void> {
+  await cdp.navigate(`${baseUrl}${page.path}`);
+  if (page.pick) {
+    const kid = JSON.stringify(`[data-koin-girl="${page.pick}"]`);
+    await cdp.waitFor(`document.querySelector(${kid}) !== null`, 10_000);
+    await cdp.eval(`document.querySelector(${kid}).click()`);
+    await cdp.waitFor(`document.querySelector('.koin-history, .koin-pay') !== null`, 10_000);
+    await cdp.eval(`document.querySelectorAll('.koin-history').forEach((story) => { story.open = true; })`);
+  }
+  await cdp.waitFor(`${COINS_SHOWN}.length > 0`, 10_000);
+  await cdp.eval(`${COINS_SHOWN}.sort((a, b) => b.textContent.length - a.textContent.length)[0].scrollIntoView({ block: 'center' })`);
+  await Bun.sleep(200);
+  await cdp.screenshot(join(evidenceDir, `${context}.png`));
+  const wrong = await cdp.eval<string[]>(COINS_WRONG);
+  if (wrong.length > 0) throw new Error(`[${context}] ${wrong.join('; ')}`);
+  cdp.assertClean(context);
+}
+
 /** The coin's picture at the portal's balances and prices, on a phone and at the desk, signed in as a child and as a parent (#226). */
 async function drivePortalCoins(cdp: CdpSession, baseUrl: string, { child, parent }: { child: Login; parent: Login }, evidenceDir: string): Promise<void> {
-  const coinPages = ['asks', 'give', 'pay', 'shop', 'earners'].map((tab) => [`coin-${tab}`, `/wall-settings/coin/${tab}`] as const);
   for (const [who, login] of Object.entries({ child, parent })) {
-    await cdp.navigate(`${baseUrl}/`);
-    const slug = await cdp.eval<string>(`(async () => {
-      const res = await fetch('/api/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ username: login.username, secret: login.password }))} });
-      if (!res.ok) throw new Error('sign in: ' + res.status);
-      const people = await (await fetch('/api/people')).json();
-      return people.find((person) => person.username === ${JSON.stringify(child.username)}).slug;
-    })()`);
-    const profile = ['profile', `/family/${encodeURIComponent(slug)}`] as const;
-    const pages = who === 'child' ? [['home', '/'] as const, ['tasks', '/tasks'] as const, profile] : [['family', '/family'] as const, profile, ...coinPages];
+    const { id, slug } = await signInToPortal(cdp, baseUrl, login, child);
+    const both: CoinPage[] = [{ name: 'family', path: '/family' }, { name: 'profile', path: `/family/${encodeURIComponent(slug)}` }];
+    const own: CoinPage[] = who === 'child'
+      ? [{ name: 'home', path: '/' }, { name: 'tasks', path: '/tasks' }]
+      : ['asks', 'give', 'pay', 'shop', 'earners'].map((tab) => ({ name: `coin-${tab}`, path: `/wall-settings/coin/${tab}`, pick: tab === 'give' || tab === 'pay' ? id : undefined }));
     for (const [width, height] of [[390, 844], [1280, 800]] as const) {
       await cdp.setViewport(width, height, width < 600);
-      for (const [name, path] of pages) {
-        const context = `portal-${who}-${name}-${width}x${height}`;
-        await cdp.navigate(`${baseUrl}${path}`);
-        await cdp.waitFor(`Array.from(document.querySelectorAll('.coin')).some((coin) => coin.getClientRects().length > 0)`, 10_000);
-        // The longest amount on the page is the one to look at.
-        await cdp.eval(`Array.from(document.querySelectorAll('.coin')).filter((coin) => coin.getClientRects().length > 0).sort((a, b) => b.textContent.length - a.textContent.length)[0].scrollIntoView({ block: 'center' })`);
-        await Bun.sleep(200);
-        await cdp.screenshot(join(evidenceDir, `${context}.png`));
-        const wrong = await cdp.eval<string[]>(COINS_WRONG);
-        if (wrong.length > 0) throw new Error(`[${context}] ${wrong.join('; ')}`);
-        cdp.assertClean(context);
-      }
+      for (const page of [...both, ...own]) await checkCoinPage(cdp, baseUrl, page, `portal-${who}-${page.name}-${width}x${height}`, evidenceDir);
     }
   }
   console.log('✓ The coin beside every portal balance and price verified at 390×844 and 1280×800');

@@ -124,6 +124,32 @@ describe('the balance on a family page and the Profile page', () => {
     expect(amounts(own)).toEqual(['99999']);
   });
 
+  test('a guest asks for no balance; a kid who earns shows one even at nothing, and one switched off only what is left', async () => {
+    const { readBalances } = await import('../client/src/balances.ts');
+    const fetchBefore = globalThis.fetch;
+    let asked = 0;
+    const reads = async (role: 'guest' | 'member', story: { earns: boolean; balance: number }) => {
+      globalThis.fetch = (async () => { asked += 1; return Response.json(story); }) as unknown as typeof fetch;
+      return [...await readBalances({ id: 'u1', role })];
+    };
+    try {
+      expect(await reads('guest', { earns: true, balance: 5 })).toEqual([]);
+      expect(asked).toBe(0);
+      expect(await reads('member', { earns: true, balance: 0 })).toEqual([['u1', 0]]);
+      expect(await reads('member', { earns: false, balance: 0 })).toEqual([]);
+      expect(await reads('member', { earns: false, balance: 7 })).toEqual([['u1', 7]]);
+      expect(await reads('member', { earns: false, balance: -3 })).toEqual([['u1', -3]]);
+    } finally {
+      globalThis.fetch = fetchBefore;
+    }
+  });
+
+  test('the app says whether a kid earns beside their own balance', async () => {
+    const story = (who: StressMember) => house.get<{ earns: boolean; balance: number }>('/api/m/tasks/koin', who);
+    expect(await story(rich)).toMatchObject({ earns: true, balance: 99_999 });
+    expect(await story(parent)).toMatchObject({ earns: false, balance: 0 });
+  });
+
   test('the Profile page follows the same rule', async () => {
     expect(amounts(await profile(parent, rich))).toEqual(['99999']);
     await closeScreens();

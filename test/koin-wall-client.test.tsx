@@ -129,7 +129,7 @@ const ROW = (seq: number, kind: KoinStoryRow['kind'], amount: number, extra: Par
   seq, kind, amount, at: '2026-11-22T21:51:00.000Z', day: '2026-11-22', task_name: null, task_picture: null, sent_back: false, by: null, reason: null, item_name: null, because_task: null, ...extra,
 });
 const STORY: KoinStory = {
-  user_id: 'u-cora', balance: -5, waiting: 0,
+  user_id: 'u-cora', earns: true, balance: -5, waiting: 0,
   week: { since: '2026-11-16', earned: 61, given: 5, spent: -25, taken: -3 },
   notice: { task_name: 'Kitchen zone', amount: 10, by: 'Daddy', sent_back: true, owes: 5, released: ['A board game'] },
   rows: [
