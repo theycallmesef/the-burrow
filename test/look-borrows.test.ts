@@ -1,4 +1,4 @@
-/** What a look borrows from the default look (#230): the kit folder against its list, the census lines, and the contact sheet. */
+/** What a look borrows from the default look (#230): the kit folder against its list, the borrow lines, and the contact sheet. */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -20,7 +20,7 @@ function put(path: string, text: string): void {
   writeFileSync(join(dir, path), text);
 }
 
-/** Two looks beside the default: `bare` ships nothing, `some` its own Home icon and card-side bed picture. */
+/** Two looks beside the default: `bare` ships nothing, `some` its own Home icon and surface-side bed picture. */
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'burrow-look-borrows-'));
   put('base/look.json', '{"title":"The Burrow"}');
@@ -37,7 +37,7 @@ describe('the wall\'s picture kit', () => {
     .filter((file) => file.isFile() && !file.name.startsWith('.'))
     .map((file) => join(file.parentPath, file.name).slice(KIT_DIR.length + 1));
 
-  test('every picture on the list has its card file, and its ground file when it has one', () => {
+  test('every picture on the list has its surface file, and its ground file when it has one', () => {
     expect(listed.filter((file) => !onDisk.includes(file))).toEqual([]);
   });
 
@@ -47,7 +47,7 @@ describe('the wall\'s picture kit', () => {
   });
 });
 
-describe('the census lines', () => {
+describe('the borrow lines', () => {
   test('one line per look but the default, counting what it borrows', () => {
     const kit = kitFiles().length;
     const icons = ICON_ROLE_NAMES.length;
@@ -55,6 +55,15 @@ describe('the census lines', () => {
       `look bare: borrows ${kit} of ${kit} kit pictures and ${icons} of ${icons} icons from the default look`,
       `look some: borrows ${kit - 1} of ${kit} kit pictures and ${icons - 1} of ${icons} icons from the default look`,
     ]);
+  });
+
+  test('verify-custom prints them, never as an issue', () => {
+    const run = Bun.spawnSync([process.execPath, 'tools/verify-custom.ts', '--no-tsc'], { cwd: join(import.meta.dir, '..') });
+    const printed = run.stdout.toString().split('\n');
+    const lines = lookBorrowLines();
+    expect(lines.length).toBeGreaterThan(0);
+    expect(printed.filter((line) => lines.includes(line))).toEqual(lines);
+    expect(run.stderr.toString()).not.toContain('borrows');
   });
 
   test('an icon file the checks refuse is still borrowed', () => {

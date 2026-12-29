@@ -183,7 +183,7 @@ Open `/` and `/panel`. To go back, remove `BURROW_THEME`.
 
 ### See what your look borrows
 
-`bun run verify-custom` prints one census line per look, such as `look oakhouse: borrows 94 of 100 kit pictures and 40 of 42 icons from the default look`. The kit pictures are the painted ones in `client/public/wall/kit/`: tasks, shop prizes, weather, small marks, the coin, the family crest and the masthead. Most come as a pair, `bed.svg` for a card and `bed.ground.svg` for the ground, and each file counts. Redraw one by putting yours at the same path, `art/wall/kit/task/bed.svg`. Borrowing is allowed, so the line never fails the check.
+`bun run verify-custom` prints one line per look, such as `look oakhouse: borrows 94 of 100 kit pictures and 40 of 42 icons from the default look`. The kit pictures are the painted ones in `client/public/wall/kit/`: tasks, shop prizes, weather, small marks, the coin, the family crest and the masthead. Most come as a pair, `bed.svg` for a surface and `bed.ground.svg` for the ground, and each file counts. Redraw one by putting yours at the same path, `art/wall/kit/task/bed.svg`. Borrowing is allowed, so the line never fails the check.
 
 `bun run contact-sheet` writes `var/contact-sheets/<look>.html` for every look. Open yours in a browser (`var/contact-sheets/oakhouse.html`): it shows every icon and kit picture on the portal's ground, then on the wall's, and marks the ones you still borrow with the word "borrowed". The page needs no server and holds its own pictures and fonts, so you can send the one file to whoever approves the art. Run it again after you add or change a picture.
 

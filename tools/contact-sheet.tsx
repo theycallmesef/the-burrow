@@ -15,7 +15,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Icon } from '../client/src/icons.tsx';
 import { setLookIcons } from '../client/src/look-icons.ts';
 import { KIT_ROOT, kitFiles } from '../client/src/wall/kit/kit.ts';
-import { loadLooks, LOOKS_DIR, type LookPack } from '../server/looks.ts';
+import { DEFAULT_LOOK_ID, loadLooks, LOOKS_DIR, type LookPack } from '../server/looks.ts';
 import { ICON_ROLE_NAMES, ICON_ROLES } from '../shared/icon-roles.ts';
 import { borrowCounts, lookBorrows, type Borrows } from './look-borrows.ts';
 
@@ -40,11 +40,12 @@ const SHEET_CSS = `
 .sheet-art { display: grid; place-items: center; min-height: 128px; width: 100%; }
 .sheet-tile svg.sheet-icon { width: 48px; height: 48px; }
 .sheet-art img { display: block; width: 104px; height: 104px; }
-.sheet-card { background: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius); }
+.sheet-surface { background: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius); }
 .wall-front-paper.sheet-paper { position: relative; left: 0; top: 0; width: 100%; height: auto; padding: 12px; display: grid; }
 .sheet-paper img { width: 100%; max-width: 1400px; height: auto; }
 .sheet-tile figcaption { position: relative; font-size: 14px; line-height: 1.35; color: var(--on-bg); overflow-wrap: anywhere; }
 .sheet-tile small { display: block; font-size: 14px; color: var(--on-bg-2); }
+.wall .sheet-tile figcaption, .wall .sheet-tile small { font-size: 20px; }
 .sheet-borrowed { display: inline-block; margin-top: 4px; padding: 2px 10px; border: 2px dashed var(--on-accent); border-radius: var(--radius-pill); font-weight: 700; color: var(--on-accent); }
 `;
 
@@ -71,10 +72,10 @@ function Tile({ name, note, borrowed, wide, children }: { name: string; note?: s
   );
 }
 
-/** A kit picture on what the wall draws it on: the ground, the front page's paper for its masthead, or a card. Low priority, or React adds a preload link to the served file. */
+/** A kit picture on what the wall draws it on: the ground, the front page's paper for its masthead, or a surface. Low priority, or React adds a preload link to the served file. */
 function KitTile({ file, borrowed }: { file: string; borrowed: boolean }) {
   const masthead = file === 'masthead.svg';
-  const on = file.endsWith('.ground.svg') ? 'sheet-art' : masthead ? 'wall-front-paper sheet-paper' : 'sheet-art sheet-card';
+  const on = file.endsWith('.ground.svg') ? 'sheet-art' : masthead ? 'wall-front-paper sheet-paper' : 'sheet-art sheet-surface';
   return (
     <Tile name={file} borrowed={borrowed} wide={masthead}>
       <div className={on}><img src={`${KIT_ROOT}/${file}`} alt="" fetchPriority="low" /></div>
@@ -117,7 +118,7 @@ function Sheet({ look, css }: { look: LookPack; css: string }) {
           <div data-ground />
           <div className="sheet-body">
             <h1>{look.title}</h1>
-            <p>{`Look ${look.id}: ${borrowCounts(borrows)}.`}</p>
+            <p>{look.id === DEFAULT_LOOK_ID ? 'The default look: all of this art is its own.' : `Look ${look.id}: ${borrowCounts(borrows)}.`}</p>
             <Pictures title="On the portal ground" borrows={borrows} />
           </div>
         </section>

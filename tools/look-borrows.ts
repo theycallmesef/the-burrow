@@ -18,7 +18,7 @@ export function lookBorrows(look: LookPack): Borrows {
   };
 }
 
-/** The counts as words, for the census line and the contact sheet's head. */
+/** The counts as words, for verify-custom's line and the contact sheet's head. */
 export function borrowCounts({ kit, icons }: Borrows): string {
   return `borrows ${kit.size} of ${kitFiles().length} kit pictures and ${icons.size} of ${ICON_ROLE_NAMES.length} icons from the default look`;
 }
