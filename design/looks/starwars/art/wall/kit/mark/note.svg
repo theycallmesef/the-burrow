@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="The note">
+<title>The note: a pinned sheet and a stylus</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M9 14h29l9 9v34H9z" fill="#f1e8d2" stroke="#232a30" stroke-width="2.4"/>
+<path d="M38 14v9h9z" fill="#b9c0c8" stroke="#232a30" stroke-width="2"/>
+<path d="M16 29h22M16 36.5h17M16 44h11" fill="none" stroke="#1f5384" stroke-width="2.4"/>
+<path d="M23 7.5l5 2.9v5.8l-5 2.9-5-2.9v-5.8z" fill="#a3361c" stroke="#232a30" stroke-width="2"/>
+<path d="M54.5 17.5l5 4.5-18.5 22-5-4.5z" fill="#c3cad1" stroke="#232a30" stroke-width="2"/>
+<path d="M54.5 17.5l5 4.5-4 4.8-5-4.5z" fill="#f08a24" stroke="#232a30" stroke-width="2"/>
+<path d="M36 39.5l5 4.5-7.5 4z" fill="#6fe3ff" stroke="#232a30" stroke-width="2"/>
+</g>
+</svg>
