@@ -8,7 +8,8 @@
  * carries a colour of its own.
  *
  * Each is named for its role (`shared/icon-roles.ts`), never for what it pictures;
- * this file is only the default drawing of each role.
+ * this file is only the default drawing of each role. A role the active look redraws
+ * (look-icons.ts) is a mask of the look's file filled with `currentColor` instead.
  *
  * Presentation only. An icon is always `aria-hidden`; the word beside it is
  * what a screen reader (and a colourblind reader) goes by.
@@ -16,6 +17,8 @@
 
 import type { ReactNode } from 'react';
 import type { IconRole } from '../../shared/icon-roles.ts';
+import { lookIcon } from './look-icons.ts';
+import { maskStyle } from './mask.ts';
 
 const PATHS: Record<IconRole, ReactNode> = {
   music: <><path d="M10 18V5l10-2v13M10 8l10-2" /><ellipse cx="7" cy="18" rx="3" ry="2" /><ellipse cx="17" cy="16" rx="3" ry="2" /></>,
@@ -188,6 +191,9 @@ const PATHS: Record<IconRole, ReactNode> = {
 };
 
 export function Icon({ name, className = 'i' }: { name: IconRole; className?: string }) {
+  const redrawn = lookIcon(name);
+  // Still an <svg>, only empty: every rule that sizes, colours or turns an icon (`svg.i`, `.ad-close svg`) holds for both.
+  if (redrawn) return <svg className={`${className} look-icon`} style={maskStyle(redrawn)} viewBox="0 0 24 24" aria-hidden="true" focusable="false" />;
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       {PATHS[name]}

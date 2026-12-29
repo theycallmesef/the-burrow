@@ -6,6 +6,7 @@
  *   skin.json   optional: values for some or all skin keys (shared/skin.ts)
  *   badges.json optional: { "<id>": "accessible label" } for each avatar badge; the picture is
  *               art/look/badges/<id>.svg. A person's glyph `badge:<id>` draws it (shared/glyph.ts).
+ *   art/look/icons/<role>.svg  optional: redraws that icon (shared/icon-roles.ts)
  *   art/        optional: files that replace or add served files; a file's path
  *               under art/ is the URL it answers (art/map/parchment.webp → /map/parchment.webp)
  *
@@ -21,6 +22,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { SEASON_NAMES, THEME_NAMES } from '../shared/christmas.ts';
 import { isBadgeId } from '../shared/glyph.ts';
+import { ICON_ROLE_NAMES, isIconRole, type IconRole } from '../shared/icon-roles.ts';
 import { GROUND_PEAK_NAMES, LOOK_SETTING_NAMES, TYPE_ROLES } from '../shared/look-settings.ts';
 import { SKIN_KEYS } from '../shared/skin.ts';
 import { cssFiles, groundIssues, readCss } from './look-ground.ts';
@@ -56,6 +58,8 @@ export type LookPack = {
   skin: Readonly<Partial<Record<string, string>>>;
   /** Avatar badge id → accessible label; the picture is /look/badges/<id>.svg. */
   badges: Readonly<Record<string, string>>;
+  /** The icon roles this pack redraws; each picture is /look/icons/<role>.svg. */
+  icons: readonly IconRole[];
   /** Served path (`/map/parchment.webp`) → file on disk. */
   art: ReadonlyMap<string, string>;
 };
@@ -68,6 +72,7 @@ const DEFAULT_PACK: LookPack = {
   description: 'The default look.',
   skin: {},
   badges: {},
+  icons: [],
   art: new Map(),
 };
 
@@ -182,7 +187,7 @@ export function lookIssues(dir: string = LOOKS_DIR, opts: LoadOptions = {}): str
       continue;
     }
     const root = join(dir, id);
-    issues.push(...manifestIssues(root, id), ...skinIssues(root, id), ...badgeIssues(root, id));
+    issues.push(...manifestIssues(root, id), ...skinIssues(root, id), ...badgeIssues(root, id), ...iconIssues(root, id));
     const art = artFiles(join(root, 'art'));
     const tokensFile = join(root, 'tokens.css');
     const css = existsSync(tokensFile) ? readFileSync(tokensFile, 'utf8') : null;
@@ -226,8 +231,55 @@ function skinIssues(root: string, id: string): string[] {
 }
 
 const BADGE_DIR = '/look/badges/';
-/** Things a badge picture must never carry: it is served to every screen and drawn in an <img>. */
-const BADGE_UNSAFE = [/<script/i, /<foreignObject/i, /\son[a-z]+\s*=/i, /(?:xlink:)?href\s*=\s*["'](?!#)/i, /<image/i, /url\(\s*["']?(?!#)/i];
+/** Things a badge or icon picture must never carry: it is served to every screen and drawn as an image. */
+const SVG_UNSAFE = [/<script/i, /<foreignObject/i, /\son[a-z]+\s*=/i, /(?:xlink:)?href\s*=\s*["'](?!#)/i, /<image/i, /url\(\s*["']?(?!#)/i];
+
+/** The opening tag of an SVG file's root, or null when the file does not start with one. */
+function svgRoot(svg: string): string | null {
+  return /^\s*(?:<\?xml[^>]*>\s*)?(<svg(?=[\s>])[^>]*)/i.exec(svg)?.[1] ?? null;
+}
+
+/** What is wrong with a badge or icon picture: it must be a sized SVG that carries nothing unsafe. */
+function svgProblems(svg: string, noun: 'a badge' | 'an icon'): string[] {
+  const root = svgRoot(svg);
+  const problems = root !== null && /\sviewBox\s*=/i.test(root) ? [] : ['must be an <svg> with a viewBox'];
+  for (const unsafe of SVG_UNSAFE) {
+    if (unsafe.test(svg)) problems.push(`carries something ${noun} may not (${unsafe.source}): no scripts, handlers, images or external references`);
+  }
+  return problems;
+}
+
+const ICON_DIR = '/look/icons/';
+/** The grid the built-in drawings use, so a redrawn icon fills the same box. */
+const ICON_VIEW_BOX = '0 0 24 24';
+
+/** The root's viewBox as a browser reads it, or undefined: `viewbox` or no quotes is one a browser ignores. */
+function rootViewBox(svg: string): string | undefined {
+  return /\sviewBox\s*=\s*["']([^"']*)["']/.exec(svgRoot(svg) ?? '')?.[1];
+}
+
+function isIconGrid(viewBox: string | undefined): boolean {
+  return viewBox?.trim().split(/[\s,]+/).join(' ') === ICON_VIEW_BOX;
+}
+
+/** What is wrong with one file under art/look/icons/; empty means the look redraws that role. */
+function iconProblems(root: string, path: string): string[] {
+  const name = path.slice(ICON_DIR.length);
+  if (!name.endsWith('.svg') || name.includes('/')) return [`an icon is a single .svg file directly under art${ICON_DIR}`];
+  const role = name.slice(0, -'.svg'.length);
+  const svg = readFileSync(join(root, 'art', path), 'utf8');
+  const problems = svgProblems(svg, 'an icon');
+  if (!isIconRole(role)) problems.unshift(`"${role}" is not an icon role (the roles are in shared/icon-roles.ts)`);
+  const viewBox = rootViewBox(svg);
+  if (!isIconGrid(viewBox)) problems.push(`the viewBox must be "${ICON_VIEW_BOX}"${viewBox === undefined ? '' : `, not "${viewBox}"`}`);
+  return problems;
+}
+
+function iconIssues(root: string, id: string): string[] {
+  return artFiles(join(root, 'art'))
+    .filter((path) => path.startsWith(ICON_DIR))
+    .flatMap((path) => iconProblems(root, path).map((problem) => `looks/${id}/art${path}: ${problem}`));
+}
 
 function badgeLabels(root: string): Record<string, unknown> | null {
   const file = readPackJson(root, 'badges.json');
@@ -257,12 +309,7 @@ function badgeIssues(root: string, id: string): string[] {
     }
     pictured.add(badge);
     const svg = readFileSync(join(root, 'art', path), 'utf8');
-    if (!/^\s*(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(svg) || !/<svg[^>]*\sviewBox\s*=/i.test(svg)) {
-      issues.push(`looks/${id}/art${path}: must be an <svg> with a viewBox`);
-    }
-    for (const unsafe of BADGE_UNSAFE) {
-      if (unsafe.test(svg)) issues.push(`looks/${id}/art${path}: carries something a badge may not (${unsafe.source}): no scripts, handlers, images or external references`);
-    }
+    issues.push(...svgProblems(svg, 'a badge').map((problem) => `looks/${id}/art${path}: ${problem}`));
   }
   for (const [badge, label] of Object.entries(labels)) {
     if (!isBadgeId(badge)) issues.push(`${at}: "${badge}" is not a badge id (lower-case letters, digits and "-")`);
@@ -309,6 +356,15 @@ function artIssues(art: readonly string[], css: string, id: string, publicDir: s
   return issues;
 }
 
+/**
+ * Only art types are served from a pack, whatever verify-custom says: a stray index.html or script
+ * would otherwise shadow the app's own. Nor is an icon file the checks refuse.
+ */
+function isServedArt(root: string, path: string): boolean {
+  if (!ART_EXTENSIONS.has(extensionOf(path))) return false;
+  return !path.startsWith(ICON_DIR) || iconProblems(root, path).length === 0;
+}
+
 /** One pack folder as a LookPack, or null when it cannot be read (bad id, manifest missing or not an object with a title). */
 function readLook(root: string, id: string): LookPack | null {
   if (!isThemeWord(id) || RESERVED_IDS.has(id)) return null;
@@ -326,11 +382,9 @@ function readLook(root: string, id: string): LookPack | null {
   for (const [badge, label] of Object.entries(badgeLabels(root) ?? {})) {
     if (isBadgeId(badge) && isWord(label) && existsSync(join(root, 'art', BADGE_DIR, `${badge}.svg`))) badges[badge] = label.trim();
   }
-  // Only art types are served from a pack, whatever verify-custom says: a stray index.html or script
-  // would otherwise shadow the app's own.
   const art = new Map(
     artFiles(join(root, 'art'))
-      .filter((path) => ART_EXTENSIONS.has(extensionOf(path)))
+      .filter((path) => isServedArt(root, path))
       .map((path) => [path, join(root, 'art', path)] as const),
   );
   return {
@@ -340,6 +394,7 @@ function readLook(root: string, id: string): LookPack | null {
     description: typeof manifest.value.description === 'string' ? manifest.value.description : '',
     skin,
     badges,
+    icons: ICON_ROLE_NAMES.filter((role) => art.has(`${ICON_DIR}${role}.svg`)),
     art,
   };
 }

@@ -57,6 +57,10 @@ export type IconRole = keyof typeof ICON_ROLES;
 
 export const ICON_ROLE_NAMES = Object.keys(ICON_ROLES) as IconRole[];
 
+export function isIconRole(value: unknown): value is IconRole {
+  return typeof value === 'string' && Object.hasOwn(ICON_ROLES, value);
+}
+
 const GUIDE_START = '<!-- icon-roles:start -->';
 const GUIDE_END = '<!-- icon-roles:end -->';
 

@@ -9,6 +9,7 @@ import { allMigrations, MODULES, navigation } from './modules/index.ts';
 import { audit, newestAuditId, recentAudit } from './audit.ts';
 import { recentSaves, wallSettingsFor } from './wall-settings.ts';
 import { blocksStatus, hiddenBlocks, setHiddenBlocks } from './wall-blocks.ts';
+import type { IconRole } from '../shared/icon-roles.ts';
 import { checkHidden } from '../shared/wall-blocks.ts';
 import { activityForUser, personEditMeta, handleAdmin } from './admin.ts';
 import { ANSWERED_AS_HEADER } from '../shared/answered-as.ts';
@@ -131,11 +132,12 @@ function servedSkin(skin: Skin): { skin?: Partial<Skin> } {
   return Object.keys(delta).length ? { skin: delta } : {};
 }
 
-/** The branding words and the served skin, from one reading of the family config. */
-function brandedSkin(skin: Skin): { branding: HouseBranding; skin?: Partial<Skin>; badges?: Record<string, string> } {
+/** The branding words and the served skin, from one reading of the family config, with the active look's badges and icons. */
+function brandedSkin(skin: Skin): { branding: HouseBranding; skin?: Partial<Skin>; badges?: Record<string, string>; icons?: IconRole[] } {
   // The active look's avatar badges (id → accessible label): a glyph `badge:<id>` draws /look/badges/<id>.svg.
-  const badges = activeLook().badges;
-  return { branding: brandingOf(skin), ...servedSkin(skin), ...(Object.keys(badges).length ? { badges: { ...badges } } : {}) };
+  // Its icons: the roles it redraws, each at /look/icons/<role>.svg.
+  const { badges, icons } = activeLook();
+  return { branding: brandingOf(skin), ...servedSkin(skin), ...(Object.keys(badges).length ? { badges: { ...badges } } : {}), ...(icons.length ? { icons: [...icons] } : {}) };
 }
 
 export function createApp(dbPath = defaultDbPath()): {

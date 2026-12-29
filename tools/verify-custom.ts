@@ -22,8 +22,9 @@
  *      client file writes a module or role name (GUARDED_WORDS) as a literal
  *      in a string or JSX text instead of reading it from the skin.
  *   6. Every look pack (design/looks/<id>/): manifest, skin keys, token block
- *      parity with the base theme, art that replaces a real file, house words
- *      within their limits once `{surname}` is filled in. The lists in
+ *      parity with the base theme, art that replaces a real file, safe badge
+ *      and icon pictures (an icon named for its role), house words within
+ *      their limits once `{surname}` is filled in. The lists in
  *      docs/ADD-A-LOOK.md (look settings, icon roles) match their typed source.
  *   7. Census (tools/census.ts): counts of rule violations held to a baseline.
  *   8. TypeScript type-check (`bunx tsc --noEmit`).

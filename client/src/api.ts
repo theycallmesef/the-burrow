@@ -44,6 +44,7 @@ import type { CardNode } from '../../server/modules/scriptorium/study/sanitize.t
 import type { GuidedView } from '../../server/modules/scriptorium/guided/store.ts';
 import type { Answer as GuidedAnswer } from '../../server/modules/scriptorium/guided/rules.ts';
 import type { DinnerResult } from '../../server/modules/map/dinner.ts';
+import type { IconRole } from '../../shared/icon-roles.ts';
 export type { GuidedView, TaskView as GuidedTask } from '../../server/modules/scriptorium/guided/store.ts';
 export type { Answer as GuidedAnswer } from '../../server/modules/scriptorium/guided/rules.ts';
 export type Person = {
@@ -126,6 +127,8 @@ export type SessionPayload = {
   skin?: Partial<Skin>;
   /** The look's avatar badges, id to accessible label (shared/glyph.ts); none when the look has none. */
   badges?: Record<string, string>;
+  /** The icon roles the look redraws (shared/icon-roles.ts), each at /look/icons/<role>.svg; none when it redraws none. */
+  icons?: IconRole[];
   impersonating?: {
     as: { id: string; name: string; glyph: string };
     real: { id: string; name: string };
@@ -3737,6 +3740,8 @@ export const api = {
       skin?: Partial<Skin>;
       /** The look's avatar badges, id to accessible label. */
       badges?: Record<string, string>;
+      /** The icon roles the look redraws (shared/icon-roles.ts), each at /look/icons/<role>.svg; none when it redraws none. */
+      icons?: IconRole[];
       /** Blocks on the wall (#116): the content blocks a parent hid from the home board; empty while every block shows. */
       hidden?: string[];
       /** The wall settings saved away from the wall in the last 30 seconds (#134), oldest first; the home board lights what each changed, once. */

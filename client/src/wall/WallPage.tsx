@@ -1,5 +1,6 @@
 import { setSkin } from '../skin.ts';
 import { setBadges } from '../badges.ts';
+import { setLookIcons } from '../look-icons.ts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, call, type MapCommandResult, type MapDevice, type PensievePanelBlock, type PensieveSlide } from '../api.ts';
 import { pensieveSrc } from '../pensieve.ts';
@@ -200,6 +201,7 @@ function WallStage() {
     apply: (next, asked) => {
       setSkin(next.skin);
       setBadges(next.badges);
+      setLookIcons(next.icons);
       setBoard({ panel: next, asked });
       setSeason(next.season ?? BASE_SEASON);
     },

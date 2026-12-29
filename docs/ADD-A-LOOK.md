@@ -49,7 +49,7 @@ Copy the `base` block in `design/tokens.css` into `design/looks/oakhouse/tokens.
 
 - Declare **every** setting in the list below; `verify-custom` names each one you missed. (A pack without a `tokens.css` paints `base`, so you can ship words and art alone.)
 - The block's closing `}` starts its own line.
-- Text on a cream card uses the `--ink*` scale; text straight on the ground uses `--on-*` (see AGENTS.md §5). Every pair must pass the contrast sweeps the existing themes pass: `bun test` runs them over your block automatically.
+- Text on a surface uses the `--ink*` scale; text straight on the ground uses `--on-*` (see AGENTS.md §5). Every pair must pass the contrast sweeps the existing themes pass: `bun test` runs them over your block automatically.
 - Declare **both ground peaks**. `--ground-peak` is the brightest colour your portal's ground paints (the ground hook, a lattice dot); `--wall-ground-peak` is the brightest your kitchen wall's ground paints (a star). A quiet portal and a sparkling wall each declare their own. `verify-custom` proves each is no darker than any stop of its ground CSS, and tests every `--on-*` colour against `--bg`, against `--bg-2` (the flat fill a scrim paints, so keep it close to `--bg`) and against both peaks at 4.5:1. A ground rule whose selectors all name the wall (`.wall`, `.panel`, or a class beginning `wall-`) is the wall's; any other is the portal's (docs/UX-RULES.md, Ground peak).
 - **The ground hook.** Every portal page (the app shell, Sign-in, Review, Guided review) renders one `<div data-ground />` over `--bg`. Client CSS only places it; the look paints it. Paint yours from this file, scoped to your theme: `:root[data-theme="oakhouse"] [data-ground] { background-image: …; background-size: …; }` (set `background-size` too, or the lattice's tile sizes carry over). A look that paints none gets the base look's diamond lattice and glow dots (`design/tokens.css`, the fallback). Keep the pattern on `--bg` and inside `--ground-peak`. Paint the wall's ground by scoping a rule to the wall (`:root[data-theme="oakhouse"] .app.panel.wall { … }`) and keep it inside `--wall-ground-peak`.
 - **`--glow` is the light at the top of the page.** The warm pool at the head of every portal page is `--glow` in client CSS; set `--glow` to `transparent` to turn it off. The base lattice's glow dots read `--glow` too, so they go with it unless your look paints its own ground.
@@ -107,7 +107,21 @@ A look may have a mascot, who keeps a finished day, an empty task list and the e
 
 ### Icons: named by role
 
-Every icon in the shared set (`client/src/icons.tsx`) has a name that says what it does, not what it pictures, so a look's own drawing of it need not copy the default's. Small marks a screen draws for itself, such as the wall's dock buttons and the map's candles, are not in the set and have no role. A look cannot redraw an icon yet; these names are what it will use when it can. One role may show in several places, so draw it to suit them all. The reading, prayer, school and bank lines and the TV and copywork lines on Home come from optional modules this repo does not ship.
+Every icon in the shared set (`client/src/icons.tsx`) has a name that says what it does, not what it pictures, so a look's own drawing of it need not copy the default's. Small marks a screen draws for itself, such as the wall's dock buttons and the map's candles, are not in the set and have no role. One role may show in several places, so draw it to suit them all. The reading, prayer, school and bank lines and the TV and copywork lines on Home come from optional modules this repo does not ship.
+
+**To redraw an icon**, add `art/look/icons/<role>.svg`, named for a role in the list below: `art/look/icons/tasks.svg` redraws the Tasks icon everywhere it shows, in the menu and in Zone Mode on the portal and the wall. There is nothing to register, and a role you leave out keeps the default drawing.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 7h16v11H4z" />
+</svg>
+```
+
+- **A one-colour line drawing on a 24-unit grid.** The `viewBox` must be `0 0 24 24`. The default icons use a line 1.6 units wide with round ends; set the width in the file, because the page cannot thicken your line where it thickens the default's. Nor can it fill it: Music shows the default `play` solid, so draw yours filled if you want that.
+- **Colours in the file are ignored.** Only the shape shows, filled with the colour of the text around it, dark ink on a surface and light on the ground. A filled background would show as a solid square, so leave it out, and set `fill="none"` on a line drawing.
+- **Nothing but the drawing**: no scripts, handlers, images or external references, as for a badge.
+
+A file whose name is not a role, or that breaks these rules, is not used: the default drawing shows, and `verify-custom` says why.
 
 <!-- icon-roles:start -->
 The icon roles and where each shows (`shared/icon-roles.ts` is the source; `verify-custom` fails if this list drifts from it):
@@ -161,7 +175,7 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 Read the [UX rules](UX-RULES.md) first: every look must respect them.
 
 ```bash
-bun run verify-custom   # manifest, skin keys, required settings, art paths, house word lengths, for every pack;
+bun run verify-custom   # manifest, skin keys, required settings, art paths, badges, icons, house word lengths, for every pack;
                         # also prints, per look, the skin keys still using the default look's word
 bun test                # contrast sweeps over your colours
 bun run build && BURROW_THEME=oakhouse bun start

@@ -2857,9 +2857,10 @@ body > .tasks-family-modal > .tasks-overlay {
 }
 /* The messenger's pictures are look art (OwleryMessenger.tsx): a one-colour SVG drawn as a mask over
    currentColor, so the tokens and the ring's care states colour it as they did the inline owls. */
-.ow-art {
-  display: block;
-  flex: 0 0 auto;
+.ow-art { display: block; flex: 0 0 auto; }
+/* An icon the look redraws (icons.tsx) is drawn the same way. */
+.ow-art,
+svg.look-icon {
   background-color: currentColor;
   mask-position: center;
   mask-repeat: no-repeat;

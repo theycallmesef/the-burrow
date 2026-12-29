@@ -16,8 +16,8 @@
  *
  * Schema, API and export keep `owl`; these components take messenger names.
  */
-import type { CSSProperties } from 'react';
 import type { Owl } from '../api.ts';
+import { maskStyle } from '../mask.ts';
 import { Word } from '../skin.ts';
 
 /** Where the messenger's pictures are served from: client/public/owlery/messenger/ in the build. */
@@ -39,11 +39,6 @@ export const MESSENGER_FILES: readonly string[] = [...MESSENGER_PORTRAITS, 'flyi
 /** The served path of one messenger picture. */
 export function messengerArt(picture: MessengerPicture): string {
   return `${MESSENGER_ROOT}/${messengerFile(picture)}.svg`;
-}
-
-function maskStyle(src: string): CSSProperties {
-  const image = `url("${src}")`;
-  return { maskImage: image, WebkitMaskImage: image };
 }
 
 /** One portrait, the size its ring gives it. Presentational: the ring or button around it carries the words. */
