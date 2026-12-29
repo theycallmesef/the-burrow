@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Piano">
-<title>Piano: an upright piano with music notes</title>
+<title>Piano: a keyboard with a lit panel and music notes</title>
 <g stroke-linecap="round" stroke-linejoin="round">
 <g fill="none" stroke="#fff8ea">
 <path d="M23 17V7.5l13-3V14" stroke-width="7.8"/>
