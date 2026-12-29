@@ -48,7 +48,7 @@ Hand-claimed PRs should say `Closes #n` so the stale reaper sees them.
 | `status.sh` (or `loop.sh --status`) | Read-only: is a loop running on this host, each `claimed` issue with its `claim/<n>` run id, age and PR, orphan claim branches, `needs-human` issues |
 | `loop.sh [--kind K] [--max N] [--once-empty]` | Repeat `run.sh`. `--max N` stops after N issues worked (default 10); `--once-empty` exits on an empty queue; stops after 3 failures in a row; retries an infra failure (exit 4) after 60s then 120s, stops on the third in a row. One per host (`flock`) |
 
-Env: `AGENT_REPO` (default `theycallmesef/the-burrow`), `AGENT_STALE_SECS` (21600), `AGENT_STAGE_SECS` (per-stage budget, 3600; stage 1 gets 2×), `AGENT_RESUME_MAX` (3, 0 = never resume), `AGENT_LOOP_SLEEP_SECS` (600), `AGENT_GH_SECS` (90, per `gh` call), `AGENT_INFRA_RETRY_SECS` (60, first wait after an infra failure; doubles).
+Env: `AGENT_REPO` (default `theycallmesef/the-burrow`), `AGENT_STALE_SECS` (21600), `AGENT_STAGE_SECS` (per-stage budget, 3600; stage 1 gets 2×), `AGENT_RESUME_MAX` (3, 0 = never resume), `AGENT_LOOP_SLEEP_SECS` (600), `AGENT_GH_SECS` (90, per `gh` call), `AGENT_INFRA_RETRY_SECS` (60, first wait after an infra failure; doubles), `AGENT_KOIN_SEEDS` (20, seeds for `test/koin-property.test.ts` in the stages' containers; below 150 the test skips its every-case-reached checks, CI runs 150).
 
 | Script | Exit codes |
 | --- | --- |
@@ -65,9 +65,9 @@ Every script sources `net.sh`, which bounds network calls: git over ssh (`Connec
 2. Reap stale claims (`claim/<n>` older than 6h, no open PR → released; a failed release logs `release-issue.sh`'s exit status and error, also to `.scratch/agent-runs/release-failures.log`; the issue may be half released, so check `claim/<n>` and its labels by hand).
 3. Pick, claim (lost race or done elsewhere → next candidate).
 4. Worktree `.claude/worktrees/agent-<run-id>`, branch `issue-<n>-<slug>` off `origin/main`, or off the parent PR's branch when stacked (a taken name gets a timestamp suffix; never overwrites). The start commit is fixed for the run: "ahead", the review diff and the failed-run push count only commits after it.
-5. **Stage 1** `/implement <n>` + gates → `AGENT-RESULT: implemented #<n>`. Verified: commits ahead of the start commit.
-6. **Stage 2** `/health-review`: fix every blocker, cheap nits, re-run gates, review text to `review.md` → `AGENT-RESULT: reviewed #<n>`.
-7. **Stage 3** `/ship-it` with headless overrides (PR on the fork against `main`, or the parent's branch when stacked, `Closes #n`, `## Security review`, `### Unresolved`) → `AGENT-RESULT: shipped #<n> PR#<number>`. Verified: an open PR with the work branch as head, `main` (or the parent's branch) as base, and that number. A stacked PR also gets its markers set by the script and read back, and the pushed branch must still contain the start commit; a failure there fails the issue (`needs-human`), since the PR is already open.
+5. **Stage 1** `/implement <n>` + gates, with only the touched test files (the full suite takes 5-9 min and runs once, in stage 3) → `AGENT-RESULT: implemented #<n>`. Verified: commits ahead of the start commit.
+6. **Stage 2** `/health-review`: fix every blocker, cheap nits, re-run gates (touched test files only), review text to `review.md` → `AGENT-RESULT: reviewed #<n>`.
+7. **Stage 3** `/ship-it` with headless overrides (the issue's one full `bun test` run, PR on the fork against `main`, or the parent's branch when stacked, `Closes #n`, `## Security review`, `### Unresolved`) → `AGENT-RESULT: shipped #<n> PR#<number>`. Verified: an open PR with the work branch as head, `main` (or the parent's branch) as base, and that number. A stacked PR also gets its markers set by the script and read back, and the pushed branch must still contain the start commit; a failure there fails the issue (`needs-human`), since the PR is already open.
 8. Success: `claimed` → `pr-open`, PR link commented, worktree removed, `claim/<n>` deleted. Unresolved findings in the PR body also add `needs-human`.
 9. Failure: work branch pushed to origin if it has commits (never forced), claim released with `needs-human`, comment with failing stage, branch, last 50 log lines. No retry; the loop moves on.
 

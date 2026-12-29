@@ -6,7 +6,8 @@
 # `stacked` label, `Stacked on #<pr>` header); unstack it by hand after the parent merges.
 #   run.sh [bug|feature|both]      (default both: bugs first, then lowest number)
 # Env: AGENT_REPO (default theycallmesef/the-burrow), AGENT_STALE_SECS (21600),
-#      AGENT_STAGE_SECS (per-stage budget, default 3600; stage 1 gets 2x), AGENT_RESUME_MAX (3).
+#      AGENT_STAGE_SECS (per-stage budget, default 3600; stage 1 gets 2x), AGENT_RESUME_MAX (3),
+#      AGENT_KOIN_SEEDS (koin-property seeds in the stages' containers, default 20; CI runs 150).
 # Exit 0 shipped · 1 issue failed (released, needs-human) · 2 bad args/env · 3 nothing ready
 #      · 4 infra failure (missing tool, origin or gh) · 130 interrupted.
 # Docs: docs/agent-loop.md
@@ -38,8 +39,10 @@ posint() { # <name> <value>
 stale_secs="${AGENT_STALE_SECS:-21600}"
 stage_secs="${AGENT_STAGE_SECS:-3600}"
 resume_max="${AGENT_RESUME_MAX:-3}"
+koin_seeds="${AGENT_KOIN_SEEDS:-20}"
 posint AGENT_STALE_SECS "$stale_secs"
 posint AGENT_STAGE_SECS "$stage_secs"
+posint AGENT_KOIN_SEEDS "$koin_seeds"
 case "$resume_max" in '' | *[!0-9]*) echo "run: AGENT_RESUME_MAX must be a whole number, got '$resume_max'" >&2; exit 2 ;; esac
 stale_secs=$((stale_secs + 0))
 stage_secs=$((stage_secs + 0))
@@ -357,10 +360,13 @@ expect_result() { # <stage> <jsonl> <prefix> [number]
 # Facts every headless session needs: its own memory dir is not loaded in a worktree.
 env_note="Headless run in a git worktree of the-burrow: nobody answers questions; never ask one.
 Bun is NOT installed on this host. Run every bun/bunx command in a container from the worktree root:
-  podman run --rm -v \"\$PWD\":/app:Z -w /app docker.io/oven/bun:1 sh -c '<bun commands>'
+  podman run --rm -e KOIN_SEEDS=$koin_seeds -v \"\$PWD\":/app:Z -w /app docker.io/oven/bun:1 sh -c '<bun commands>'
+Always pass -e KOIN_SEEDS=$koin_seeds: it cuts test/koin-property.test.ts from about 5 minutes to under a minute (CI runs the full count).
 (use it for bun test, bunx tsc --noEmit, bun run verify-custom, bun run build, and the seed/export gates).
 The image has no git, so test/export-not-ignored.test.ts always fails there; check its git check-ignore probes on the host instead.
 'bun run export' leaves export/ behind and that fails test/verify-custom.test.ts: delete export/ after running the gates.
+The full bun test suite takes 5-9 minutes, so it runs ONCE per issue, in the ship stage. Before ship, run the other gates (tsc, verify-custom, build, seed/export/restore-drill/roundtrip) and only the test files that cover what you changed: 'bun test <files>'. Never run the full suite outside ship, and never split it across containers.
+A timing test that fails once under load is not proof of a break: re-run that one file before chasing it.
 gh defaults to upstream here: always pass --repo $repo. Issue #$n lives on $repo. Never push to or open PRs on upstream.
 Branch is $branch, base is $run_base. Every commit message in this run ends with (#$n)."
 if [ -n "$stack_on" ]; then
@@ -379,8 +385,8 @@ s1_trailer="$(result_trailer "AGENT-RESULT: implemented #$n")"
 run_until_result implement "$((stage_secs * 2))" "$s1_log" "/implement $n
 
 $env_note
-Implement the issue, run the verification gates from AGENTS.md section 6 (in the container), and commit.
-$s1_trailer" "Continue /implement $n from where you stopped, same headless instructions: finish, pass the gates, commit with (#$n).
+Implement the issue, run the verification gates from AGENTS.md section 6 (in the container) with only the touched test files in place of the full bun test, and commit.
+$s1_trailer" "Continue /implement $n from where you stopped, same headless instructions: finish, pass the gates (touched test files only, no full suite), commit with (#$n).
 $s1_trailer"
 expect_result implement "$s1_log" "AGENT-RESULT: implemented #$n"
 ahead="$(git -C "$wt" rev-list --count "$start..HEAD")"
@@ -393,8 +399,8 @@ s2_trailer="$(result_trailer "AGENT-RESULT: reviewed #$n")"
 run_until_result review "$stage_secs" "$s2_log" "/health-review
 
 $env_note
-Review this branch's own changes: $start..HEAD ($run_base at the run's start). Fix EVERY blocker and apply the optional nits that are cheap and safe; re-run the gates (in the container); commit the fixes. Save the full review text to $run_dir/review.md. List anything you cannot fix in review.md under '### Unresolved'.
-$s2_trailer" "Continue /health-review from where you stopped, same headless instructions: fix blockers, re-run gates, commit with (#$n), save the review to $run_dir/review.md.
+Review this branch's own changes: $start..HEAD ($run_base at the run's start). Fix EVERY blocker and apply the optional nits that are cheap and safe; re-run the gates (in the container) with only the test files your fixes touch, no full suite; commit the fixes. Save the full review text to $run_dir/review.md. List anything you cannot fix in review.md under '### Unresolved'.
+$s2_trailer" "Continue /health-review from where you stopped, same headless instructions: fix blockers, re-run gates (touched test files only), commit with (#$n), save the review to $run_dir/review.md.
 $s2_trailer"
 expect_result review "$s2_log" "AGENT-RESULT: reviewed #$n"
 
@@ -411,7 +417,8 @@ run_until_result ship "$stage_secs" "$s3_log" "/ship-it
 $env_note
 Headless overrides (these win over any interactive step in the skill):
 - Open the PR against $run_base on $repo from $branch; body says 'Closes #$n' (and 'Refs #<parent>' if the issue names a Parent).$stack_ship
-- Fix security-review findings instead of pausing, then re-run the gates.
+- This is the one full bun test run of the issue: run the whole suite once (with tsc, verify-custom and build) before pushing. If something fails, fix it and re-run only the failing files, not the whole suite.
+- Fix security-review findings instead of pausing, then re-run the gates (touched test files only).
 - Put a '## Security review' section in the PR body: each finding, its fix and commit; or 'Clean'. List findings you cannot safely fix under '### Unresolved'.
 - Apply proposed architecture-doc edits without pausing and mention them in the PR body.
 - List every modified existing test in the PR body with the reason.
