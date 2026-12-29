@@ -1,5 +1,7 @@
+import './mascot.css';
+
 /**
- * The look's mascot, drawn beside a finished day or an empty list.
+ * The look's mascot, drawn on the wall and the portal, beside a finished day, an empty list or an empty perch.
  *
  * It is a presentation-only box: the words next to it carry the meaning (never colour or the picture alone), so it is
  * hidden from readers. Which picture it shows is the active look pack's business. The default look has none, so the box

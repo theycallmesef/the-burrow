@@ -101,6 +101,10 @@ A person's glyph in the family roster may be `badge:<id>` instead of an emoji; t
 
 The id is lower-case letters, digits and `-`. The label is the badge's accessible name. The avatar picker (on the Keeper's Desk, on the edit form of a Profile page, and where a parent adds someone on the family page) offers a look's badges first, in the order `badges.json` lists them. A badge the active look lacks draws a neutral default mark. `bun run verify-custom` checks that every picture has a label and every label has a picture. A person may also carry a display-only `"title"` in the roster ("Commander"), shown under their name.
 
+### The mascot
+
+A look may have a mascot, who keeps a finished day, an empty task list and the empty perch company, on the wall and the portal. Put its picture under `art/look/` and turn it on in your `tokens.css`: `:root[data-theme="oakhouse"] .look-mascot { display: block; background: url('/look/mascot.svg') center / contain no-repeat; }`. Each place sets its own size, about 3 wide to 4 high. It is decoration, hidden from screen readers. A look that leaves the rule out shows none, and no gap.
+
 ### Icons: named by role
 
 Every icon in the shared set (`client/src/icons.tsx`) has a name that says what it does, not what it pictures, so a look's own drawing of it need not copy the default's. Small marks a screen draws for itself, such as the wall's dock buttons and the map's candles, are not in the set and have no role. A look cannot redraw an icon yet; these names are what it will use when it can. One role may show in several places, so draw it to suit them all. The reading, prayer, school and bank lines and the TV and copywork lines on Home come from optional modules this repo does not ship.
