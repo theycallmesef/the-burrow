@@ -22,6 +22,9 @@ const skin = () => resolveSkin(look().skin, undefined);
 const SAGA_WORDS = /\b(force|jedi|sith|mandalor\w*|armorer|droids?|credits?|clan|holo\w*|schematics?|protocols?|requisitions?|missions?)\b/i;
 const SPELL_WORDS = /\b(spells?|wands?|potions?|witch\w*|owls?|cast\w*|wizard\w*|magic\w*)\b/i;
 
+/** What no picture in the pack may hold: a script, a handler, a nested image, or a reference outside itself. */
+const UNSAFE_SVG = /https?:\/\/(?!www\.w3\.org)|<script|<image|href=|\son\w+=/i;
+
 describe('the starwars look pack', () => {
   test('it is a pack, painting its own theme', () => {
     expect(look().theme).toBe('starwars');
@@ -169,7 +172,7 @@ describe('the starwars look pack', () => {
       const droid = readFileSync(join(PACK, 'art', path), 'utf8');
       expect(droid, path).toMatch(/^<svg [^>]*viewBox="0 0 (64 64|88 44)"/);
       expect(droid, path).toContain('currentColor');
-      expect(droid, path).not.toMatch(/<script|on\w+=|href=/i);
+      expect(droid, path).not.toMatch(UNSAFE_SVG);
       expect(droid, path).not.toBe(readFileSync(join(import.meta.dir, '..', 'client', 'public', path), 'utf8'));
     }
   });
@@ -180,8 +183,7 @@ describe('the starwars look pack', () => {
       expect(look().art.has(path)).toBe(true);
       const text = readFileSync(look().art.get(path)!, 'utf8');
       expect(text.trimStart().startsWith('<svg')).toBe(true);
-      expect(text).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
-      expect(text).not.toMatch(/<script|<image|xlink:href/i);
+      expect(text, path).not.toMatch(UNSAFE_SVG);
     }
     expect(readFileSync(look().art.get('/wall/kit/koin.svg')!, 'utf8')).toContain('Credits');
   });
@@ -192,7 +194,7 @@ describe('the starwars look pack', () => {
       const [card, ground] = [`${key}.svg`, `${key}.ground.svg`].map((file) => {
         const text = readFileSync(look().art.get(`${KIT_ROOT}/wx/${file}`)!, 'utf8');
         expect(text, file).toMatch(/^<svg [^>]*viewBox="/);
-        expect(text, file).not.toMatch(/https?:\/\/(?!www\.w3\.org)|<script|<image|href=|\son\w+=/i);
+        expect(text, file).not.toMatch(UNSAFE_SVG);
         return text;
       });
       // The ground version carries the credit chip's cream edge, which lifts it off the gunmetal; the card version needs none.
