@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { FrontPageView } from '../client/src/wall/front/FrontPageView.tsx';
-import { KIT } from '../client/src/wall/kit/kit.ts';
+import { kitFiles } from '../client/src/wall/kit/kit.ts';
 import { WallFacesProvider } from '../client/src/wall/people/faces.tsx';
 import { fillEdition, fillIssue } from '../client/src/wall/front/front.ts';
 import { setSkin } from '../client/src/skin.ts';
@@ -174,9 +174,9 @@ describe('the starwars look pack', () => {
   });
 
   test('the credit chip, the brand marks and the place marks come from the pack, as SVG by their bytes', () => {
-    const placeMarks = KIT.mark.flatMap(({ key }) => [`mark/${key}`, `mark/${key}.ground`]);
-    for (const name of ['koin', 'koin.ground', 'koin-small', 'koin-small.ground', 'masthead', 'family', ...placeMarks]) {
-      const path = `/wall/kit/${name}.svg`;
+    const placeMarks = kitFiles().filter((file) => file.startsWith('mark/'));
+    for (const name of ['koin.svg', 'koin.ground.svg', 'koin-small.svg', 'koin-small.ground.svg', 'masthead.svg', 'family.svg', ...placeMarks]) {
+      const path = `/wall/kit/${name}`;
       expect(look().art.has(path)).toBe(true);
       const text = readFileSync(look().art.get(path)!, 'utf8');
       expect(text.trimStart().startsWith('<svg')).toBe(true);
