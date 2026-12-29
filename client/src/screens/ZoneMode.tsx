@@ -100,7 +100,7 @@ export function ZoneTrack({ session, serverNow, variant, wide = false }: { sessi
         </div>
       ))}
       {variant === 'zw' ? <><span className="zw-starts">{zoneTime(session.started_at, false)}</span><span className="zw-ends">{zoneTime(session.ends_at, false)}</span></> : null}
-      <div className={`${variant}-marker`} style={{ left: pct(track.elapsed) }}><Icon name="broom" /></div>
+      <div className={`${variant}-marker`} style={{ left: pct(track.elapsed) }}><Icon name="tasks" /></div>
     </div>
   );
 }
@@ -290,7 +290,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
     return (
       <section className="home-sheet zm" aria-labelledby="zm-title" data-zone={locked ? 'locked' : 'idle'} ref={measure}>
         <div className="zm-head">
-          <span className="zm-broom" aria-hidden="true"><Icon name="broom" /></span>
+          <span className="zm-broom" aria-hidden="true"><Icon name="tasks" /></span>
           <div>
             <h2 className="zm-title" id="zm-title">{word('zoneMode')}</h2>
             <p className="zm-sub">{minutes ?? 30} minutes. Pat calls it on every speaker, the lights turn zone blue, every screen counts down.</p>
@@ -424,7 +424,7 @@ export function ZoneGirlView({ me, session, serverNow, today, problem = '', savi
   return (
     <div className="zg" data-zone="girl" data-no-page-motion="" ref={measure}>
       <section className={`zg-banner${moment.lastCall ? ' is-lastcall' : ''}`} aria-label={word('zoneMode')}>
-        <p className="zg-live"><Icon name="broom" />{word('zoneMode')}<Icon name="broom" className="i flip" /></p>
+        <p className="zg-live"><Icon name="tasks" />{word('zoneMode')}<Icon name="tasks" className="i flip" /></p>
         <p className="zg-clock" role="timer" aria-label={clockLabel(left)}>{zoneClockText(left)}</p>
         <p className="zg-clock-l"><b>{moment.lastCall ? 'Last call' : 'minutes left'}</b> · ends <b>{zoneTime(session.ends_at, false)}</b></p>
         <ZoneTrack session={session} serverNow={serverNow} variant="zg" />

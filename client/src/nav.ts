@@ -1,5 +1,5 @@
 import type { NavItem } from './api.ts';
-import type { IconName } from './icons.tsx';
+import type { IconRole } from '../../shared/icon-roles.ts';
 import { word } from './skin.ts';
 
 /**
@@ -43,23 +43,23 @@ export function groupNavigation(nav: readonly NavItem[]): { groups: NavGroup[]; 
   };
 }
 
-const NAV_ICON: Record<string, IconName> = {
+const NAV_ICON: Record<string, IconRole> = {
   '/': 'home',
-  '/remembrall': 'orb',
-  '/calendar': 'cal',
-  '/wall-settings': 'tv',
+  '/remembrall': 'verses',
+  '/calendar': 'calendar',
+  '/wall-settings': 'screen',
   '/map': 'map',
   '/music': 'music',
-  '/tasks': 'broom',
-  '/grocery': 'basket',
-  '/owlery': 'letter',
-  '/pensieve': 'basin',
-  '/family': 'people',
-  '/admin': 'key',
+  '/tasks': 'tasks',
+  '/grocery': 'groceries',
+  '/owlery': 'letters',
+  '/pensieve': 'memories',
+  '/family': 'family',
+  '/admin': 'keeper',
 };
 
-export function navIcon(href: string): IconName {
-  return NAV_ICON[href] ?? 'dot';
+export function navIcon(href: string): IconRole {
+  return NAV_ICON[href] ?? 'place';
 }
 
 /** Home is called Today everywhere the family reads it. */

@@ -7,7 +7,8 @@ import { activeLook, chooseLook, LOOKS_DIR, loadLooks, lookIssues, setLooksDir }
 import { cssFiles, groundIssues, namesTheWall } from '../server/look-ground.ts';
 import { readSkin } from '../server/seed.ts';
 import type { BurrowModule } from '../server/module.ts';
-import { guideSettingIssues, KNOWN_GROUND_ISSUES, verifyLooks } from '../tools/verify-custom.ts';
+import { guideIssues, KNOWN_GROUND_ISSUES, verifyLooks } from '../tools/verify-custom.ts';
+import { ICON_ROLE_NAMES } from '../shared/icon-roles.ts';
 import { LOOK_SETTINGS, LOOK_SETTING_NAMES, lookSettingsGuide, TYPE_ROLES } from '../shared/look-settings.ts';
 import { DEFAULT_SKIN, skinDelta } from '../shared/skin.ts';
 import { pathToFileURL } from 'node:url';
@@ -363,13 +364,27 @@ describe('the typed list of look settings', () => {
 
   test('the add-a-look guide lists exactly the typed list', () => {
     const guide = readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8');
-    expect(guideSettingIssues(guide)).toEqual([]);
-    expect(guideSettingIssues(guide.replace('`--ink-2`, ', ''))[0]).toContain('differs');
-    expect(guideSettingIssues(guide.replace('`--ink-2`', '`--ink-2`, `--nope`'))[0]).toContain('differs');
-    expect(guideSettingIssues('no markers')[0]).toContain('missing');
+    expect(guideIssues(guide)).toEqual([]);
+    expect(guideIssues(guide.replace('`--ink-2`, ', ''))[0]).toContain('differs');
+    expect(guideIssues(guide.replace('`--ink-2`', '`--ink-2`, `--nope`'))[0]).toContain('differs');
+    expect(guideIssues('no markers')[0]).toContain('missing');
     expect(TYPE_ROLES.map((r) => r.name)).toEqual(['--display', '--body', '--mono', '--scripture', '--hand']);
-    expect(guideSettingIssues(guide.replaceAll('`--scripture`', '`--scrip`'))).toEqual(['docs/ADD-A-LOOK.md: the type role --scripture is not listed under Type roles']);
+    expect(guideIssues(guide.replaceAll('`--scripture`', '`--scrip`'))).toEqual(['docs/ADD-A-LOOK.md: the type role --scripture is not listed under Type roles']);
     expect(lookSettingsGuide()).toContain('**calendar (text on the ground)**: `--on-cal-family`');
+  });
+});
+
+describe('the icon roles', () => {
+  test('each name can be a file name', () => {
+    for (const role of ICON_ROLE_NAMES) expect(role).toMatch(/^[a-z]+(-[a-z]+)*$/);
+  });
+
+  test('the add-a-look guide lists exactly the typed roles', () => {
+    const guide = readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8');
+    expect(guideIssues(guide)).toEqual([]);
+    for (const drifted of [guide.replace(/^- `perch`: .*\n/m, ''), guide.replace('- `perch`:', '- `owl`:'), guide.replace('<!-- icon-roles:start -->', '')]) {
+      expect(guideIssues(drifted).join()).toContain('the list of icon roles');
+    }
   });
 });
 

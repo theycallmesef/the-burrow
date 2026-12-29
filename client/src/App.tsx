@@ -776,7 +776,7 @@ function PerchBell({
         onClick={onToggle}
       >
         <span className="perch-branch" aria-hidden="true">
-          {waiting ? <Icon name="owl" className="i perch-owl" /> : null}
+          {waiting ? <Icon name="perch" className="i perch-owl" /> : null}
         </span>
       </button>
       {open ? (

@@ -24,8 +24,8 @@ const MEMBER_NAV: NavItem[] = navigation(MODULES, { admin: false, family: true }
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 describe('ISC-18 the desk sidebar, grouped', () => {
-  test('the Pensieve has its own basin icon and hangs in Together', () => {
-    expect(navIcon('/pensieve')).toBe('basin');
+  test('the Pensieve has its own icon and hangs in Together', () => {
+    expect(navIcon('/pensieve')).toBe('memories');
     expect(NAV_GROUPS.find((group) => group.id === 'together')!.hrefs).toEqual(['/owlery', '/pensieve', '/family']);
     const door: NavItem = { label: 'Pensieve', glyph: '', href: '/pensieve', order: 0 };
     const together = groupNavigation([...ADMIN_NAV.filter(({ href }) => href !== '/pensieve'), door]).groups.find((group) => group.title === 'Together')!;
@@ -47,7 +47,7 @@ describe('ISC-18 the desk sidebar, grouped', () => {
     expect(keeper).toBeNull();
     expect(groups.map((group) => group.title)).toEqual([null, 'Scripture & memory', 'The house', 'Together']);
     expect(MEMBER_NAV.some(({ href }) => href === '/wall-settings')).toBe(false);
-    expect(navIcon('/wall-settings')).toBe('tv');
+    expect(navIcon('/wall-settings')).toBe('screen');
     expect(navHrefIsActive('/wall-settings', '/wall-settings')).toBe(true);
     expect(navHrefIsActive('/wall-settings', '/wall-settings/coin/asks')).toBe(true);
   });
@@ -138,7 +138,7 @@ describe('ISC-20 every module in the registry keeps a door', () => {
     const future: NavItem = { label: 'Future Room', glyph: '✦', href: '/future', order: 999 };
     const { groups } = groupNavigation([...MEMBER_NAV, future]);
     expect(groups.at(-1)!.items.at(-1)).toEqual(future);
-    expect(navIcon('/future')).toBe('dot');
+    expect(navIcon('/future')).toBe('place');
   });
 
   test('the grouping names each registry door exactly once', () => {

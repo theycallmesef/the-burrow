@@ -417,9 +417,9 @@ describe('the preview moves with the switches, before the save answers', () => {
 describe('the hub with a block hidden', () => {
   const status = (key: WallSettingView['status']['key'], values: Record<string, string | number> = {}, tone: 'normal' | 'warning' = 'normal') => ({ key, values, tone });
   const SETTINGS: WallSettingView[] = [
-    { id: 'faces', label: 'wallLabelFaces', icon: 'face', block: 'today', place: 'people', status: status('wallStatusNotOnWall', { block: 'Today' }, 'warning') },
-    { id: 'dinner', label: 'wallLabelDinner', icon: 'fork', block: 'today', place: 'dinner', status: status('wallStatusNotOnWall', { block: 'Today' }, 'warning') },
-    { id: 'calendar', label: 'wallLabelEvents', icon: 'calplus', block: 'today', status: status('wallStatusEventsReady') },
+    { id: 'faces', label: 'wallLabelFaces', icon: 'faces', block: 'today', place: 'people', status: status('wallStatusNotOnWall', { block: 'Today' }, 'warning') },
+    { id: 'dinner', label: 'wallLabelDinner', icon: 'dinner', block: 'today', place: 'dinner', status: status('wallStatusNotOnWall', { block: 'Today' }, 'warning') },
+    { id: 'calendar', label: 'wallLabelEvents', icon: 'add-event', block: 'today', status: status('wallStatusEventsReady') },
     { id: 'coin', label: 'coinName', icon: 'coin', block: 'tasks', place: 'koin', status: status('wallStatusAsksNone') },
     { id: 'blocks', label: 'wallLabelBlocks', icon: 'menu', block: 'wall', status: status('wallStatusBlocksOne', { a: 'Today' }) },
   ];
@@ -484,7 +484,7 @@ describe('a setting in a hidden block', () => {
 
   test('the drawing greys the places the board leaves out, and only those', () => {
     const settings: WallSettingView[] = (['dinner', 'people', 'koin', 'note'] as const).map((place) => (
-      { id: place, label: 'wallLabelDinner', icon: 'fork', block: place === 'note' ? 'photo' : WALL_PLACES[place].in, place, status: { key: 'wallStatusAsksNone', values: {}, tone: 'normal' } }
+      { id: place, label: 'wallLabelDinner', icon: 'dinner', block: place === 'note' ? 'photo' : WALL_PLACES[place].in, place, status: { key: 'wallStatusAsksNone', values: {}, tone: 'normal' } }
     ));
     const all = settings.map((setting) => setting.place as WallPlaceId);
     for (const hidden of [[], ['today'], ['music'], ['photo']] as ContentBlock[][]) {

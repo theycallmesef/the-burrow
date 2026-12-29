@@ -103,7 +103,7 @@ export function ArchivedSection({ people, onBroughtBack }: { people: readonly Ad
   if (people.length === 0) return null;
   return (
     <details className="card pf-archived">
-      <summary><Icon name="chev" /><span>{word('familyArchived')}</span><span className="pf-archived-count">{people.length}</span></summary>
+      <summary><Icon name="next" /><span>{word('familyArchived')}</span><span className="pf-archived-count">{people.length}</span></summary>
       <div className="pf-archived-in">
         <p>{word('familyArchivedLead')}</p>
         <ul>{people.map((person) => <ArchivedPerson key={person.id} person={person} onBroughtBack={() => onBroughtBack(person)} />)}</ul>

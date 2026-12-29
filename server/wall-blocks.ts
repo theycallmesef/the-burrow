@@ -16,6 +16,7 @@ import { readSkin } from './seed.ts';
 import { say, WHOLE_WALL, type WallStatus } from '../shared/wall-settings.ts';
 import { BLOCK_NAME_KEYS, checkHidden, CONTENT_BLOCKS, type ContentBlock } from '../shared/wall-blocks.ts';
 import type { SkinKey } from '../shared/skin.ts';
+import type { IconRole } from '../shared/icon-roles.ts';
 
 /** The hidden blocks, in the page's order; empty while every block shows. */
 export function hiddenBlocks(db: DB): ContentBlock[] {
@@ -47,7 +48,7 @@ export function blocksStatus(hidden: readonly ContentBlock[]): WallStatus {
 export type CoreWallSetting = {
   id: string;
   label: SkinKey;
-  icon: string;
+  icon: IconRole;
   block: string;
   place?: string;
   /** Seen by parents only, never by a keeper scope. */

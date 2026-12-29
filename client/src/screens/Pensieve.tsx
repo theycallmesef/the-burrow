@@ -763,7 +763,7 @@ export function PensieveResults({
           <b>{query}</b>
           {years.length > 0 ? <span>{years.join(' · ')}</span> : null}
           <button className="pv-back" type="button" onClick={onBack}>
-            <Icon name="chevLeft" />
+            <Icon name="previous" />
             back
           </button>
         </div>
@@ -810,7 +810,7 @@ export function PensievePersonPhotos({
           <b>{view.person.name}</b>
           <span>newest first</span>
           <button className="pv-back" type="button" onClick={onBack}>
-            <Icon name="chevLeft" />
+            <Icon name="previous" />
             back
           </button>
         </div>
@@ -858,7 +858,7 @@ export function PensieveYearPhotos({
           <b>{view.year}</b>
           <span>{agoWords(view.year, nowYear)} · newest first</span>
           <button className="pv-back" type="button" onClick={onBack}>
-            <Icon name="chevLeft" />
+            <Icon name="previous" />
             back
           </button>
         </div>
@@ -987,12 +987,12 @@ export function PensieveViewer({
       </div>
       <div className="pv-viewer-nav">
         <button type="button" disabled={!hasPrev} onClick={() => onIndex(at - 1)}>
-          <Icon name="chevLeft" />
+          <Icon name="previous" />
           Previous
         </button>
         <button type="button" disabled={!hasNext} onClick={() => onIndex(at + 1)}>
           Next
-          <Icon name="chev" />
+          <Icon name="next" />
         </button>
       </div>
     </div>

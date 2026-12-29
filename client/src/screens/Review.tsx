@@ -211,7 +211,7 @@ export function ReviewMasthead({
         aria-label={`Back to ${wordInSentence('houseName')}`}
         onClick={onLeave}
       >
-        <Icon name="arrowLeft" />
+        <Icon name="back" />
       </button>
       <Masthead title={Word('theRemembrall')} sub={sub} />
       <span className="review-masthead-balance" aria-hidden="true" />

@@ -8,6 +8,7 @@
  */
 import type { SkinKey } from './skin.ts';
 import type { ContentBlock } from './wall-blocks.ts';
+import type { IconRole } from './icon-roles.ts';
 
 /** The block a setting that is about the whole wall (night hours) is filed under. */
 export const WHOLE_WALL = 'wall';
@@ -48,7 +49,7 @@ export function mostUrgentWallStatus(wall: readonly WallSettingView[]): WallStat
 export type WallSettingView = {
   id: string;
   label: SkinKey;
-  icon: string;
+  icon: IconRole;
   /** A block of the wall (`WALL_BLOCKS`), or `WHOLE_WALL`. */
   block: string;
   /** The place on the wall it changes, when it has one. */

@@ -3,7 +3,8 @@ import { badgeLabel } from './badges.ts';
 import { useTrackingFit } from './wall/home/fit.ts';
 import { parseGlyph } from '../../shared/glyph.ts';
 import { useRef, type ReactNode } from 'react';
-import { Icon, type IconName } from './icons.tsx';
+import { Icon } from './icons.tsx';
+import type { IconRole } from '../../shared/icon-roles.ts';
 
 /** The four printed corner ornaments. Chrome only — never on a work surface. */
 export function Corners() {
@@ -154,7 +155,7 @@ export const SHORT_DATE = (d: Date) =>
   d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
 
 /** What a Row shows: a Home plan item has this shape. */
-export type RowItem = { key: string; icon: IconName; title: ReactNode; meta: ReactNode; href: string; letter?: boolean; /** A warning reads with a mark, never colour alone. */ tone?: 'warning' };
+export type RowItem = { key: string; icon: IconRole; title: ReactNode; meta: ReactNode; href: string; letter?: boolean; /** A warning reads with a mark, never colour alone. */ tone?: 'warning' };
 
 /**
  * One tappable row: icon, title, meta line and an end mark (an open ring for
@@ -182,7 +183,7 @@ export function Row({ item, go, end }: { item: RowItem; go: (href: string) => vo
               <span className="home-vh">not done yet</span>
             </>
           ) : (
-            <Icon name="chev" className="i home-chev" />
+            <Icon name="next" className="i home-chev" />
           )}
         </span>
       </button>
