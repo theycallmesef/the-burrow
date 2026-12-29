@@ -83,6 +83,7 @@ describe('keeper desk client policy', () => {
       sort: 90,
       has_secret: true,
       locked: false,
+      over_limit: [],
       disabled_at: null,
       pronoun: 'her',
       called: null,

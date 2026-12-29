@@ -30,6 +30,7 @@ import {
 } from './auth.ts';
 import { aiImageUsage } from './ai.ts';
 import { readSkin } from './seed.ts';
+import { overLimit } from '../shared/limits.ts';
 import { capitalize, moduleTitle, type Skin } from '../shared/skin.ts';
 import { badRequest, forbidden, matchPath, notFound } from './lib/http.ts';
 import { now } from './lib/ids.ts';
@@ -348,6 +349,7 @@ function adminPerson(db: DB, user: User) {
     grants: listGrants(db, user.id),
     has_secret: secret_hash !== null,
     locked: isLocked(db, user),
+    over_limit: overLimit(user),
   };
 }
 

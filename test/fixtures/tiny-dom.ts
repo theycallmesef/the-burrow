@@ -140,6 +140,8 @@ export class TinyElement extends TinyNode {
   showModal(): void { this.attributes.set('open', ''); }
   close(): void { this.attributes.delete('open'); }
   closest(): null { return null; }
+  /** A select's choices, which React walks to mark the chosen one. */
+  get options(): TinyElement[] { return this.querySelectorAll('option'); }
   /** Nothing here is validated. */
   setCustomValidity(): void {}
   /** No canvas paints here. */

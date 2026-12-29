@@ -583,6 +583,7 @@ describe("the Keeper's Desk — people and lockouts", () => {
         title: null,
         grants: [],
         locked: false,
+        over_limit: [],
       });
     } finally {
       releaseHash();

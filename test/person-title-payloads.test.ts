@@ -117,7 +117,7 @@ describe('the Keeper\'s Desk edits the title', () => {
     const { formFrom, PersonFields, personDraft } = await import('../client/src/screens/Admin.tsx');
     const person = {
       id: 'u', name: 'Maya', username: 'maya', glyph: 'badge:clone', role: 'member', auth_kind: 'password', slug: 'maya',
-      birthday: null, blurb: null, sort: 1, has_secret: true, locked: false, disabled_at: null, grants: [],
+      birthday: null, blurb: null, sort: 1, has_secret: true, locked: false, over_limit: [], disabled_at: null, grants: [],
       pronoun: 'her', called: null, title: 'Commander',
     } as Parameters<typeof formFrom>[0];
     const form = formFrom(person);

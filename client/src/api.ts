@@ -4,6 +4,7 @@
  * header the UI gets and a token holder does not.
  */
 
+import type { OverLimitField } from '../../shared/limits.ts';
 import type { Skin } from '../../shared/skin.ts';
 import type { RecentSave } from '../../shared/wall-settings.ts';
 import { musicFailure, MusicRequestError } from './music-errors.ts';
@@ -2291,6 +2292,8 @@ export type AdminPerson = Omit<FamilyPerson, 'created_at'> & {
   grants: string[];
   has_secret: boolean;
   locked: boolean;
+  /** The fields longer than their limit, kept from before it. */
+  over_limit: OverLimitField[];
 };
 
 export type AdminPersonDraft = {
