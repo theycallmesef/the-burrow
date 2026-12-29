@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Bath time">
+<title>Bath time: a bathtub with bubbles and a duck</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="#fff8ea">
+<rect x="12" y="53" width="8" height="6" rx="2" stroke-width="7.2"/>
+<rect x="44" y="53" width="8" height="6" rx="2" stroke-width="7.2"/>
+<circle cx="12" cy="26" r="6" stroke-width="7"/>
+<circle cx="23" cy="24" r="7.5" stroke-width="7"/>
+<circle cx="17" cy="13" r="4.5" stroke-width="7"/>
+<circle cx="28" cy="10" r="3.2" stroke-width="6.8"/>
+<path d="M50.5 14.5l8.5 2.5-8 3.5z" stroke-width="7"/>
+<path d="M32 22c3 2 6 2 9 1-5-6-2-15 5-15 7 0 9 8 5 13 4 3 5 7 4 13H35c-3-3-4-8-3-12z" stroke-width="7.4"/>
+<path d="M7 34h50c0 14-4 21-11 21H18C11 55 7 48 7 34z" stroke-width="7.4"/>
+<rect x="4.5" y="30.5" width="55" height="7" rx="3" stroke-width="7.2"/>
+</g>
+<rect x="12" y="53" width="8" height="6" rx="2" fill="#f08a24" stroke="#232a30" stroke-width="2.2"/>
+<rect x="44" y="53" width="8" height="6" rx="2" fill="#f08a24" stroke="#232a30" stroke-width="2.2"/>
+<circle cx="12" cy="26" r="6" fill="#6fe3ff" stroke="#232a30" stroke-width="2"/>
+<circle cx="10" cy="24" r="1.6" fill="#f5f7f9"/>
+<circle cx="23" cy="24" r="7.5" fill="#6fe3ff" stroke="#232a30" stroke-width="2"/>
+<circle cx="20.5" cy="21.5" r="1.9" fill="#f5f7f9"/>
+<circle cx="17" cy="13" r="4.5" fill="#6fe3ff" stroke="#232a30" stroke-width="2"/>
+<circle cx="15.7" cy="11.7" r="1.2" fill="#f5f7f9"/>
+<circle cx="28" cy="10" r="3.2" fill="#6fe3ff" stroke="#232a30" stroke-width="1.8"/>
+<path d="M50.5 14.5l8.5 2.5-8 3.5z" fill="#f08a24" stroke="#232a30" stroke-width="2"/>
+<path d="M32 22c3 2 6 2 9 1-5-6-2-15 5-15 7 0 9 8 5 13 4 3 5 7 4 13H35c-3-3-4-8-3-12z" fill="#f6d36b" stroke="#232a30" stroke-width="2.4"/>
+<circle cx="47" cy="14.5" r="1.7" fill="#232a30"/>
+<path d="M40 28c3 2 6 1.5 8-1" fill="none" stroke="#f08a24" stroke-width="2.2"/>
+<path d="M7 34h50c0 14-4 21-11 21H18C11 55 7 48 7 34z" fill="#f5f7f9" stroke="#232a30" stroke-width="2.4"/>
+<rect x="4.5" y="30.5" width="55" height="7" rx="3" fill="#c3cad1" stroke="#232a30" stroke-width="2.2"/>
+<path d="M14 44h36" fill="none" stroke="#2f7de1" stroke-width="2.8"/>
+</g>
+</svg>

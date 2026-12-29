@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Take out the trash">
+<title>Take out the trash: a steel bin with its lid</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="#fff8ea">
+<path d="M12 25h40l-4 33.5H16z" stroke-width="7.4"/>
+<path d="M25 12V7.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2V12" stroke-width="8"/>
+<path d="M12 11.5h40l5 6v5.5H7v-5.5z" stroke-width="7.4"/>
+</g>
+<path d="M12 25h40l-4 33.5H16z" fill="#c3cad1" stroke="#232a30" stroke-width="2.4"/>
+<path d="M22.5 32l1.2 20M32 32v20M41.5 32l-1.2 20" fill="none" stroke="#12212b" stroke-width="3.2"/>
+<path d="M25 12V7.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2V12" fill="none" stroke="#232a30" stroke-width="3"/>
+<path d="M12 11.5h40l5 6v5.5H7v-5.5z" fill="#a3361c" stroke="#232a30" stroke-width="2.4"/>
+<path d="M14 18h36" fill="none" stroke="#f2a45c" stroke-width="2.4"/>
+</g>
+</svg>

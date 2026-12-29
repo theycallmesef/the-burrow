@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Brush teeth">
+<title>Brush teeth: a smiling tooth and a toothbrush</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 22c0-9 8-12 16-8 8-4 16-1 16 8 0 8-3 12-4 20-.7 7-2.2 13-5.5 13s-3-13-6.5-13-3.2 13-6.5 13-4.8-6-5.5-13c-1-8-4-12-4-20z" fill="#f5f7f9" stroke="#232a30" stroke-width="2.4"/>
+<circle cx="16" cy="26" r="2" fill="#232a30"/>
+<circle cx="28" cy="26" r="2" fill="#232a30"/>
+<path d="M16.5 32.5c2.5 3.8 8.5 3.8 11 0" fill="none" stroke="#232a30" stroke-width="2.2"/>
+<path d="M11 21c.4-2.4 1.8-3.8 4-4" fill="none" stroke="#6fe3ff" stroke-width="2.4"/>
+<rect x="41.5" y="8" width="9" height="15" rx="1.5" fill="#6fe3ff" stroke="#232a30" stroke-width="2"/>
+<path d="M42.5 13h7M42.5 18h7" fill="none" stroke="#1f5384" stroke-width="1.6"/>
+<rect x="49.5" y="6" width="8" height="53" rx="4" fill="#c3cad1" stroke="#232a30" stroke-width="2.2"/>
+<path d="M49.5 34h8v21a4 4 0 0 1-8 0z" fill="#f08a24" stroke="#232a30" stroke-width="2"/>
+</g>
+</svg>

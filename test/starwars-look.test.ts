@@ -182,9 +182,9 @@ describe('the starwars look pack', () => {
     expect([...lookBorrows(look()).icons]).toEqual([]);
   });
 
-  test('the credit chip, the brand marks and the place marks come from the pack, as SVG by their bytes', () => {
-    const placeMarks = kitFiles().filter((file) => file.startsWith('mark/'));
-    for (const name of ['koin.svg', 'koin.ground.svg', 'koin-small.svg', 'koin-small.ground.svg', 'masthead.svg', 'family.svg', ...placeMarks]) {
+  test('the credit chip, the brand marks, the place marks and the task pictures come from the pack, as SVG by their bytes', () => {
+    const drawnGroups = kitFiles().filter((file) => /^(mark|task)\//.test(file));
+    for (const name of ['koin.svg', 'koin.ground.svg', 'koin-small.svg', 'koin-small.ground.svg', 'masthead.svg', 'family.svg', ...drawnGroups]) {
       const path = `/wall/kit/${name}`;
       expect(look().art.has(path), path).toBe(true);
       const text = readFileSync(look().art.get(path)!, 'utf8');

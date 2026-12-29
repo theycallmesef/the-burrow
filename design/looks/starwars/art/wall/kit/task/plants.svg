@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water the plants">
+<title>Water the plants: a watering can and a flower pot</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 32c-2-16 18-16 16 0" fill="none" stroke="#232a30" stroke-width="6"/>
+<path d="M10 32c-2-16 18-16 16 0" fill="none" stroke="#aeb7c0" stroke-width="2.6"/>
+<path d="M25 49l10-19 5 2.5L29.5 54z" fill="#aeb7c0" stroke="#232a30" stroke-width="2.2"/>
+<path d="M32.5 27l10 5-1.7 4-10-5z" fill="#f08a24" stroke="#232a30" stroke-width="2"/>
+<path d="M7 32h21l2 25H5z" fill="#c3cad1" stroke="#232a30" stroke-width="2.4"/>
+<path d="M7.5 43h20" fill="none" stroke="#f08a24" stroke-width="3"/>
+<path d="M42 33.5c2.4 3 2.2 5 0 5s-2.4-2 0-5z" fill="#6fe3ff" stroke="#232a30" stroke-width="1.4"/>
+<path d="M50 42V24" fill="none" stroke="#232a30" stroke-width="6"/>
+<path d="M50 42V24" fill="none" stroke="#5f9a68" stroke-width="2.6"/>
+<path d="M50 36c1-6 5-7 9-6 0 5-4 7-9 6z" fill="#5f9a68" stroke="#232a30" stroke-width="1.8"/>
+<circle cx="50" cy="9.5" r="4.5" fill="#a3361c" stroke="#232a30" stroke-width="1.8"/>
+<circle cx="56" cy="14" r="4.5" fill="#a3361c" stroke="#232a30" stroke-width="1.8"/>
+<circle cx="53.7" cy="21" r="4.5" fill="#a3361c" stroke="#232a30" stroke-width="1.8"/>
+<circle cx="46.3" cy="21" r="4.5" fill="#a3361c" stroke="#232a30" stroke-width="1.8"/>
+<circle cx="44" cy="14" r="4.5" fill="#a3361c" stroke="#232a30" stroke-width="1.8"/>
+<circle cx="50" cy="15.5" r="4" fill="#f6d36b" stroke="#232a30" stroke-width="1.8"/>
+<path d="M41 46h18l-3 12.5H44z" fill="#f2a45c" stroke="#232a30" stroke-width="2.2"/>
+<rect x="39" y="41.5" width="21" height="6" rx="1.5" fill="#f08a24" stroke="#232a30" stroke-width="2.2"/>
+</g>
+</svg>

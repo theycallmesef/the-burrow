@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Shoes">
+<title>Shoes: a pair of steel boots side by side</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M7 14h13v21c2 4 11 4 11 12v5H7z" fill="#c3cad1" stroke="#232a30" stroke-width="2.4"/>
+<rect x="5" y="9" width="17" height="8" rx="2.5" fill="#a3361c" stroke="#232a30" stroke-width="2.2"/>
+<path d="M13 24h6M13 30h6.5" fill="none" stroke="#1f5384" stroke-width="2.4"/>
+<path d="M22 41.5c4 .5 9 2 9 7.5v3H21z" fill="#f08a24" stroke="#232a30" stroke-width="1.8"/>
+<rect x="5.5" y="51" width="27" height="7" rx="2" fill="#232a30" stroke="#232a30" stroke-width="2.2"/>
+<path d="M33.5 14h13v21c2 4 11 4 11 12v5H33.5z" fill="#c3cad1" stroke="#232a30" stroke-width="2.4"/>
+<rect x="31.5" y="9" width="17" height="8" rx="2.5" fill="#a3361c" stroke="#232a30" stroke-width="2.2"/>
+<path d="M39.5 24h6M39.5 30h6.5" fill="none" stroke="#1f5384" stroke-width="2.4"/>
+<path d="M48.5 41.5c4 .5 9 2 9 7.5v3H47.5z" fill="#f08a24" stroke="#232a30" stroke-width="1.8"/>
+<rect x="32.0" y="51" width="27" height="7" rx="2" fill="#232a30" stroke="#232a30" stroke-width="2.2"/>
+</g>
+</svg>

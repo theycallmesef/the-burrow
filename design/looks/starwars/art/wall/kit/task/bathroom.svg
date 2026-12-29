@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="The bathroom">
+<title>The bathroom: a shining toilet</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<rect x="15" y="6" width="28" height="20" rx="3" fill="#c3cad1" stroke="#232a30" stroke-width="2.4"/>
+<path d="M26 11h6v4.5h-6z" fill="#f08a24" stroke="#232a30" stroke-width="1.8"/>
+<path d="M11 33c0 11 6 15 9 17v8h18v-8c3-2 9-6 9-17z" fill="#f5f7f9" stroke="#232a30" stroke-width="2.4"/>
+<ellipse cx="29" cy="32" rx="20" ry="7.5" fill="#c3cad1" stroke="#232a30" stroke-width="2.4"/>
+<ellipse cx="29" cy="32" rx="13" ry="3.6" fill="#12212b" stroke="#232a30" stroke-width="1.8"/>
+<path d="M22 32.8h14" fill="none" stroke="#6fe3ff" stroke-width="2"/>
+<path d="M24 52h10" fill="none" stroke="#2f7de1" stroke-width="2.4"/>
+<path d="M53 6.5L55.1 11.9L60.5 14L55.1 16.1L53 21.5L50.9 16.1L45.5 14L50.9 11.9z" fill="#f6d36b" stroke="#232a30" stroke-width="2"/>
+<path d="M56 41.5L57.26 44.74L60.5 46L57.26 47.26L56 50.5L54.74 47.26L51.5 46L54.74 44.74z" fill="#f5f7f9" stroke="#232a30" stroke-width="1.8"/>
+</g>
+</svg>

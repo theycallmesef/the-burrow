@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Read">
+<title>Read: an open book with stars rising from it</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 28h54v29H37l-5 2.5-5-2.5H5z" fill="#a3361c" stroke="#232a30" stroke-width="2.4"/>
+<path d="M32 30c-6-5-14-6-23-5v27c9-1 17 0 23 4.5z" fill="#f1e8d2" stroke="#232a30" stroke-width="2.2"/>
+<path d="M32 30c6-5 14-6 23-5v27c-9-1-17 0-23 4.5z" fill="#f1e8d2" stroke="#232a30" stroke-width="2.2"/>
+<path d="M14 32c5-.2 9 .6 13 2.6M14 38.5c5-.2 9 .6 13 2.6M14 45c5-.2 9 .6 13 2.6M50 32c-5-.2-9 .6-13 2.6M50 38.5c-5-.2-9 .6-13 2.6M50 45c-5-.2-9 .6-13 2.6" fill="none" stroke="#1f5384" stroke-width="2"/>
+<path d="M32 4.5L34.66 11.34L41.5 14L34.66 16.66L32 23.5L29.34 16.66L22.5 14L29.34 11.34z" fill="#f6d36b" stroke="#232a30" stroke-width="2"/>
+<path d="M15 8.5L16.54 12.46L20.5 14L16.54 15.54L15 19.5L13.46 15.54L9.5 14L13.46 12.46z" fill="#6fe3ff" stroke="#232a30" stroke-width="1.8"/>
+<path d="M49 8.5L50.54 12.46L54.5 14L50.54 15.54L49 19.5L47.46 15.54L43.5 14L47.46 12.46z" fill="#6fe3ff" stroke="#232a30" stroke-width="1.8"/>
+</g>
+</svg>
