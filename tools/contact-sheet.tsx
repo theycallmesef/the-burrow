@@ -136,7 +136,7 @@ export function contactSheet(look: LookPack, dir: string): string {
   const css = [...APP_CSS.map((file) => join(ROOT, file)), ...(existsSync(own) ? [own] : [])].map((file) => readFileSync(file, 'utf8'));
   setLookIcons(look.icons);
   try {
-    const html = renderToStaticMarkup(<Sheet look={look} css={[...css, SHEET_CSS].join('\n').replaceAll('</style', '<\\/style')} />);
+    const html = renderToStaticMarkup(<Sheet look={look} css={[...css, SHEET_CSS].join('\n').replace(/<\/(?=style)/gi, '<\\/')} />);
     return `<!doctype html>\n${inlineArt(html, look)}\n`;
   } finally {
     setLookIcons(null);

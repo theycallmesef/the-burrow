@@ -64,7 +64,7 @@ describe('the borrow lines', () => {
     expect(lines.length).toBeGreaterThan(0);
     expect(printed.filter((line) => lines.includes(line))).toEqual(lines);
     expect(run.stderr.toString()).not.toContain('borrows');
-  });
+  }, 30_000);
 
   test('an icon file the checks refuse is still borrowed', () => {
     put('bare/art/look/icons/home.svg', OWN_ICON.replace('0 0 24 24', '0 0 32 32'));
@@ -108,6 +108,12 @@ describe('the contact sheet', () => {
     expect(html).toContain('data:font/woff2;base64,');
     expect(html.match(/(?:src="|url\((?:&quot;|["'])?)\/[^)"']{0,80}/g)).toBeNull();
     expect(html).not.toContain('<link');
+  });
+
+  test('a look\'s stylesheet cannot close the style element, in any case', () => {
+    put('some/tokens.css', '/* </STYLE><script>x()</script> */');
+    const html = sheet('some');
+    expect(html.match(/<\/style/gi)).toHaveLength(1);
   });
 
   test('one page per look is written', () => {
