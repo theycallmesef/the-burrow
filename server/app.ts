@@ -9,6 +9,7 @@ import { allMigrations, MODULES, navigation } from './modules/index.ts';
 import { audit, newestAuditId, recentAudit } from './audit.ts';
 import { recentSaves, wallSettingsFor } from './wall-settings.ts';
 import { blocksStatus, hiddenBlocks, setHiddenBlocks } from './wall-blocks.ts';
+import type { IconRole } from '../shared/icon-roles.ts';
 import { checkHidden } from '../shared/wall-blocks.ts';
 import { activityForUser, personEditMeta, handleAdmin } from './admin.ts';
 import { ANSWERED_AS_HEADER } from '../shared/answered-as.ts';
@@ -132,7 +133,7 @@ function servedSkin(skin: Skin): { skin?: Partial<Skin> } {
 }
 
 /** The branding words and the served skin, from one reading of the family config. */
-function brandedSkin(skin: Skin): { branding: HouseBranding; skin?: Partial<Skin>; badges?: Record<string, string>; icons?: string[] } {
+function brandedSkin(skin: Skin): { branding: HouseBranding; skin?: Partial<Skin>; badges?: Record<string, string>; icons?: IconRole[] } {
   // The active look's avatar badges (id → accessible label): a glyph `badge:<id>` draws /look/badges/<id>.svg.
   // Its icons: the roles it redraws, each at /look/icons/<role>.svg.
   const { badges, icons } = activeLook();
