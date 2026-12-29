@@ -71,7 +71,7 @@ describe('the mascot on the perch', () => {
 
 test('no portal stylesheet turns the mascot on: only a look does', () => {
   for (const file of ['app.css', 'home.css', 'tasks.css']) {
-    const css = readFileSync(join(import.meta.dir, '..', 'client/src', file), 'utf8');
+    const css = readFileSync(join(import.meta.dir, '..', 'client/src', file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const rules = css.match(/[^{}]*\.look-mascot[^{}]*\{[^}]*\}/g) ?? [];
     expect(rules.length).toBeGreaterThan(0);
     for (const rule of rules) expect(rule).not.toContain('display');

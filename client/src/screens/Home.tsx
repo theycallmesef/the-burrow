@@ -23,8 +23,8 @@ import {
   type HomeItem,
 } from '../home-plan.ts';
 import { CalendarDayBody } from './CalendarToday.tsx';
-import '../home.css';
 import { Mascot } from '../wall/mascot/Mascot.tsx';
+import '../home.css';
 import { MusicHomeCard } from './Music.tsx';
 import { TasksTodayCard } from './Tasks.tsx';
 import { PensieveHomeRow } from './PensieveHome.tsx';
