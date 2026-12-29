@@ -4,14 +4,14 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { FrontPageView } from '../client/src/wall/front/FrontPageView.tsx';
+import { KIT, KIT_ROOT, kitFiles } from '../client/src/wall/kit/kit.ts';
 import { WallFacesProvider } from '../client/src/wall/people/faces.tsx';
-import { KIT, KIT_ROOT } from '../client/src/wall/kit/kit.ts';
 import { fillEdition, fillIssue } from '../client/src/wall/front/front.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { MESSENGER_FILES, MESSENGER_ROOT } from '../client/src/screens/OwleryMessenger.tsx';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
-import { DEFAULT_SKIN, missingSkinKeys, resolveSkin, SKIN_KEYS } from '../shared/skin.ts';
 import { lookBorrows } from '../tools/look-borrows.ts';
+import { DEFAULT_SKIN, missingSkinKeys, resolveSkin, SKIN_KEYS } from '../shared/skin.ts';
 import { themeTokens, tokensCss } from './fixtures/christmas-looks.ts';
 
 const PACK = join(LOOKS_DIR, 'starwars');
@@ -22,8 +22,8 @@ const skin = () => resolveSkin(look().skin, undefined);
 const SAGA_WORDS = /\b(force|jedi|sith|mandalor\w*|armorer|droids?|credits?|clan|holo\w*|schematics?|protocols?|requisitions?|missions?)\b/i;
 const SPELL_WORDS = /\b(spells?|wands?|potions?|witch\w*|owls?|cast\w*|wizard\w*|magic\w*)\b/i;
 
-/** What a plain drawing of the pack must never carry: outside addresses, scripts, handlers, embedded pictures or references. The masthead is not one: it embeds its font. */
-const UNSAFE_SVG = /https?:\/\/(?!www\.w3\.org)|<script|<image|<foreignObject|href\s*=|\son\w+\s*=|url\(/i;
+/** What no picture in the pack may hold: a script, a handler, a nested image or page, or a reference outside itself (the masthead's embedded font is a data: URL). */
+const UNSAFE_SVG = /https?:\/\/(?!www\.w3\.org)|<script|<image|<foreignObject|href\s*=|\son\w+\s*=|url\((?!\s*["']?(?:#|data:))/i;
 
 describe('the starwars look pack', () => {
   test('it is a pack, painting its own theme', () => {
@@ -181,16 +181,31 @@ describe('the starwars look pack', () => {
     expect([...lookBorrows(look()).icons]).toEqual([]);
   });
 
-  test('the credit chip and the brand marks come from the pack, as SVG by their bytes', () => {
-    for (const name of ['koin', 'koin.ground', 'koin-small', 'koin-small.ground', 'masthead', 'family']) {
-      const path = `/wall/kit/${name}.svg`;
-      expect(look().art.has(path)).toBe(true);
+  test('the credit chip, the brand marks and the place marks come from the pack, as SVG by their bytes', () => {
+    const placeMarks = kitFiles().filter((file) => file.startsWith('mark/'));
+    for (const name of ['koin.svg', 'koin.ground.svg', 'koin-small.svg', 'koin-small.ground.svg', 'masthead.svg', 'family.svg', ...placeMarks]) {
+      const path = `/wall/kit/${name}`;
+      expect(look().art.has(path), path).toBe(true);
       const text = readFileSync(look().art.get(path)!, 'utf8');
-      expect(text.trimStart().startsWith('<svg')).toBe(true);
-      expect(text).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
-      expect(text).not.toMatch(/<script|<image|xlink:href/i);
+      expect(text.trimStart().startsWith('<svg'), path).toBe(true);
+      expect(text, path).not.toMatch(UNSAFE_SVG);
     }
     expect(readFileSync(look().art.get('/wall/kit/koin.svg')!, 'utf8')).toContain('Credits');
+  });
+
+  test('every weather picture is the pack\'s own, a surface and a ground version of each (#233)', () => {
+    expect([...lookBorrows(look()).kit].filter((file) => file.startsWith('wx/'))).toEqual([]);
+    for (const { key } of KIT.wx) {
+      const [surface, ground] = [`${key}.svg`, `${key}.ground.svg`].map((file) => {
+        const text = readFileSync(look().art.get(`${KIT_ROOT}/wx/${file}`)!, 'utf8');
+        expect(text, file).toMatch(/^<svg [^>]*viewBox="/);
+        expect(text, file).not.toMatch(UNSAFE_SVG);
+        return text;
+      });
+      // The ground version carries the credit chip's cream edge, which lifts it off the gunmetal; the surface version needs none.
+      expect(ground, key).toContain('stroke="#fff8ea"');
+      expect(surface, key).not.toContain('#fff8ea');
+    }
   });
 
   test('every shop reward picture is the pack\'s own, a surface and a ground version of each (#234)', () => {

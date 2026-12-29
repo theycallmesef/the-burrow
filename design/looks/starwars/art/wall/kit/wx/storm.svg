@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Storm">
+<title>Storm: a dark cloud with lightning</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M15 44A9 9 0 0 1 14 26.1A14 14 0 0 1 40 22A12 12 0 0 1 49 44Z" fill="#6b7782" stroke="#171c20" stroke-width="2.6" transform="translate(1 -9)"/>
+<path d="M6.4 35H54.8A12 12 0 0 1 49 44H15A9 9 0 0 1 6.4 35Z" fill="#525c66" transform="translate(1 -9)"/>
+<path d="M14 35H30M36 35H41" fill="none" stroke="#171c20" stroke-width="2" transform="translate(1 -9)"/>
+<path d="M15 44A9 9 0 0 1 14 26.1A14 14 0 0 1 40 22A12 12 0 0 1 49 44Z" fill="none" stroke="#171c20" stroke-width="2.6" transform="translate(1 -9)"/>
+<path d="M36 28L22 46H31L26 61L44 41H34.5L41 28Z" fill="#f6d36b" stroke="#6b4a0e" stroke-width="2.4"/>
+</g>
+</svg>

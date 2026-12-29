@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Clear">
+<title>Clear: a smiling sun, a smaller second sun beside it</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M47 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0z" fill="#e2762b" stroke="#7b3a0d" stroke-width="2.6"/>
+<path d="M50 10a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z" fill="#f2a45c"/>
+<path d="M45.7 37.0L49.5 37.0M40.1 50.6L42.8 53.3M26.5 56.2L26.5 60.0M12.9 50.6L10.2 53.3M7.3 37.0L3.5 37.0M12.9 23.4L10.2 20.7M26.5 17.8L26.5 14.0M40.1 23.4L42.8 20.7" fill="none" stroke="#6b4a0e" stroke-width="6.2"/>
+<path d="M45.7 37.0L49.5 37.0M40.1 50.6L42.8 53.3M26.5 56.2L26.5 60.0M12.9 50.6L10.2 53.3M7.3 37.0L3.5 37.0M12.9 23.4L10.2 20.7M26.5 17.8L26.5 14.0M40.1 23.4L42.8 20.7" fill="none" stroke="#f2a45c" stroke-width="3"/>
+<path d="M12.5 37a14 14 0 1 0 28 0a14 14 0 1 0 -28 0z" fill="#e3b341" stroke="#6b4a0e" stroke-width="2.6"/>
+<path d="M15.9 37a10.6 10.6 0 1 0 21.2 0a10.6 10.6 0 1 0 -21.2 0z" fill="#f6d36b"/>
+<path d="M20.4 35a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0zM29.2 35a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0z" fill="#6b4a0e"/>
+<path d="M21.5 40.4Q26.5 45 31.5 40.4" fill="none" stroke="#6b4a0e" stroke-width="2.2"/>
+</g>
+</svg>

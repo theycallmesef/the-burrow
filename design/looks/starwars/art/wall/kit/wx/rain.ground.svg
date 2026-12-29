@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 70 70" width="64" height="64" role="img" aria-label="Rain">
+<title>Rain: a steel cloud with blue raindrops</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M15 44A9 9 0 0 1 14 26.1A14 14 0 0 1 40 22A12 12 0 0 1 49 44Z" fill="#fff8ea" stroke="#fff8ea" stroke-width="7.6" transform="translate(1 -9)"/>
+<path d="M19 41C20.5 46 21 48 20 50.5A4.6 4.6 0 0 1 11.6 48C12 45.5 16 43.5 19 41Z" fill="#fff8ea" stroke="#fff8ea" stroke-width="7.2"/>
+<path d="M35 48C36.5 53 37 55 36 57.5A4.6 4.6 0 0 1 27.6 55C28 52.5 32 50.5 35 48Z" fill="#fff8ea" stroke="#fff8ea" stroke-width="7.2"/>
+<path d="M51 41C52.5 46 53 48 52 50.5A4.6 4.6 0 0 1 43.6 48C44 45.5 48 43.5 51 41Z" fill="#fff8ea" stroke="#fff8ea" stroke-width="7.2"/>
+<path d="M15 44A9 9 0 0 1 14 26.1A14 14 0 0 1 40 22A12 12 0 0 1 49 44Z" fill="#f5f7f9" stroke="#4b545d" stroke-width="2.6" transform="translate(1 -9)"/>
+<path d="M6.4 35H54.8A12 12 0 0 1 49 44H15A9 9 0 0 1 6.4 35Z" fill="#c3cad1" transform="translate(1 -9)"/>
+<path d="M14 35H30M36 35H41" fill="none" stroke="#4b545d" stroke-width="2" transform="translate(1 -9)"/>
+<path d="M15 44A9 9 0 0 1 14 26.1A14 14 0 0 1 40 22A12 12 0 0 1 49 44Z" fill="none" stroke="#4b545d" stroke-width="2.6" transform="translate(1 -9)"/>
+<path d="M19 41C20.5 46 21 48 20 50.5A4.6 4.6 0 0 1 11.6 48C12 45.5 16 43.5 19 41Z" fill="#3fa0ff" stroke="#10294d" stroke-width="2.2"/>
+<path d="M35 48C36.5 53 37 55 36 57.5A4.6 4.6 0 0 1 27.6 55C28 52.5 32 50.5 35 48Z" fill="#3fa0ff" stroke="#10294d" stroke-width="2.2"/>
+<path d="M51 41C52.5 46 53 48 52 50.5A4.6 4.6 0 0 1 43.6 48C44 45.5 48 43.5 51 41Z" fill="#3fa0ff" stroke="#10294d" stroke-width="2.2"/>
+</g>
+</svg>
