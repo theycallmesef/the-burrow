@@ -10,6 +10,7 @@ import { setSkin } from '../client/src/skin.ts';
 import { MESSENGER_FILES, MESSENGER_ROOT } from '../client/src/screens/OwleryMessenger.tsx';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
 import { DEFAULT_SKIN, missingSkinKeys, resolveSkin, SKIN_KEYS } from '../shared/skin.ts';
+import { lookBorrows } from '../tools/look-borrows.ts';
 import { themeTokens, tokensCss } from './fixtures/christmas-looks.ts';
 
 const PACK = join(LOOKS_DIR, 'starwars');
@@ -170,6 +171,10 @@ describe('the starwars look pack', () => {
       expect(droid, path).not.toMatch(/<script|on\w+=|href=/i);
       expect(droid, path).not.toBe(readFileSync(join(import.meta.dir, '..', 'client', 'public', path), 'utf8'));
     }
+  });
+
+  test('the pack draws every icon role itself: none is borrowed from the default look (#231)', () => {
+    expect([...lookBorrows(look()).icons]).toEqual([]);
   });
 
   test('the credit chip and the brand marks come from the pack, as SVG by their bytes', () => {
