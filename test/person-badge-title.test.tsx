@@ -88,6 +88,8 @@ describe('verify-custom checks a pack\'s badges', () => {
     expect(pack({ 'p/badges.json': '{"ok":" "}', 'p/art/look/badges/ok.svg': SVG }).join('\n')).toMatch(/non-empty label/);
     expect(pack({ 'p/badges.json': '{"Bad Id":"x"}' }).join('\n')).toMatch(/not a badge id/);
     expect(pack({ 'p/badges.json': '{"ok":"Okay"}', 'p/art/look/badges/ok.svg': '<svg><circle/></svg>' }).join('\n')).toMatch(/viewBox/);
+    // The root's own viewBox counts, not one on an <svg> inside it.
+    expect(pack({ 'p/badges.json': '{"ok":"Okay"}', 'p/art/look/badges/ok.svg': `<svg>${SVG}</svg>` }).join('\n')).toMatch(/viewBox/);
     expect(pack({ 'p/badges.json': '{"ok":"Okay"}', 'p/art/look/badges/ok.svg': SVG.replace('<circle', '<script>x</script><circle') }).join('\n')).toMatch(/may not/);
   });
 });

@@ -132,7 +132,7 @@ function servedSkin(skin: Skin): { skin?: Partial<Skin> } {
   return Object.keys(delta).length ? { skin: delta } : {};
 }
 
-/** The branding words and the served skin, from one reading of the family config. */
+/** The branding words and the served skin, from one reading of the family config, with the active look's badges and icons. */
 function brandedSkin(skin: Skin): { branding: HouseBranding; skin?: Partial<Skin>; badges?: Record<string, string>; icons?: IconRole[] } {
   // The active look's avatar badges (id → accessible label): a glyph `badge:<id>` draws /look/badges/<id>.svg.
   // Its icons: the roles it redraws, each at /look/icons/<role>.svg.

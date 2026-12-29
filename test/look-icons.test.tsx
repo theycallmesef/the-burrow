@@ -18,10 +18,12 @@ let dir: string;
 
 /** The pack `p` with these files under art/look/icons/. */
 function icons(files: Record<string, string>): void {
-  for (const [path, text] of Object.entries({ 'look.json': '{"title":"P"}', ...Object.fromEntries(Object.entries(files).map(([name, svg]) => [`art/look/icons/${name}`, svg])) })) {
-    const file = join(dir, 'p', path);
+  mkdirSync(join(dir, 'p'), { recursive: true });
+  writeFileSync(join(dir, 'p', 'look.json'), '{"title":"P"}');
+  for (const [name, svg] of Object.entries(files)) {
+    const file = join(dir, 'p', 'art/look/icons', name);
     mkdirSync(join(file, '..'), { recursive: true });
-    writeFileSync(file, text);
+    writeFileSync(file, svg);
   }
 }
 const read = () => loadLooks(dir).get('p')!;
@@ -63,6 +65,7 @@ describe('the look reader', () => {
     ['no viewBox', 'home.svg', SVG.replace(' viewBox="0 0 24 24"', ''), /must be an <svg> with a viewBox/],
     ['a viewBox browsers ignore', 'home.svg', SVG.replace('viewBox', 'viewbox'), /viewBox must be "0 0 24 24"/],
     ['a right viewBox that is only on an inner svg', 'home.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${SVG}</svg>`, /viewBox must be "0 0 24 24"/],
+    ['a bare root around an svg with the right viewBox', 'home.svg', `<svg>${SVG}</svg>`, /must be an <svg> with a viewBox/],
     ['a script', 'home.svg', SVG.replace('<path', '<script>x</script><path'), /may not/],
     ['a handler', 'home.svg', SVG.replace('<path', '<path onload="x()"'), /may not/],
     ['an outside reference', 'home.svg', SVG.replace('<path', '<use href="https://example.com/a.svg#b"/><path'), /may not/],

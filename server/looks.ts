@@ -236,7 +236,7 @@ const SVG_UNSAFE = [/<script/i, /<foreignObject/i, /\son[a-z]+\s*=/i, /(?:xlink:
 
 /** The opening tag of an SVG file's root, or null when the file does not start with one. */
 function svgRoot(svg: string): string | null {
-  return /^\s*(?:<\?xml[^>]*>\s*)?(<svg[\s>][^>]*)/i.exec(svg)?.[1] ?? null;
+  return /^\s*(?:<\?xml[^>]*>\s*)?(<svg(?=[\s>])[^>]*)/i.exec(svg)?.[1] ?? null;
 }
 
 /** What is wrong with a badge or icon picture: it must be a sized SVG that carries nothing unsafe. */
@@ -253,6 +253,15 @@ const ICON_DIR = '/look/icons/';
 /** The grid the built-in drawings use, so a redrawn icon fills the same box. */
 const ICON_VIEW_BOX = '0 0 24 24';
 
+/** The root's viewBox as a browser reads it, or undefined: `viewbox` or no quotes is one a browser ignores. */
+function rootViewBox(svg: string): string | undefined {
+  return /\sviewBox\s*=\s*["']([^"']*)["']/.exec(svgRoot(svg) ?? '')?.[1];
+}
+
+function isIconGrid(viewBox: string | undefined): boolean {
+  return viewBox?.trim().split(/[\s,]+/).join(' ') === ICON_VIEW_BOX;
+}
+
 /** What is wrong with one file under art/look/icons/; empty means the look redraws that role. */
 function iconProblems(root: string, path: string): string[] {
   const name = path.slice(ICON_DIR.length);
@@ -261,9 +270,8 @@ function iconProblems(root: string, path: string): string[] {
   const svg = readFileSync(join(root, 'art', path), 'utf8');
   const problems = svgProblems(svg, 'an icon');
   if (!isIconRole(role)) problems.unshift(`"${role}" is not an icon role (the roles are in shared/icon-roles.ts)`);
-  const viewBox = /\sviewBox\s*=\s*["']([^"']*)["']/.exec(svgRoot(svg) ?? '')?.[1];
-  // A viewBox the base check found but this cannot read (`viewbox`, no quotes) is one a browser ignores.
-  if (viewBox?.trim().split(/[\s,]+/).join(' ') !== ICON_VIEW_BOX) problems.push(`the viewBox must be "${ICON_VIEW_BOX}"${viewBox === undefined ? '' : `, not "${viewBox}"`}`);
+  const viewBox = rootViewBox(svg);
+  if (!isIconGrid(viewBox)) problems.push(`the viewBox must be "${ICON_VIEW_BOX}"${viewBox === undefined ? '' : `, not "${viewBox}"`}`);
   return problems;
 }
 
@@ -348,6 +356,15 @@ function artIssues(art: readonly string[], css: string, id: string, publicDir: s
   return issues;
 }
 
+/**
+ * Only art types are served from a pack, whatever verify-custom says: a stray index.html or script
+ * would otherwise shadow the app's own. Nor is an icon file the checks refuse.
+ */
+function isServedArt(root: string, path: string): boolean {
+  if (!ART_EXTENSIONS.has(extensionOf(path))) return false;
+  return !path.startsWith(ICON_DIR) || iconProblems(root, path).length === 0;
+}
+
 /** One pack folder as a LookPack, or null when it cannot be read (bad id, manifest missing or not an object with a title). */
 function readLook(root: string, id: string): LookPack | null {
   if (!isThemeWord(id) || RESERVED_IDS.has(id)) return null;
@@ -365,11 +382,9 @@ function readLook(root: string, id: string): LookPack | null {
   for (const [badge, label] of Object.entries(badgeLabels(root) ?? {})) {
     if (isBadgeId(badge) && isWord(label) && existsSync(join(root, 'art', BADGE_DIR, `${badge}.svg`))) badges[badge] = label.trim();
   }
-  // Only art types are served from a pack, whatever verify-custom says: a stray index.html or script
-  // would otherwise shadow the app's own. Nor is an icon file the checks refuse.
   const art = new Map(
     artFiles(join(root, 'art'))
-      .filter((path) => ART_EXTENSIONS.has(extensionOf(path)) && !(path.startsWith(ICON_DIR) && iconProblems(root, path).length))
+      .filter((path) => isServedArt(root, path))
       .map((path) => [path, join(root, 'art', path)] as const),
   );
   return {
