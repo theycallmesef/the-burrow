@@ -177,11 +177,11 @@ describe('the starwars look pack', () => {
     const placeMarks = kitFiles().filter((file) => file.startsWith('mark/'));
     for (const name of ['koin.svg', 'koin.ground.svg', 'koin-small.svg', 'koin-small.ground.svg', 'masthead.svg', 'family.svg', ...placeMarks]) {
       const path = `/wall/kit/${name}`;
-      expect(look().art.has(path)).toBe(true);
+      expect(look().art.has(path), path).toBe(true);
       const text = readFileSync(look().art.get(path)!, 'utf8');
-      expect(text.trimStart().startsWith('<svg')).toBe(true);
-      expect(text).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
-      expect(text).not.toMatch(/<script|<image|xlink:href/i);
+      expect(text.trimStart().startsWith('<svg'), path).toBe(true);
+      expect(text, path).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
+      expect(text, path).not.toMatch(/<script|<image|xlink:href/i);
     }
     expect(readFileSync(look().art.get('/wall/kit/koin.svg')!, 'utf8')).toContain('Credits');
   });
