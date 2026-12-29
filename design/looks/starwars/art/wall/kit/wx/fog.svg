@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Fog">
+<title>Fog: a steel cloud above three bands of mist</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M15 44A9 9 0 0 1 14 26.1A14 14 0 0 1 40 22A12 12 0 0 1 49 44Z" fill="#f5f7f9" stroke="#4b545d" stroke-width="2.6" transform="translate(1 -12)"/>
+<path d="M6.4 35H54.8A12 12 0 0 1 49 44H15A9 9 0 0 1 6.4 35Z" fill="#c3cad1" transform="translate(1 -12)"/>
+<path d="M14 35H30M36 35H41" fill="none" stroke="#4b545d" stroke-width="2" transform="translate(1 -12)"/>
+<path d="M15 44A9 9 0 0 1 14 26.1A14 14 0 0 1 40 22A12 12 0 0 1 49 44Z" fill="none" stroke="#4b545d" stroke-width="2.6" transform="translate(1 -12)"/>
+<path d="M10 41H46" fill="none" stroke="#1f5384" stroke-width="6.8"/>
+<path d="M10 41H46" fill="none" stroke="#bed2e1" stroke-width="3.6"/>
+<path d="M18 49.5H57" fill="none" stroke="#1f5384" stroke-width="6.8"/>
+<path d="M18 49.5H57" fill="none" stroke="#bed2e1" stroke-width="3.6"/>
+<path d="M8 58H40" fill="none" stroke="#1f5384" stroke-width="6.8"/>
+<path d="M8 58H40" fill="none" stroke="#bed2e1" stroke-width="3.6"/>
+</g>
+</svg>

@@ -9,6 +9,8 @@ import { fillEdition, fillIssue } from '../client/src/wall/front/front.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { MESSENGER_FILES, MESSENGER_ROOT } from '../client/src/screens/OwleryMessenger.tsx';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
+import { KIT, KIT_ROOT } from '../client/src/wall/kit/kit.ts';
+import { lookBorrows } from '../tools/look-borrows.ts';
 import { DEFAULT_SKIN, missingSkinKeys, resolveSkin, SKIN_KEYS } from '../shared/skin.ts';
 import { themeTokens, tokensCss } from './fixtures/christmas-looks.ts';
 
@@ -182,6 +184,21 @@ describe('the starwars look pack', () => {
       expect(text).not.toMatch(/<script|<image|xlink:href/i);
     }
     expect(readFileSync(look().art.get('/wall/kit/koin.svg')!, 'utf8')).toContain('Credits');
+  });
+
+  test('every weather picture is the pack\'s own, a card and a ground version of each (#233)', () => {
+    expect([...lookBorrows(look()).kit].filter((file) => file.startsWith('wx/'))).toEqual([]);
+    for (const { key } of KIT.wx) {
+      const [card, ground] = [`${key}.svg`, `${key}.ground.svg`].map((file) => {
+        const text = readFileSync(look().art.get(`${KIT_ROOT}/wx/${file}`)!, 'utf8');
+        expect(text, file).toMatch(/^<svg [^>]*viewBox="/);
+        expect(text, file).not.toMatch(/https?:\/\/(?!www\.w3\.org)|<script|<image|href=|\son\w+=/i);
+        return text;
+      });
+      // The ground version carries the credit chip's cream edge, which lifts it off the gunmetal; the card version needs none.
+      expect(ground, key).toContain('stroke="#fff8ea"');
+      expect(card, key).not.toContain('#fff8ea');
+    }
   });
 
   test('the shell keeps the wall\'s skin: a signed-out session carries none and must not reset it', () => {
