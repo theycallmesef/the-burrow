@@ -19,12 +19,12 @@ export function tooLong(field: LimitedField, value: string): string | null {
 }
 
 /** A person's fields that may be over their limit from before it (#148). */
-const KEPT_FIELDS = ['name', 'blurb'] as const;
-export type OverLimitField = (typeof KEPT_FIELDS)[number];
+const OVER_LIMIT_FIELDS = ['name', 'blurb'] as const;
+export type OverLimitField = (typeof OVER_LIMIT_FIELDS)[number];
 
-/** Which of a person's kept fields are over their limit. */
+/** Which of those fields of a person are over their limit. */
 export function overLimit(person: Record<OverLimitField, string | null>): OverLimitField[] {
-  return KEPT_FIELDS.filter((field) => tooLong(field, person[field] ?? '') !== null);
+  return OVER_LIMIT_FIELDS.filter((field) => tooLong(field, person[field] ?? '') !== null);
 }
 
 /** How many more characters an input for `field` takes, once that is 10 or fewer; else null. Counted as `maxLength` counts. */

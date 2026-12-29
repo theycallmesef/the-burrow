@@ -1,11 +1,11 @@
 /**
  * What the forms about a person share (approved mockup design/mockups/family-profiles.html, #196): the profile fields,
  * when a mistake is said, and the Save button. Used by ProfileEdit.tsx (#198) and AddPerson.tsx (#200);
- * the Keeper's Desk (Admin.tsx) takes its "n left" hint.
+ * the Keeper's Desk (Admin.tsx) takes its "n left" hint and the warning for a value over its limit.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { titleProblem } from '../../../shared/glyph.ts';
-import { charsLeft, LIMITS, tooLong, type LimitedField } from '../../../shared/limits.ts';
+import { charsLeft, LIMITS, tooLong, type LimitedField, type OverLimitField } from '../../../shared/limits.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { ApiError, type ProfileFields } from '../api.ts';
 import { AvatarPicker } from '../AvatarPicker.tsx';
@@ -33,6 +33,10 @@ export function leftHint(field: LimitedField, value: string): string | undefined
   return left === null ? undefined : fillWords(word('profileCharsLeft'), { n: left });
 }
 
+/** "Name is longer than 40: shorten it", for a value kept from before the limits. */
+export const overWarning = (field: OverLimitField) =>
+  fillWords(word(field === 'name' ? 'deskNameOver' : 'deskBlurbOver'), { n: LIMITS[field] });
+
 const tooLongMessage = (field: LimitedField) => fillWords(word('profileTitleLong'), { n: LIMITS[field] });
 
 /**
@@ -41,7 +45,7 @@ const tooLongMessage = (field: LimitedField) => fillWords(word('profileTitleLong
  */
 export function profileMistakes(form: ProfileForm, badDate: boolean, stored?: ProfileForm): Record<CheckedField, string | null> {
   const changed = (field: 'name' | 'title' | 'blurb') => form[field].trim() !== stored?.[field].trim();
-  const lengthMistake = (field: 'name' | 'blurb') => (changed(field) && tooLong(field, form[field]) ? tooLongMessage(field) : null);
+  const lengthMistake = (field: OverLimitField) => (changed(field) && tooLong(field, form[field]) ? tooLongMessage(field) : null);
   return {
     name: form.name.trim() ? lengthMistake('name') : word('profileNameNeeded'),
     title: changed('title') && titleProblem(form.title) ? tooLongMessage('title') : null,

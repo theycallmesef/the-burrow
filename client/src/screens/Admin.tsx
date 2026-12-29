@@ -31,14 +31,13 @@ import { AvatarPicker } from '../AvatarPicker.tsx';
 import { Masthead, PersonGlyph, plural } from '../ui.tsx';
 import { PASSWORD_MIN } from '../../../shared/account.ts';
 import { LIMITS, tooLong, type OverLimitField } from '../../../shared/limits.ts';
-import { fillWords } from '../../../shared/wall-settings.ts';
 import { Icon } from '../icons.tsx';
 import { word, Word, wordBare, wordInSentence } from '../skin.ts';
 import { GuidedSettings } from '../GuidedSettings.tsx';
 import { KeeperMapArea } from './KeeperMap.tsx';
 import { TasksKeeperArea } from './TasksKeeper.tsx';
 import { MusicKeeperArea } from './Music.tsx';
-import { leftHint } from './PersonForm.tsx';
+import { leftHint, overWarning } from './PersonForm.tsx';
 
 type AdminView = 'people' | 'memory' | 'map' | 'tasks' | 'stats' | 'history' | 'keys' | 'music';
 type PersonForm = {
@@ -540,10 +539,6 @@ function ActivityStatsArea() {
     </section>
   );
 }
-
-/** "Name is longer than 40: shorten it", for a value kept from before the limits. */
-const overWarning = (field: OverLimitField) =>
-  fillWords(word(field === 'name' ? 'deskNameOver' : 'deskBlurbOver'), { n: LIMITS[field] });
 
 function PeopleRoster({
   people,
