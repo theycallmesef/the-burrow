@@ -569,7 +569,7 @@ export const GUARDED_WORDS = [
   'Cast',
   'casting',
   // The Owlery's object words, as phrases: alone, "letter" is also the alphabet's
-  // ("first letters", "Delete the last letter") and "owl" an icon id.
+  // ("first letters", "Delete the last letter") and "owl" a word key.
   'a letter',
   'your letter',
   'letters wait',

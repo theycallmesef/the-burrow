@@ -23,7 +23,7 @@ const PREVIOUS = '▮◀︎';
 const NEXT = '▶︎▮';
 /** The round Play disc draws an icon, never a text glyph (Prayer phase 48, ISC-34). The aria-label says which. */
 function PlayIcon({ pending, playing }: { pending: boolean; playing: boolean }) {
-  return <Icon name={pending ? 'dots' : playing ? 'pause' : 'play'} />;
+  return <Icon name={pending ? 'loading' : playing ? 'pause' : 'play'} />;
 }
 const clock = (value: number) => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
 function Art({ src, title, large = false }: { src?: string | null; title: string; large?: boolean }) {

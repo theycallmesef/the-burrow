@@ -1680,7 +1680,7 @@ export function ComposeView({
                     )
                   }
                 >
-                  <Icon name="updown" />
+                  <Icon name="move" />
                 </button>
               </div>
             ))}
@@ -1790,7 +1790,7 @@ export function ComposeView({
                     )
                   }
                 >
-                  <Icon name="updown" />
+                  <Icon name="move" />
                 </button>
               </div>
             ))}

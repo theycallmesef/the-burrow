@@ -81,7 +81,7 @@ export function Home({ me, go }: Props) {
         <p className="home-date">{homeDateLine(now)}</p>
         <h1 className="home-hello sentence-heading">{greeting(now)}, {me.name}.</h1>
         {birthday ? (
-          <p className="home-now"><Icon name="cake" />{birthday}</p>
+          <p className="home-now"><Icon name="birthday" />{birthday}</p>
         ) : null}
       </header>
 
@@ -153,7 +153,7 @@ export function HomeUpNext({ plan, go }: { plan: DayPlan; go: (href: string) => 
       {item.note ? <p className="home-next-note">{item.note}</p> : null}
       <button className="home-cta" type="button" data-href={item.href} onClick={() => go(item.href)}>
         {item.cta}
-        <Icon name="arrow" />
+        <Icon name="go" />
       </button>
     </section>
   );
@@ -198,7 +198,7 @@ export function HomeDoneFold({ plan, go }: { plan: DayPlan; go: (href: string) =
   return (
     <details className="home-donefold" open={plan.next === null}>
       <summary>
-        <Icon name="chev" className="i home-caret" />
+        <Icon name="next" className="i home-caret" />
         Done today · {plan.done.length}
       </summary>
       <ul className="home-sheet home-rows">

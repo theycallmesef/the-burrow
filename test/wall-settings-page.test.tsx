@@ -13,15 +13,15 @@ import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/
 
 // Seam 2 (#49): the hub as a viewer gets it: rows per viewer, grouping by block, the extended address rules.
 const view = (id: string, over: Partial<WallSettingView> = {}): WallSettingView => ({
-  id, label: 'wallLabelFaces', icon: 'face', block: 'today', status: { key: 'wallStatusFacesNone', values: {}, tone: 'normal' }, ...over,
+  id, label: 'wallLabelFaces', icon: 'faces', block: 'today', status: { key: 'wallStatusFacesNone', values: {}, tone: 'normal' }, ...over,
 });
 const COIN = view('coin', { label: 'coinName', icon: 'coin', block: 'tasks', place: 'koin', status: { key: 'wallStatusAsks', values: { n: 3 }, tone: 'normal' } });
 const FACES = view('faces', { status: { key: 'wallStatusFaces', values: { n: 4, m: 5 }, tone: 'normal' } });
-const COUNTDOWNS = view('countdowns', { label: 'wallLabelCountdowns', icon: 'clock', block: 'tasks', place: 'countdown', status: { key: 'wallStatusCountdowns', values: { n: 2, name: 'Beach trip', days: 12 }, tone: 'normal' } });
-const DINNER = view('dinner', { label: 'wallLabelDinner', icon: 'fork', place: 'dinner', status: { key: 'wallStatusDinner', values: { dish: 'Shepherd’s pie' }, tone: 'normal' } });
-const EVENTS = view('calendar', { label: 'wallLabelEvents', icon: 'calplus', status: { key: 'wallStatusEventsCheck', values: {}, tone: 'warning' } });
+const COUNTDOWNS = view('countdowns', { label: 'wallLabelCountdowns', icon: 'countdown', block: 'tasks', place: 'countdown', status: { key: 'wallStatusCountdowns', values: { n: 2, name: 'Beach trip', days: 12 }, tone: 'normal' } });
+const DINNER = view('dinner', { label: 'wallLabelDinner', icon: 'dinner', place: 'dinner', status: { key: 'wallStatusDinner', values: { dish: 'Shepherd’s pie' }, tone: 'normal' } });
+const EVENTS = view('calendar', { label: 'wallLabelEvents', icon: 'add-event', status: { key: 'wallStatusEventsCheck', values: {}, tone: 'warning' } });
 const NOTE = view('note', { label: 'wallLabelNote', icon: 'note', block: 'photo', place: 'note', status: { key: 'wallStatusNoteBlank', values: {}, tone: 'normal' } });
-const NIGHT = view('night', { label: 'wallLabelNight', icon: 'moon', block: 'wall', status: { key: 'wallStatusNight', values: { from: '9 PM', to: '6 AM' }, tone: 'normal' } });
+const NIGHT = view('night', { label: 'wallLabelNight', icon: 'night', block: 'wall', status: { key: 'wallStatusNight', values: { from: '9 PM', to: '6 AM' }, tone: 'normal' } });
 const PARENT = [COIN, FACES, COUNTDOWNS, DINNER, EVENTS, NOTE, NIGHT];
 // The house's own setting (Blocks on the wall, #116): a page of its own, parents only.
 const BLOCKS = view('blocks', { label: 'wallLabelBlocks', icon: 'menu', block: 'wall', status: { key: 'wallStatusBlocksAll', values: {}, tone: 'normal' } });

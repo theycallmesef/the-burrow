@@ -413,7 +413,7 @@ export function Family({
         })}
         {parent ? (
           <button ref={tile} className="pf-add" type="button" data-add="" onClick={() => { setDone(null); setAdding(true); }}>
-            <span className="pf-plus"><Icon name="plus" /></span>
+            <span className="pf-plus"><Icon name="add" /></span>
             <span className="pf-add-name">{word('familyAdd')}</span>
             <span className="pf-add-sub">{word('familyAddSub')}</span>
           </button>

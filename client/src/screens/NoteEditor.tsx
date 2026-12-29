@@ -127,7 +127,7 @@ export function NotePreview({
               onStep((index - 1 + cards.length) % cards.length)
             }
           >
-            <Icon name="chevLeft" />
+            <Icon name="previous" />
           </button>
           <span>Card {index + 1} of {cards.length}</span>
           <button
@@ -136,7 +136,7 @@ export function NotePreview({
             aria-label="Next card"
             onClick={() => onStep((index + 1) % cards.length)}
           >
-            <Icon name="chev" />
+            <Icon name="next" />
           </button>
         </div>
       ) : null}

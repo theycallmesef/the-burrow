@@ -11,7 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { fillWords, WHOLE_WALL, type WallSettingView, type WallStatus } from '../../../../shared/wall-settings.ts';
 import type { SkinKey } from '../../../../shared/skin.ts';
 import type { Person } from '../../api.ts';
-import type { IconName } from '../../icons.tsx';
+import type { IconRole } from '../../../../shared/icon-roles.ts';
 import { word } from '../../skin.ts';
 import { Masthead, Row, Wordmark, type RowItem } from '../../ui.tsx';
 import { WALL_SETTINGS_PATH, WALL_SETTINGS_SECTIONS, wallSettingsPage } from './sections.ts';
@@ -31,7 +31,7 @@ const WHERE_KEYS: Readonly<Record<string, SkinKey>> = {
 export function rowOf(setting: WallSettingView): RowItem {
   return {
     key: setting.id,
-    icon: setting.icon as IconName,
+    icon: setting.icon as IconRole,
     title: word(setting.label),
     meta: fillWords(word(setting.status.key), setting.status.values),
     href: `${WALL_SETTINGS_PATH}/${setting.id}`,

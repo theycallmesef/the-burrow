@@ -121,7 +121,7 @@ export function ZoneScoreboard({ session, serverNow, onFace, done = null }: { se
   return (
     <>
       <section className="zw-hero" aria-label={word('zoneMode')}>
-        <h1 className="zw-title"><Icon name="broom" />{word('zoneMode')}<Icon name="broom" className="i flip" /></h1>
+        <h1 className="zw-title"><Icon name="tasks" />{word('zoneMode')}<Icon name="tasks" className="i flip" /></h1>
         <p className="zw-sub">{zonePartWords(session.part)} · {zoneStartedLine(session)}</p>
         <p className="zw-clock" role="timer" aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds left`}>{zoneClockText(left)}</p>
         <p className="zw-clock-l"><b>{moment.lastCall ? 'Last call' : 'minutes left'}</b> · ends <b>{zoneTime(session.ends_at, false)}</b></p>

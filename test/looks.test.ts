@@ -8,6 +8,7 @@ import { cssFiles, groundIssues, namesTheWall } from '../server/look-ground.ts';
 import { readSkin } from '../server/seed.ts';
 import type { BurrowModule } from '../server/module.ts';
 import { guideSettingIssues, KNOWN_GROUND_ISSUES, verifyLooks } from '../tools/verify-custom.ts';
+import { ICON_ROLE_NAMES } from '../shared/icon-roles.ts';
 import { LOOK_SETTINGS, LOOK_SETTING_NAMES, lookSettingsGuide, TYPE_ROLES } from '../shared/look-settings.ts';
 import { DEFAULT_SKIN, skinDelta } from '../shared/skin.ts';
 import { pathToFileURL } from 'node:url';
@@ -370,6 +371,20 @@ describe('the typed list of look settings', () => {
     expect(TYPE_ROLES.map((r) => r.name)).toEqual(['--display', '--body', '--mono', '--scripture', '--hand']);
     expect(guideSettingIssues(guide.replaceAll('`--scripture`', '`--scrip`'))).toEqual(['docs/ADD-A-LOOK.md: the type role --scripture is not listed under Type roles']);
     expect(lookSettingsGuide()).toContain('**calendar (text on the ground)**: `--on-cal-family`');
+  });
+});
+
+describe('the icon roles', () => {
+  test('each name can be a file name', () => {
+    for (const role of ICON_ROLE_NAMES) expect(role).toMatch(/^[a-z]+(-[a-z]+)*$/);
+  });
+
+  test('the add-a-look guide lists exactly the typed roles', () => {
+    const guide = readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8');
+    expect(guideSettingIssues(guide)).toEqual([]);
+    for (const drifted of [guide.replace(/^- `perch`: .*\n/m, ''), guide.replace('- `perch`:', '- `owl`:'), guide.replace('<!-- icon-roles:start -->', '')]) {
+      expect(guideSettingIssues(drifted).join()).toContain('the list of icon roles');
+    }
   });
 });
 

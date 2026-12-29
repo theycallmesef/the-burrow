@@ -14,7 +14,7 @@ import type {
   ScriptoriumWidget, AnkiWidget, StudyWidget,
   TellyState,
 } from './api.ts';
-import type { IconName } from './icons.tsx';
+import type { IconRole } from '../../shared/icon-roles.ts';
 import { word, Word } from './skin.ts';
 import { fillWords, mostUrgentWallStatus, WALL_HUB, type WallSettingView } from '../../shared/wall-settings.ts';
 
@@ -37,7 +37,7 @@ export type HomeItem = {
   /** Stable: one per module line, used as the React key and by the tests. */
   key: 'bread' | 'letters' | 'verses' | 'copywork' | 'school' | 'prayer'
     | 'keeper-bread' | 'keeper-school' | 'keeper-grocery' | 'keeper-telly' | 'keeper-gringotts' | 'keeper-wall';
-  icon: IconName;
+  icon: IconRole;
   title: string;
   meta: string;
   href: string;
@@ -122,7 +122,7 @@ function breadLine(widget: DevotionsWidget | undefined, bread: DevotionToday | n
   if (!widget || widget.plan === null || widget.finished || widget.starts_tomorrow) return {};
   const item: HomeItem = {
     key: 'bread',
-    icon: 'book',
+    icon: 'reading',
     title: widget.display ? `Read ${widget.display}` : "Today's reading",
     meta: `${widget.plan} · day ${widget.day} of ${widget.of}`,
     href: '/bread',
@@ -145,7 +145,7 @@ function lettersLine(widget: OwleryWidget | undefined): Line {
   return {
     pending: {
       key: 'letters',
-      icon: 'letter',
+      icon: 'letters',
       title: one ? `A ${word('letter')} is waiting for you` : `${widget.sealed} ${word('letters')} are waiting for you`,
       meta: `in ${word('theOwlery')}`,
       href: '/owlery',
@@ -165,7 +165,7 @@ function versesLine(widget: ScriptoriumWidget | AnkiWidget | StudyWidget | undef
   if (!widget) return {};
   if (widget.mode === 'study') return studyLine(widget);
   if (widget.mode === 'anki') return { pending: {
-    key: 'verses', icon: 'orb', title: 'Your verses in Anki',
+    key: 'verses', icon: 'verses', title: 'Your verses in Anki',
     meta: widget.due === null ? ('state' in widget.status && widget.status.state === 'switching' ? 'Moving to Anki' : 'Anki is not connected') : `${widget.due} waiting in Anki`,
     href: '/remembrall', slot: 'any', cta: `Open ${word('theRemembrall')}`,
   } };
@@ -181,7 +181,7 @@ function versesLine(widget: ScriptoriumWidget | AnkiWidget | StudyWidget | undef
     return {
       pending: {
         key: 'verses',
-        icon: 'orb',
+        icon: 'verses',
         title: 'Your verses',
         meta: decks.length > 0 ? `${waiting} waiting · ${joinWords(decks)}` : `${waiting} waiting`,
         href: choose ? '/remembrall' : '/review',
@@ -195,7 +195,7 @@ function versesLine(widget: ScriptoriumWidget | AnkiWidget | StudyWidget | undef
   return {
     done: {
       key: 'verses',
-      icon: 'orb',
+      icon: 'verses',
       title: 'Your verses',
       meta: `${widget.studied_today.reviews} reviewed`,
       href: '/remembrall',
@@ -214,7 +214,7 @@ function studyLine(widget: StudyWidget): Line {
   if (widget.decks === 0) return {};
   const line: HomeItem = {
     key: 'verses',
-    icon: 'orb',
+    icon: 'verses',
     title: Word('remembrall'),
     meta: `${widget.waiting} waiting`,
     href: widget.href,
@@ -234,7 +234,7 @@ function copyworkLine(widget: CopyworkWidget | undefined): Line {
     ? `${assignments[0]!.reference} · ${done} of ${plural(of, 'time')}`
     : `${plural(assignments.length, 'passage')} · ${done} of ${plural(of, 'time')}`;
   return {
-    pending: { key: 'copywork', icon: 'quill', title: 'Copywork', meta, href: '/quill', slot: 'any', cta: 'Open the Quill' },
+    pending: { key: 'copywork', icon: 'edit', title: 'Copywork', meta, href: '/quill', slot: 'any', cta: 'Open the Quill' },
   };
 }
 
@@ -265,7 +265,7 @@ function prayerLine(widget: PrayerWidget | undefined): Line {
   if (!widget || (widget.carrying <= 0 && !widget.today.dealt && widget.today.cards === 0)) return {};
   const item: HomeItem = {
     key: 'prayer',
-    icon: 'candle',
+    icon: 'prayer',
     title: 'Pray today',
     meta: `${widget.today.left ?? widget.today.cards - widget.today.prayed} left · about five minutes`,
     href: '/prayer/today',
@@ -293,7 +293,7 @@ function keeperLines(
   if (bread && bread.plan === null) {
     out.push({
       key: 'keeper-bread',
-      icon: 'book',
+      icon: 'reading',
       title: 'The Daily Bread',
       meta: 'Nothing is on the table · set a plan out',
       href: '/admin#bread',
@@ -318,7 +318,7 @@ function keeperLines(
   if (grocery && grocery.needs > 0) {
     out.push({
       key: 'keeper-grocery',
-      icon: 'basket',
+      icon: 'groceries',
       title: word('groceries'),
       meta: `${plural(grocery.needs, 'thing')} on the list, ready to order`,
       href: '/grocery',
@@ -332,7 +332,7 @@ function keeperLines(
   if (telly && telly.now_playing.length > 0) {
     out.push({
       key: 'keeper-telly',
-      icon: 'tv',
+      icon: 'screen',
       title: 'The Telly is on',
       meta: telly.line,
       href: '/telly/keeper',
@@ -344,7 +344,7 @@ function keeperLines(
   if (gringotts && gringotts.status !== 'not_connected') {
     out.push({
       key: 'keeper-gringotts',
-      icon: 'vault',
+      icon: 'bank',
       title: 'Gringotts',
       meta: gringottsHomeMeta(gringotts),
       href: '/gringotts',
@@ -356,7 +356,7 @@ function keeperLines(
   if (status) {
     out.push({
       key: 'keeper-wall',
-      icon: 'door',
+      icon: 'wall-notice',
       title: word('navWall'),
       meta: fillWords(word(status.key), status.values),
       href: WALL_HUB,

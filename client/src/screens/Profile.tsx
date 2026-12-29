@@ -233,7 +233,7 @@ export function Profile({
             aria-label={fillWords(word('profileEditLabel'), { name: person.name })}
             onClick={() => { setDone(null); setEditing(true); }}
           >
-            <Icon name="quill" />{word('profileEdit')}
+            <Icon name="edit" />{word('profileEdit')}
           </button>
         ) : null}
       </div>

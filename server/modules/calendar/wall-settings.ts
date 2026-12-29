@@ -6,7 +6,7 @@ import { wallAddsLine } from './write/index.ts';
 
 export const wallSettings: WallSetting[] = [
   {
-    id: 'countdowns', label: 'wallLabelCountdowns', icon: 'clock', block: 'tasks', place: 'countdown', scope: 'calendar:keeper',
+    id: 'countdowns', label: 'wallLabelCountdowns', icon: 'countdown', block: 'tasks', place: 'countdown', scope: 'calendar:keeper',
     // Not `calendar.countdown.voice`: that one is spoken to Pat, not saved by a parent on a phone.
     saves: ['calendar.countdown.add', 'calendar.countdown.remove', 'calendar.countdown.hide', 'calendar.countdown.show'],
     summary: ({ db, now }) => {
@@ -19,7 +19,7 @@ export const wallSettings: WallSetting[] = [
     },
   },
   {
-    id: 'calendar', label: 'wallLabelEvents', icon: 'calplus', block: 'today', scope: 'calendar:keeper',
+    id: 'calendar', label: 'wallLabelEvents', icon: 'add-event', block: 'today', scope: 'calendar:keeper',
     saves: ['calendar.wall.switch'],
     summary: ({ db }) => {
       const line = wallAddsLine(db);

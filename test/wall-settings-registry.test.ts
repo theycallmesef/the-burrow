@@ -6,7 +6,7 @@ import type { BurrowModule, WallSetting } from '../server/module.ts';
 import { MODULES } from '../server/modules/index.ts';
 import { DEFAULT_SKIN, SKIN_KEYS } from '../shared/skin.ts';
 import { WHOLE_WALL } from '../shared/wall-settings.ts';
-import { ICON_NAMES } from '../client/src/icons.tsx';
+import { ICON_ROLE_NAMES } from '../shared/icon-roles.ts';
 import { WALL_BLOCKS, WALL_PLACES } from '../client/src/wall/home/places.ts';
 import { WALL_SETTINGS_SECTIONS } from '../client/src/screens/wall-settings/sections.ts';
 import { CORE_WALL_SETTINGS, type CoreWallSetting } from '../server/wall-blocks.ts';
@@ -100,7 +100,7 @@ const declared: Declared[] = [
 ];
 const real = {
   skins: Object.fromEntries(LOOKS.map((id) => [id, JSON.parse(readFileSync(join(ROOT, 'design/looks', id, 'skin.json'), 'utf8')) as Record<string, unknown>])),
-  icons: ICON_NAMES as readonly string[],
+  icons: ICON_ROLE_NAMES,
   blocks: Object.keys(WALL_BLOCKS),
   places: Object.keys(WALL_PLACES),
   keeperScopes: KEEPER_SCOPES,

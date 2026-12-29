@@ -57,6 +57,7 @@ import ts from 'typescript';
 import { missingSkinKeys, SKIN_KEYS, SKINS } from '../shared/skin.ts';
 import { findSkinLiterals, scriptKindOf, SKIN_READERS } from './skin-literals.ts';
 import { DEFAULT_LOOK_ID, loadLooks, lookIssues, LOOKS_DIR } from '../server/looks.ts';
+import { iconRolesGuide } from '../shared/icon-roles.ts';
 import { guideBlockOf, lookSettingsGuide, TYPE_ROLES } from '../shared/look-settings.ts';
 import { glyphProblem, titleProblem } from '../shared/glyph.ts';
 import { runCensus } from './census.ts';
@@ -655,11 +656,12 @@ export function verifySkins(skins: Record<string, Partial<Record<string, unknown
  * Every look pack (design/looks/<id>/): a readable manifest, skin keys that exist,
  * a complete token block of its own id, and art that replaces a real file (or is its own).
  */
-/** The add-a-look guide must carry exactly the list generated from shared/look-settings.ts. */
+/** The add-a-look guide must carry exactly the lists generated from shared/look-settings.ts and shared/icon-roles.ts. */
 export function guideSettingIssues(guide: string): string[] {
   const block = guideBlockOf(guide);
   if (block === null) return ['docs/ADD-A-LOOK.md: the list of look settings (between look-settings markers) is missing'];
   if (block !== lookSettingsGuide()) return ['docs/ADD-A-LOOK.md: the list of look settings differs from shared/look-settings.ts; paste lookSettingsGuide() between the look-settings markers'];
+  if (!guide.includes(iconRolesGuide())) return ['docs/ADD-A-LOOK.md: the list of icon roles is missing or differs from shared/icon-roles.ts; paste iconRolesGuide() between the icon-roles markers'];
   return TYPE_ROLES.filter((role) => !new RegExp(`^- \`${role.name}\`: `, 'm').test(guide)).map((role) => `docs/ADD-A-LOOK.md: the type role ${role.name} is not listed under Type roles`);
 }
 

@@ -84,7 +84,7 @@ export type WallSetting = {
   id: string;
   /** Skin key of the row's label. */
   label: SkinKey;
-  /** An icon name from `client/src/icons.tsx`. */
+  /** An icon role from `shared/icon-roles.ts`. */
   icon: string;
   /** The block of the wall it changes (`WALL_BLOCKS`), or `WHOLE_WALL`. */
   block: string;

@@ -101,6 +101,57 @@ A person's glyph in the family roster may be `badge:<id>` instead of an emoji; t
 
 The id is lower-case letters, digits and `-`. The label is the badge's accessible name. The avatar picker (on the Keeper's Desk, on the edit form of a Profile page, and where a parent adds someone on the family page) offers a look's badges first, in the order `badges.json` lists them. A badge the active look lacks draws a neutral default mark. `bun run verify-custom` checks that every picture has a label and every label has a picture. A person may also carry a display-only `"title"` in the roster ("Commander"), shown under their name.
 
+### Icons: named by role
+
+Every drawn icon has a name that says what it does, not what it pictures, so a look's own drawing of it need not copy the default's. A look cannot redraw an icon yet; these names are what it will use when it can. One role may show in several places, so draw it to suit them all. The reading, prayer, school and bank lines and the TV and copywork lines on Home come from optional modules this repo does not ship.
+
+<!-- icon-roles:start -->
+The icon roles and where each shows (`shared/icon-roles.ts` is the source; `verify-custom` fails if this list drifts from it):
+
+- `home`: Today in the menu and the phone bar
+- `verses`: the Remembrall in the menu and the phone bar; the verses line on Home
+- `calendar`: the Calendar in the menu
+- `map`: the Map in the menu
+- `music`: Music in the menu
+- `tasks`: Tasks in the menu and the phone bar; Zone Mode, on the portal and the wall
+- `groceries`: Groceries in the menu; the shopping line on Home
+- `screen`: Wall settings in the menu; the TV line on Home
+- `letters`: the Owlery in the menu and the phone bar; the waiting-letters line on Home
+- `memories`: the Pensieve in the menu
+- `family`: the family page in the menu
+- `keeper`: the Keeper’s Desk in the menu
+- `place`: any menu place with no icon of its own
+- `menu`: More in the phone bar; the "Blocks on the wall" row in Wall settings
+- `reading`: the Bible reading line on Home
+- `prayer`: the prayer line on Home
+- `school`: the school line on Home
+- `bank`: the bank line on Home
+- `birthday`: the birthday line on Home
+- `wall-notice`: the line on Home that says a wall setting needs a look
+- `perch`: the perch, when something waits
+- `coin`: the coin row in Wall settings
+- `countdown`: the countdowns row in Wall settings
+- `dinner`: the dinner row in Wall settings
+- `faces`: the faces row in Wall settings
+- `note`: the note row in Wall settings
+- `add-event`: the calendar events row in Wall settings
+- `night`: the night hours row in Wall settings
+- `add`: the add-a-person card on the family page
+- `edit`: Edit on a Profile page; the copywork line on Home
+- `search`: the photo search box
+- `close`: closes a sheet, a dialog or the photo viewer; a house part that failed, on the Zone Mode wall
+- `check`: a chosen avatar or role, a saved notice, a finished zone on the wall
+- `move`: the handle that drags words or a stamp on a letter
+- `back`: leaves a verse review
+- `go`: the button of the Up next card on Home
+- `previous`: the previous card or photo; back from a list of photos
+- `next`: the next card or photo; the end of a row that opens a page; a section that unfolds
+- `play`: plays music; marks a video among the photos; starts Zone Mode
+- `pause`: pauses music
+- `loading`: the Play button while the speaker is checked
+- `lock`: TV and computers locked, on the Zone Mode wall
+<!-- icon-roles:end -->
+
 ## Check it
 
 Read the [UX rules](UX-RULES.md) first: every look must respect them.
