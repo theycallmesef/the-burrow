@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { kitFiles } from '../client/src/wall/kit/kit.ts';
-import { loadLooks } from '../server/looks.ts';
+import { loadLooks, LOOKS_DIR } from '../server/looks.ts';
 import { ICON_ROLE_NAMES } from '../shared/icon-roles.ts';
 import { contactSheet, writeContactSheets } from '../tools/contact-sheet.tsx';
 import { lookBorrowLines } from '../tools/look-borrows.ts';
@@ -70,7 +70,7 @@ describe('the contact sheet', () => {
     const section = html.split(`data-sheet="${ground}"`)[1]!.split('</section>')[0]!;
     return new Map([...section.matchAll(/<figure[^>]*data-name="([^"]*)"[\s\S]*?<\/figure>/g)].map((m) => [m[1]!, m[0]] as const));
   };
-  const sheet = (id: string) => contactSheet(loadLooks(dir).get(id)!);
+  const sheet = (id: string) => contactSheet(loadLooks(dir).get(id)!, dir);
 
   test('shows every icon and kit picture on both grounds, and marks exactly the borrowed ones', () => {
     const html = sheet('some');
@@ -94,7 +94,7 @@ describe('the contact sheet', () => {
   });
 
   test('the page needs nothing beside it: no picture, font or style is fetched', () => {
-    const html = contactSheet(loadLooks().get('starwars')!);
+    const html = contactSheet(loadLooks().get('starwars')!, LOOKS_DIR);
     expect(html).toContain('data-theme="starwars"');
     expect(html).toContain('data:font/woff2;base64,');
     expect(html.match(/(?:src="|url\((?:&quot;|["'])?)\/[^)"']{0,80}/g)).toBeNull();

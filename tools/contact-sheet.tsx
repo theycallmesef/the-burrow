@@ -9,7 +9,7 @@
  * screens show.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { extname, join, relative, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Icon } from '../client/src/icons.tsx';
@@ -48,17 +48,13 @@ const SHEET_CSS = `
 .sheet-borrowed { display: inline-block; margin-top: 4px; padding: 2px 10px; border: 2px dashed var(--on-accent); border-radius: var(--radius-pill); font-weight: 700; color: var(--on-accent); }
 `;
 
-const MIME: Record<string, string> = {
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
-};
-
 /** Every served art path a page or stylesheet names, replaced by the file itself: the look's own first, then the default's. */
 function inlineArt(html: string, look: LookPack): string {
   return html.replace(/(src="|url\(\s*(?:&quot;|["'])?)(\/[^"'&)?#\s]+)/g, (whole, before: string, path: string) => {
-    const type = MIME[extname(path).toLowerCase()];
-    if (!type || path.includes('..')) return whole;
+    if (path.includes('..')) return whole;
     const file = look.art.get(path) ?? join(PUBLIC_DIR, path);
-    return existsSync(file) ? `${before}data:${type};base64,${readFileSync(file).toString('base64')}` : whole;
+    const { type } = Bun.file(file);
+    return /^(image|font)\//.test(type) && existsSync(file) ? `${before}data:${type};base64,${readFileSync(file).toString('base64')}` : whole;
   });
 }
 
@@ -134,7 +130,7 @@ function Sheet({ look, css }: { look: LookPack; css: string }) {
 }
 
 /** One look's contact sheet, as a whole HTML page. `dir` is the packs folder the look came from. */
-export function contactSheet(look: LookPack, dir: string = LOOKS_DIR): string {
+export function contactSheet(look: LookPack, dir: string): string {
   const own = join(dir, look.id, 'tokens.css');
   const css = [...APP_CSS.map((file) => join(ROOT, file)), ...(existsSync(own) ? [own] : [])].map((file) => readFileSync(file, 'utf8'));
   setLookIcons(look.icons);
