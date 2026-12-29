@@ -2,6 +2,7 @@ import { word } from '../skin.ts';
 import type { TaskItem, TasksToday } from '../api.ts';
 import { TASK_PART_LABEL, taskPays, taskWeekday, taskKey, taskSections } from '../tasks-client.ts';
 import { tapPoint, type TapPoint } from '../tick.ts';
+import { CoinAmount } from '../Coin.tsx';
 import { KitPicture } from '../wall/kit/KitPicture.tsx';
 import { TaskPictureMark } from './TaskMarks.tsx';
 import '../wall/koin/koin-wall.css';
@@ -44,7 +45,7 @@ export function TaskRow({item,readAloud,actions,links=true}:{item:TaskItem;readA
     <div className="tasks-row">
       {ticksItself(item)?<KeptBox item={item} links={links}/>:<button className="btn btn-quiet tasks-check" aria-label={`${item.done?'Untick':'Tick'} ${item.name} · ${TASK_PART_LABEL[item.part]}`} aria-pressed={item.done} data-saving={savingMark(actions,item)} onClick={event=>actions.onMark(item,undefined,tapPoint(event))}><span className="tasks-box" data-tick={item.done?'':undefined} aria-hidden="true"/></button>}
       <TaskPicture item={item} enabled={readAloud&&!ticksItself(item)} onHear={actions.onHear}/>
-      <div className="tasks-text"><span className="tasks-name">{item.name}</span><span className="tasks-meta">{item.done?'Done · ':''}{TASK_PART_LABEL[item.part]}{item.your_turn?' · your turn':''}{links&&taskPays(item)!==null?` · ${item.done?'earned':'pays'} ${taskPays(item)} ${word('coin')}`:''}</span></div>
+      <div className="tasks-text"><span className="tasks-name">{item.name}</span><span className="tasks-meta">{item.done?'Done · ':''}{TASK_PART_LABEL[item.part]}{item.your_turn?' · your turn':''}{links&&taskPays(item)!==null?<> · {item.done?'earned':'pays'} <CoinAmount amount={taskPays(item)!}/></>:null}</span></div>
       <TaskStreak item={item} drawn={!links}/>
       {/* At the wall (no links) what it pays stands beside the box, large, as the approved mockup draws it (beats-6). */}
       {!links&&taskPays(item)!==null?<span className="tasks-pays" aria-label={`${item.done?'earned':'pays'} ${taskPays(item)} ${word('coinName')}`}><small>{item.done?'earned':'pays'}</small><span className="tasks-pays-mark" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={40}/></span><b>{taskPays(item)}</b></span>:null}

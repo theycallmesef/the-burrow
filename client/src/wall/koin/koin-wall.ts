@@ -35,7 +35,7 @@ export type KoinStoryRow = {
 };
 export type KoinNotice = { task_name: string | null; amount: number; by: string | null; sent_back: boolean; owes: number; released: string[] };
 export type KoinStory = {
-  user_id: string; balance: number; waiting: number;
+  user_id: string; earns: boolean; balance: number; waiting: number;
   week: { since: string; earned: number; given: number; spent: number; taken: number };
   notice: KoinNotice | null; rows: KoinStoryRow[]; older: boolean;
 };

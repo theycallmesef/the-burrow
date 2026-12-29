@@ -69,6 +69,8 @@ export type KoinNotice = { task_name: string | null; amount: number; by: string 
 
 export type KoinStory = {
   user_id: string;
+  /** Whether she earns now; switched off, she keeps her balance. */
+  earns: boolean;
   balance: number;
   waiting: number;
   /** Since Monday: earned from tasks, given by hand, spent in the shop (net of anything given back), taken back. */
@@ -147,5 +149,5 @@ export function koinStory(db: DB, user: string, before: number | null, at = Date
     }
     else if (r.kind === 'take_back' || r.kind === 'take') week.taken += r.amount;
   }
-  return { user_id: user, balance, waiting: waitingOf(db, user), week, notice, rows, older: page.length > KOIN_STORY_PAGE };
+  return { user_id: user, earns: earnsKoin(db, user), balance, waiting: waitingOf(db, user), week, notice, rows, older: page.length > KOIN_STORY_PAGE };
 }
