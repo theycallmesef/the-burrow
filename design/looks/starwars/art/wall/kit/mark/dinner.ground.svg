@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Dinner">
+<title>Dinner: a steel mess plate between a fork and a knife</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="#fff8ea">
+<circle cx="32" cy="34" r="17" stroke-width="7.4"/>
+<path d="M32 27l6 3.5v7L32 41l-6-3.5v-7z" stroke-width="6.8"/>
+<path d="M5.5 13v11c0 3 1.5 4.5 3 5.2V52.5a2 2 0 0 0 4 0V29.2c1.5-.7 3-2.2 3-5.2V13h-2.6v9.5h-1.3V13H9.4v9.5H8.1V13z" stroke-width="6.8"/>
+<path d="M52 54.5V11c5 3 7.5 9 7 22l-3 2.5v19a2 2 0 0 1-4 0z" stroke-width="6.8"/>
+</g>
+<circle cx="32" cy="34" r="17" fill="#c3cad1" stroke="#232a30" stroke-width="2.4"/>
+<circle cx="32" cy="34" r="11.5" fill="#f5f7f9" stroke="#2f7de1" stroke-width="2.4"/>
+<path d="M32 27l6 3.5v7L32 41l-6-3.5v-7z" fill="#f2a45c" stroke="#232a30" stroke-width="1.8"/>
+<path d="M5.5 13v11c0 3 1.5 4.5 3 5.2V52.5a2 2 0 0 0 4 0V29.2c1.5-.7 3-2.2 3-5.2V13h-2.6v9.5h-1.3V13H9.4v9.5H8.1V13z" fill="#aeb7c0" stroke="#232a30" stroke-width="1.8"/>
+<path d="M52 54.5V11c5 3 7.5 9 7 22l-3 2.5v19a2 2 0 0 1-4 0z" fill="#aeb7c0" stroke="#232a30" stroke-width="1.8"/>
+<path d="M10.5 40v11M54 41v12" fill="none" stroke="#f08a24" stroke-width="2.2"/>
+</g>
+</svg>
