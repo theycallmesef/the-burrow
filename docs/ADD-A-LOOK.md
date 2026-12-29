@@ -103,7 +103,21 @@ The id is lower-case letters, digits and `-`. The label is the badge's accessibl
 
 ### Icons: named by role
 
-Every icon in the shared set (`client/src/icons.tsx`) has a name that says what it does, not what it pictures, so a look's own drawing of it need not copy the default's. Small marks a screen draws for itself, such as the wall's dock buttons and the map's candles, are not in the set and have no role. A look cannot redraw an icon yet; these names are what it will use when it can. One role may show in several places, so draw it to suit them all. The reading, prayer, school and bank lines and the TV and copywork lines on Home come from optional modules this repo does not ship.
+Every icon in the shared set (`client/src/icons.tsx`) has a name that says what it does, not what it pictures, so a look's own drawing of it need not copy the default's. Small marks a screen draws for itself, such as the wall's dock buttons and the map's candles, are not in the set and have no role. One role may show in several places, so draw it to suit them all. The reading, prayer, school and bank lines and the TV and copywork lines on Home come from optional modules this repo does not ship.
+
+**To redraw an icon**, add `art/look/icons/<role>.svg`, named for a role in the list below: `art/look/icons/letters.svg` redraws the Owlery's icon everywhere it shows, on the portal and the wall. There is nothing to register, and a role you leave out keeps the default drawing.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 7h16v11H4z" />
+</svg>
+```
+
+- **A one-colour line drawing on a 24-unit grid.** The `viewBox` must be `0 0 24 24`. The default icons use a line 1.6 units wide with round ends; set the width in the file, because the page cannot thicken your line where it thickens the default's.
+- **Colours in the file are ignored.** Only the shape shows, filled with the colour of the text around it, dark ink on a card and light on the ground. A filled background would show as a solid square, so leave it out, and set `fill="none"` on a line drawing.
+- **Nothing but the drawing**: no scripts, handlers, images or external references, as for a badge.
+
+A file whose name is not a role, or that breaks these rules, is not used: the default drawing shows, and `verify-custom` says why.
 
 <!-- icon-roles:start -->
 The icon roles and where each shows (`shared/icon-roles.ts` is the source; `verify-custom` fails if this list drifts from it):
@@ -157,7 +171,7 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 Read the [UX rules](UX-RULES.md) first: every look must respect them.
 
 ```bash
-bun run verify-custom   # manifest, skin keys, required settings, art paths, house word lengths, for every pack;
+bun run verify-custom   # manifest, skin keys, required settings, art paths, badges, icons, house word lengths, for every pack;
                         # also prints, per look, the skin keys still using the default look's word
 bun test                # contrast sweeps over your colours
 bun run build && BURROW_THEME=oakhouse bun start

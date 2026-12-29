@@ -195,6 +195,16 @@ svg.i {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* An icon the look redraws: its file is a mask over the same ink (icons.tsx). */
+svg.look-icon {
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
 
 .name { font-family: var(--display); font-size: 15px; color: var(--ink); }
 .meta { font-size: 12px; color: var(--ink-2); }

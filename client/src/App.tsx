@@ -1,5 +1,6 @@
 import { setSkin, word, Word, wordInSentence } from './skin.ts';
 import { setBadges } from './badges.ts';
+import { setLookIcons } from './look-icons.ts';
 import { SideWordmark } from './ui.tsx';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
@@ -270,6 +271,7 @@ export function App() {
     // Signed out (the wall's own visit) the session carries no skin: leave the one the panel set.
     if (s.user) setSkin(s.skin);
     if (s.user) setBadges(s.badges);
+    if (s.user) setLookIcons(s.icons);
     if (s.user) { setSeason(s.season ?? BASE_SEASON); setSeasonHeard(true); }
   }));
   const [screenGen, setScreenGen] = useState(0);
