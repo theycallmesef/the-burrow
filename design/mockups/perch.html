@@ -56,7 +56,8 @@ body.gallery { padding: 16px; }
 .sheet { margin-top: 24px; padding: 16px; background-color: var(--surface); color: var(--ink-2); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-height: 180px; }
 .bar { position: sticky; bottom: 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 8px 0 10px; background-color: var(--bg-2); border-top: 1px solid var(--line); }
 .bar a { min-height: 52px; display: grid; place-items: center; align-content: center; gap: 4px; color: var(--on-bg-2); font: 12px/1.15 var(--display); letter-spacing: .04em; text-transform: uppercase; }
-.bar a.on { color: var(--on-accent); font-weight: 600; box-shadow: inset 0 3px 0 -1px var(--on-accent); }
+.bar a.on { position: relative; color: var(--on-accent); font-weight: 600; }
+.bar a.on::before { content: ''; position: absolute; top: -8px; left: 50%; width: 28px; height: 3px; border-radius: 2px; background-color: var(--on-accent); transform: translateX(-50%); }
 .side { display: none; }
 @media (min-width: 1100px) {
   .bar, .home-top, .shell ~ .perch-touch { display: none; }
@@ -131,7 +132,7 @@ body.gallery { padding: 16px; }
 .on-map .perch-trigger:not([aria-expanded="true"]) { background-color: var(--surface-2); border-color: var(--line-soft); color: var(--gold-ink); }
 .on-map .perch-trigger:not([aria-expanded="true"]):is(:hover, .is-hover, .is-pressed) { background-color: var(--surface); border-color: var(--gold-ink); }
 .on-map .perch-trigger:is(:focus-visible, .is-focus) { outline-color: var(--gold-ink); }
-.on-map .perch-quiet .perch-trigger .perch-icon { color: var(--ink-2); opacity: 1; }
+.on-map .perch-quiet .perch-trigger:not([aria-expanded="true"]) .perch-icon { color: var(--ink-2); opacity: .75; }   /* muted, and still 3:1 or more */
 :root[data-theme="base"] .on-map .perch-trigger::before, :root[data-theme="base"] .on-map .perch-trigger::after { border-color: var(--ink-2); }
 
 /* The popover: a surface, so --ink*. It is a list of lines, divided by a rule, so another kind is one more line. */
@@ -151,6 +152,10 @@ body.gallery { padding: 16px; }
 .perch-line span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 @media (hover: hover) { .perch-line:hover span { text-decoration: underline; text-underline-offset: .2em; } }
 .perch-line:active { scale: var(--press-scale); }
+@media (prefers-reduced-motion: reduce) {                    /* as the app's shared press rule: a dim, no travel */
+  .perch-trigger { transition: none; }
+  .perch-trigger:is(:active, .is-pressed), .perch-line:active { scale: none; opacity: var(--press-still); }
+}
 .perch-line:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: -1px; }
 .perch-empty { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 2px; }
 .perch-empty p { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.35; }
@@ -226,7 +231,7 @@ const STATES = {
   one: { name: 'One letter', letters: 1, who: 'Wilhelmina Persephone Cholmondeley-Smyth', line: ['keeper of the burrow', 'armorer of the clan'] },
   none: { name: 'Nothing waiting', letters: 0, who: 'Seraphina Evangeline Abernathy-Whitlocke', young: true, line: ['one of the kids', 'one of the foundlings'] },
 };
-const PAGES = { today: 'Today (title beside the trigger)', profile: 'A profile (title under it)' };
+const PAGES = { today: 'Today (title beside the trigger)', profile: 'A profile (title under it)', letter: 'An opened letter (longest title)' };
 const known = (value, map, fallback) => Object.hasOwn(map, value ?? '') ? value : fallback;
 
 function frame() {
@@ -262,16 +267,18 @@ function frame() {
   const s = STATES[known(q.get('state'), STATES, 'many')], page = known(q.get('page'), PAGES, 'today');
   const cut = HOUSE.lastIndexOf(' ') + 1, mark = `${esc(HOUSE.slice(0, cut))}<b>${esc(HOUSE.slice(cut))}</b>`;
   const link = (icon, a, b = a, on = '') => `<a class="${on}">${ico(icon)}${esc(skin ? b : a)}</a>`;
-  const on = page === 'today' ? 'on' : '';
+  const on = (...pages) => pages.includes(page) ? 'on' : '';
+  const sender = Object.values(STATES).find(other => other.who !== s.who).who;
+  const masthead = page === 'letter' ? `<h1>From ${esc(sender)}</h1>` : `<h1>${esc(s.who)}</h1><p>${esc(s.line[skin])}</p>`;
   const main = page === 'today'
     ? `<div class="home${s.young ? ' home-young' : ''}"><div class="home-top"><p class="home-wordmark">${mark}</p></div><p class="home-date">Friday, 25 December</p><h1 class="home-hello">Good afternoon, ${esc(s.who)}.</h1><div class="sheet">The page goes on here.</div></div>`
-    : `<div class="profile home"><div class="masthead"><h1>${esc(s.who)}</h1><p>${esc(s.line[skin])}</p></div><div class="sheet">The page goes on here.</div></div>`;
+    : `<div class="profile home"><div class="masthead">${masthead}</div><div class="sheet">The page goes on here.</div></div>`;
   document.body.innerHTML = `<div class="app"><div data-ground></div><div class="shell">
-    <aside class="side"><p class="wordmark">${mark}</p><nav>${link('home', 'Today', 'Today', on)}<h3>Scripture &amp; memory</h3>${link('verses', 'Remembrall', 'Memory verses')}<h3>The house</h3>${link('calendar', 'The Calendar')}${link('map', "Marauder's Map", 'Ship Schematics')}${link('music', 'Music')}${link('tasks', 'Tasks', 'Missions')}${link('groceries', 'Groceries')}<h3>Together</h3>${link('letters', 'The Owlery', 'Comms')}${link('memories', 'Pensieve', 'Holocron')}${link('family', 'Family', 'Family', on ? '' : 'on')}</nav>
+    <aside class="side"><p class="wordmark">${mark}</p><nav>${link('home', 'Today', 'Today', on('today'))}<h3>Scripture &amp; memory</h3>${link('verses', 'Remembrall', 'Memory verses')}<h3>The house</h3>${link('calendar', 'The Calendar')}${link('map', "Marauder's Map", 'Ship Schematics')}${link('music', 'Music')}${link('tasks', 'Tasks', 'Missions')}${link('groceries', 'Groceries')}<h3>Together</h3>${link('letters', 'The Owlery', 'Comms', on('letter'))}${link('memories', 'Pensieve', 'Holocron')}${link('family', 'Family', 'Family', on('profile'))}</nav>
       ${perch('desk', s.letters)}<div class="side-foot"><div class="side-who"><span class="side-me">${s.who[0]}</span><div><div class="side-name">${esc(s.who)}</div><span class="signout">Sign out</span></div></div></div></aside>
     <div class="main">${main}</div></div>
     ${perch('touch', s.letters)}
-    <div class="bar"><a class="${on}">${ico('home')}Today</a><a>${ico('verses')}Anki</a><a>${ico('tasks')}${skin ? 'Missions' : 'Tasks'}</a><a>${ico('letters')}${skin ? 'Comms' : 'Letters'}</a><a class="${on ? '' : 'on'}">${ico('menu')}More</a></div></div>`;
+    <div class="bar"><a class="${on('today')}">${ico('home')}Today</a><a>${ico('verses')}Anki</a><a>${ico('tasks')}${skin ? 'Missions' : 'Tasks'}</a><a class="${on('letter')}">${ico('letters')}${skin ? 'Comms' : 'Letters'}</a><a class="${on('profile')}">${ico('menu')}More</a></div></div>`;
 
   /* The browser opens, closes on Esc or a click outside, and moves focus in. The page adds two things: aria-expanded as an
      attribute the styles can read, and focus back on the trigger after a click on nothing in particular. */
@@ -315,7 +322,7 @@ function gallery() {
     <h2>Please decide</h2>
     <ol>
       <li><b>Open turns the trigger into a surface with a thick bar along its top.</b> The bar and the popover show it is open without relying on colour.</li>
-      <li><b>The popover is 300 px wide on the desk too.</b> Today it is as narrow as the side menu, where the icon, the longest line and the arrow do not fit on one row. It now reaches over the page's edge.</li>
+      <li><b>The popover is 300 px wide on the desk too.</b> Today it is as narrow as the side menu, which squeezes the icon, the line and the arrow. It now reaches over the page's edge. The Burrow's longest line fits on one row; Mandalorian Covert's takes two.</li>
       <li><b>The quiet icon is drawn on the branch in The Burrow.</b> Today the branch is empty when nothing waits.</li>
       <li><b>The spoken label keeps today's words, and the count follows as its description.</b> A screen reader hears “Open The Perch; something waits”, then “120 letters wait in the Owlery”. No default word changes, and the exact number is heard.</li>
       <li><b>The Mandalorian Covert lines</b> in the table below.</li>
@@ -325,12 +332,12 @@ function gallery() {
     <h2>Notes for the build</h2>
     <ul>
       <li>On a phone the trigger stays 70×44 at 16 px from the right, and the badge stays inside it. The stand-in banner and Today's house name already leave exactly that room.</li>
-      <li>Today is the one page whose title shares the trigger's row. The longest house name wraps beside it and the row grows. Every other title starts under the row.</li>
+      <li>Today is the one page whose title shares the trigger's row. The longest house name wraps beside it and the row grows. Every other title starts under the row, even the longest (an opened letter from the longest name).</li>
       <li>The popover is a native <code>popover="auto"</code>, so the side menu's scroll box no longer cuts it off. It hangs from the trigger by CSS anchor positioning, opens upward when there is no room below, and has a fixed place where a browser lacks anchors.</li>
       <li>The browser does not return focus after a click outside, so the page does. It leaves focus alone when the click landed on another control.</li>
       <li>The branch is written under <code>[data-theme="base"]</code>. So another look draws none. Halloween and Christmas have their own <code>data-theme</code> and show the branch today, so the build must list them too if they keep it.</li>
       <li>The Map's parchment trigger on a phone needs the new states as well; they are on the states sheet.</li>
-      <li>The letters line gains the letters icon and the arrow, both icons a look can already redraw. The press uses the app's shared press rule; it is copied here only so the mockup stands alone.</li>
+      <li>The letters line gains the letters icon and the arrow, both icons a look can already redraw. The press uses the app's shared press rule; do not port the mockup's copy, which is here only so the file stands alone.</li>
       <li>The lines are a list with a rule between them, so a new kind of waiting thing is one more row.</li>
     </ul></div>`;
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { q.set(b.dataset.k, b.dataset.v); location.search = q.toString(); });
