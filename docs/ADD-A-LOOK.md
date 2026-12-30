@@ -75,7 +75,7 @@ The required settings, by kind (`shared/look-settings.ts` is the source; `verify
 Optional. Each block of the kitchen wall and each door of its dock has an accent your block may set. Leave one out and nothing is drawn for it; the default look sets none.
 
 - **Blocks**, a thin bar along the block's top: `--wall-accent-header`, `--wall-accent-today`, `--wall-accent-music`, `--wall-accent-tasks`, `--wall-accent-photo`, `--wall-accent-verse`, `--wall-accent-dock`. The header's and the dock's bar lies just above them.
-- **Dock doors**, the door's own ground: `--wall-door-accent-day`, `--wall-door-accent-family`, `--wall-door-accent-pat`, `--wall-door-accent-house`.
+- **Dock doors**, the door's fill: `--wall-door-accent-day`, `--wall-door-accent-family`, `--wall-door-accent-pat`, `--wall-door-accent-house`.
 
 Give a colour, or one of your settings: `--wall-accent-tasks: var(--accent-2);`. A door's words and icon keep their colours for text on the ground, so a door's accent must be dark and solid (no transparency): `bun test` holds the words to 4.5:1 and the icon to 3:1 where the door is lightest and darkest. `starwars` sets two, the Tasks block and the FAMILY door.
 
