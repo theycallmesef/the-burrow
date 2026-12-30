@@ -185,7 +185,7 @@ function HerCard({ person, today, koin, canGet, onShop, shown, purse, celebrate 
             : <b className="twl-balance" data-counting={shown !== null && shown !== koin.balance ? '' : undefined}>{shown ?? koin.balance}</b>}
           <span className="twl-purse-word"><b>{word('coin')}</b>{koin.balance < 0 ? 'to earn back' : 'to spend'}</span>
         </div>
-        <p className="twl-earned">earned today <b>{earned}</b></p>
+        <p className="twl-earned">{word('earnedToday')} <b>{earned}</b></p>
         {onShop ? (
           <button type="button" className="btn btn-quiet twl-teaser" onClick={onShop}>
             <span className="twl-teaser-pics" aria-hidden="true">

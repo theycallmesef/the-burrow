@@ -40,7 +40,7 @@ Some lines carry the look's voice in the whole sentence, not one noun: the Owler
 - **Server text too.** A refusal the server sends, and the name and glyph of each trinket a messenger earns (`owleryTrinket…`), read the skin on each request, so they speak your look's words like the screens do.
 - **Portrait art, same path.** A picture that belongs to the voice is a file at the default's path: put yours at the same path under `art/` and it wins; leave it out and the default's shows. The Owlery's four portraits and its flying messenger are such files (see below).
 
-`starwars` writes every Owlery and perch line in its own voice; copy its `skin.json` as a worked example. A line you leave out falls back to the default look's, and `verify-custom` lists it. The look-phrases census stands at 0, so client code that writes one of the Owlery's or the perch's phrases in `LOOK_PHRASES` (`shared/skin.ts`) as a literal fails `verify-custom`.
+`starwars` writes every Owlery and perch line in its own voice; copy its `skin.json` as a worked example. A line you leave out falls back to the default look's, and `verify-custom` lists it. The look-phrases census stands at 0, so client code that writes one of the phrases in `LOOK_PHRASES` (`shared/skin.ts`: the Owlery's, the perch's and two of the wall's lines) as a literal fails `verify-custom`.
 
 Keep scripture neutral: name the Remembrall plainly (`starwars` says "Memory verses") with none of your look's words, and in `tokens.css` set `--scripture` to a readable face that is not your display face (verse words read it; the Remembrall's chrome keeps display and body).
 
