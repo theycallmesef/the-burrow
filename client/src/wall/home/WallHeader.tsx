@@ -35,7 +35,7 @@ export type WallHeaderProps = {
  * out and the header is laid out exactly as with no weather, the date beside
  * the clock and the timers' row at its full width. With the weather there and
  * one timer running, the date moves under THE BURROW, where the family's name
- * sits, so the timer keeps its room (the approved mockup's fullest header).
+ * sits, so the timer keeps its room (the approved design's fullest header).
  * While the line under the name says the house is lost and the timers are in
  * the row, the weather gives its place to the timers too: the lost line holds
  * THE BURROW's corner, the date is back beside the clock, and with the

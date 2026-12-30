@@ -15,13 +15,13 @@ import type { CalendarCountdown } from '../../api.ts';
 /** How long each countdown stays before the line turns to the next, when there are several. */
 export const TURN_EVERY_MS = 8_000;
 
-/** The type sizes the line's name steps through until it fits, largest first (the approved mockup's 32 down to 26). */
+/** The type sizes the line's name steps through until it fits, largest first (32 down to 26). */
 export const NAME_SIZES = [32, 30, 28, 26] as const;
 
 /**
  * A name still too long for one line at the smallest step goes on two lines at
- * this size. The approved mockup wraps it at 26 px in a line that grows; the
- * built place is a fixed 496 by 62 with 46.5 px inside, and two lines of 22 px
+ * this size. The approved design wraps it at 26 px in a line that grows; the built place is a fixed 496 by 62
+ * with 46.5 px inside, and two lines of 22 px
  * at 1.05 are 46.2 px, so the whole name is read where one line would cut it.
  */
 export const NAME_TWO_LINES_PX = 22;
@@ -30,8 +30,7 @@ export const NAME_TWO_LINES_PX = 22;
 export const MAX_DOTS = 5;
 
 /**
- * The line's fixed parts, in CSS px, for the fit claim (the approved mockup's,
- * beats-1-home.html at ?state=fullest): the mark's box, the gap between
+ * The line's fixed parts, in CSS px, for the fit claim: the mark's box, the gap between
  * parts, the time left at 32 px, and a dot, the one shown and the gap between.
  */
 export const LINE_PX = { mark: 46, gap: 10, words: 32, dot: 12, dotOn: 26, dotGap: 6, dotsPad: 6, ofWords: 20 } as const;

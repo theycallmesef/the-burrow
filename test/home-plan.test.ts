@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
  * `planDay` decides what the home page says: one Up next, the rest of today in
  * order (morning before evening), finished things for "Done today", prayer as
  * an invitation, and — for a Keeper only — the Keepers' list. These tests hold
- * it to the approved mockup's rules (design/home-mockup.html) using only the
+ * it to the approved home page's rules using only the
  * payload shapes the server already sends.
  */
 

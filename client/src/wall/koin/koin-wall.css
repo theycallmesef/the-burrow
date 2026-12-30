@@ -22,11 +22,10 @@
 .wall-koin-owes b { font-size: 32px; font-weight: 700; line-height: 1; }
 
 /* ---------- she earns: "+N Koin" rises over her ring while three coins fall into her balance ----------
-   The approved mockup (beats-1-home ?state=earn) and the lead's calls of 2026-11-22 15:41 and 18:36: the pill
-   arrives over her RING, not over her balance, and the coins fall the mockup's distance, 60 px, and come to
+   The lead's calls of 2026-11-22 15:41 and 18:36: the pill arrives over her RING, not over her balance, and the coins fall 60 px and come to
    rest at her balance. Her place's top is 193.4 px below her ring's (home/places.ts TASKS_WITH_KOIN: the 132
    ring, the 34 ribbon less its 22 overlap, the 6 gap, the 37.4 name, the 6 gap), so the pill sits 40 px down her
-   ring at -153.4 px, as the mockup's .koin-earn does. Only during an arrival does her place let it out
+   ring at -153.4 px. Only during an arrival does her place let it out
    (wall-places.css). Her balance stays readable under it the whole time. */
 .wall-koin-arrive { position: absolute; inset: 0; pointer-events: none; }
 .wall-koin-plus {
@@ -68,7 +67,7 @@
 .koin-tabs { display: flex; gap: 12px; }
 .koin-tabs .btn { min-width: 160px; min-height: 64px; font-size: 24px; letter-spacing: 0; text-transform: none; }
 
-/* ---------- My Koin: her purse and her story, behind her PIN (the approved mockup, beats-7 history) ---------- */
+/* ---------- My Koin: her purse and her story, behind her PIN ---------- */
 .koin-story { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 24px; flex: 1 1 auto; min-height: 0; color: var(--ink); }
 .koin-story .card { display: flex; flex-direction: column; min-height: 0; padding: 24px 28px; overflow: clip; }
 .koin-story .label { display: flex; justify-content: space-between; gap: 12px; font-size: 21px; color: var(--gold-ink); }
@@ -96,7 +95,7 @@
 .koin-pages { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 16px; font-size: 22px; color: var(--ink-2); }
 .koin-pages .btn { min-width: 160px; min-height: 64px; font-size: 26px; letter-spacing: 0; text-transform: none; }
 
-/* ---------- the shop behind her PIN (release G4; the approved mockup, beats-7-koin-shop) ---------- */
+/* ---------- the shop behind her PIN (release G4) ---------- */
 .koin-shop { position: relative; }
 /* 21 px as .koin-story .label asks: app.css's `.panel .label` (19 px, under the wall's 20) comes later and would win. */
 .koin-shop > .card .label { font-size: 21px; }

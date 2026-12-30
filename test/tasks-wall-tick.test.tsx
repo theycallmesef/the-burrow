@@ -1,6 +1,6 @@
 /**
- * Her open list at the wall: the tick moment and the all-done day (run ISA wall-kit F8, F9; the
- * approved mockup beats-6-tasks, its state=tick and its all-done banner and crown). Every name here is made up.
+ * Her open list at the wall: the tick moment and the all-done day (run ISA wall-kit F8, F9): the coins'
+ * flight, the all-done banner and the crown. Every name here is made up.
  *
  * The coins' flight and the count are motion a static render cannot show, so the parts that decide them are tested
  * here as functions (which ends the coins fly between, in the list's own box; when the purse counts and to what), and

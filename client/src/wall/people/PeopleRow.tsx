@@ -1,6 +1,5 @@
 /**
- * The people row (run ISA wall-kit F1, ISC-17; approved
- * mockup beats-2-week.html, its `.ppl`): lane C's file. All, then each family
+ * The people row (run ISA wall-kit F1, ISC-17): lane C's file. All, then each family
  * member in family order, each a face in a gold ring over their name. A tap
  * on a face shows that person's week and the whole family's events; a tap on
  * All, or on the chosen face again, shows everyone (filter.ts `chooseFace`).

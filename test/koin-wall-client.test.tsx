@@ -79,7 +79,8 @@ describe('when she earns: coins by motion and "+N" in words (ISC-80)', () => {
   test('arriving, the badge draws three falling coins and "+N Koin", and says it to a reader', () => {
     const html = render(createElement(KoinBadgeView, { koin: { balance: 128, waiting: 0, newest: { seq: 9, kind: 'earn', amount: 10 } }, name: 'Etta', arriving: { seq: 9, amount: 10 } }));
     expect(html).toContain('aria-label="Etta has 128 Burrow Koin, 10 just earned"');
-    // Restated for the arrival over her ring (the lead's calls, 15:41 and 18:36): each falling coin is the kit's small coin at the mockup's 46 px.
+    // Restated for the arrival over her ring (the lead's calls, 15:41 and 18:36): each falling coin is the
+    // kit's small coin at the design's 46 px.
     expect(html.split(`<span class="wall-koin-drop" data-picture="koin-small">${PIC('root', 'koin-small', 46)}</span>`)).toHaveLength(4);
     expect(html).toContain('<span class="wall-koin-plus">+10<small>Koin</small></span>');
     expect(render(createElement(KoinBadgeView, { koin: { balance: 128, waiting: 0, newest: null }, name: 'Etta', arriving: { seq: 9, amount: 10 }, kit: BARE })).match(/class="wall-koin-drop" data-picture="koin-small"><\/span>/g)).toHaveLength(3);
@@ -97,7 +98,8 @@ describe('when she earns: coins by motion and "+N" in words (ISC-80)', () => {
     expect(unclipped).toEqual([['.wall-tasks[data-koin="true"] .wall-girl > .wall-place[data-place="koin"]:has(.wall-koin-arrive)', 'overflow: visible; position: relative; z-index: 2;']]);
     // Outside an arrival the place clips, as every place does.
     expect(places).toMatch(/\.wall-place \{[^}]*overflow: clip;/);
-    // The coins fall the mockup's 60 px and come to rest on her balance: a 46 px coin centred on her 52 px place starts 57 px above it,
+    // The coins fall the design's 60 px and come to rest on her balance: a 46 px coin centred on her 52 px
+    // place starts 57 px above it,
     // and its fall ends 60 px down. The "+N Koin" pill sits 40 px down her ring, whose top is 193.4 px above her place (TASKS_WITH_KOIN).
     const koinCss = readFileSync(join(import.meta.dir, '../client/src/wall/koin/koin-wall.css'), 'utf8');
     expect(Number(/\.wall-koin-drop \{[^}]*top: (-?\d+)px/.exec(koinCss)![1])).toBe(-57);

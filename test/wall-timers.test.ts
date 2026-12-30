@@ -559,7 +559,7 @@ describe('ISC-117, ISC-118: the list of every timer', () => {
     for (let i = 1; i <= 6; i++) ticking(few, `t${i}`, `batch ${i}`, 600 * i);
     few.timers.openList();
     expect(layer(few.timers.state())).not.toContain('data-timers="next"');
-    // The card hugs its rows, as the approved mockup's does: no fixed height on the card or the rows, only a cap,
+    // The card hugs its rows, as the approved design's does: no fixed height on the card or the rows, only a cap,
     // and centred on the stage, so three timers make a short card and the header shows above it.
     const card = rule('.wall-timer-list-card');
     const rows = rule('.wall-timer-rows');
@@ -575,7 +575,7 @@ describe('ISC-117, ISC-118: the list of every timer', () => {
       + px(rule('.wall-timer-hint'), 'margin-top') + px(rule('.wall-timer-hint'), 'height') + px(card, 'padding-bottom');
     expect(full).toBeLessThanOrEqual(cap);
     expect(cap).toBeLessThanOrEqual(1080 - 2 * 40);
-    // Three rows: about the mockup's 560 px.
+    // Three rows: about the design's 560 px.
     const three = full - 3 * row;
     expect(three).toBeGreaterThan(500);
     expect(three).toBeLessThan(620);

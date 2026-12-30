@@ -1,6 +1,5 @@
 /**
- * One floor of the wall's Map, as in the approved mockup's floor panels
- * (mockups/previews/wall-map-v1.html, Alex's yes 2026-11-21; run ISA burrow-wall-map lane F).
+ * One floor of the wall's Map, approved by Alex 2026-11-21 (run ISA burrow-wall-map lane F).
  * The floor draws only inside its own box: a flat hand-inked map on the parchment (ISC-15, Alex
  * 2026-11-23: no painted floor, no 3D, no room glow). Its drawing is the house's own detail as
  * flat etched ink, /map/ink-f{n}.webp, traced from the painted plan so every wall stays where it
@@ -33,7 +32,7 @@ export type { WallMapFloorProps, WallMapAnchor } from './contract.ts';
 // ------------------------------------------------------------------ timing
 
 /**
- * The mockup's opening (its last stroke ends at 2.34 s, its paint flood at 2.4 s), scaled to the
+ * The approved opening (its last stroke ends at 2.34 s, its paint flood at 2.4 s), scaled to the
  * contract's WALL_MAP_DRAW_MS so the whole draw-in ends inside it; the wipe likewise inside
  * WALL_MAP_WIPE_MS. [delay, duration] in ms; a stroke's own delay is strokeTimes().
  */

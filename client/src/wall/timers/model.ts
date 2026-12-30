@@ -298,7 +298,7 @@ export function timerHint(timers: readonly WallTimer[]): string {
 
 const SHORT_DATE = new Intl.DateTimeFormat('en-GB', { timeZone: HOUSE_TZ, weekday: 'short', day: 'numeric', month: 'short' });
 
-/** The header's date while timers show, "Sat 21 Nov", so the pills have room (the approved mockup). */
+/** The header's date while timers show, "Sat 21 Nov", so the pills have room (the approved design). */
 export function houseShortDate(now: Date): string {
   return SHORT_DATE.format(now).replace(',', '');
 }

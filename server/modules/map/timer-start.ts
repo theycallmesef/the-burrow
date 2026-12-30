@@ -57,8 +57,7 @@ export const TIMER_INTENTS = ['HassStartTimer', 'HassTimerStatus', 'HassCancelTi
 export type TimerIntentName = (typeof TIMER_INTENTS)[number];
 
 /**
- * The names a touch-started timer may carry: the approved mockup's ten
- * (beats-8-timer.html), as the family says them. Home Assistant keeps the word,
+ * The names a touch-started timer may carry: ten, as the family says them. Home Assistant keeps the word,
  * the voice service hands it to the wall, and the wall shows it capitalised
  * ("Dinner"), so "Hey Pat, cancel the dinner timer" names the same timer.
  * At most twelve; the client's list (`client/src/wall/timer-start/presets.ts`)

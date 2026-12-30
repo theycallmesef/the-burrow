@@ -38,7 +38,7 @@ export function koinBoardOf(db: DB, user: string): KoinBoard | null {
   return { balance: balanceOf(db, user), waiting: waitingOf(db, user), newest: newest?.kind === 'earn' ? { seq: newest.seq, kind: 'earn', amount: newest.amount } : null };
 }
 
-/** The most rows one page of her story shows: the wall never scrolls (the approved mockup, beats-7 history). */
+/** The most rows one page of her story shows: the wall never scrolls. */
 export const KOIN_STORY_PAGE = 6;
 
 /** One row of her story, in what she may read: a hand entry's reason is hers to read, and nobody else's row is here. */

@@ -1,15 +1,17 @@
 /** Assert the rendered fixture corpus, not inferred CSS. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tokenThemes } from './christmas-looks.ts';
 type Rect={x:number;y:number;width:number;height:number;bottom:number};
 type Frame={name:string;width:number;height:number;scrollHeight:number;scrollWidth:number;zeroFlame:boolean;streaks:string[];cards:{rect:Rect;headings:string[];count:string;listHeight:number;listScroll:number;rows:{done:string;rect:Rect}[]}[];summaries:{scroll:number;height:number;text:string}[];parentRows:string[];chips:{labels:{rect:Rect}[];rect:Rect}[];pinKeys:Rect[]};
 const root=process.argv[2];if(!root)throw new Error('usage: bun test/fixtures/tasks-capture-check.ts <capture-directory>');
 const data=JSON.parse(readFileSync(join(root,'metrics.json'),'utf8')) as {captures:Frame[];errors:string[];external:string[];interactions:string[]};
 const failures:string[]=[];
-if(data.captures.length!==29)failures.push(`Incomplete capture corpus: ${data.captures.length}`);
+// Ten captures in every theme, then three of the live marks (tasks-capture.ts).
+if(data.captures.length!==tokenThemes().length*10+3)failures.push(`Incomplete capture corpus: ${data.captures.length}`);
 if(data.errors.length||data.external.length)failures.push('Fixture had runtime errors or external requests');
 if(data.interactions.length!==2)failures.push('Missing real parent tick/untick or grouped send-back interaction');
-for(const frame of data.captures.filter(frame=>!frame.name.startsWith('reference-'))){
+for(const frame of data.captures){
   if(frame.scrollWidth!==frame.width)failures.push(`${frame.name}: horizontal page overflow`);
   if(frame.zeroFlame)failures.push(`${frame.name}: zero streak flame`);
   if(frame.name.startsWith('wall-')){

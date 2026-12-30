@@ -9,7 +9,7 @@
  * `leadOrder`), so the viewer finds it.
  *
  * A still never stands frozen: it drifts, slowly and without end, by transform
- * only (the approved mockup's `drift2`). On its interval the page turns to the
+ * only. On its interval the page turns to the
  * next photograph like a newspaper page (`data-turning`), the old print lifting
  * away over the new one; the shell's FrontPage decides when, and says when the
  * turn is done.

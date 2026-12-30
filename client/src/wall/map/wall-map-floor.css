@@ -4,7 +4,7 @@
    furniture on a fine one, in the iron-gall ink tokens, wavered once by a static SVG filter.
    Every colour is a token (design/tokens.css) and none is transitioned: motion here is
    CSS animation only, and at rest only transform and opacity move. The ink's draw-in
-   animates stroke-dashoffset on each plan stroke (the mockup's inkin/inkout); its times
+   animates stroke-dashoffset on each plan stroke (wmf-inkin, wmf-inkout); its times
    come from the floor as custom properties, inside WALL_MAP_DRAW_MS and WALL_MAP_WIPE_MS.
    ISC-17 (Alex, 2026-11-23: "The room names are way too big. The candles are way too big. The
    footsteps are way too big and the map doesn't have enough detail"): under the strokes lies the

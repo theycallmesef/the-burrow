@@ -1,11 +1,10 @@
 /**
  * The parents' wall settings (run ISA wall-kit, build plan
- * A-R2; approved mockup beats-9-parents.html): one section per thing a parent
+ * A-R2): one section per thing a parent
  * sets for the kitchen wall from a signed-in phone, each its lane's file.
  *
- * The page /wall-settings lists the sections that are on, in the mockup's
- * order, and /wall-settings/<id> opens one. A section is on only while its
- * lane's file says READY; while every one is off there is no such page and
+ * The page /wall-settings lists the sections that are on, grouped by wall block, and /wall-settings/<id>
+ * opens one. A section is on only while its lane's file says READY; while every one is off there is no such page and
  * both addresses are what any unknown address is today.
  */
 import type { ComponentType } from 'react';

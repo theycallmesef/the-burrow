@@ -4,7 +4,7 @@
  * of /wall-settings (WallSettings.tsx). A parent signed in on a phone sets it
  * here; nothing in it is reachable from the wall.
  *
- * The approved mockup (beats-9-parents.html, screens 9 and 10): every
+ * Two screens. The first: every
  * countdown coming, nearest first, each with its date tile, its name, the time
  * left and where it came from in words, and Remove for one a parent or Pat
  * added or Hide for one that came by itself (Show brings a hidden one back).

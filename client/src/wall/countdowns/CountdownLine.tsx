@@ -4,10 +4,10 @@
  * in its countdown place (home/places.ts, WALL_PLACES.countdown, 496 by 62),
  * turning through the others when there are several.
  *
- * The approved mockup (beats-1-home.html): the countdown mark, the name with a
+ * The line: the countdown mark, the name with a
  * dot after it, fitted from 32 px down to 26 px on one line and, when it is
- * still too long, set on two lines (the mockup's fitTitle; here at 22 px so
- * two lines sit inside the fixed place), the time left in words at 32 px, and where there are several, a
+ * still too long, set on two lines (at 22 px, so two lines sit inside the fixed place), the time left in words
+ * at 32 px, and where there are several, a
  * dot for each with the one shown drawn long, or "2 of 9" in words past five.
  * Which one is shown is said by its shape and in its spoken label, never by
  * colour alone. A birthday's name is the house's ("Leo's birthday"): the

@@ -167,7 +167,7 @@ export type PensieveHomeRowModel =
   };
 
 /**
- * Home mockup A: one line naming the memory, a strip of three photos (one per
+ * The home row: one line naming the memory, a strip of three photos (one per
  * year) and a "+N more" tile, then how many years. The strip leads with the
  * years whose photo has a named person in it, newest first — the ones a girl
  * stops for — and only then the rest (C44). The year count and span are every

@@ -1,6 +1,5 @@
 /**
- * The Daily Burrow as drawn (run ISA wall-kit F5; approved
- * mockup beats-3-daily-burrow.html): a plain function of what the front page
+ * The Daily Burrow as drawn (run ISA wall-kit F5): a plain function of what the front page
  * knows, with no clock and no timer of its own, so a test renders every state.
  * FrontPage.tsx holds the state and hands it in.
  *
@@ -72,7 +71,7 @@ export type FrontPageViewProps = {
 
 /**
  * Steps a line's type down until it fits on one line, then lets it take two
- * lines at the smallest step (the approved mockups' fitTitle), never one line
+ * lines at the smallest step, never one line
  * cut short; an ellipsis only past `lines`. Measured after layout and again
  * once the fonts are in.
  */

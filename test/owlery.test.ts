@@ -1928,7 +1928,7 @@ describe('owlery client surface contract', () => {
     expect(panel).toContain('<LayeredLetter');
     expect(panel).toContain("owleryWords('owleryWallQuiet')");
     // Its approved position: one tap from the home board, behind THE DAY; since 2026-11-22 the home board also
-    // carries the family's note from this block (run ISA wall-kit F6, mockup beats-1-home).
+    // carries the family's note from this block (run ISA wall-kit F6).
     expect(contract).toContain("owlery: ['home', 'day'],");
     expect(panel.indexOf('className="ow-panel-post"')).toBeGreaterThan(-1);
     expect(panel).not.toContain('/api/media/');

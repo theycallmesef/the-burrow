@@ -1,7 +1,6 @@
 /**
  * THE DAY's Month page, worked out with no React and no DOM (run ISA
- * burrow-wall-command-center, ISC-102 to ISC-107; approved look
- * design/wall-month-mockup.html). The page is `WallMonth.tsx`; everything it
+ * burrow-wall-command-center, ISC-102 to ISC-107). The page is `WallMonth.tsx`; everything it
  * decides about a month is decided here, so it is proven with plain values.
  *
  * Days are `YYYY-MM-DD` strings in the house's zone throughout, worked at noon
@@ -93,7 +92,7 @@ export function monthKey({ year, month }: MonthCursor): string {
   return `${String(year).padStart(4, '0')}-${String(month + 1).padStart(2, '0')}`;
 }
 
-/** 'Wednesday 25 November', as the mockup's day card titles a day. */
+/** 'Wednesday 25 November', as the design's day card titles a day. */
 export function longDay(day: string): string {
   const at = noonUtc(day);
   return `${WEEKDAYS[at.getUTCDay()]} ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
@@ -114,7 +113,7 @@ export function wallToday(now: number): string {
   return houseDay(new Date(now));
 }
 
-/** '2:00 PM' reads '2 PM' in a cell, as the mockup writes it; '9:30 AM' stays. */
+/** '2:00 PM' reads '2 PM' in a cell, as the design writes it; '9:30 AM' stays. */
 export function compactClock(label: string | null): string {
   return (label ?? '').replace(/:00(?=\s?[AP]M)/, '');
 }
@@ -756,7 +755,7 @@ export function dayCard(day: string, data: WallCalendarMonth | null, kept: KeptW
   const health = calendarHealth(data.feeds, data.tz);
   // Why an empty day cannot be called free; none when the newest read succeeded and the calendar is fresh.
   const unsure = [...(failed ? ['the wall lost the house'] : []), ...health.notices];
-  // Next up is the first event that has not started: one already running is not next (the mockup's start-time rule).
+  // Next up is the first event that has not started: one already running is not next (the design's start-time rule).
   const next = isToday ? events.find((event) => !event.all_day && Date.parse(event.start ?? '') > now) ?? null : null;
   const owner = workOwner(data.work_label);
   const sub = [

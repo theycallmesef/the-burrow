@@ -35,10 +35,10 @@ export function wallBoardPlaces(places: readonly WallPlaceId[], panel: WallPanel
 }
 
 /**
- * The home board: the approved mockup (design/wall-home-mockup.html) carrying
+ * The home board, carrying
  * the family's live GET /api/panel answer. Header, Today, Music, Tasks, the
- * photo, This week, and the dock, each in the mockup's
- * place and size on the 1920 by 1080 stage. Nothing on it scrolls.
+ * photo, This week, and the dock, each in its own place and size (blocks.ts) on the 1920 by 1080 stage.
+ * Nothing on it scrolls.
  *
  * The board's new places (places.ts, run ISA wall-kit): the
  * weather and the Timer control in the header, the faces and the dinner on

@@ -1,7 +1,6 @@
 /**
  * The parents' Faces page (run ISA wall-kit F1, ISC-11,
- * ISC-12; approved mockup beats-9-parents.html, screens 7 and 8, plus one line
- * of names under each person on Alex's call of 2026-11-22): the family with a
+ * ISC-12, plus one line of names under each person on Alex's call of 2026-11-22): the family with a
  * face or a letter each, the library chooser, and the names line. Mounted in
  * the hook harness against a stubbed `facesApi`. Every name and id is made up.
  */
@@ -240,8 +239,8 @@ describe('the parents\' Faces page (ISC-11, ISC-12)', () => {
   });
 
   test('on a phone the "Goes by" label takes its own line, so the names input has the row (fix round, digest section 3)', () => {
-    // Measured in Chrome before this rule: the input was 28 px wide at 320 px and 54 px at 390 px; after it, 168 and 166
-    // (evidence/beats-pixels/fix-d/before-faces-css and after). This pins the rule that gives it the room.
+    // Measured in Chrome before this rule: the input was 28 px wide at 320 px and 54 px at 390 px; after it,
+    // 168 and 166. This pins the rule that gives it the room.
     const css = source('client/src/screens/wall-settings/faces.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
     const phone = css.match(/@media \(max-width: 480px\) \{(.*?\}) \}/)?.[1] ?? '';
     expect(phone).toContain('.wsf-names { grid-template-columns: minmax(0, 1fr) auto; }');

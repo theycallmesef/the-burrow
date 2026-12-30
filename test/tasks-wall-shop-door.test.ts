@@ -1,5 +1,5 @@
-// The shop door on her card at the wall (run ISA wall-kit F9; the approved mockup beats-6-tasks,
-// "4 things you can get"). Her list's own read, behind her PIN, carries how many things in the shop she can get now,
+// The shop door on her card at the wall (run ISA wall-kit F9: "4 things you can get"). Her list's own read,
+// behind her PIN, carries how many things in the shop she can get now,
 // by the shop's own rule; the login-free board never does. People are found by role at run time; every task, item
 // and reason here is made up.
 import { afterEach, describe, expect, test } from 'bun:test';

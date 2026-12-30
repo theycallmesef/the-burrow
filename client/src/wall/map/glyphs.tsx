@@ -1,13 +1,12 @@
 /**
- * The wall Map's hand-drawn marks, from the approved mockup (mockups/previews/wall-map-v1.html,
- * Alex's yes 2026-11-21). Every state is told by SHAPE, never by colour alone (Alex is
- * colourblind): a lit candle has a flame and rays, a sleeping one a snuffed wick; a shut eye
+ * The wall Map's hand-drawn marks, approved by Alex 2026-11-21. Every state is told by SHAPE, never by colour
+ * alone (Alex is colourblind): a lit candle has a flame and rays, a sleeping one a snuffed wick; a shut eye
  * has lashes and no iris; resting dogs lie down with a "z", awake ones sit up.
  * No colour lives here: every fill and stroke is a class the floor's CSS gives a token.
  */
 import { useId, type ReactElement } from 'react';
 
-/** The footprint, the mockup's PRINT path (viewBox 0 0 9 15). */
+/** The footprint, one path (viewBox 0 0 9 15). */
 export const PRINT_PATH = 'M4.5 0.8c1.8 0 3 1.7 3 3.9 0 1.7-.9 2.8-1.6 3.4-.5.5-.9 1-.9 1.9h-1c0-.9-.4-1.4-.9-1.9C2.4 7.5 1.5 6.4 1.5 4.7c0-2.2 1.2-3.9 3-3.9zM3.4 11.2h2.2c.5 0 .9.4.9 1s-.6 2-2 2-2-1.4-2-2 .4-1 .9-1z';
 
 export type CandleState = 'on' | 'off' | 'na';

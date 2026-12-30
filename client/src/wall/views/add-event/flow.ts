@@ -1,7 +1,6 @@
 /**
  * Adding an event at the wall, the rules (run ISA wall-kit
- * F7: ISC-61, ISC-62, ISC-64, ISC-68, ISC-117, ISC-141, ISC-146; approved
- * mockup beats-5-add-event). Pure, with no DOM and no request, so the tests
+ * F7: ISC-61, ISC-62, ISC-64, ISC-68, ISC-117, ISC-141, ISC-146). Pure, with no DOM and no request, so the tests
  * drive every step: what the sheet sends, what each answer says, and when a
  * step may be left.
  *
@@ -11,7 +10,7 @@
 import { dayAfter, dayWords, timeWords, DEFAULT_TIME, type WallTime } from '../../kit/pickers.ts';
 import { wordInSentence } from '../../../skin.ts';
 
-/** The four steps of the approved mockup, in order. */
+/** The four steps of the approved design, in order. */
 export const STEPS = ['who', 'what', 'day', 'time'] as const;
 export type Step = (typeof STEPS)[number];
 export const STEP_NAMES: Readonly<Record<Step, string>> = { who: 'Who', what: 'What', day: 'Day', time: 'Time' };
@@ -20,7 +19,7 @@ export const STEP_NAMES: Readonly<Record<Step, string>> = { who: 'Who', what: 'W
 export const DAYS_AHEAD = 60;
 /** The server's longest title. */
 export const TITLE_MAX = 120;
-/** Undo stands this long after a save is shown (the mockup's bar). */
+/** Undo stands this long after a save is shown (the design's bar). */
 export const UNDO_SECONDS = 10;
 
 export type Draft = { title: string; day: string | null; time: WallTime };

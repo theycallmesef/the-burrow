@@ -1,6 +1,6 @@
 /**
  * What the Timer control offers (run ISA wall-kit F11,
- * ISC-95; approved mockup beats-8-timer.html): ten names, each with its kit
+ * ISC-95): ten names, each with its kit
  * picture, and ten lengths. The names are the server's fixed list
  * (`server/modules/map/timer-start.ts`, TIMER_NAMES), word for word, held to it
  * by test/wall-touch-timer.test.tsx; the server refuses any other.

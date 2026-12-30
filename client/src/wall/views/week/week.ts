@@ -1,7 +1,6 @@
 /**
  * THE DAY's Week page, worked out with no React and no DOM (run ISA
- * wall-kit F2, ISC-20 to ISC-29, ISC-104; approved mockup
- * beats-2-week.html). The page is `WallWeek.tsx`; everything it decides about
+ * wall-kit F2, ISC-20 to ISC-29, ISC-104). The page is `WallWeek.tsx`; everything it decides about
  * a week is decided here, so it is proven with plain values.
  *
  * Days are `YYYY-MM-DD` in the house's zone, worked at noon UTC as the Month
@@ -108,7 +107,7 @@ export function rangeClock(start: number, end: number): string {
   return sameHalf ? `${clockWords(start, false)}–${clockWords(end)}` : `${clockWords(start)}–${clockWords(end)}`;
 }
 
-/** A start on a half-width block: '9:00', '10:45', as the mockup writes a time with no room for its end. */
+/** A start on a half-width block: '9:00', '10:45', as the design writes a time with no room for its end. */
 export function shortClock(minutes: number): string {
   const words = clockWords(minutes, false);
   return words.includes(':') ? words : `${words}:00`;

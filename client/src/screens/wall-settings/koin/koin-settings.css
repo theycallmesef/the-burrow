@@ -1,5 +1,4 @@
-/* Burrow Koin on the parents' phone pages (run ISA wall-kit F9;
-   approved mockup beats-9-parents.html). Tokens only. A picked or switched-on
+/* Burrow Koin on the parents' phone pages (run ISA wall-kit F9). Tokens only. A picked or switched-on
    control is said in words and drawn with a heavier border, never by colour alone. */
 .koin-page { display: grid; gap: var(--section-gap); padding: 0 var(--page-gutter); }
 .koin-head { display: flex; align-items: center; gap: 12px; }
@@ -46,7 +45,7 @@
 /* The page sits in a card (#52), so a line straight in it takes the card's ink. */
 .koin-page > .koin-message, .koin-page > .koin-empty, .koin-page > [role="status"] { color: var(--ink); }
 
-/* ---------- the shop's price list and the asks (release G4; beats-9-parents screens 2, 5 and 6) ---------- */
+/* ---------- the shop's price list and the asks (release G4) ---------- */
 .koin-picture-box { flex: none; width: 64px; height: 64px; border-radius: 50%; }
 .koin-picture-box > .wall-kit-picture { display: block; }
 .koin-shoprow { display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 8px 12px; border-bottom: 1px solid var(--line-soft); text-align: left; }

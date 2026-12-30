@@ -1,6 +1,5 @@
 /* ============================================================
    THE REMEMBRALL, LIKE ANKI — ak-* rules
-   Ported from the approved mockups' kit (design/remembrall/kit.css §4).
    Anki's layout and Anki's words; the Burrow's fonts, colours, seasons.
 
    - Tokens only: every colour reads design/tokens.css. No transitions.
@@ -213,7 +212,6 @@ textarea.ak-input { min-height: 96px; padding: var(--sp-2) var(--sp-3); line-hei
 
 /* ============================================================
    ADD A VERSE, ANKI'S ADD, WAITING FOR A PARENT (P8c)
-   Ported from design/remembrall/pile-editor.html and meaning-approval.html.
    Heads and the pile's own line sit on the ground (--on-*); every card,
    the picker and the forms paint their own cream (--ink*). A pressed
    control carries a heavier rule, bold and a check mark, never colour alone.
@@ -388,8 +386,7 @@ textarea.ak-input { min-height: 96px; padding: var(--sp-2) var(--sp-3); line-hei
 
 /* ============================================================
    P8b: Browse, Deck options, Verse order, the parents' page.
-   Ported from the approved mockups' page styles (deck-options.html,
-   verse-order.html, parents-page.html). Tokens only, no transitions.
+   Tokens only, no transitions.
    ============================================================ */
 
 /* -- a page on the ground: its head uses --on-*, its cards --ink* -- */

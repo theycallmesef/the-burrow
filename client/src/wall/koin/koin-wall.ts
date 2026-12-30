@@ -60,7 +60,7 @@ export function signed(n: number): string {
   return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0';
 }
 
-/** One row of her story: what happened, and the word beside its number (the approved mockup, beats-7 history). */
+/** One row of her story: what happened, and the word beside its number. */
 export function storyWords(row: KoinStoryRow): { what: string; detail: string | null; word: string; number: string | null } {
   const who = row.by ?? 'You';
   switch (row.kind) {

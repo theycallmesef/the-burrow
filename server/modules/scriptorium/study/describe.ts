@@ -2,7 +2,7 @@ import { BUTTONS, intervalOf, type Interval, type NextStates, type SchedClock } 
 
 /**
  * Button times in Anki's words: `<1m`, `<10m`, `4d`, `1.2mo`, `1.3y` (rslib `scheduler/timespan.rs`
- * and `describe_next_states`). The approved study-screen mockup uses the same forms.
+ * and `describe_next_states`).
  *
  * Pure: no database, no clock.
  */

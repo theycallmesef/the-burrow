@@ -1,6 +1,6 @@
 /* ============================================================
    THE KITCHEN WALL — adding an event (run ISA wall-kit
-   F7; approved mockup beats-5-add-event and its six captures).
+   F7).
 
    Drawn inside THE DAY's body (1832 by 880 under the door's bar), so
    nothing scrolls: the event card (150), the steps (40) and one step's
@@ -110,7 +110,7 @@
 .wall-add-open { gap: 14px; font-size: 30px; font-weight: 600; letter-spacing: .08em; }
 .wall-add-icon { flex: none; width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- What: "Put a face on it" over the keyboard (mockup ?state=title) ----------
+/* ---------- What: "Put a face on it" over the keyboard ----------
    The chips' row (72) and a gap (24) over the keyboard's 518, inside the body's 668.
    Each chip sits on the jewel ground and paints the jewel, so its words are --on-*.
    "In it" is a word and a heavier keyline, never a colour alone. */

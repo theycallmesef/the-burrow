@@ -101,7 +101,7 @@ export function OpenWallList({session,person,request,left,onClose,onEdit,onMarke
       // Her balance moved: her list is read again for what the shop now says she can get.
       if(koin)void list.read(true);}
   };
-  // At the wall (paged): her card and one part of the day at a time, as the approved mockup draws it (beats-6, TasksWallList).
+  // At the wall (paged): her card and one part of the day at a time (TasksWallList).
   const selectTab=(next:OpenListTab)=>{
     if(tab==='shop'&&next==='list'){
       void list.read(true);

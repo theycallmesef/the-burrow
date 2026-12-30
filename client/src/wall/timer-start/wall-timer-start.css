@@ -1,7 +1,6 @@
 /* ============================================================
    THE KITCHEN WALL — starting a timer by touch (run ISA
-   wall-kit F11; approved mockups beats-1-home.html,
-   the header's TIMER, and beats-8-timer.html, the sheet).
+   wall-kit F11).
 
    The header button paints the jewel ground in the pills' own look, so
    its word takes --on-*; the sheet paints cream, so its words take
@@ -120,7 +119,7 @@
 .wall-ts-sheet :is(.wall-ts-name, .wall-ts-length):disabled { opacity: .55; }
 .wall-ts-sheet :is(.wall-ts-name, .wall-ts-length, .wall-ts-start, .wall-ts-close):focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 4px; }
 
-/* typing a length: the wall's number pad, fitted to the column (its keys 76 px tall, three across, as the mockup's) */
+/* typing a length: the wall's number pad, fitted to the column (its keys 76 px tall, three across, as the design's) */
 .wall-ts-right {
   flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; padding: 18px 28px 16px;
   border-radius: 20px; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line-soft);

@@ -1,5 +1,5 @@
 /**
- * Zone Mode's view, the three gaps the mockups found (ISA D9) plus the
+ * Zone Mode's view, the three gaps the design found (ISA D9) plus the
  * session's length the screens need to place the calls (client lane).
  * All additive: every field the server lane shipped is unchanged.
  */

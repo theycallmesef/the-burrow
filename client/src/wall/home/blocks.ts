@@ -32,7 +32,7 @@ export function wallBlockContentHeight(height: number): number {
   return height - 2 * WALL_BLOCK_PAD_PX - WALL_LABEL_PX;
 }
 
-/** Each block as the approved mockup draws it with no place on. */
+/** Each block with no place on. */
 const BASE: Readonly<Record<WallBlockId, WallBox>> = {
   header: { left: 44, top: 26, width: 1832, height: 104 },
   today: { left: 44, top: 152, width: 700, height: 400 },
@@ -43,7 +43,7 @@ const BASE: Readonly<Record<WallBlockId, WallBox>> = {
   dock: { left: 44, top: 868, width: 1832, height: 172 },
 };
 
-/** The photo while the note is pinned beside it (the mockup's narrow, taller tilt). */
+/** The photo while the note is pinned beside it (a narrow, taller tilt). */
 const PHOTO_BESIDE_NOTE: WallBox = { left: 1584, top: 156, width: 292, height: 376, rotate: 1.6 };
 
 /** The left column: Today over Music, from Today's top to Music's foot (the gap between them included). */

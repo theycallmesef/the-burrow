@@ -3,7 +3,7 @@
  * lane C's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *
- * The approved mockup (beats-9-parents.html, screens 7 and 8): the family in a
+ * The page: the family in a
  * card, each in a gold ring with "Photo" or "Letter" in words and a Choose or
  * Change button; Choose opens the faces the photo library already knows, one
  * tap picks one, and "Use the letter" goes back. One line under each person,

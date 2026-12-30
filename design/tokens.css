@@ -87,7 +87,7 @@
   /* The kitchen wall (run ISA burrow-wall-command-center, pass 1). Identical in
      every theme, so they live here and never in a theme block: the wall's
      look follows the season through the theme tokens it reads, and these
-     only carry the approved mockup's fixed light, shade and Pat's glow. The accents
+     only carry the approved design's fixed light, shade and Pat's glow. The accents
      (--wall-accent-*, --wall-door-accent-*) are the exception: a look's block sets its own.
      The wall's type stack is below, scoped onto the wall (P052 is the Palatino-style face the Pi has). */
   --wall-foil:    #ffe9a6;               /* the gold foil's bright stop on THE BURROW */
@@ -126,7 +126,7 @@
   --pat-orb-4:     #5a4310;
   --pat-orb-halo:  rgba(246,201,90,.8);
 
-  /* The wall's kit (run ISA wall-kit, approved mockups beats-1 and beats-4).
+  /* The wall's kit (run ISA wall-kit).
      The same in every look: the note is written on cream paper and Burrow Koin is gold in
      every season, so a look changes neither (the ground behind them still follows it).
      The note's inks are told apart by name as well as colour (ISC-53); these name them. */
@@ -139,7 +139,7 @@
   --kit-koin-2:     #f3e2b0;               /* and its foot */
   --kit-koin-edge:  rgba(115,86,20,.18);   /* the pill's pressed lip */
   --kit-ring-dark:  #5a4310;               /* a face ring's outer keyline */
-  /* The Daily Burrow's newsprint (approved mockup beats-3): its own paper and ink, the same in every look. */
+  /* The Daily Burrow's newsprint: its own paper and ink, the same in every look. */
   --news-paper:   #f6ecd4;
   --news-paper-2: #efe2c3;                 /* the back of a turning page */
   --news-ink:     #231a12;
@@ -302,7 +302,7 @@
 
    Fireside red (`christmas`) is the default, and what the wall and anyone who
    has not picked a look wear. Its ground is a deep cranberry, darker than the
-   mockup's #74191c on purpose: the accent (holly green) must clear 3 : 1
+   design's #74191c on purpose: the accent (holly green) must clear 3 : 1
    against the ground AND carry cream button text at 4.5 : 1, and only a ground
    this dark leaves room for both. Green on red is the worst pair for a
    colourblind reader, so the luminance gap does the telling and every accent

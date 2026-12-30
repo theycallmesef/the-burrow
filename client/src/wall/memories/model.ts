@@ -164,7 +164,7 @@ export function swipeStep(dx: number, dy: number): -1 | 0 | 1 {
   return dx < 0 ? 1 : -1;
 }
 
-/** Thumbnails on screen at once: three rows of three in the label block, at the approved mockup's size. Nothing scrolls. */
+/** Thumbnails on screen at once: three rows of three in the label block, at the approved design's size. Nothing scrolls. */
 export const THUMBS_PER_PAGE = 9;
 /** The page of a year's thumbnails that holds the photo showing. */
 export function thumbPage(items: readonly MemoryPhoto[], id: string | null): { page: number; pages: number; shown: MemoryPhoto[] } {

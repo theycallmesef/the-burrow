@@ -39,7 +39,7 @@ export const FRONT_CHECK_MS = 1_000;
 export const FRONT_LET_GO_MS = 120;
 /** The lead photograph turns to the next this often (ISC-45). */
 export const LEAD_TURN_MS = 45_000;
-/** The page turn itself, as the approved mockup draws it. */
+/** The page turn itself, as the approved design draws it. */
 export const TURN_MS = 1_700;
 /** The night hours nobody has set yet: 9 PM to 6 AM (ISC-49), the same as the server's. */
 export const REST_DEFAULT = { from: '21:00', to: '06:00' } as const;

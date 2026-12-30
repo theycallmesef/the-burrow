@@ -4,7 +4,7 @@ import { namesLine, pensieveSrc, staleLine, statusLine } from '../pensieve.ts';
 import { word, Word } from '../skin.ts';
 import '../pensieve.css';
 
-/** One memory at a time; the next one after thirty seconds (wall mockup A). */
+/** One memory at a time; the next one after thirty seconds. */
 export const PENSIEVE_TURN_MS = 30_000;
 
 /** The slides the wall may draw: only the panel's own Pensieve routes. */
@@ -19,7 +19,7 @@ export function wallYears(slides: readonly PensieveSlide[]): number[] {
 }
 
 /**
- * The Pensieve on the kitchen wall (wall mockup A, C30): the photo in a cream
+ * The Pensieve on the kitchen wall (C30): the photo in a cream
  * frame, its gallery label beside it — the year large, how long ago, who and
  * where — and a row of year chips under it with the current year marked by a
  * dot AND a ring AND `aria-current`, never by colour alone. The wall has no

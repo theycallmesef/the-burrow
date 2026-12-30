@@ -3,7 +3,7 @@
  * lane G's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *
- * Approved mockup beats-9-parents.html, screen 2: each request a girl made at
+ * The page: each request a girl made at
  * the wall, what it costs and what she has left after it (her Koin is already
  * set aside), and one tap says yes or sends it back. No extra step. If the other
  * parent answered first, the tap says who and how, and nothing changes.

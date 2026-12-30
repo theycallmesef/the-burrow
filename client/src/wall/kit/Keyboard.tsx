@@ -1,6 +1,5 @@
 /**
- * The wall's own keyboard (run ISA wall-kit ISC-61, ISC-119;
- * approved mockup beats-5-add-event, the "What" step). The wall has no
+ * The wall's own keyboard (run ISA wall-kit ISC-61, ISC-119). The wall has no
  * keyboard attached, so this is how a title is typed there: four rows of cream
  * keys 116 px tall across 1720 px, for a finger at arm's length.
  *

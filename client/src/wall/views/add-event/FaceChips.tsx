@@ -1,7 +1,6 @@
 /**
  * "Put a face on it": a chip for each family member over the Add page's
- * keyboard (run ISA wall-kit F1 ISC-12, F7 ISC-61; approved
- * mockup beats-5-add-event ?state=title). Lane H's file.
+ * keyboard (run ISA wall-kit F1 ISC-12, F7 ISC-61). Lane H's file.
  *
  * Each chip is that person in a gold ring, drawn by the person mark (their
  * chosen face, or their letter), and their name. A tap writes the name into

@@ -3,7 +3,7 @@
  * lane F's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *
- * The approved mockup (beats-9-parents.html, "12 · Night hours"): a dial of
+ * The page: a dial of
  * the day with the night drawn as a thick arc and its length in words, the two
  * times with Earlier and Later, a line on what the hours mean, and "Each tap
  * is 15 minutes, and it saves as you tap." Until a parent sets them the hours

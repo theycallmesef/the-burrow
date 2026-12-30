@@ -34,7 +34,7 @@ import {
 import '../pensieve.css';
 
 /**
- * THE PENSIEVE — `/pensieve` (page mockup A, C31, C32, C42–C44).
+ * THE PENSIEVE — `/pensieve` (C31, C32, C42–C44).
  *
  * Search on top; while anyone is typing, the results replace everything below
  * it. Otherwise: today's memories as album pages, one chapter per year, newest
@@ -593,7 +593,7 @@ export function PensieveChapters({
         <div className="pv-chapters">
           {years.map((entry) => {
             const open = days[entry.year];
-            // "+N more" counts the whole day, as the mockup does. Opening it asks
+            // "+N more" counts the whole day. Opening it asks
             // the server for every photo of that year on this day (C43): the
             // chapter's own photos stay first, the rest follow as they answer.
             const { lead, rest, ordered } = chapterPhotos(entry, open);

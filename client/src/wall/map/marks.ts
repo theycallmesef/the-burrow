@@ -858,7 +858,7 @@ export function estimateWidth(text: string, size: LabelSize, hand: boolean): num
   return text.length * px * (.72 + spacing);
 }
 
-/** The largest hand that fits each room, at the spot that clears the most marks (the mockup's rule). */
+/** The largest hand that fits each room, at the spot that clears the most marks (the design's rule). */
 export function roomLabels(rooms: readonly MapRoom[], g: FloorGeometry, avoid: readonly { x: number; y: number; r: number }[]): RoomLabel[] {
   return rooms.flatMap((room) => {
     const rect = roomRect(g, room.id);
@@ -1206,7 +1206,7 @@ const overlapsLabel = (p: Point, label: RoomLabel, r = MARK_R) =>
 
 /**
  * A mark that would sit on its room's name steps off it, the least distance that works (the
- * mockup nudged the pantry candle the same way), staying in its room, never coming closer than
+ * design nudged the pantry candle the same way), staying in its room, never coming closer than
  * the gap to another mark, and never drawing its glyph on a `taken` box (the dogs' berth). A room
  * too small for both keeps the overlap. Marks flagged in `keep` (lone candles held at their
  * Keeper spot inside `layoutFloor`) stay put so `nameBeside` moves the room name instead.

@@ -4,9 +4,8 @@
  * TimersProvider holds the timers' state from Pat's feed (through the feed
  * bridge); TimerPills is the header's row of pills; TimersLayer is the
  * "Timer set" card, the list, the done card and the quiet notice, drawn over
- * the stage after Pat's own layer. The look is the approved timer mockup
- * (`mockups/previews/wall-timers-v1.html`, Alex's yes 2026-11-21) in the
- * wall's own tokens and type. Outside a provider (a screen with no voice feed,
+ * the stage after Pat's own layer. The look, approved by Alex 2026-11-21, is in the wall's own tokens and
+ * type. Outside a provider (a screen with no voice feed,
  * a test) there are simply no timers.
  */
 import {
@@ -297,7 +296,7 @@ export function pillButtons(plan: PillPlan, now: number, onOpen: () => void): Re
 
 // ---------------------------------------------------------------- the layer
 
-/** The bell of the approved mockup. */
+/** The bell of the approved design. */
 function bell(className: string): ReactNode {
   return (
     <svg className={className} viewBox="0 0 48 48" aria-hidden="true">

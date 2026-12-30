@@ -1,7 +1,6 @@
 /* ============================================================
    THE KITCHEN WALL — the stage and the home board
-   (run ISA burrow-wall-command-center, pass 1; approved look:
-   design/wall-home-mockup.html, "Dude, I freaking love it", 2026-11-21).
+   (run ISA burrow-wall-command-center, pass 1; look approved 2026-11-21).
 
    One stage, 1920 by 1080 CSS px, scaled to the window from its centre.
    Nothing on it scrolls. Every colour is a token: the season arrives
@@ -427,7 +426,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 /* ---------- the dock ---------- */
 .wall-dock { position: absolute; left: var(--wall-dock-left); top: var(--wall-dock-top); width: var(--wall-dock-width); height: var(--wall-dock-height); --block-accent: var(--wall-accent-dock); display: flex; gap: 28px; margin: 0; }
 .wall-door-slot { flex: 1; min-width: 0; display: flex; }
-/* Pat's door is the wide one (the mockup's 1.25 share); the pat lane draws the button inside it. */
+/* Pat's door is the wide one (the design's 1.25 share); the pat lane draws the button inside it. */
 .wall-door-slot-pat { flex: 1.25; }
 .wall-door-slot > * { flex: 1; min-width: 0; }
 .wall-door {

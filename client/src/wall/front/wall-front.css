@@ -1,4 +1,4 @@
-/* The Daily Burrow (run ISA wall-kit F5; approved mockup beats-3-daily-burrow.html).
+/* The Daily Burrow (run ISA wall-kit F5).
    A layer over the home board, under Pat (z-index 50) and the timers' cards, the same rank as the memories
    viewer (the two are never up together). The paper is its own --news tokens, the same in every look; a look
    changes the ground round it and the kickers' ink. Motion is transform and opacity only; no colour moves.
@@ -147,7 +147,7 @@
 .wall-front-h2 { font-size: 37px; font-weight: 700; line-height: 1.22; margin-top: 4px; letter-spacing: -.005em; white-space: nowrap; overflow: clip visible; }
 .wall-front-sub { font-size: 23px; font-style: italic; color: var(--news-ink-2); margin-top: 6px; line-height: 1.25; }
 .wall-front-item + .wall-front-item { margin-top: 16px; padding-top: 14px; border-top: 1.5px solid var(--news-rule); }
-/* a fitted line too long for one line at its smallest step takes two (the approved mockups' fitTitle) */
+/* a fitted line too long for one line at its smallest step takes two */
 [data-front-fit][data-lines] { white-space: normal; overflow-wrap: anywhere; }
 [data-front-fit][data-cut="true"] { display: -webkit-box; -webkit-box-orient: vertical; overflow: clip; }
 /* one line has no second to break onto: it stays whole and ends in an ellipsis inside its own box */

@@ -78,7 +78,7 @@ function house(options: { someone?: string[]; dogs?: MapPanelBlock['dogs']; extr
   return { floors, devices, roomArt: {}, spells: [], spellZones: [], dogs: options.dogs ?? { room: 'kitchen', at: null, mode: 'resting' } } as MapPanelBlock;
 }
 
-/** The shell's box: the house's aspect at the mockup's 820 px tall plan. */
+/** The shell's box: the house's aspect at the design's 820 px tall plan. */
 const BOX_H = 820;
 const BOX_W = Math.round(MAP_HOUSE_BOX.w * BOX_H / MAP_HOUSE_BOX.h);
 

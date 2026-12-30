@@ -18,8 +18,7 @@ import '../zone.css';
 import { PersonGlyph } from '../ui.tsx';
 
 /**
- * ZONE MODE on the home page (Phase 48, C26 and C28; mockups
- * zone-mode-home.html and zone-mode-girl.html, approved 2026-11-02).
+ * ZONE MODE on the home page (Phase 48, C26 and C28; approved 2026-11-02).
  *
  * A parent sees one card at the top of the left column: Start in one tap;
  * while it runs, the clock, every girl, the house and +5 / Restart / Stop

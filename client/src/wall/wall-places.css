@@ -1,7 +1,6 @@
 /* ============================================================
    THE KITCHEN WALL — the home board's new places
-   (run ISA wall-kit, build plan A-R2, ISC-102;
-   approved mockup beats-1-home.html at ?state=fullest).
+   (run ISA wall-kit, build plan A-R2, ISC-102).
 
    Every rule here applies only to a place a lane has switched on: a
    .wall-place box exists only then, and the board names the places that
@@ -56,7 +55,7 @@
 .wall-tasks[data-koin="true"] .wall-girl > .wall-place[data-place="koin"] {
   order: 3; display: flex; justify-content: center; align-items: center; width: 160px; height: 52px; margin-top: 6px;
 }
-/* While her coins arrive they fall from over her ring, as the approved mockup draws them (the lead's call,
+/* While her coins arrive they fall from over her ring, as the approved design draws them (the lead's call,
    2026-11-22 15:41): for the arrival alone her Koin place stops clipping and sits above the ring. Outside an
    arrival it clips as every place does, and nothing else is unclipped. */
 .wall-tasks[data-koin="true"] .wall-girl > .wall-place[data-place="koin"]:has(.wall-koin-arrive) { overflow: visible; position: relative; z-index: 2; }

@@ -1,6 +1,5 @@
 /**
- * The wall's day picker (run ISA wall-kit ISC-61, ISC-119;
- * approved mockup beats-5-add-event, the "Day" step): two weeks of cream tiles,
+ * The wall's day picker (run ISA wall-kit ISC-61, ISC-119): two weeks of cream tiles,
  * Sunday first, each 246 px tall with its date at 64 px, plus Today and
  * Tomorrow, and Earlier and Later by two weeks. A tile shows what its holder
  * says about the day (`about`: "3 things on", a forecast mark), so the picker
@@ -17,7 +16,7 @@ import { KitIcon } from './KitIcon.tsx';
 import { dayAfter, dayPage, pageOf, WEEK_HEADS } from './pickers.ts';
 import './wall-kit.css';
 
-/** The room the picker takes on the stage, in px: the mockup's panel under the event card. */
+/** The room the picker takes on the stage, in px: the design's panel under the event card. */
 export const DAY_PICKER_BOX = { width: 1832, height: 668 } as const;
 
 /** What a tile says about its day besides its date: a short line, and something drawn at its foot. */

@@ -36,9 +36,9 @@ export type KitEntry = {
 
 /**
  * Lane B's lists, drawn in the hand Alex picked on 2026-11-22 ("C · Theatre poster": each task on a
- * footlit stage under an arch, each prize in a gold rosette). The drawing scripts live beside the
- * mockups, never in the repo (`mockups/previews/beats-assets/v2c/gen/kit.py`); re-running them
- * writes these files byte for byte. A task key matches its group in `shared/tasks-pictures.ts`
+ * footlit stage under an arch, each prize in a gold rosette). The scripts that drew them are private, never in
+ * the repo; re-running them writes these files byte for byte. A task key matches its group in
+ * `shared/tasks-pictures.ts`
  * where that list has one; `any` is the fallback in both the tasks and the shop.
  */
 export const KIT: Readonly<Record<KitPlace, readonly KitEntry[]>> = {

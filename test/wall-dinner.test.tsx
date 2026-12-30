@@ -271,8 +271,8 @@ describe('the dinner line keeps the wall\'s rules and fits its place', () => {
     expect(dish).toMatch(/white-space:\s*nowrap/);
     expect(dish).toMatch(/text-overflow:\s*ellipsis/);
     expect(dish).toMatch(/overflow:\s*clip/);
-    // A dish still too long at the smallest step takes two lines, as the approved mockup sets its longest
-    // dish (beats-1-home.html, fitTitle): never one line cut short. Two lines sit inside the line's height.
+    // A dish still too long at the smallest step takes two lines: never one line cut short. Two lines sit
+    // inside the line's height.
     const twoLines = rule(wallCss, '.wall-dinner-dish[data-lines="2"]');
     expect(twoLines).toMatch(/white-space:\s*normal/);
     expect(twoLines).toMatch(/-webkit-line-clamp:\s*2/);
