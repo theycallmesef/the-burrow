@@ -110,7 +110,7 @@ export function NamesLine({ person, busy, onSave }: { person: Person; busy: bool
   );
 }
 
-/** Screen 8: the faces the photo library knows, one tap to choose. */
+/** The chooser: the faces the photo library knows, one tap to choose. */
 export function Chooser({ person, page, busy, problem, onPick, onBack }: {
   person: Person;
   page: FacesPage;

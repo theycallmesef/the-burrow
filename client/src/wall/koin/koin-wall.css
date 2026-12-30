@@ -22,8 +22,8 @@
 .wall-koin-owes b { font-size: 32px; font-weight: 700; line-height: 1; }
 
 /* ---------- she earns: "+N Koin" rises over her ring while three coins fall into her balance ----------
-   The lead's calls of 2026-11-22 15:41 and 18:36: the pill arrives over her RING, not over her balance, and the coins fall 60 px and come to
-   rest at her balance. Her place's top is 193.4 px below her ring's (home/places.ts TASKS_WITH_KOIN: the 132
+   The lead's calls of 2026-11-22 15:41 and 18:36: the pill arrives over her RING, not over her balance,
+   and the coins fall 60 px and come to rest at her balance. Her place's top is 193.4 px below her ring's (home/places.ts TASKS_WITH_KOIN: the 132
    ring, the 34 ribbon less its 22 overlap, the 6 gap, the 37.4 name, the 6 gap), so the pill sits 40 px down her
    ring at -153.4 px. Only during an arrival does her place let it out
    (wall-places.css). Her balance stays readable under it the whole time. */

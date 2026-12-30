@@ -2,15 +2,15 @@
 
 The Tasks UI reads the server's due membership, turns, day, parts, marks, steps, notes and streaks. It computes no schedules or streaks. It groups the supplied items in the approved part order and counts only a person's own remaining checkable items. The server contract is [TASKS-API.md](TASKS-API.md).
 
-| State | App entry |
+| Screen | App entry |
 |---|---|
-| `rest` | `/panel/tasks`: six equal-height read-only lists filling the wall, grouped by part, with own left/today counts and completed rows last. `/panel` has a non-scrolling face/name/left/next summary and an Open board link. |
-| `pin` | Tap a girl's face on either wall board. The parent faces ask for a parent PIN and open the family editor. |
-| `open` | Tap Nora's face and enter her PIN. A parent PIN also opens her list, with Change family lists available. |
-| `phone-girl` | `/tasks` while signed in as that person. Home `/` includes the same Yours today list. |
-| `phone-parent` | `/tasks/keeper` as a parent; also Keeper desk → Tasks. Pick the person, then any day in the seven-day strip. |
-| `phone-add` | Parent page → Add a task. Name, picture, people, each/turns, recurrence, parts, steps and habit are editable. Tap a task to change or archive it. Unassigned and other tasks are in the settings fold. |
-| `phone-record` | Parent page → See the last two weeks. Tap ×/↩ to pardon, P to undo, or ✓ to send back a completed part. |
+| Wall board | `/panel/tasks`: six equal-height read-only lists filling the wall, grouped by part, with own left/today counts and completed rows last. `/panel` has a non-scrolling face/name/left/next summary and an Open board link. |
+| PIN pad | Tap a girl's face on either wall board. The parent faces ask for a parent PIN and open the family editor. |
+| Open list | Tap Nora's face and enter her PIN. A parent PIN also opens her list, with Change family lists available. |
+| A child's phone | `/tasks` while signed in as that person. Home `/` includes the same Yours today list. |
+| A parent's phone | `/tasks/keeper` as a parent; also Keeper desk → Tasks. Pick the person, then any day in the seven-day strip. |
+| Add a task | Parent page → Add a task. Name, picture, people, each/turns, recurrence, parts, steps and habit are editable. Tap a task to change or archive it. Unassigned and other tasks are in the settings fold. |
+| Two-week record | Parent page → See the last two weeks. Tap ×/↩ to pardon, P to undo, or ✓ to send back a completed part. |
 
 All screens use the app's selected theme, including Halloween. Select a theme through the existing family settings.
 

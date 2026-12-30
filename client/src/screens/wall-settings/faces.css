@@ -96,7 +96,7 @@
   .wsf-names { padding-left: 0; }
 }
 
-/* Screen 8: the preview and the faces the library knows. */
+/* The chooser: the preview and the faces the library knows. */
 .wsf-preview { display: flex; align-items: center; gap: 14px; }
 .wsf-preview > div { flex: 1; min-width: 0; }
 .wsf-preview span { display: block; font-size: 20px; color: var(--ink-2); }

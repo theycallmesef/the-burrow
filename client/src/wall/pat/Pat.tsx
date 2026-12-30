@@ -4,8 +4,7 @@
  * PatProvider holds her state from the Pi's own feed; usePat hands the shell
  * the contract's PatApi; PatButton is the dock's third door; PatLayer is the
  * dimmed board, the light around the edge and her card, the stage's last child.
- * The look is drawn from layers
- * painted once and moved only by transform and opacity (ISC-94).
+ * The look is drawn from layers painted once and moved only by transform and opacity (ISC-94).
  */
 import {
   createContext,

@@ -372,8 +372,7 @@ export function TasksWallList({ person, today, koin, canGet, saving, onMark, onH
   const justTimers = useRef(new Map<number, number>());
   const [flightQueue, setFlightQueue] = useState<{ key: string; seq: number }[]>([]);
   const flight = flightQueue[0] ?? null;
-  // The all-done day is drawn once the last tick's coins are in her purse (the design holds it 1.4 s), at once
-  // when nothing flies.
+  // The all-done day is drawn once the last tick's coins are in her purse, at once when nothing flies.
   const all = allDone(today) && flightQueue.length === 0;
   const tilePages = shown && young ? youngPages(shown.items, all) : [];
   const pageCount = young ? Math.max(1, tilePages.length) : fit.pages;

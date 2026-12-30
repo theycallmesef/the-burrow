@@ -43,7 +43,7 @@ const BASE: Readonly<Record<WallBlockId, WallBox>> = {
   dock: { left: 44, top: 868, width: 1832, height: 172 },
 };
 
-/** The photo while the note is pinned beside it (a narrow, taller tilt). */
+/** The photo while the note is pinned beside it (narrower, and tilted a little more). */
 const PHOTO_BESIDE_NOTE: WallBox = { left: 1584, top: 156, width: 292, height: 376, rotate: 1.6 };
 
 /** The left column: Today over Music, from Today's top to Music's foot (the gap between them included). */

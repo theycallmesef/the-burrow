@@ -575,7 +575,7 @@ describe('ISC-117, ISC-118: the list of every timer', () => {
       + px(rule('.wall-timer-hint'), 'margin-top') + px(rule('.wall-timer-hint'), 'height') + px(card, 'padding-bottom');
     expect(full).toBeLessThanOrEqual(cap);
     expect(cap).toBeLessThanOrEqual(1080 - 2 * 40);
-    // Three rows: about the design's 560 px.
+    // Three rows: 598 px (the sum in wall-timers.css).
     const three = full - 3 * row;
     expect(three).toBeGreaterThan(500);
     expect(three).toBeLessThan(620);

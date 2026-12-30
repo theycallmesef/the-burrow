@@ -145,8 +145,7 @@ export const TODAY_ROW_PX_WITH_PEOPLE: Readonly<Record<TodayRowKind, number>> = 
 
 /**
  * A girl's column on the Tasks block with her balance under her name: the ring a little smaller, the count on
- * a ribbon over the ring's
- * foot, then her name and her balance. Two rows of three fit with the
+ * a ribbon over the ring's foot, then her name and her balance. Two rows of three fit with the
  * countdown at the foot; seven or more lists have no Koin place yet.
  */
 export const TASKS_WITH_KOIN = {
