@@ -232,10 +232,10 @@ export const DEFAULT_SKIN = {
   owlerySentEveryone: 'Sent to everyone',
   /** When nothing has been sent yet. */
   owlerySentEmpty: 'No {letters} have flown from your {owl} yet.',
-  /** The family's notice nook in the portal header, inline. */
+  /** The corner of the portal that says when something waits (the side menu's foot, a phone's top right), inline. */
   thePerch: 'the Perch',
   // ── the perch's lines: one whole line per key. Each may hold {n} (how many letters wait), {letter}, {letters} (agrees with {n}), {thePerch}, {ThePerch}, {theOwlery} and {TheOwlery}. ──
-  /** The trigger's accessible label when letters wait; the popover's line, with {n}, is read after it. */
+  /** The trigger's accessible label when letters wait; the popover's line, with its {n}, is read after it unless this says {n} itself. */
   perchWaiting: 'Open {ThePerch}; something waits',
   /** The trigger's accessible label when nothing waits. */
   perchQuiet: 'Open {ThePerch}; all is well',

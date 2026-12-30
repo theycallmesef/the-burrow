@@ -786,6 +786,8 @@ export function PerchBell({
   const [open, setOpen] = useState(false);
   const letters = data?.letters ?? 0;
   const waiting = letters > 0;
+  // The exact count is read after the label, unless the look's label says it already.
+  const described = waiting && !word('perchWaiting').includes('{n}');
 
   function close() {
     if (popoversWork()) popover.current?.hidePopover();
@@ -795,7 +797,8 @@ export function PerchBell({
   useEffect(close, [path]);
 
   function toggled(next: boolean) {
-    setOpen(next);
+    // At once: with no popovers of its own, a browser shows the box by this state, and a hidden box takes no focus.
+    flushSync(() => setOpen(next));
     const box = popover.current;
     if (!box) return;
     const at = document.activeElement;
@@ -812,7 +815,7 @@ export function PerchBell({
         type="button"
         popoverTarget={id}
         aria-label={perchWords(waiting ? 'perchWaiting' : 'perchQuiet', letters)}
-        aria-describedby={waiting ? `${id}-count` : undefined}
+        aria-describedby={described ? `${id}-count` : undefined}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => { if (!popoversWork()) toggled(!open); }}

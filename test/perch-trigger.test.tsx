@@ -78,6 +78,10 @@ test('the trigger opens its own popover, and is described by the exact count whi
   expect(trigger).toContain('aria-expanded="false"');
   expect(popover).toContain(`id="${trigger.match(/aria-describedby="([^"]+)"/)![1]}"`);
   expect(perch(0).trigger).not.toContain('aria-describedby');
+  // Star Wars' label says the count itself, so it is not read twice.
+  LOOKS.starwars();
+  expect(perch(120).trigger).toContain('120 holo-messages');
+  expect(perch(120).trigger).not.toContain('aria-describedby');
 });
 
 test("the branch is the default look's own: its styles carry it, the client's and the other looks' do not", () => {
@@ -87,5 +91,11 @@ test("the branch is the default look's own: its styles carry it, the client's an
   expect(branch.test(css('client/src/app.css'))).toBe(false);
   expect(branch.test(css('design/looks/starwars/tokens.css'))).toBe(false);
   // A season paints its own theme over any look, so a look that draws its own perch icon is left out there too.
-  for (const rule of css('design/tokens.css').match(/[^{}]*\.perch-trigger[^{}]*\{/g)!) expect(rule).toContain(':not(:has(.look-icon))');
+  const tokens = css('design/tokens.css');
+  const themes = [...tokens.matchAll(/^:root\[data-theme="([^"]+)"\]/gm)].map((m) => m[1]!);
+  expect(themes.length).toBeGreaterThan(3);
+  for (const rule of tokens.match(/[^{}]*\.perch-trigger[^{}]*\{/g)!) {
+    expect(rule).toContain(':not(:has(.look-icon))');
+    for (const theme of themes) expect(rule, theme).toContain(`[data-theme="${theme}"]`);
+  }
 });

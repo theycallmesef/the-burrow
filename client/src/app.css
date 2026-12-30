@@ -1217,7 +1217,7 @@ details[open] > :is(.disclosure, .tk-summary)::after,
    The default look's branch is its own decoration, in design/tokens.css: it is
    drawn in --perch-wood, which each state here keeps readable. */
 .perch-shell { position: relative; color: var(--on-bg); }
-/* On the rows' edges: the bell box takes the same width as every door. */
+/* On the rows' edges: the trigger takes the same width as every door. */
 .perch-desk { flex: none; margin: 18px 0 0; }
 .perch-trigger {
   --perch-wood: var(--on-bg-2);

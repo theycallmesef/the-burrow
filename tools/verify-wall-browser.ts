@@ -694,9 +694,12 @@ async function drivePortalCoins(cdp: CdpSession, baseUrl: string, { child, paren
   console.log('✓ The coin beside every portal balance and price verified at 390×844 and 1280×800');
 }
 
+/** The perch's trigger that this width shows: the page holds one for the phone and one for the desk. */
+const PERCH_TRIGGER = `Array.from(document.querySelectorAll('.perch-trigger')).find((el) => el.getClientRects().length > 0)`;
+
 /** What is wrong with the perch as it stands (#252): `badge` is what its count must read ('' for no count), `open` whether its popover shows. */
 const perchWrong = (badge: string, open: boolean) => `(() => {
-  const trigger = Array.from(document.querySelectorAll('.perch-trigger')).find((el) => el.getClientRects().length > 0);
+  const trigger = ${PERCH_TRIGGER};
   if (!trigger) return ['no trigger on the page'];
   const box = trigger.getBoundingClientRect(), count = trigger.querySelector('.perch-count'), drawn = count?.getBoundingClientRect();
   const popover = trigger.nextElementSibling, pop = popover.getBoundingClientRect(), phone = innerWidth < 1100;
@@ -722,7 +725,7 @@ async function drivePerch(cdp: CdpSession, baseUrl: string, { child, quiet }: { 
       if (badge) await cdp.waitFor(`document.querySelector('.perch-count') !== null`);
       for (const open of [false, true]) {
         const context = `portal-perch-${who}-${open ? 'open' : 'closed'}-${width}x${height}`;
-        if (open) await cdp.eval(`Array.from(document.querySelectorAll('.perch-trigger')).find((el) => el.getClientRects().length > 0).click()`);
+        if (open) await cdp.eval(`${PERCH_TRIGGER}.click()`);
         await Bun.sleep(300);
         await cdp.screenshot(join(evidenceDir, `${context}.png`));
         const wrong = await cdp.eval<string[]>(perchWrong(badge, open));
