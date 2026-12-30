@@ -234,6 +234,17 @@ export const DEFAULT_SKIN = {
   owlerySentEmpty: 'No {letters} have flown from your {owl} yet.',
   /** The family's notice nook in the portal header, inline. */
   thePerch: 'the Perch',
+  // ── the perch's lines: one whole line per key. Each may hold {n} (how many letters wait), {letter}, {letters} (agrees with {n}), {thePerch}, {ThePerch}, {theOwlery} and {TheOwlery}. ──
+  /** The trigger's accessible label when letters wait. The default leaves {n} out; a look may say it. */
+  perchWaiting: 'Open {ThePerch}; something waits',
+  /** The trigger's accessible label when nothing waits. */
+  perchQuiet: 'Open {ThePerch}; all is well',
+  /** The open perch's line for one letter; a tap goes to the Owlery. */
+  perchLettersOne: '{n} {letter} waits in {theOwlery}',
+  /** The same line for two or more. */
+  perchLetters: '{n} {letters} wait in {theOwlery}',
+  /** The open perch when nothing waits, beside the look's mascot. */
+  perchEmpty: 'Nothing waits. All is well.',
   theMap: "the Marauder's Map",
   /** The map's short name, inline: "the Map · lights · spells". */
   theMapShort: 'the Map',
@@ -241,6 +252,8 @@ export const DEFAULT_SKIN = {
   theFamilyMap: 'the Family Map',
   /** Who presents the map, above its title. */
   mapPresenters: 'Messrs. Moony · Wormtail · Padfoot · Prongs',
+  /** The map editor's notice when a device goes back to the unsorted drawer; {name} is the device. */
+  mapInDrawer: '{name} waits in the drawer.',
   /** The verb for using a spell, inline: "tap to cast" (Word('cast') for "Cast Lumos"). */
   cast: 'cast',
   /** The act of a spell under way, inline: "casting…". */
@@ -586,7 +599,7 @@ export const GUARDED_WORDS = [
  * Phrases (Burrow- and owl-specific copy) written straight into client code: a
  * look cannot reword (the look-phrases census, owner #24, counts them). Same
  * whole-word match as GUARDED_WORDS, but case-insensitive: list each phrase once, lowercase.
- * Seeded with the Comms first-visit lines, then the Owlery's own words. Left out
+ * Seeded with the Comms first-visit lines, then the Owlery's own words and the perch's. Left out
  * on purpose: "ruffled" and "hungry" alone (also the owl's care-state ids,
  * `'hungry ruffled'`), so the copy around them is listed instead.
  */
@@ -614,6 +627,13 @@ export const LOOK_PHRASES = [
   'have flown from',
   'flying to everyone',
   'sealed, until',
+  // The perch. Its letters line is all nouns from the skin around "waits in", so those two are listed bare on
+  // purpose, plain as they are: any other line that says them takes a skin key too (`mapInDrawer`).
+  'something waits',
+  'nothing waits',
+  'all is well',
+  'waits in',
+  'wait in',
 ] as const;
 
 /** The navigation label key for each module id (and the shell's own doors). */

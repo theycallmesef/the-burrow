@@ -156,6 +156,16 @@ describe('look-phrases census', () => {
   test('the same Owlery phrase in a comment or a skin key does not', () => {
     expect(countLookPhrases("const a = word('keepsake chest'); // break the seal\n/* the treat jar */")).toBe(0);
   });
+  test('each perch line written back as a literal counts (#249)', () => {
+    for (const source of [
+      "const a = `Open ${x}; ${w ? 'something waits' : ''}`;",
+      "const a = `Open ${x}; ${w ? '' : 'all is well'}`;",
+      "const a = `1 ${word('letter')} waits in ${word('theOwlery')}`;",
+      "const a = `${n} ${word('letters')} wait in ${word('theOwlery')}`;",
+    ]) expect(countLookPhrases(source)).toBe(1);
+    expect(countLookPhrases('const a = <p>Nothing waits. All is well.</p>;')).toBe(2);
+    expect(countLookPhrases("const a = perchWords('perchEmpty', n); // nothing waits")).toBe(0);
+  });
   test('it stands at 0 with no owner, so any new owl-flavoured literal fails verify-custom (#104)', () => {
     const baseline = JSON.parse(readFileSync(join(ROOT, 'tools', 'census-baseline.json'), 'utf8')) as Record<string, number>;
     expect(baseline['look-phrases']).toBe(0);

@@ -24,6 +24,7 @@ import {
 } from '../api.ts';
 import { edited, readSince, saveLanded, shown, type Edit } from '../draft.ts';
 import { kept } from '../kept.ts';
+import { fillWords } from '../../../shared/wall-settings.ts';
 import { word, Word } from '../skin.ts';
 import { MapDeviceGlyph } from './Map.tsx';
 import { MapRoomFlapShell, roomDeviceCoords } from './Map.tsx';
@@ -355,6 +356,11 @@ export function mapRefreshNotice(report: MapRefreshReport): string {
     );
   }
   return `The house answered: ${parts.join(', ')}.`;
+}
+
+/** The notice when a device goes back to the unsorted drawer, in the look's words. */
+export function mapDrawerNotice(device: Pick<MapMappingDevice, 'display_name'>): string {
+  return fillWords(word('mapInDrawer'), { name: device.display_name });
 }
 
 export function replaceMappedDevice(
@@ -1885,7 +1891,7 @@ export function KeeperMapArea({
         room_x: null,
         room_y: null,
       },
-      (updated) => `${updated.display_name} waits in the drawer.`,
+      mapDrawerNotice,
     );
   }
 
