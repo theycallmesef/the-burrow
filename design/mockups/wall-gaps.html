@@ -9,7 +9,7 @@
     wall-gaps.html?view=home&look=starwars&state=full   the home board at its real 1920 by 1080
     wall-gaps.html?view=shop&look=starwars&state=full   the shop at its real 1920 by 1080
       look   base | starwars
-      state  home: full | empty     shop: full | start | rich | empty
+      state  home: full | empty     shop: full | start | part | rich | empty
 
   UNDER REVIEW is what #29 adds. COPIED is the live wall's own CSS, there so the new parts are judged in their real places.
 -->
@@ -25,13 +25,13 @@
 /* ================= COPIED from the live wall (client/src), only the rules this page uses: context, not under review ================= */
 .look-mascot { display: none; flex: 0 0 auto; pointer-events: none; }
 .wall-faces { display: inline-flex; align-items: center; flex: 0 0 auto; }
-.wall-faces > .wall-kring + .wall-kring { margin-left: calc(var(--s) * -0.28); }
-.wall-kring { --s: 54px; position: relative; flex: 0 0 auto; box-sizing: border-box; display: inline-grid; place-items: center; width: var(--s); height: var(--s); padding: calc(var(--s) * 0.065); border-radius: 50%; background: linear-gradient(180deg, var(--wall-foil), var(--line) 55%, var(--gold)); box-shadow: 0 0 0 1.5px var(--kit-ring-dark), var(--shadow-sm); }
+.wall-faces > .wall-kring + .wall-kring { margin-left: calc(var(--s) * -.28); }
+.wall-kring { --s: 54px; position: relative; flex: 0 0 auto; box-sizing: border-box; display: inline-grid; place-items: center; width: var(--s); height: var(--s); padding: calc(var(--s) * .065); border-radius: 50%; background: linear-gradient(180deg,var(--wall-foil),var(--line) 55%,var(--gold)); box-shadow: 0 0 0 1.5px var(--kit-ring-dark),var(--shadow-sm); }
 .wall-kring-pic { grid-area: 1 / 1; box-sizing: border-box; width: 100%; height: 100%; border-radius: 50%; overflow: clip; }
 .wall-kring-pic { display: block; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line-soft); }
-.wall-kring-family > .wall-kring-pic { background: radial-gradient(circle at 50% 34%, var(--accent), var(--bg-2)); box-shadow: none; }
+.wall-kring-family > .wall-kring-pic { background: radial-gradient(circle at 50% 34%,var(--accent),var(--bg-2)); box-shadow: none; }
 .wall-kring-family .wall-kit-picture { display: block; width: 100%; height: 100%; border-radius: 50%; }
-.wall-ring > .wall-ring-pic { position: absolute; inset: 13px; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line-soft), 0 0 0 2px var(--gold); }
+.wall-ring > .wall-ring-pic { position: absolute; inset: 13px; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line-soft),0 0 0 2px var(--gold); }
 .tasks-person-mark { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; border-radius: 50%; overflow: clip; background: var(--surface); box-shadow: inset 0 0 0 3px var(--gold); color: var(--ink); }
 .tasks-person-mark[data-size="84"] { width: 84px; height: 84px; font-size: 42px; }
 .tasks-person-mark > .wall-ring-pic { position: absolute; inset: 3px; border-radius: 50%; overflow: clip; }
@@ -101,11 +101,11 @@
 .wall-wx-words { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; font-size: 24px; color: var(--on-bg-2); }
 .wall-wx-words > span { overflow: clip; }
 .wall-wx-words > span:not(.wall-wx-age) { white-space: normal; text-overflow: ellipsis; }
-.wall-ts-button { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 240px; height: 80px; margin: 0; padding: 0 22px 0 14px; position: relative; border-radius: 999px; border: 2px solid var(--line); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; background: linear-gradient(180deg, var(--wall-speck-1), var(--wall-shade-3)), var(--bg-2); color: var(--on-bg); font: inherit; white-space: nowrap; user-select: none; box-shadow: inset 0 0 0 5px var(--wall-shade-4), 0 8px 18px var(--wall-shade-2); }
+.wall-ts-button { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 240px; height: 80px; margin: 0; padding: 0 22px 0 14px; position: relative; border-radius: 999px; border: 2px solid var(--line); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; background: linear-gradient(180deg,var(--wall-speck-1),var(--wall-shade-3)),var(--bg-2); color: var(--on-bg); font: inherit; white-space: nowrap; user-select: none; box-shadow: inset 0 0 0 5px var(--wall-shade-4),0 8px 18px var(--wall-shade-2); }
 .wall-ts-button > b { font-size: 30px; font-weight: 600; letter-spacing: 0.14em; }
 .wall-note-mark { display: block; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.wall-note-slip { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; margin: 0; padding: 30px 14px 12px; overflow: clip; border: 0; border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line), 0 12px 26px var(--wall-shade-2); font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
-.wall-note-slip-pin { position: absolute; top: 6px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--kit-koin-1), var(--gold) 58%, var(--gold-ink)); }
+.wall-note-slip { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; margin: 0; padding: 30px 14px 12px; overflow: clip; border: 0; border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line),0 12px 26px var(--wall-shade-2); font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+.wall-note-slip-pin { position: absolute; top: 6px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%,var(--kit-koin-1),var(--gold) 58%,var(--gold-ink)); }
 .wall-note-slip-label { color: var(--gold-ink); font: 600 20px/1.2 var(--display); letter-spacing: 0.24em; }
 .wall-note-slip-sheet { position: relative; flex: 0 0 auto; width: 200px; height: 122px; margin-top: 10px; border-top: 1.5px solid var(--line-soft); border-bottom: 1.5px solid var(--line-soft); }
 .wall-note-slip-ink { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
@@ -152,26 +152,20 @@
 .tasks-wall-hosted .tasks-overlay:has(.tasks-open) { align-items: stretch; overflow: clip; touch-action: manipulation; padding: 32px 44px; }
 .tasks-wall-hosted .tasks-wall-work:has(> .tasks-open) { max-height: none; overflow: clip; touch-action: manipulation; }
 .tasks-wall-hosted .tasks-open { width: min(1240px, 100%); height: 100%; margin: 0 auto; }
-.wall-pat-button { flex: 1.25 1 0%; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 24px; min-width: 64px; min-height: 64px; border-radius: 14px; border: 2px solid var(--pat-door-line); font-family: inherit; color: var(--on-bg); background: radial-gradient(ellipse at 22% 50%, var(--pat-wash), transparent 60%),
-    linear-gradient(180deg, var(--pat-door-1), var(--pat-door-2)); box-shadow: 0 12px 26px var(--pat-scrim); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.wall-pat-button { flex: 1.25 1 0%; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 24px; min-width: 64px; min-height: 64px; border-radius: 14px; border: 2px solid var(--pat-door-line); font-family: inherit; color: var(--on-bg); background: radial-gradient(ellipse at 22% 50%,var(--pat-wash),transparent 60%),linear-gradient(180deg,var(--pat-door-1),var(--pat-door-2)); box-shadow: 0 12px 26px var(--pat-scrim); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .wall-pat-door-words { text-align: left; }
 .wall-pat-door-words b { display: block; font-size: 36px; font-weight: 600; letter-spacing: 0.13em; white-space: nowrap; }
 .wall-pat-door-words span { font-size: 22px; letter-spacing: 0.02em; white-space: nowrap; color: var(--on-bg-2); }
-.wall-pat-orb { position: relative; flex: 0 0 auto; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--pat-orb-1), var(--pat-orb-2) 38%, var(--pat-orb-3) 72%, var(--pat-orb-4)); box-shadow: 0 0 34px var(--pat-orb-halo), 0 0 0 3px var(--pat-door-line); will-change: transform; }
+.wall-pat-orb { position: relative; flex: 0 0 auto; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 35% 30%,var(--pat-orb-1),var(--pat-orb-2) 38%,var(--pat-orb-3) 72%,var(--pat-orb-4)); box-shadow: 0 0 34px var(--pat-orb-halo),0 0 0 3px var(--pat-door-line); will-change: transform; }
 .wall-pat-button[data-pat-status="away"] .wall-pat-orb { opacity: 0.6; }
 html.wall-doc, html.wall-doc body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; background-color: oklch(from var(--bg-2) calc(l - .06) c h); user-select: none; }
-.app.panel.wall { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; min-height: 0; padding: 0; display: block; transform-origin: center center; overflow: clip; font-family: var(--body); color: var(--on-bg); touch-action: pan-x pan-y; user-select: none; background-color: var(--bg); background-image: radial-gradient(circle at 12% 18%, var(--wall-speck-1) 0 2px, transparent 3px),
-    radial-gradient(circle at 70% 60%, var(--wall-speck-2) 0 3px, transparent 4px),
-    radial-gradient(circle at 40% 85%, var(--wall-speck-3) 0 2px, transparent 3px),
-    repeating-linear-gradient(45deg, color-mix(in srgb, var(--line) 4.5%, transparent) 0 2px, transparent 2px 26px),
-    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--line) 4.5%, transparent) 0 2px, transparent 2px 26px),
-    radial-gradient(ellipse at 50% 0%, oklch(from var(--bg) calc(l + .05) c h) 0%, var(--bg) 45%, var(--bg-2) 100%); background-size: 190px 170px, 260px 230px, 150px 210px, auto, auto, auto; background-position: 0 0, 40px 60px, 90px 20px, 0 0, 0 0, 0 0; }
+.app.panel.wall { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; min-height: 0; padding: 0; display: block; transform-origin: center center; overflow: clip; font-family: var(--body); color: var(--on-bg); touch-action: pan-x pan-y; user-select: none; background-color: var(--bg); background-image: radial-gradient(circle at 12% 18%,var(--wall-speck-1) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,var(--wall-speck-2) 0 3px,transparent 4px),radial-gradient(circle at 40% 85%,var(--wall-speck-3) 0 2px,transparent 3px),repeating-linear-gradient(45deg,color-mix(in srgb,var(--line) 4.5%,transparent) 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,color-mix(in srgb,var(--line) 4.5%,transparent) 0 2px,transparent 2px 26px),radial-gradient(ellipse at 50% 0%,oklch(from var(--bg) calc(l + .05) c h) 0%,var(--bg) 45%,var(--bg-2) 100%); background-size: 190px 170px, 260px 230px, 150px 210px, auto, auto, auto; background-position: 0 0, 40px 60px, 90px 20px, 0 0, 0 0, 0 0; }
 .app.panel.wall::after { content: none; }
 .app.panel.wall button { font-family: var(--body); }
 .wall-home { position: absolute; inset: 0; }
 :where(.wall-home) :where(p, h2) { margin: 0; }
 .wall-header { position: absolute; left: var(--wall-header-left); top: var(--wall-header-top); width: var(--wall-header-width); height: var(--wall-header-height); display: flex; align-items: center; justify-content: space-between; }
-.wall-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 2px; background: linear-gradient(90deg, transparent, var(--line) 12%, var(--line) 88%, transparent); }
+.wall-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 2px; background: linear-gradient(90deg,transparent,var(--line) 12%,var(--line) 88%,transparent); }
 .wall-word { font-size: 46px; line-height: 1.1; letter-spacing: 0.34em; font-weight: 600; background: linear-gradient(180deg, var(--wall-foil), var(--line) 55%, var(--gold)); background-clip: text; color: transparent; }
 .wall-header > .wall-word { flex: 0 1 auto; min-width: 0; }
 .wall-word-name { display: block; white-space: nowrap; }
@@ -181,7 +175,7 @@ html.wall-doc, html.wall-doc body { height: 100%; margin: 0; overflow: hidden; o
 .wall-date { font-size: 34px; color: var(--on-bg-2); }
 .wall-clock { font-size: 88px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--on-bg); }
 .wall-clock span { font-size: 36px; color: var(--on-accent); margin-left: 8px; letter-spacing: 0.08em; }
-.wall-block { position: absolute; margin: 0; overflow: hidden; text-align: left; background: var(--surface); color: var(--ink); border-radius: 8px; padding: 26px 32px; box-shadow: 0 0 0 2px var(--line), 0 0 0 8px var(--wall-shade-1), 0 18px 40px var(--wall-shade-2); }
+.wall-block { position: absolute; margin: 0; overflow: hidden; text-align: left; background: var(--surface); color: var(--ink); border-radius: 8px; padding: 26px 32px; box-shadow: 0 0 0 2px var(--line),0 0 0 8px var(--wall-shade-1),0 18px 40px var(--wall-shade-2); }
 .wall-block::before { content: ""; position: absolute; inset: 9px; border: 1.5px solid var(--line-soft); border-radius: 4px; pointer-events: none; }
 .wall-label { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; white-space: nowrap; font: 600 21px/1.25 var(--display); letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold-ink); }
 .wall-label em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-weight: 400; font-size: 22px; letter-spacing: 0.06em; text-transform: none; color: var(--ink-2); }
@@ -191,9 +185,9 @@ html.wall-doc, html.wall-doc body { height: 100%; margin: 0; overflow: hidden; o
 .wall-ev time { flex: 0 0 auto; width: 176px; white-space: nowrap; font-size: 36px; font-variant-numeric: tabular-nums; color: var(--gold-ink); }
 .wall-ev b { flex: 1 1 0%; min-width: 0; font-size: 46px; font-weight: 500; line-height: 1.12; }
 .wall-ev [data-today-title] { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wall-ev-next { margin: 0 -32px; padding-left: 22px; padding-right: 32px; border-left: 10px solid var(--accent); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 85%); }
+.wall-ev-next { margin: 0 -32px; padding-left: 22px; padding-right: 32px; border-left: 10px solid var(--accent); background: linear-gradient(90deg,color-mix(in srgb,var(--accent) 14%,transparent),transparent 85%); }
 .wall-ev-next small { display: block; margin-bottom: 2px; font-size: 22px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-ink); }
-.wall-ev-now { margin: 0 -32px; padding-left: 22px; padding-right: 32px; border-left: 10px solid var(--gold); background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 14%, transparent), transparent 85%); }
+.wall-ev-now { margin: 0 -32px; padding-left: 22px; padding-right: 32px; border-left: 10px solid var(--gold); background: linear-gradient(90deg,color-mix(in srgb,var(--gold) 14%,transparent),transparent 85%); }
 .wall-ev-now b { display: flex; align-items: baseline; gap: 10px; }
 .wall-ev-now [data-today-title] { flex: 1 1 0%; min-width: 0; }
 .wall-today-more { flex: 0 0 auto; padding-top: 8px; font-size: 26px; font-style: italic; color: var(--ink-2); }
@@ -201,9 +195,7 @@ html.wall-doc, html.wall-doc body { height: 100%; margin: 0; overflow: hidden; o
 .wall-music { left: var(--wall-music-left); top: var(--wall-music-top); width: var(--wall-music-width); height: var(--wall-music-height); display: flex; flex-direction: column; }
 .wall-np { flex: 1 1 0%; min-height: 0; display: flex; align-items: center; gap: 22px; }
 .wall-np > div:nth-child(2) { min-width: 0; }
-.wall-disc { flex: 0 0 auto; width: 88px; height: 88px; border-radius: 50%; box-shadow: 0 0 0 3px var(--line); background: radial-gradient(circle,
-    var(--surface) 0 9px, var(--ink) 10px 14px, color-mix(in srgb, var(--ink) 88%, var(--surface)) 15px 30px,
-    var(--ink) 31px 33px, color-mix(in srgb, var(--ink) 88%, var(--surface)) 34px 44px, var(--ink) 45px); }
+.wall-disc { flex: 0 0 auto; width: 88px; height: 88px; border-radius: 50%; box-shadow: 0 0 0 3px var(--line); background: radial-gradient(circle,var(--surface) 0 9px,var(--ink) 10px 14px,color-mix(in srgb,var(--ink) 88%,var(--surface)) 15px 30px,var(--ink) 31px 33px,color-mix(in srgb,var(--ink) 88%,var(--surface)) 34px 44px,var(--ink) 45px); }
 .wall-np-idle .wall-disc { opacity: 0.45; }
 .wall-np b { display: block; font-size: 33px; font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wall-np span { display: block; font-size: 24px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -221,7 +213,7 @@ html.wall-doc, html.wall-doc body { height: 100%; margin: 0; overflow: hidden; o
 .wall-tasks { left: var(--wall-tasks-left); top: var(--wall-tasks-top); width: var(--wall-tasks-width); height: var(--wall-tasks-height); display: flex; flex-direction: column; }
 .wall-girls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 4px; margin-top: 24px; }
 .wall-girl { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; font: inherit; color: inherit; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.wall-ring { --p: 50; position: relative; display: grid; place-items: center; width: 140px; height: 140px; margin: 0 auto 10px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--surface-3) 0); }
+.wall-ring { --p: 50; position: relative; display: grid; place-items: center; width: 140px; height: 140px; margin: 0 auto 10px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p) * 1%),var(--surface-3) 0); }
 .wall-ring::before { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-soft); }
 .wall-girl b { display: block; max-width: 100%; font-size: 34px; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wall-girl-count { font-size: 25px; color: var(--ink-2); }
@@ -234,10 +226,10 @@ html.wall-doc, html.wall-doc body { height: 100%; margin: 0; overflow: hidden; o
 .wall-tasks:is([data-rows="3"], [data-rows="4"]):has(.wall-person-title) .wall-ring { width: 76px; height: 76px; }
 .wall-photo { left: var(--wall-photo-left); top: var(--wall-photo-top); width: var(--wall-photo-width); height: var(--wall-photo-height); padding: 14px; transform: rotate(var(--wall-photo-rotate)); }
 .wall-photo::before { display: none; }
-.wall-pic { position: absolute; inset: 14px 14px 74px; overflow: hidden; border-radius: 3px; background: linear-gradient(135deg, var(--ink-2), var(--line-soft) 45%, var(--accent-2)); }
+.wall-pic { position: absolute; inset: 14px 14px 74px; overflow: hidden; border-radius: 3px; background: linear-gradient(135deg,var(--ink-2),var(--line-soft) 45%,var(--accent-2)); }
 .wall-pic-none { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 0 32px; }
 .wall-pic-none p { font-size: 24px; line-height: 1.25; text-align: center; color: var(--ink-2); }
-.wall-pic-seal { flex: 0 0 auto; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, var(--surface-2) 0 34px, var(--line) 35px 38px, var(--surface-2) 39px 48px, var(--line-soft) 49px 52px, transparent 53px); box-shadow: 0 0 0 3px var(--line); }
+.wall-pic-seal { flex: 0 0 auto; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle,var(--surface-2) 0 34px,var(--line) 35px 38px,var(--surface-2) 39px 48px,var(--line-soft) 49px 52px,transparent 53px); box-shadow: 0 0 0 3px var(--line); }
 .wall-cap { position: absolute; left: 22px; right: 22px; bottom: 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .wall-cap b { flex: 0 0 auto; font-size: 32px; font-weight: 600; white-space: nowrap; }
 .wall-cap span { min-width: 0; font-size: 23px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -249,7 +241,7 @@ html.wall-doc, html.wall-doc body { height: 100%; margin: 0; overflow: hidden; o
 .wall-door-slot { flex: 1 1 0%; min-width: 0; display: flex; }
 .wall-door-slot-pat { flex: 1.25 1 0%; }
 .wall-door-slot > * { flex: 1 1 0%; min-width: 0; }
-.wall-door { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 24px; width: 100%; margin: 0; padding: 0 20px; cursor: pointer; border-radius: 14px; border: 2px solid var(--line); color: var(--on-bg); font-family: var(--body); background: linear-gradient(180deg, var(--wall-speck-1), var(--wall-shade-4)), var(--bg-2); box-shadow: inset 0 0 0 7px var(--wall-shade-3), inset 0 0 0 8.5px color-mix(in srgb, var(--line) 40%, transparent), 0 12px 26px var(--wall-shade-2); }
+.wall-door { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 24px; width: 100%; margin: 0; padding: 0 20px; cursor: pointer; border-radius: 14px; border: 2px solid var(--line); color: var(--on-bg); font-family: var(--body); background: linear-gradient(180deg,var(--wall-speck-1),var(--wall-shade-4)),var(--bg-2); box-shadow: inset 0 0 0 7px var(--wall-shade-3),inset 0 0 0 8.5px color-mix(in srgb,var(--line) 40%,transparent),0 12px 26px var(--wall-shade-2); }
 .wall-door svg { flex: 0 0 auto; width: 68px; height: 68px; fill: none; stroke: var(--on-accent); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .wall-door-words { display: block; min-width: 0; text-align: left; }
 .wall-door-words b { display: block; font-size: 36px; font-weight: 600; letter-spacing: 0.13em; white-space: nowrap; }
@@ -257,15 +249,15 @@ html.wall-doc, html.wall-doc body { height: 100%; margin: 0; overflow: hidden; o
 .wall-ring > .look-mascot { position: absolute; right: -16px; bottom: -10px; width: 54px; height: 72px; z-index: 1; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-ring > .look-mascot { right: -10px; width: 40px; height: 54px; }
 .wall-person-title { display: block; max-width: 100%; margin: 0; font-size: 22px; line-height: 1.15; font-style: italic; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:is(.app.panel.wall, .wall-view) { --wall-stack: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; --hand: var(--wall-stack); }
+:is(.app.panel.wall, .wall-view) { --wall-stack: "Iowan Old Style", P052, "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; --hand: var(--wall-stack); }
 :is(:root[data-theme="base"], :root:not([data-theme]), :root[data-theme="halloween"], :root[data-theme="christmas"], :root[data-theme="christmas-evergreen"], :root[data-theme="christmas-gingerbread"]) :is(.app.panel.wall, .wall-view) { --display: var(--wall-stack); --body: var(--wall-stack); }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body { margin: 0; font-family: var(--body); background-color: var(--bg); color: var(--on-bg); text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 .app { position: relative; min-height: 100%; background-color: var(--bg); color: var(--ink); overflow-x: clip; }
-.app::after { content: ""; position: absolute; left: 50%; top: -14%; width: 150%; height: 56%; transform: translateX(-50%); pointer-events: none; background: radial-gradient(ellipse at 50% 0%, var(--glow) 0%, transparent 68%); }
+.app::after { content: ""; position: absolute; left: 50%; top: -14%; width: 150%; height: 56%; transform: translate(-50%); pointer-events: none; background: radial-gradient(ellipse at 50% 0%,var(--glow) 0%,transparent 68%); }
 .label { font-family: var(--display); font-size: var(--type-caption); letter-spacing: 0.26em; text-transform: uppercase; color: var(--on-bg); margin: 0 0 8px; }
-.card { position: relative; padding: var(--card-padding); background-color: var(--surface); background-image: linear-gradient(180deg, var(--surface), var(--surface-2)); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
+.card { position: relative; padding: var(--card-padding); background-color: var(--surface); background-image: linear-gradient(180deg,var(--surface),var(--surface-2)); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
 .btn, button.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-width: var(--tap-target); min-height: var(--tap-target); max-width: 100%; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--accent); border-radius: var(--radius-sm); background-color: var(--accent); color: var(--surface); font: 13px/1.3 var(--display); letter-spacing: 0.12em; text-transform: uppercase; text-align: center; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; touch-action: manipulation; }
 .panel { padding: var(--sp-5); display: flex; flex-direction: column; min-height: 100dvh; }
 .panel .label { font-size: 19px; margin-bottom: var(--sp-3); color: var(--on-bg-2); letter-spacing: 0.12em; line-height: 1.3; }
@@ -350,7 +342,7 @@ const LOOKS = { base: 'The Burrow', starwars: 'Mandalorian Covert' };
 const WORDS = {
   portalLine: ['FAMILY PORTAL', 'COVERT COMMAND'],
   tasks: ['Tasks', 'Missions'], tasksNone: ['Nothing today', 'No missions'], onThisDay: ['on this day', 'archives'],
-  coin: ['Koin', 'Credits'], theShop: ['The shop', 'Requisitions'],
+  coin: ['Doubloons', 'Credits'], theShop: ['The shop', 'Requisitions'],
   familySub: ['tasks · verses', 'missions · verses'], houseSub: ['the Map · lights · spells', 'Schematics · lights · protocols'],
 };
 
@@ -387,9 +379,10 @@ const SHOP = [
 const MOST_WAITING = 3;
 /* who: a row of KIDS. balance: what is left once `waiting` (rows of SHOP) is set aside. answered: a row of SHOP a parent said yes to. */
 const SHOPS = {
-  full: { name: '9,999 held, three asks waiting', who: 1, balance: 9999, waiting: [0, 1, 2] },
-  start: { name: '1 held, three asks waiting', who: 5, balance: 1, waiting: [0, 1, 2] },
-  rich: { name: '99,999 held: everything affordable, three waiting and one answered', who: 0, balance: 99999, waiting: [1, 2, 3], answered: 0 },
+  full: { name: '9,999 to spend, three asks waiting', who: 1, balance: 9999, waiting: [0, 1, 2] },
+  start: { name: '1 to spend, three asks waiting', who: 5, balance: 1, waiting: [0, 1, 2] },
+  part: { name: '4,040 to spend, three asks waiting', who: 3, balance: 4040, waiting: [0, 1, 2] },
+  rich: { name: '99,999 to spend: everything affordable, three waiting and one answered', who: 0, balance: 99999, waiting: [1, 2, 3], answered: 0 },
   empty: { name: 'Empty: the child with nothing', who: 6, balance: 0, waiting: [] },
 };
 const HOMES = { full: { name: 'Full' }, empty: { name: 'Empty' } };
@@ -504,8 +497,13 @@ function check(view) {
   const scrolls = all.filter(el => { const c = getComputedStyle(el); return (/auto|scroll/.test(c.overflowY) && el.scrollHeight > el.clientHeight) || (/auto|scroll/.test(c.overflowX) && el.scrollWidth > el.clientWidth); }).map(says);
   const small = all.filter(el => seen(el) && [...el.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(el).fontSize) < 20).map(says);
   const targets = [...document.querySelectorAll('button')].filter(el => el.offsetWidth < 64 || el.offsetHeight < 64).map(says);
-  /* The cards under review hold everything in them: nothing runs past the foot, and the purse's note stays clear of its rows. */
-  const cut = [...document.querySelectorAll('.koin-story .card, .koin-item, .wall-tasks')].filter(el => el.scrollHeight > el.clientHeight + 1).map(says);
+  /* The parts under review: each box holds its content, and each part stays inside its box. The stage clips, so its own size cannot tell.
+     A line that ends in an ellipsis is cut on purpose. */
+  const past = (el, box) => { const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1; };
+  const full = [...document.querySelectorAll('.wall-word, .wall-word small, .wall-door, .wall-door-words, .wall-tasks, .koin-story .card, .koin-item, .koin-waiting')].filter(el => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
+  const out = [['.wall-door, .wall-dock', '.app'], ['.wall-word', '.wall-header'], ['.wall-door > *', '.wall-door'], ['.wall-tasks > *, .wall-girl', '.wall-tasks'], ['.koin-story > .card', '.app'], ['.koin-story > .card > *, .koin-waiting > *', '.card'], ['.koin-item > *', '.koin-item']]
+    .flatMap(([parts, box]) => [...document.querySelectorAll(parts)].filter(el => seen(el) && past(el, el.parentElement.closest(box))));
+  const cut = [...new Set([...full, ...out])].map(says);
   return { stage: `${root.scrollWidth}×${root.scrollHeight}`, scrolls, small, targets, cut, doors: view === 'home' ? doorContrast() : [] };
 }
 
@@ -535,7 +533,7 @@ function gallery() {
   document.body.innerHTML = `<div class="g-bar"><h1>The wall's gaps in both looks · mockup · #258</h1>
       <p>Each frame is the wall at half size; “real size” opens it at 1920×1080. The people, balances and prices are the stress family's. The line under each frame is measured in that frame as it draws.</p></div>
     <h2 class="g-h">The home board</h2><p class="g-sub">New: the bar along the top of Missions, the blue FAMILY door, the dock's icons, and the line under the house name. The Burrow is exactly as today.</p>${rows('home', HOMES)}
-    <h2 class="g-h">The shop</h2><p class="g-sub">New in both looks: the bar under “more to go”. New in Mandalorian Covert only: the droid beside the waiting rows.</p>${rows('shop', SHOPS)}
+    <h2 class="g-h">The shop</h2><p class="g-sub">New in both looks: the bar under “more to go”, and the labels at 21 px (19 today). New in Mandalorian Covert only: the droid beside the waiting rows.</p>${rows('shop', SHOPS)}
     <h2 class="g-h">The door icons, large</h2><p class="g-sub">The Burrow's are today's drawings moved to the 24-unit grid. Mandalorian Covert's are new.</p><div class="g-row">${icons}</div>
     <div class="g-notes" style="margin-top:24px">
     <h2>Please decide</h2>
@@ -547,11 +545,12 @@ function gallery() {
     </ol>
     <h2>Notes for the build</h2>
     <ul>
-      <li>Accent tokens (#262): <code>--wall-accent-&lt;block&gt;</code> and <code>--wall-door-accent-&lt;door&gt;</code>, each <code>initial</code> in the shared tokens. That makes <code>var()</code> take its fallback, so an unset accent draws nothing and an unset door keeps its ground.</li>
+      <li>Accent tokens (#262): <code>--wall-accent-&lt;block&gt;</code> and <code>--wall-door-accent-&lt;door&gt;</code>, each <code>initial</code> in the shared tokens. That makes <code>var()</code> take its fallback, so an unset accent draws nothing and an unset door keeps its ground. This page wires only Tasks and the day, family and house doors. The header and the dock are not <code>.wall-block</code>, and Pat's door paints its own ground, so #262 must give those three their own rule.</li>
+      <li>The line on the blue door passes at 4.6 to 1 where the door is lightest, and the least allowed is 4.5. A lighter blue or a stronger top light would fail.</li>
       <li>The accent bar is 8 px and sits above the block's inner keyline, so nothing in the block moves.</li>
       <li>The header line (#259) still gives way to the date or the lost-connection notice. That is unchanged, so it is not drawn here. Neither is “earned today”, which #259 brings for approval as words.</li>
       <li>The shop's labels (“My purse”, “Waiting”) are 19 px on the live wall, under the 20 px rule: <code>.panel .label</code> in <code>app.css</code> beats the 21 px in <code>koin-wall.css</code>. They are drawn here at 21 px, and #263 should do the same.</li>
-      <li>With no photo and a very long house name, the photo's caption runs off its card on the live wall too. That is copied here and is not part of #29.</li>
+      <li>With no photo and a very long house name, the photo's caption runs off its block on the live wall too. That is copied here and is not part of #29.</li>
       <li>The music chips are 52 px tall and are copied as they are on the live wall. They are the only targets here under 64 px, and they are not part of #29.</li>
     </ul></div>`;
   addEventListener('message', ({ data }) => {
@@ -563,7 +562,7 @@ function gallery() {
     const bad = stage !== '1920×1080' || scrolls.length || small.length || others.length || cut.length || doors.some(d => d.name < 4.5 || d.line < 4.5 || d.icon < 3);
     const list = (what, found) => `${what}: ${found.length ? found.join(', ') : 'none'}`;
     line.classList.toggle('bad', Boolean(bad));
-    line.textContent = [bad ? 'FAILS' : 'Passes', `stage ${stage}`, list('scrolls', scrolls), list('text under 20 px', small), list('targets under 64 px', others) + (chips ? ` (and ${chips} music chips, as today)` : ''), list('cut', cut),
+    line.textContent = [bad ? 'FAILS' : chips ? 'Passes but for the music chips' : 'Passes', `stage ${stage}`, list('scrolls', scrolls), list('text under 20 px', small), list('targets under 64 px', others) + (chips ? ` (and ${chips} music chips, as today)` : ''), list('new parts cut or outside their box', cut),
       family ? `FAMILY door${family.accented ? ', accented' : ''}, least contrast: name ${family.name.toFixed(1)}, line ${family.line.toFixed(1)}, icon ${family.icon.toFixed(1)}` : ''].filter(Boolean).join(' · ');
   });
 }
