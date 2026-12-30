@@ -147,7 +147,7 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 - `bank`: the bank line on Home
 - `birthday`: the birthday line on Home
 - `wall-status`: the Wall settings line on a Keeper’s Home
-- `perch`: the perch, when something waits
+- `perch`: the perch, with a count when something waits, muted when nothing does
 - `coin`: the coin row in Wall settings
 - `countdown`: the countdowns row in Wall settings
 - `dinner`: the dinner row in Wall settings

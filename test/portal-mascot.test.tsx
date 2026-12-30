@@ -31,8 +31,8 @@ const upNext = (waiting: number) => {
   const plan = planDay({ role: 'member', userId: 'kid', widgets: { scriptorium: { mode: 'study', decks: 1, waiting, href: '/remembrall' } }, now: new Date('2026-11-21T10:00:00') });
   return { plan, html: renderToStaticMarkup(createElement(HomeUpNext, { plan, go: NOOP })) };
 };
-const perch = (letters: number, open = true) => renderToStaticMarkup(createElement(PerchBell, {
-  data: { letters } as never, open, onToggle: NOOP, onLetters: NOOP, className: 'perch-desk',
+const perch = (letters: number) => renderToStaticMarkup(createElement(PerchBell, {
+  data: { letters } as never, path: '/', onLetters: NOOP, className: 'perch-desk',
 }));
 
 describe('the mascot on the task list', () => {
@@ -59,13 +59,15 @@ describe('the mascot on Home', () => {
 });
 
 describe('the mascot on the perch', () => {
-  test('an open, empty perch has one beside "Nothing waits"', () => {
+  test('an empty perch has one, in its popover, beside "Nothing waits"', () => {
     expect(perch(0)).toContain('Nothing waits. All is well.');
     expect(mascots(perch(0))).toBe(1);
   });
-  test('a waiting letter or a closed perch has none', () => {
-    expect(mascots(perch(2))).toBe(0);
-    expect(mascots(perch(0, false))).toBe(0);
+  test('a waiting letter has none', () => expect(mascots(perch(2))).toBe(0));
+  test('a closed perch shows none: the browser hides a popover until it opens', () => {
+    const [closed, popover] = perch(0).split('popover="auto"') as [string, string];
+    expect(mascots(closed)).toBe(0);
+    expect(mascots(popover)).toBe(1);
   });
 });
 

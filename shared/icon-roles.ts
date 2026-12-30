@@ -27,7 +27,7 @@ export const ICON_ROLES = {
   bank: 'the bank line on Home',
   birthday: 'the birthday line on Home',
   'wall-status': 'the Wall settings line on a Keeper’s Home',
-  perch: 'the perch, when something waits',
+  perch: 'the perch, with a count when something waits, muted when nothing does',
   // The rows of Wall settings.
   coin: 'the coin row in Wall settings',
   countdown: 'the countdowns row in Wall settings',

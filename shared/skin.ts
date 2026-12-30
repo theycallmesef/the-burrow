@@ -235,7 +235,7 @@ export const DEFAULT_SKIN = {
   /** The family's notice nook in the portal header, inline. */
   thePerch: 'the Perch',
   // ── the perch's lines: one whole line per key. Each may hold {n} (how many letters wait), {letter}, {letters} (agrees with {n}), {thePerch}, {ThePerch}, {theOwlery} and {TheOwlery}. ──
-  /** The trigger's accessible label when letters wait. The default leaves {n} out; a look may say it. */
+  /** The trigger's accessible label when letters wait; the popover's line, with {n}, is read after it. */
   perchWaiting: 'Open {ThePerch}; something waits',
   /** The trigger's accessible label when nothing waits. */
   perchQuiet: 'Open {ThePerch}; all is well',
