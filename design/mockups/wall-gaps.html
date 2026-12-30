@@ -286,8 +286,9 @@ body { margin: 0; font-family: var(--body); background-color: var(--bg); color: 
 /* 2. The dock's icons on the 24-unit grid the icon roles use (#261): half the numbers, the same line on the wall. */
 .wall-door svg { stroke-width: 1.6; }
 
-/* 3. The "more to go" bar (#263): the balance against the price. A balance above nothing always shows, and a gap always stays. */
-.koin-more { flex: none; align-self: stretch; height: 16px; margin: 4px 12px 0; border: 2px solid var(--gold-ink); border-radius: 999px; background: var(--surface); overflow: hidden; }
+/* 3. The "more to go" bar (#263): the balance against the price. A balance above nothing always shows, and a gap always stays.
+   An outline with no fill of its own: a fill and a border would be a surface inside a surface (UX-RULES rule 3). */
+.koin-more { flex: none; align-self: stretch; height: 16px; margin: 4px 12px 0; border: 2px solid var(--gold-ink); border-radius: var(--radius-pill); overflow: hidden; }
 .koin-more > i { display: block; height: 100%; width: clamp(8px, var(--have) * 1%, 100% - 12px); background: var(--gold-ink); }
 
 /* 4. The mascot beside the waiting rows (#263). A look without one has no box here, so the rows keep the whole width. */
@@ -331,6 +332,10 @@ body.gallery { padding: 16px; background-color: var(--bg); color: var(--on-bg); 
 .icons { display: flex; justify-content: space-around; min-height: 100vh; padding: 16px; background-color: var(--bg-2); color: var(--on-bg); font-family: var(--body); }
 .icons figure { margin: 0; text-align: center; font-size: 14px; }
 .icons svg { width: 136px; height: 136px; fill: none; stroke: var(--on-accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Copied from wall-views.css: the bar's HOME button at its real size. */
+.wall-home-btn { display: flex; align-items: center; justify-content: center; gap: 16px; min-width: 232px; min-height: 96px; padding: 0 30px; border: 2px solid var(--line); border-radius: 14px; background-color: var(--bg-2); box-shadow: var(--shadow); color: var(--on-bg); font: inherit; font-size: 34px; font-weight: 600; letter-spacing: .13em; }
+.icons .wall-home-btn { margin: 20px 0; }
+.icons .wall-home-btn svg { flex: none; width: 56px; height: 56px; }
 </style></head><body>
 <script>
 const q = new URLSearchParams(location.search);
@@ -481,7 +486,7 @@ function draw(view) {
   }
 
   if (view === 'icons') {
-    document.body.innerHTML = `<div class="icons">${Object.keys(ICON).map(id => `<figure>${icon(id)}<figcaption>${ICON_USE[id]}</figcaption></figure>`).join('')}</div>`;
+    document.body.innerHTML = `<div class="icons">${Object.keys(ICON).map(id => `<figure>${icon(id)}<figcaption>${ICON_USE[id]}</figcaption></figure>`).join('')}<figure><button type="button" class="wall-home-btn">${icon('home')}<span>HOME</span></button><figcaption>HOME at its real size</figcaption></figure></div>`;
     return;
   }
   document.documentElement.classList.add('wall-doc');
@@ -500,10 +505,10 @@ function check(view) {
   /* The parts under review: each box holds its content, and each part stays inside its box. The stage clips, so its own size cannot tell.
      A line that ends in an ellipsis is cut on purpose. */
   const past = (el, box) => { const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1; };
-  const full = [...document.querySelectorAll('.wall-word, .wall-word small, .wall-door, .wall-door-words, .wall-tasks, .koin-story .card, .koin-item, .koin-waiting')].filter(el => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
+  const spilled = [...document.querySelectorAll('.wall-word, .wall-word small, .wall-door, .wall-door-words, .wall-tasks, .koin-story .card, .koin-item, .koin-waiting')].filter(el => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
   const out = [['.wall-door, .wall-dock', '.app'], ['.wall-word', '.wall-header'], ['.wall-door > *', '.wall-door'], ['.wall-tasks > *, .wall-girl', '.wall-tasks'], ['.koin-story > .card', '.app'], ['.koin-story > .card > *, .koin-waiting > *', '.card'], ['.koin-item > *', '.koin-item']]
     .flatMap(([parts, box]) => [...document.querySelectorAll(parts)].filter(el => seen(el) && past(el, el.parentElement.closest(box))));
-  const cut = [...new Set([...full, ...out])].map(says);
+  const cut = [...new Set([...spilled, ...out])].map(says);
   return { stage: `${root.scrollWidth}×${root.scrollHeight}`, scrolls, small, targets, cut, doors: view === 'home' ? doorContrast() : [] };
 }
 
@@ -542,6 +547,7 @@ function gallery() {
       <li><b>The icons:</b> a big sun on the horizon with a small one above it for THE DAY, a crest with a tick for FAMILY, a ship seen from above for THE HOUSE, an arrow with a closed head for HOME. Pat's door draws an orb and no icon, so the fourth icon is HOME, which the bar behind a door draws today from the same set.</li>
       <li><b>The droid stands beside the last waiting row</b>, and only while something waits. The rows narrow to make room for it, so a long name is cut a little sooner.</li>
       <li><b>The bar never looks full or empty by accident.</b> At 9,999 of 10,000 a gap stays at the end, and at 1 of 10,000 a sliver shows. At 0 it is empty.</li>
+      <li><b>The shop's labels grow from 19 px to 21 px in both looks</b> (“My purse”, “Waiting”), so The Burrow's shop changes by that much too. 19 px is under the wall's 20 px rule.</li>
     </ol>
     <h2>Notes for the build</h2>
     <ul>
@@ -549,7 +555,9 @@ function gallery() {
       <li>The line on the blue door passes at 4.6 to 1 where the door is lightest, and the least allowed is 4.5. A lighter blue or a stronger top light would fail.</li>
       <li>The accent bar is 8 px and sits above the block's inner keyline, so nothing in the block moves.</li>
       <li>The header line (#259) still gives way to the date or the lost-connection notice. That is unchanged, so it is not drawn here. Neither is “earned today”, which #259 brings for approval as words.</li>
-      <li>The shop's labels (“My purse”, “Waiting”) are 19 px on the live wall, under the 20 px rule: <code>.panel .label</code> in <code>app.css</code> beats the 21 px in <code>koin-wall.css</code>. They are drawn here at 21 px, and #263 should do the same.</li>
+      <li>The shop's labels (“My purse”, “Waiting”) are 19 px on the live wall, under the 20 px rule: <code>.panel .label</code> in <code>app.css</code> beats the 21 px in <code>koin-wall.css</code>. They are drawn here at 21 px, and #263 should do the same if that is approved.</li>
+      <li>The icons' line is half as wide on the 24-unit grid (1.6, not 3.2). It is set in two places on the live wall, <code>.wall-door svg</code> and <code>.wall-door-icon</code> in <code>wall-views.css</code>, and the drawings are in both <code>Dock.tsx</code> and <code>WallViewBar.tsx</code>. #261 must change all of them together.</li>
+      <li>Two shop frames go past what the stress family's seed holds. Its 99,999 child has three asks waiting and no answer yet: the “said yes!” row is added to show the purse at its fullest. Its child with nothing doesn't earn, so the live wall gives that child no shop: the empty frame stands for any earner at 0.</li>
       <li>With no photo and a very long house name, the photo's caption runs off its block on the live wall too. That is copied here and is not part of #29.</li>
       <li>The music chips are 52 px tall and are copied as they are on the live wall. They are the only targets here under 64 px, and they are not part of #29.</li>
     </ul></div>`;
