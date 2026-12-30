@@ -24,6 +24,7 @@ import {
 } from '../api.ts';
 import { edited, readSince, saveLanded, shown, type Edit } from '../draft.ts';
 import { kept } from '../kept.ts';
+import { fillWords } from '../../../shared/wall-settings.ts';
 import { word, Word } from '../skin.ts';
 import { MapDeviceGlyph } from './Map.tsx';
 import { MapRoomFlapShell, roomDeviceCoords } from './Map.tsx';
@@ -1885,7 +1886,7 @@ export function KeeperMapArea({
         room_x: null,
         room_y: null,
       },
-      (updated) => `${updated.display_name} waits in the drawer.`,
+      (updated) => fillWords(word('mapInDrawer'), { name: updated.display_name }),
     );
   }
 

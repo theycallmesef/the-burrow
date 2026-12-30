@@ -406,7 +406,7 @@ describe('the Perch letter half and schema', () => {
 });
 
 describe('the Perch client contract', () => {
-  test('the shell pins placement, disclosure behavior, copy, and polling cadence', () => {
+  test('the shell pins placement, disclosure behavior, and polling cadence', () => {
     const app = readFileSync(join(import.meta.dir, '../client/src/App.tsx'), 'utf8');
     const api = readFileSync(join(import.meta.dir, '../client/src/api.ts'), 'utf8');
     const css = readFileSync(join(import.meta.dir, '../client/src/app.css'), 'utf8');
@@ -423,9 +423,6 @@ describe('the Perch client contract', () => {
     expect(app.match(/window\.setInterval/g)).toHaveLength(1);
     expect(app).toContain("go('/owlery')");
     expect(app).toContain('const waiting = letters > 0;');
-    expect(app).toContain("`1 ${word('letter')} waits in ${word('theOwlery')}`");
-    expect(app).toContain("`${letters} ${word('letters')} wait in ${word('theOwlery')}`");
-    expect(app).toContain('Nothing waits. All is well.');
 
     expect(api).toContain("call<Perch>('/api/perch')");
     expect(api).toContain("call<{ ok: true }>('/api/perch/seen'");

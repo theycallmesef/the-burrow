@@ -1,4 +1,5 @@
-import { setSkin, word, Word, wordInSentence } from './skin.ts';
+import { fillWords } from '../../shared/wall-settings.ts';
+import { setSkin, word, Word, wordInSentence, type SkinKey } from './skin.ts';
 import { setBadges } from './badges.ts';
 import { setLookIcons } from './look-icons.ts';
 import { SideWordmark } from './ui.tsx';
@@ -754,6 +755,21 @@ export function MobileNavigation({
   );
 }
 
+type PerchKey = Extract<SkinKey, `perch${string}`>;
+
+/** A perch line in the look's words. `{letters}` agrees with `{n}`: one letter, two letters. */
+function perchWords(key: PerchKey, n: number): string {
+  return fillWords(word(key), {
+    n,
+    letter: word('letter'),
+    letters: n === 1 ? word('letter') : word('letters'),
+    thePerch: word('thePerch'),
+    ThePerch: Word('thePerch'),
+    theOwlery: word('theOwlery'),
+    TheOwlery: Word('theOwlery'),
+  });
+}
+
 export function PerchBell({
   data,
   open,
@@ -774,7 +790,7 @@ export function PerchBell({
       <button
         className="perch-trigger"
         type="button"
-        aria-label={`Open ${Word('thePerch')}; ${waiting ? 'something waits' : 'all is well'}`}
+        aria-label={perchWords(waiting ? 'perchWaiting' : 'perchQuiet', letters)}
         aria-expanded={open}
         onClick={onToggle}
       >
@@ -786,14 +802,12 @@ export function PerchBell({
         <div className="perch-popover">
           {letters > 0 ? (
             <button className="perch-line perch-letter-line" type="button" onClick={onLetters}>
-              {letters === 1
-                ? `1 ${word('letter')} waits in ${word('theOwlery')}`
-                : `${letters} ${word('letters')} wait in ${word('theOwlery')}`}
+              {perchWords(letters === 1 ? 'perchLettersOne' : 'perchLetters', letters)}
             </button>
           ) : (
             <div className="perch-empty">
               <Mascot />
-              <p className="perch-line">Nothing waits. All is well.</p>
+              <p className="perch-line">{perchWords('perchEmpty', letters)}</p>
             </div>
           )}
         </div>
