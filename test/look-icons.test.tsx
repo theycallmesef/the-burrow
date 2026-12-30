@@ -8,9 +8,13 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Icon } from '../client/src/icons.tsx';
 import { setLookIcons } from '../client/src/look-icons.ts';
+import { Dock } from '../client/src/wall/home/Dock.tsx';
+import { WallMemoriesView } from '../client/src/wall/memories/Memories.tsx';
+import { WallViewBar } from '../client/src/wall/views/WallViewBar.tsx';
 import { createApp } from '../server/app.ts';
 import { COOKIE, createUser } from '../server/auth.ts';
-import { loadLooks, lookIssues, setLooksDir } from '../server/looks.ts';
+import { LOOKS_DIR, loadLooks, lookIssues, setLooksDir } from '../server/looks.ts';
+import { ICON_ROLE_NAMES, type IconRole } from '../shared/icon-roles.ts';
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000"><path d="M4 4h16v16H4z"/></svg>';
 const savedTheme = process.env.BURROW_THEME;
@@ -130,5 +134,57 @@ describe('the icon component', () => {
   test('the mask is filled with the current colour', async () => {
     const css = await Bun.file(join(import.meta.dir, '..', 'client/src/app.css')).text();
     expect(css.match(/svg\.look-icon \{([^}]*)\}/)?.[1]).toContain('background-color: currentColor');
+  });
+});
+
+describe('the wall\'s doors (#261)', () => {
+  const DOORS = ['day', 'family', 'house'] as const;
+  const ROLES: IconRole[] = [...DOORS.map((door) => `wall-${door}` as const), 'wall-home'];
+  const icon = (name: IconRole) => renderToStaticMarkup(createElement(Icon, { name, className: 'wall-door-icon' }));
+  const dock = () => renderToStaticMarkup(createElement(Dock, { onDoor: () => {}, pat: null }));
+  const bar = (door: (typeof DOORS)[number]) => renderToStaticMarkup(createElement(WallViewBar, { door, onHome: () => {} }));
+
+  test('each door, and HOME behind it, is an icon role', () => {
+    expect(ICON_ROLE_NAMES).toEqual(expect.arrayContaining(ROLES));
+  });
+
+  test('the dock and the bar behind a door draw the same icon through the component', () => {
+    for (const door of DOORS) {
+      expect(dock()).toContain(`data-wall-door="${door}">${icon(`wall-${door}`)}`);
+      expect(bar(door)).toContain(`<div class="wall-view-name">${icon(`wall-${door}`)}`);
+      expect(bar(door)).toContain(`${icon('wall-home')}<span>HOME</span>`);
+    }
+  });
+
+  test('a look that redraws them redraws every one, on the dock and on the bar', () => {
+    setLookIcons(ROLES);
+    for (const door of DOORS) {
+      expect(dock()).toContain(`/look/icons/wall-${door}.svg`);
+      expect(bar(door)).toContain(`/look/icons/wall-${door}.svg`);
+    }
+    expect(bar('day')).toContain('/look/icons/wall-home.svg');
+    expect(dock() + bar('day')).not.toContain('<path');
+  });
+
+  test('Star Wars redraws every one', () => {
+    expect(loadLooks(LOOKS_DIR).get('starwars')!.icons).toEqual(expect.arrayContaining(ROLES));
+  });
+
+  test('CLOSE on the photo viewer draws the HOME icon, redrawn or not', () => {
+    const viewer = () => renderToStaticMarkup(createElement(WallMemoriesView, {
+      set: { source: 'day', date: null, years: [] }, currentId: null, sizes: new Map(), failed: new Set<string>(),
+      onClose: () => {}, onShow: () => {}, onSize: () => {}, onFailed: () => {},
+    }));
+    expect(viewer()).toContain(`${icon('wall-home')}<span>CLOSE</span>`);
+    setLookIcons(ROLES);
+    expect(viewer()).toContain(`${icon('wall-home')}<span>CLOSE</span>`);
+    expect(viewer()).toContain('/look/icons/wall-home.svg');
+  });
+
+  test('a redrawn icon takes the same colour as a built-in one: the rule sets the colour and strokes with it', async () => {
+    const css = await Bun.file(join(import.meta.dir, '..', 'client/src/wall/wall.css')).text();
+    const rule = css.match(/\.wall-door-icon \{([^}]*)\}/)?.[1];
+    expect(rule).toContain('color: var(--on-accent)');
+    expect(rule).toContain('stroke: currentColor');
   });
 });

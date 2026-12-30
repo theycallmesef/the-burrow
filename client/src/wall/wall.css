@@ -430,7 +430,8 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
   background: linear-gradient(180deg, var(--wall-speck-1), var(--wall-shade-4)), var(--bg-2);
   box-shadow: inset 0 0 0 7px var(--wall-shade-3), inset 0 0 0 8.5px color-mix(in srgb, var(--line) 40%, transparent), 0 12px 26px var(--wall-shade-2);
 }
-.wall-door svg { flex: none; width: 68px; height: 68px; fill: none; stroke: var(--on-accent); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+/* A door's icon, on the dock and in the bar behind the door. It sets `color`, which fills an icon the look redraws (svg.look-icon). */
+.wall-door-icon { flex: none; width: 68px; height: 68px; color: var(--on-accent); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .wall-door-words { display: block; min-width: 0; text-align: left; }
 .wall-door-words b { display: block; font-size: 36px; font-weight: 600; letter-spacing: .13em; white-space: nowrap; }
 .wall-door-words > span { display: block; font-size: 22px; letter-spacing: .02em; color: var(--on-bg-2); white-space: nowrap; }
