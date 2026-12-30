@@ -78,14 +78,14 @@ function runLogs(): string[] {
 test('an undocumented status exits 4, with the original in run.log', async () => {
   const { code } = await run('run.sh', { FAIL_ON: 'git *rev-list*', FAIL_RC: '128' });
   expect(code).toBe(4);
-  expect(runLogs().join()).toContain('128');
+  expect(runLogs().join()).toContain('undocumented exit status 128');
 });
 
 test('an undocumented status before an issue is picked exits 4, with the original on stderr', async () => {
   for (const FAIL_ON of ['git *--show-toplevel', 'jq *kind*']) {
     const { code, stderr } = await run('run.sh', { FAIL_ON, FAIL_RC: '128' });
     expect(code).toBe(4);
-    expect(stderr).toContain('128');
+    expect(stderr).toContain('undocumented exit status 128');
   }
 });
 

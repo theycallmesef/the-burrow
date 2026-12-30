@@ -91,6 +91,7 @@ trap on_signal HUP INT TERM
 # Every exit path removes the worktree (and the local branch once pushed or empty).
 # A status outside the documented ones (an unguarded command under `set -e`) becomes 4, so loop.sh
 # retries instead of stopping. One that itself exits with a documented status passes as that status.
+# Keep the list in step with the header and docs/agent-loop.md.
 on_exit() { # <status>
   trap '' HUP INT TERM
   if [ -n "$wt" ] && [ -d "$wt" ]; then

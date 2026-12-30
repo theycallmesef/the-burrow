@@ -10,9 +10,8 @@
 # Exit 0: stopped by --max or --once-empty. Exit 1: 3 issues failed in a row (a shipped issue
 # resets the count; an empty queue does not; wins over --max). Exit 2: bad args, or no flock/pkill.
 # Exit 4: run.sh hit 3 infrastructure failures in a row (origin, gh, a missing tool, a
-# command that failed with an undocumented status). Each one
-# waits AGENT_INFRA_RETRY_SECS, doubling (60, 120), then retries; any other result resets the
-# count. Exit 130: SIGINT/SIGTERM.
+# command that failed with an undocumented status). Each one waits AGENT_INFRA_RETRY_SECS,
+# doubling (60, 120), then retries; any other result resets the count. Exit 130: SIGINT/SIGTERM.
 # Env: AGENT_LOOP_SLEEP_SECS (default 600) wait between empty-queue checks;
 #      AGENT_INFRA_RETRY_SECS (default 60) first wait after an infrastructure failure.
 set -eu
