@@ -52,7 +52,7 @@ Env: `AGENT_REPO` (default `theycallmesef/the-burrow`), `AGENT_STALE_SECS` (2160
 
 | Script | Exit codes |
 | --- | --- |
-| `run.sh` | 0 shipped · 1 issue failed (released, `needs-human`) · 2 bad args/env · 3 nothing ready · 4 infra failure · 130 interrupted |
+| `run.sh` | 0 shipped · 1 issue failed (released, `needs-human`) · 2 bad args/env · 3 nothing ready · 4 infra failure, or any status not listed here (a command failed unguarded; the original status is in `run.log`, or only on stderr before an issue is picked) · 130 interrupted |
 | `loop.sh` | 0 `--max` / `--once-empty` · 1 three failures in a row · 2 bad args, no `flock`/`pkill` · 4 three infra failures in a row · 130 interrupted · else `run.sh`'s code (2 stops instead of retrying) |
 
 Exit 4 is not an issue failure: no `needs-human`. Preflight failures touch nothing.

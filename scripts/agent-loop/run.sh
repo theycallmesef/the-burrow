@@ -9,7 +9,8 @@
 #      AGENT_STAGE_SECS (per-stage budget, default 3600; stage 1 gets 2x), AGENT_RESUME_MAX (3),
 #      AGENT_KOIN_SEEDS (koin-property seeds in the stages' containers, default 20; CI runs 150).
 # Exit 0 shipped · 1 issue failed (released, needs-human) · 2 bad args/env · 3 nothing ready
-#      · 4 infra failure (missing tool, origin or gh) · 130 interrupted.
+#      · 4 infra failure (missing tool, origin or gh, or a command that failed with
+#      an undocumented status, which is logged) · 130 interrupted.
 # Docs: docs/agent-loop.md
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -48,10 +49,6 @@ stale_secs=$((stale_secs + 0))
 stage_secs=$((stage_secs + 0))
 resume_max=$((resume_max + 0))
 
-run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
-root="$(git rev-parse --show-toplevel)"
-common_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
-runs_root="$(dirname "$common_dir")/.scratch/agent-runs"
 run_dir=''
 wt=''
 branch=''
@@ -92,6 +89,8 @@ on_signal() {
 trap on_signal HUP INT TERM
 
 # Every exit path removes the worktree (and the local branch once pushed or empty).
+# A status outside the documented ones (an unguarded command under `set -e`) becomes 4, so loop.sh
+# retries instead of stopping.
 on_exit() { # <status>
   trap '' HUP INT TERM
   if [ -n "$wt" ] && [ -d "$wt" ]; then
@@ -100,9 +99,19 @@ on_exit() { # <status>
   if [ "$drop_branch" = yes ] && [ -n "$branch" ]; then
     git branch -q -D "$branch" >/dev/null 2>&1 || true
   fi
-  exit "$1"
+  case "$1" in
+    0 | 1 | 2 | 3 | 4 | 130) exit "$1" ;;
+  esac
+  log "infra failure: undocumented exit status $1; exiting 4" || true
+  exit 4
 }
 trap 'on_exit $?' EXIT
+
+# After the trap: a failure here must reach on_exit too.
+run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
+root="$(git rev-parse --show-toplevel)"
+common_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
+runs_root="$(dirname "$common_dir")/.scratch/agent-runs"
 
 # Push the worktree's HEAD to origin as the work branch if it has commits of its own (ahead of
 # $start). Never forced; capped at 120s. Sets $work_note for the release comment.
