@@ -22,7 +22,7 @@ async function mount(letters: number) {
   };
   const draw = (path: string, waiting = letters) => doing(() => root.render(
     <>
-      <PerchBell data={{ letters: waiting } as never} path={path} go={(href) => went.push(href)} className="perch-touch" />
+      <PerchBell data={{ letters: waiting }} path={path} go={(href) => went.push(href)} className="perch-touch" />
       <p className="page">A page</p>
       <button className="elsewhere" type="button">Elsewhere</button>
     </>,

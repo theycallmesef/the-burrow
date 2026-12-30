@@ -11,7 +11,6 @@ import {
   type HouseBranding,
   type NavItem,
   type Perch as PerchState,
-  type PerchChannel,
   type Person,
   type SessionPayload,
 } from './api.ts';
@@ -88,10 +87,6 @@ export function isRemembrallPath(path: string): boolean {
 export function remembrallUsesAnki(path: string, me: Pick<Person, 'anki' | 'role' | 'remembrall'>): boolean {
   if (switchedRemembrall(me)) return false;
   return me.role !== 'guest' && me.anki !== undefined && isRemembrallPath(path);
-}
-
-export function perchChannelsToMark(_data: PerchState | null): PerchChannel[] {
-  return [];
 }
 
 export function navHrefIsActive(href: string, path: string): boolean {

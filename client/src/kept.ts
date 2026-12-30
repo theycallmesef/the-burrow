@@ -901,7 +901,7 @@ export function marksFor(path: string, method: string, extra?: { readonly also?:
   if (m === 'PATCH' && p === '/api/me/profile') return 'all';                         // rule 4: people show on every page
   if (underPrefix(p, '/api/admin/') || underPrefix(p, '/api/session/')) return 'all'; // rule 4
   const marks = new Set<string>(AGGREGATES);                                          // rule 2
-  const mod = m === 'POST' && p === '/api/perch/seen' ? null : moduleOf(p);           // rule 5: aggregates only
+  const mod = moduleOf(p);
   if (mod !== null) {
     marks.add(`/api/m/${mod}/`);                                                      // rule 1
     for (const prefix of ALSO[mod] ?? []) marks.add(prefix);                          // rule 3

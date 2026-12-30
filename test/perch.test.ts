@@ -4,12 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server/app.ts';
 import { COOKIE } from '../server/auth.ts';
-import { openDb, type DB } from '../server/db.ts';
+import { hasTable, openDb, type DB } from '../server/db.ts';
 import { sha256, rid } from '../server/lib/ids.ts';
 import { allMigrations } from '../server/modules/index.ts';
 import { claimOwl, openLetter, sendLetter } from '../server/modules/owlery/index.ts';
-import { markSeen, perchFor } from '../server/perch.ts';
-import { countOf, NOT_IN_THE_EXPORT } from '../server/restore-drill.ts';
+import { perchFor } from '../server/perch.ts';
+import { countOf, NOT_IN_THE_EXPORT, restore } from '../server/restore-drill.ts';
+import { writeExport } from '../server/export.ts';
 import { seedUsers, userId } from '../server/seed.ts';
 import { GUIDED_TABLES } from './guided-records-fixture.ts';
 
@@ -89,54 +90,23 @@ afterAll(() => {
   rmSync(tmp, { recursive: true, force: true });
 });
 
-describe('the Perch watermark and routes', () => {
-  test('the watermark has four named channels and rejects every other one', () => {
-    const db = freshDb();
-    const at = new Date('2026-07-27T17:00:00.000Z');
-    markSeen(db, userId('Nora'), 'prayer', at);
-    markSeen(db, userId('Nora'), 'letters', at);
-    markSeen(db, userId('Nora'), 'copywork', at);
-    markSeen(db, userId('Nora'), 'prayer', new Date(at.getTime() + 1_000));
-
-    expect(
-      db
-        .query<{ channel: string; seen_at: string }, [string]>(
-          'SELECT channel, seen_at FROM bell_seen WHERE user_id = ? ORDER BY channel',
-        )
-        .all(userId('Nora')),
-    ).toEqual([
-      { channel: 'copywork', seen_at: at.toISOString() },
-      { channel: 'letters', seen_at: at.toISOString() },
-      { channel: 'prayer', seen_at: new Date(at.getTime() + 1_000).toISOString() },
-    ]);
-    expect(() => markSeen(db, userId('Nora'), 'yesterday', at)).toThrow(
-      'channel must be prayer, letters, copywork, or devotions',
-    );
-  });
-
+describe('the Perch route', () => {
   test('agents are pinned to their own person, as user sessions already were (ISC-532)', async () => {
     const app = freshApp();
+    // Nora has one letter waiting and Alex none, so the count says whose perch answered.
+    claimOwl(app.db, userId('Maya'), 2, 'Sable');
+    sendLetter(
+      app.db,
+      userId('Maya'),
+      { audience: userId('Nora'), body_text: 'A note for Nora' },
+      new Date(Date.now() - 10 * 60_000),
+      120,
+    );
     const noraCookie = cookieFor(app, 'Nora');
     const pinned = await app.fetch(
       req(`/api/perch?user=${encodeURIComponent(userId('Alex'))}`, { cookie: noraCookie }),
     );
-    expect(((await pinned.json()) as { prayers: { count: number } }).prayers.count).toBe(0);
-    const pinnedWrite = await app.fetch(
-      req(`/api/perch/seen?user=${encodeURIComponent(userId('Alex'))}`, {
-        method: 'POST',
-        cookie: noraCookie,
-        body: { channel: 'prayer' },
-      }),
-    );
-    expect(pinnedWrite.status).toBe(200);
-    expect(
-      app.db
-        .query<{ user_id: string }, []>(
-          "SELECT user_id FROM bell_seen WHERE channel = 'prayer'",
-        )
-        .all()
-        .map((row) => row.user_id),
-    ).toEqual([userId('Nora')]);
+    expect(await pinned.json()).toEqual({ letters: 1 });
 
     const bearer = bearerFor(app, 'core:read core:write', userId('Nora'));
     expect((await app.fetch(req('/api/perch', { bearer }))).status).toBe(200);
@@ -154,58 +124,25 @@ describe('the Perch watermark and routes', () => {
         req(`/api/perch?user=${encodeURIComponent(userId('Nora'))}`, { bearer: unbound }),
       )).status,
     ).toBe(403);
-
-    const seen = await app.fetch(
-      req(`/api/perch/seen?user=${encodeURIComponent(userId('Nora'))}`, {
-        method: 'POST',
-        bearer,
-        body: { channel: 'prayer' },
-      }),
-    );
-    expect(seen.status).toBe(200);
-    expect(
-      app.db
-        .query<{ n: number }, [string]>(
-          "SELECT COUNT(*) AS n FROM bell_seen WHERE user_id = ? AND channel = 'prayer'",
-        )
-        .get(userId('Nora'))!.n,
-    ).toBe(1);
   });
 
-  test('read and write scopes are independently enforced', async () => {
+  test('reading takes the read scope, and there is nothing to write', async () => {
     const app = freshApp();
-    const target = encodeURIComponent(userId('Nora'));
     const readOnly = bearerFor(app, 'core:read', userId('Nora'));
     const writeOnly = bearerFor(app, 'core:write', userId('Nora'));
 
-    expect((await app.fetch(req(`/api/perch?user=${target}`, { bearer: readOnly }))).status).toBe(
-      200,
+    expect((await app.fetch(req('/api/perch', { bearer: readOnly }))).status).toBe(200);
+    expect((await app.fetch(req('/api/perch', { bearer: writeOnly }))).status).toBe(403);
+    const seen = await app.fetch(
+      req('/api/perch/seen', { method: 'POST', bearer: writeOnly, body: { channel: 'letters' } }),
     );
-    expect(
-      (
-        await app.fetch(
-          req(`/api/perch/seen?user=${target}`, {
-            method: 'POST',
-            bearer: readOnly,
-            body: { channel: 'prayer' },
-          }),
-        )
-      ).status,
-    ).toBe(403);
-    expect((await app.fetch(req(`/api/perch?user=${target}`, { bearer: writeOnly }))).status).toBe(
-      403,
-    );
-    expect(
-      (
-        await app.fetch(
-          req(`/api/perch/seen?user=${target}`, {
-            method: 'POST',
-            bearer: writeOnly,
-            body: { channel: 'prayer' },
-          }),
-        )
-      ).status,
-    ).toBe(200);
+    expect(seen.status).toBe(404);
+  });
+
+  test('a read-only agent is refused on a core write route', async () => {
+    const app = freshApp();
+    const readOnly = bearerFor(app, 'core:read', userId('Nora'));
+    expect((await app.fetch(req('/api/media', { method: 'POST', bearer: readOnly }))).status).toBe(403);
   });
 });
 
@@ -224,19 +161,9 @@ describe('the Perch letter half and schema', () => {
       120,
     );
 
-    expect(perchFor(db, recipient, at)).toEqual({
-      letters: 1,
-      prayers: { count: 0, fresh: false },
-      copywork: { count: 0, fresh: false },
-      devotions: { count: 0, fresh: false },
-    });
+    expect(perchFor(db, recipient, at)).toEqual({ letters: 1 });
     openLetter(db, recipient, letter, at);
-    expect(perchFor(db, recipient, at)).toEqual({
-      letters: 0,
-      prayers: { count: 0, fresh: false },
-      copywork: { count: 0, fresh: false },
-      devotions: { count: 0, fresh: false },
-    });
+    expect(perchFor(db, recipient, at)).toEqual({ letters: 0 });
   });
 
   test('only delivered unopened personal letters count', () => {
@@ -274,14 +201,36 @@ describe('the Perch letter half and schema', () => {
     expect(perchFor(db, recipient, at).letters).toBe(0);
   });
 
-  test('bell_seen stays explicitly transient while registered module tables remain counted', () => {
-    const db = freshDb();
-    const columns = db
-      .query<{ name: string }, []>('PRAGMA table_info(bell_seen)')
-      .all()
-      .map((row) => row.name);
-    expect(columns).toEqual(['user_id', 'channel', 'seen_at']);
+  test('an old database with read positions opens without them, keeps its letters, and round-trips', () => {
+    const path = join(tmp, `${rid('perch-old')}.sqlite`);
+    const old = openDb(path, allMigrations());
+    seedUsers(old);
+    const at = new Date('2026-07-27T17:00:00.000Z');
+    claimOwl(old, userId('Maya'), 2, 'Sable');
+    sendLetter(old, userId('Maya'), { audience: userId('Nora'), body_text: 'A note for Nora' }, new Date(at.getTime() - 10 * 60_000), 120);
+    // Back to how a database stood before core/015: the table there with a row, the migration not yet run.
+    old.exec(readFileSync(join(import.meta.dir, '../server/migrations/003_bell.sql'), 'utf8'));
+    old.query('INSERT INTO bell_seen VALUES (?, ?, ?)').run(userId('Nora'), 'letters', at.toISOString());
+    old.query("DELETE FROM _migrations WHERE name = 'core/015_retire_bell_seen.sql'").run();
+    old.close();
 
+    for (const open of ['first', 'again']) {
+      const db = openDb(path, allMigrations());
+      expect(hasTable(db, 'bell_seen'), open).toBe(false);
+      expect(perchFor(db, userId('Nora'), at), open).toEqual({ letters: 1 });
+      expect(db.query('PRAGMA foreign_key_check').all(), open).toEqual([]);
+      db.close();
+    }
+
+    const db = openDb(path, allMigrations());
+    const exportDir = join(tmp, rid('perch-export'));
+    writeExport(db, exportDir);
+    expect(restore(exportDir, join(tmp, `${rid('perch-restored')}.sqlite`))).toEqual(countOf(db));
+    db.close();
+  });
+
+  test('every table is known, and registered module tables remain counted', () => {
+    const db = freshDb();
     const tables = db
       .query<{ name: string }, []>(
         `SELECT name FROM sqlite_master
@@ -305,7 +254,6 @@ describe('the Perch letter half and schema', () => {
       'anki_publication',
       'anki_switch',
       'audit_log',
-      'bell_seen',
       'calendar_countdown_hidden',
       'calendar_countdowns',
       'calendar_events',
@@ -392,13 +340,8 @@ describe('the Perch letter half and schema', () => {
       'wall_hidden_blocks',
       'wellness_daily',
     ]);
-    expect(NOT_IN_THE_EXPORT.bell_seen).toContain('transient read-position state');
+    expect(NOT_IN_THE_EXPORT.bell_seen).toBeUndefined();
     expect(Object.keys(NOT_IN_THE_EXPORT).length).toBeGreaterThan(0);
-    markSeen(db, userId('Nora'), 'prayer');
-    expect(
-      db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM bell_seen').get()!.n,
-    ).toBeGreaterThan(0);
-    expect(countOf(db)).not.toHaveProperty('bell_seen');
     const counted = countOf(db);
     expect(NOT_IN_THE_EXPORT.music_recents).toBeTruthy();
     expect(counted).not.toHaveProperty('music_recents');
@@ -425,7 +368,6 @@ describe('the Perch client contract', () => {
     expect(app).toContain('const waiting = letters > 0;');
 
     expect(api).toContain("call<Perch>('/api/perch')");
-    expect(api).toContain("call<{ ok: true }>('/api/perch/seen'");
     expect(css).toMatch(/\.perch-touch\s*\{[^}]*position:\s*absolute/s);
     expect(css).toMatch(/\.perch-popover\s*\{[^}]*background-color:\s*var\(--surface\)/s);
     const addedSelectors = [...css.matchAll(/(^|\n)(\.perch-[^{\s,]+)/g)].map((m) => m[2]);
