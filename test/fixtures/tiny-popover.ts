@@ -1,7 +1,8 @@
 /**
  * The browser's own part of a popover, for the tiny DOM (tiny-dom.ts), which models none of it: the `popover`
  * property, showPopover and hidePopover, the `toggle` event a moment later, a `popovertarget` button's click, Esc and
- * the click outside that close an `auto` popover, and where focus stands. It follows the HTML standard:
+ * the click outside that close an `auto` popover, and where focus stands. It ends where the HTML standard does, by
+ * simpler steps (a browser moves focus on the press and closes on the release; here a click closes, then moves focus):
  * - Opening moves no focus: no element here asks for it with `autofocus`.
  * - Esc and hidePopover() give focus back to where it was at the opening, if it stands inside the popover.
  * - A click outside closes the popover without giving focus back, and lands on what it hit, or on nothing (the body).
@@ -62,23 +63,34 @@ export function installTinyPopovers(dom: TinyDom) {
   });
 
   const autos = () => shown.map((one) => one.popover).filter((el) => attribute(el, 'popover') === 'auto');
+  const inOrOnButtonOf = (el: TinyElement, popover: TinyElement) => {
+    if (popover.contains(el)) return true;
+    for (let node: TinyElement | null = el; node; node = node.parentElement) if (attribute(node, 'popovertarget') === attribute(popover, 'id')) return true;
+    return false;
+  };
+  const closeOutside = (el: TinyElement) => { for (const popover of autos()) if (!inOrOnButtonOf(el, popover)) hide(popover, false); };
+  const focusFrom = (el: TinyElement) => {
+    let hit: TinyElement | null = el;
+    while (hit && !focusable(hit)) hit = hit.parentElement;
+    if (hit) hit.focus();
+    else document.activeElement = document.body;
+  };
+  const toggleTarget = (el: TinyElement) => {
+    const id = attribute(el, 'popovertarget');
+    const target = id === null ? undefined : document.body.findAll('id', id)[0];
+    if (!target) return;
+    if (entry(target)) hide(target, true);
+    else show(target);
+  };
+
   return {
     isOpen: (el: TinyElement) => entry(el) !== undefined,
     /** A mouse on `el`: an open `auto` popover it is not in, nor the button of, closes first. */
     click(el: TinyElement) {
-      for (const popover of autos()) {
-        let inside = popover.contains(el);
-        for (let node: TinyElement | null = el; node; node = node.parentElement) inside ||= attribute(node, 'popovertarget') === attribute(popover, 'id');
-        if (!inside) hide(popover, false);
-      }
-      let hit: TinyElement | null = el;
-      while (hit && !focusable(hit)) hit = hit.parentElement;
-      if (hit) hit.focus();
-      else document.activeElement = document.body;
+      closeOutside(el);
+      focusFrom(el);
       dispatch(el, 'click', { button: 0 });
-      const id = attribute(el, 'popovertarget');
-      const target = id === null ? undefined : document.body.findAll('id', id)[0];
-      if (target) entry(target) ? hide(target, true) : show(target);
+      toggleTarget(el);
     },
     /** Esc closes the newest open `auto` popover. */
     escape() {

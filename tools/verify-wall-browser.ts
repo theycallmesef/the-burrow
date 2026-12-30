@@ -734,18 +734,30 @@ const perchWrong = (badge: string, open: boolean) => `(() => {
   ].filter(Boolean);
 })()`;
 
-/** The perch, open, closed again by each road there is, by real keys and clicks, with focus where it belongs (#253). */
+/**
+ * The perch, opened, then closed by each road there is, with focus where it belongs (#253). Esc, the clicks and the taps
+ * on the perch and outside it are real input; the link to another page and Back are done by script.
+ */
 async function drivePerchCloses(cdp: CdpSession, { hasLetters, touch }: { hasLetters: boolean; touch: boolean }, context: string): Promise<void> {
+  const focusIn = hasLetters ? "popover.querySelector('.perch-line')" : 'popover';
   const settled = (open: boolean) => `(() => {
     const trigger = ${PERCH_TRIGGER}, popover = trigger?.nextElementSibling;
     return trigger && popover.matches(':popover-open') === ${open} && trigger.getAttribute('aria-expanded') === '${open}'
-      && ${open ? `document.activeElement === ${hasLetters ? "popover.querySelector('.perch-line')" : 'popover'}` : 'document.activeElement === trigger'};
+      && document.activeElement === ${open ? focusIn : 'trigger'};
   })()`;
   const press = (x: number, y: number) => (touch ? cdp.tapAt(x, y) : cdp.clickAt(x, y));
+  /** True soon, and still true a moment later: a tap's late mouse events could still move the focus. */
+  const holds = async (predicate: string) => {
+    try {
+      await cdp.waitFor(predicate, 3_000);
+      await Bun.sleep(150);
+      return await cdp.eval<boolean>(predicate);
+    } catch {
+      return false;
+    }
+  };
   const must = async (what: string, predicate: string) => {
-    // Asked again a moment later: a tap's late mouse events could still move the focus.
-    const held = await cdp.waitFor(predicate, 3_000).then(() => Bun.sleep(150)).then(() => cdp.eval<boolean>(predicate), () => false);
-    if (held) return;
+    if (await holds(predicate)) return;
     const focus = await cdp.eval<string>(`document.activeElement?.outerHTML.slice(0, 120) ?? 'nothing'`);
     throw new Error(`[${context}] the perch, ${what}: not as it should be (focus on ${focus})`);
   };

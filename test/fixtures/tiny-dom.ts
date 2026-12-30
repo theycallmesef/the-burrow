@@ -373,9 +373,9 @@ export function fakeLineLayout(room: number, em: (lines: string | null) => numbe
 }
 
 /** Gives every element these properties: sizes, for a test that models its own layout, or what a browser adds. Answers what puts the elements back. */
-export function patchElements(sizes: PropertyDescriptorMap): () => void {
-  const before = Object.keys(sizes).map((key) => [key, Object.getOwnPropertyDescriptor(TinyElement.prototype, key)] as const);
-  Object.defineProperties(TinyElement.prototype, sizes);
+export function patchElements(properties: PropertyDescriptorMap): () => void {
+  const before = Object.keys(properties).map((key) => [key, Object.getOwnPropertyDescriptor(TinyElement.prototype, key)] as const);
+  Object.defineProperties(TinyElement.prototype, properties);
   return () => {
     for (const [key, was] of before) {
       if (was) Object.defineProperty(TinyElement.prototype, key, was);
