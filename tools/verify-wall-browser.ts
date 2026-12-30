@@ -722,6 +722,8 @@ async function drivePerch(cdp: CdpSession, baseUrl: string, { child, quiet }: { 
     for (const [width, height] of [[390, 844], [1280, 800]] as const) {
       await cdp.setViewport(width, height, width < 600);
       await cdp.navigate(`${baseUrl}/`);
+      // An unanswered perch looks quiet too, so wait for the answer itself.
+      await cdp.waitFor(`performance.getEntriesByType('resource').some((entry) => new URL(entry.name).pathname === '/api/perch' && entry.responseEnd > 0)`);
       if (badge) await cdp.waitFor(`document.querySelector('.perch-count') !== null`);
       for (const open of [false, true]) {
         const context = `portal-perch-${who}-${open ? 'open' : 'closed'}-${width}x${height}`;

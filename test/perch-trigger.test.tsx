@@ -12,6 +12,7 @@ import { setLookIcons } from '../client/src/look-icons.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
 import { resolveSkin } from '../shared/skin.ts';
+import { STRESS } from './fixtures/stress-family.ts';
 
 function perch(letters: number) {
   const html = renderToStaticMarkup(createElement(PerchBell, {
@@ -42,7 +43,7 @@ for (const [look, wear] of Object.entries(LOOKS)) {
 
     test('one and 99 show their number; past 99 the badge says 99+', () => {
       wear();
-      expect([1, 99, 100, 120].map((n) => perch(n).count)).toEqual(['1', '99', '99+', '99+']);
+      expect([1, 99, 100, STRESS.letters].map((n) => perch(n).count)).toEqual(['1', '99', '99+', '99+']);
       expect(perch(1).trigger).toContain('perch-icon');
       expect(perch(1).html).toContain('perch-waiting');
     });
@@ -54,10 +55,10 @@ for (const [look, wear] of Object.entries(LOOKS)) {
 
     test('with letters, the popover is a list of one line: a button with the exact count, and no mascot', () => {
       wear();
-      const { popover } = perch(120);
+      const { popover } = perch(STRESS.letters);
       expect(popover.match(/<li>/g)).toHaveLength(1);
       expect(popover).toMatch(/<li><button class="perch-line"/);
-      expect(popover).toContain('>120 ');
+      expect(popover).toContain(`>${STRESS.letters} `);
       expect(popover).not.toContain('look-mascot');
     });
 
@@ -71,7 +72,7 @@ for (const [look, wear] of Object.entries(LOOKS)) {
 }
 
 test('the trigger opens its own popover, and is described by the exact count while letters wait', () => {
-  const { trigger, popover } = perch(120);
+  const { trigger, popover } = perch(STRESS.letters);
   const id = trigger.match(/popoverTarget="([^"]+)"/i)![1]!;
   expect(popover).toContain(`id="${id}"`);
   expect(popover).toContain('popover="auto"');
@@ -80,8 +81,8 @@ test('the trigger opens its own popover, and is described by the exact count whi
   expect(perch(0).trigger).not.toContain('aria-describedby');
   // Star Wars' label says the count itself, so it is not read twice.
   LOOKS.starwars();
-  expect(perch(120).trigger).toContain('120 holo-messages');
-  expect(perch(120).trigger).not.toContain('aria-describedby');
+  expect(perch(STRESS.letters).trigger).toContain(`${STRESS.letters} holo-messages`);
+  expect(perch(STRESS.letters).trigger).not.toContain('aria-describedby');
 });
 
 test("the branch is the default look's own: its styles carry it, the client's and the other looks' do not", () => {

@@ -135,7 +135,7 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 - `tasks`: Tasks in the menu and the phone bar; Zone Mode, on the portal and the wall
 - `groceries`: Groceries in the menu; the shopping line on Home
 - `screen`: Wall settings in the menu; the TV line on Home
-- `letters`: the Owlery in the menu and the phone bar; the waiting-letters line on Home
+- `letters`: the Owlery in the menu and the phone bar; the waiting-letters line on Home and in the perch
 - `memories`: the Pensieve in the menu
 - `family`: the family page in the menu
 - `keeper`: the Keeper’s Desk in the menu
@@ -162,7 +162,7 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 - `check`: a chosen avatar or role, a saved notice; the Done button, a finished zone and a house part that worked, on the Zone Mode wall
 - `move`: the handle that drags words or a stamp on a letter
 - `back`: leaves a verse review
-- `go`: the button under Up next on Home
+- `go`: the button under Up next on Home; the end of a line in the perch
 - `previous`: the previous card or photo; back from a list of photos
 - `next`: the next card or photo; the end of a row that opens a page; a section that unfolds
 - `play`: plays music; marks a video among the photos; starts Zone Mode

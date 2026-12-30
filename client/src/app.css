@@ -1330,7 +1330,7 @@ svg.perch-icon { width: 26px; height: 26px; }
 .perch-touch .perch-trigger { min-height: 44px; }
 /* Inside the box: the window's top edge would cut an outer ring. */
 .perch-touch .perch-trigger:focus-visible { outline-offset: -3px; }
-.perch-touch .perch-trigger[aria-expanded="true"]:focus-visible { outline-color: var(--ink); }
+:is(.perch-touch, .app:has(.map-screen) .perch-touch) .perch-trigger[aria-expanded="true"]:focus-visible { outline-color: var(--ink); }
 @media (max-width: 1099px) {
   /* The owl's row: the inset plus the owl's 44 px. Every page's head begins
      directly under it. */
