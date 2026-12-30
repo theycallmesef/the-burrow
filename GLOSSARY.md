@@ -112,6 +112,9 @@ _Avoid_: card (a card is a Remembrall study card), account (how a person signs i
 **Archived**:
 A person no longer in the household: gone from every list, the wall and sign-in, with everything they did kept. A parent can bring them back.
 _Avoid_: removed, deleted, disabled (the word for a guest who may not sign in)
+**Perch**:
+The corner of the portal that tells a person when something waits for them, such as an unread letter, and opens to say what. A look names it (the Star Wars look calls it the Comm Deck).
+_Avoid_: bell, notifications, inbox
 
 ### Looks
 
