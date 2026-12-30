@@ -13,6 +13,7 @@
  */
 
 import type { DB } from '../../db.ts';
+import { syncChanged } from '../../stamp.ts';
 import {
   anyConfigured,
   feedConfig,
@@ -166,6 +167,9 @@ export function toRow(feed: CalendarFeedId, event: GoogleEvent): EventRow | null
  * the only place where "still not paused" and "write" cannot be separated — and
  * every UPDATE in this file carries `state <> 'paused'` as a second line of
  * defence. Returns whether the window was actually replaced.
+ *
+ * The delete and insert run every time, so the feed's rows are compared before
+ * and after: only a real difference moves the house's stamp (#266).
  */
 export function replaceWindow(
   db: DB,
@@ -175,7 +179,8 @@ export function replaceWindow(
   keep?: KeepInput,
 ): boolean {
   const stamp = new Date(at).toISOString();
-  return db.transaction(() => {
+  let changed = false;
+  const replaced = db.transaction(() => {
     const current = db
       .query<{ state: string }, [string]>('SELECT state FROM calendar_feeds WHERE id = ?')
       .get(feed);
@@ -199,6 +204,7 @@ export function replaceWindow(
       }
     }
 
+    const before = feedEvents(db, feed);
     db.query('DELETE FROM calendar_events WHERE feed_id = ?').run(feed);
     // OR REPLACE because Google can send the same instance twice: `events.list`
     // pages are each their own snapshot, so an event edited between page 1 and
@@ -227,6 +233,7 @@ export function replaceWindow(
         row.updated_at,
       );
     }
+    changed = feedEvents(db, feed) !== before;
     db.query(
       `UPDATE calendar_feeds
           SET state = 'connected', last_synced_at = ?, last_error = NULL,
@@ -235,6 +242,13 @@ export function replaceWindow(
     ).run(stamp, stamp, feed);
     return true;
   }).immediate();
+  if (changed) syncChanged(db);
+  return replaced;
+}
+
+/** One feed's mirrored events as text, in id order, to tell whether a sync changed any. */
+function feedEvents(db: DB, feed: CalendarFeedId): string {
+  return JSON.stringify(db.query<EventRow, [string]>('SELECT * FROM calendar_events WHERE feed_id = ? ORDER BY id').all(feed));
 }
 
 function backoffMs(attempts: number): number {

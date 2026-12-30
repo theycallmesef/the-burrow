@@ -6,7 +6,7 @@ import { readRequestBody, type JsonBodyOptions } from './lib/request-body.ts';
 import type { DB } from './db.ts';
 import { openDb, defaultDbPath } from './db.ts';
 import { allMigrations, MODULES, navigation } from './modules/index.ts';
-import { audit, newestAuditId, recentAudit } from './audit.ts';
+import { audit, recentAudit } from './audit.ts';
 import { recentSaves, wallSettingsFor } from './wall-settings.ts';
 import { blocksStatus, hiddenBlocks, setHiddenBlocks } from './wall-blocks.ts';
 import type { IconRole } from '../shared/icon-roles.ts';
@@ -44,6 +44,7 @@ import { brandingOf, skinDelta, type HouseBranding, type Skin } from '../shared/
 import { hasUntrustedProxyHeader, inNets } from './lib/nets.ts';
 import { houseTimeZone } from './modules/calendar/time.ts';
 import { isDemoMode, isMapDemo, withRequestDemoMode } from './demo/index.ts';
+import { startStamp, stampOf } from './stamp.ts';
 
 /**
  * EVERY module that can put a media id in its own tables, and its verdict on
@@ -146,6 +147,7 @@ export function createApp(dbPath = defaultDbPath()): {
   fetch: (req: Request, ip?: string, secure?: boolean) => Promise<Response>;
 } {
   const db = openDb(dbPath, allMigrations());
+  startStamp(db);
   return {
     db,
     arcade: null,
@@ -419,10 +421,10 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), hidden, recentSaves: saves, blocks });
   }
 
-  // The wall stamp (#132): the newest audit row's id. Every mutation writes
-  // one, so the wall reads the panel as soon as this moves.
+  // The wall stamp (#132, #266): it moves with every save, every sync that
+  // changed rows and every restart, and the wall reads the panel when it does.
   if (path === '/api/panel/stamp' && req.method === 'GET') {
-    return json({ stamp: newestAuditId(db) }, { headers: { 'cache-control': 'no-store' } });
+    return json({ stamp: stampOf(db) }, { headers: { 'cache-control': 'no-store' } });
   }
 
   if (path.startsWith('/api/panel/m/')) {

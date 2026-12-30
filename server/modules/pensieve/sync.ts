@@ -13,6 +13,7 @@
  */
 
 import type { DB } from '../../db.ts';
+import { syncChanged } from '../../stamp.ts';
 import { dayOf, shiftDay, startOfDay, tz } from '../calendar/time.ts';
 import { ImmichError, immichConfig, listPeople, searchMetadataAll, timelineBuckets, type ImmichConfig, type TimelineBucket } from './immich.ts';
 import { assetPeople, rankImages, rankYear, storedItems, type PensieveStatus, type StoredItem, type StoredPerson } from './items.ts';
@@ -90,13 +91,17 @@ export function statusOf(asOf: string | null, at: number): PensieveStatus {
   return Number.isNaN(stamp) || at - stamp > STALE_AFTER_MS ? 'stale' : 'ok';
 }
 
+/** A good read is stored whole; the house's stamp moves only when the day or the set differs from the one held (#266). */
 function recordGood(db: DB, kind: SyncRow['kind'], day: string | null, payload: unknown, at: number): void {
   const stamp = new Date(at).toISOString();
+  const text = JSON.stringify(payload);
+  const held = syncRow(db, kind);
   db.query(
     `INSERT INTO pensieve_sync (kind, day, as_of, attempted_at, error, payload) VALUES (?, ?, ?, ?, NULL, ?)
      ON CONFLICT(kind) DO UPDATE SET day = excluded.day, as_of = excluded.as_of,
        attempted_at = excluded.attempted_at, error = NULL, payload = excluded.payload`,
-  ).run(kind, day, stamp, stamp, JSON.stringify(payload));
+  ).run(kind, day, stamp, stamp, text);
+  if (held?.day !== day || held.payload !== text) syncChanged(db);
 }
 
 /** A failure keeps the last good payload and its asOf; it records only when and why. */

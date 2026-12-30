@@ -131,7 +131,7 @@ describe('saving', () => {
     const saver = STRESS.earners[1]!;
     const page = await open(parent, saver);
     const before = await desk(saver);
-    const stamp = await house.get<{ stamp: number }>('/api/panel/stamp');
+    const stamp = await house.get<{ stamp: string }>('/api/panel/stamp');
     await page.edit();
     await page.type('name', 'Maxi\nWorthington');
     await page.type('title', ' Chief of Socks ');
@@ -148,7 +148,7 @@ describe('saving', () => {
     expect(await desk(saver)).toEqual({ ...before, name: 'Maxi Worthington', title: 'Chief of Socks', birthday: '2011-06-12', blurb: null, glyph: '🐙' });
     const audits = await house.get<{ action: string; target: string }[]>('/api/admin/audit?action=admin.person.edit', parent);
     expect(audits.map((a) => a.target)).toEqual([before.id]);
-    expect(await house.get<{ stamp: number }>('/api/panel/stamp')).not.toEqual(stamp);
+    expect(await house.get<{ stamp: string }>('/api/panel/stamp')).not.toEqual(stamp);
 
     expect(page.all('[role="status"]')[0]!.textContent).toBe('Saved.');
     for (const shown of ['Maxi Worthington', 'Chief of Socks', '12 June', '🐙']) expect(page.text()).toContain(shown);

@@ -43,7 +43,7 @@ move the reachability numbers.
 | `core` | POST | `/api/session` | cookie only, not a token route — this is where a password is typed |
 | `core` | DELETE | `/api/session` | cookie only, not a token route — logging out ends a person’s session |
 | `core` | GET | `/api/panel` | no login, LAN only, not a token route |
-| `core` | GET | `/api/panel/stamp` | the wall stamp: newest audit id; no login, LAN only, not a token route |
+| `core` | GET | `/api/panel/stamp` | the wall stamp: an opaque change mark; no login, LAN only, not a token route |
 | `owlery` | ANY | `/api/panel/m/owlery/…` | no login, LAN only, not a token route |
 | `grocery` | ANY | `/api/panel/m/grocery/…` | no login, LAN only, not a token route |
 | `calendar` | ANY | `/api/panel/m/calendar/…` | no login, LAN only, not a token route |

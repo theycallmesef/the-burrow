@@ -19,7 +19,7 @@ export function audit(
   ).run(now(), actorRef(actor), action, target, meta ? JSON.stringify(meta) : null, actorVia(actor));
 }
 
-/** The wall stamp (#132): the newest audit row's id, 0 when the log is empty. Every mutation writes one. */
+/** The newest audit row's id, 0 when the log is empty. Every mutation writes one, so it is half of the stamp (`stamp.ts`). */
 export function newestAuditId(db: DB): number {
   return db.query<{ id: number | null }, []>('SELECT MAX(id) AS id FROM audit_log').get()?.id ?? 0;
 }

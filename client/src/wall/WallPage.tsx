@@ -220,7 +220,7 @@ function WallStage() {
   // The wall stamp (#132): a change made anywhere reaches the wall in seconds; the 45 s read stays the backstop.
   useEffect(() => createStampWatch({
     fetchStamp: async () => {
-      const answer = await call<{ stamp: number }>('/api/panel/stamp', { signal: AbortSignal.timeout(STAMP_REQUEST_MS) });
+      const answer = await call<{ stamp: string }>('/api/panel/stamp', { signal: AbortSignal.timeout(STAMP_REQUEST_MS) });
       return answer.stamp;
     },
     read: () => { void reload(); },
