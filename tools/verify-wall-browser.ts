@@ -275,7 +275,7 @@ async function startTempServer(tmpDir: string): Promise<{ url: string; stop: () 
 
 /** Whose house the wall is showing: whom to open behind FAMILY, and the `data-theme` it must paint, when known. */
 type House = { person: string; pin: string; theme?: string; shoppers?: Shopper[] };
-/** A child whose shop is opened at the wall too, and the name its picture is saved under. */
+/** A child with something still to save for, whose shop is opened at the wall too, and the name its picture is saved under. */
 type Shopper = { person: string; pin: string; shot: string };
 type DriveOptions = { allViews: boolean; writeScreenshots: boolean; evidenceDir: string | null };
 
@@ -396,8 +396,8 @@ async function enterPin(cdp: CdpSession, pin: string): Promise<void> {
   await Bun.sleep(700);
 }
 
-/** From the open list to its shop, checked (#263). */
-async function openShop(cdp: CdpSession, context: string, evidence: () => Promise<void>): Promise<void> {
+/** From the open list to its shop, pictured and checked (#263). */
+async function checkShop(cdp: CdpSession, context: string, evidence: () => Promise<void>): Promise<void> {
   await cdp.eval(`document.querySelectorAll('.koin-tabs button')[1].click()`);
   await cdp.waitFor(`document.querySelector('.koin-shop .koin-item') !== null`, 5_000);
   await Bun.sleep(400);
@@ -519,12 +519,13 @@ async function driveHouse(cdp: CdpSession, baseUrl: string, house: House, { allV
     await assertWall(cdp, 'family-pin');
     console.log('✓ FAMILY view & PIN task/koin list verified at 1920×1080');
 
-    await openShop(cdp, 'shop', () => evidence('wall-shop-1920x1080'));
+    await checkShop(cdp, 'shop', () => evidence('wall-shop-1920x1080'));
     for (const { person, pin, shot } of house.shoppers ?? []) {
       await openFamilyBoard(cdp, baseUrl);
       await openPinPad(cdp, person);
       await enterPin(cdp, pin);
-      await openShop(cdp, shot, () => evidence(`wall-${shot}-1920x1080`));
+      await checkShop(cdp, shot, () => evidence(`wall-${shot}-1920x1080`));
+      if (!(await cdp.eval<boolean>(`document.querySelector('.koin-more') !== null`))) throw new Error(`[${shot}] No reward shows a "more to go" bar.`);
     }
     console.log('✓ The shop verified at 1920×1080');
 
@@ -939,8 +940,8 @@ async function verifyStress(shotsDir: string): Promise<void> {
   const earners = family.members.filter((member) => member.earnsKoin);
   const child = earners[0]!, quiet = earners.at(-1)!, parent = family.members.find((member) => member.role === 'admin')!;
   const { name: person, pin } = child;
-  // The first child can afford everything. These see "more to go" with 9,999, 4,040 and 1 of 10,000.
-  const shoppers = ([['nearly', earners[1]!], ['partly', earners[3]!], ['barely', earners.at(-1)!]] as const).map(([much, m]) => ({ person: m.name, pin: m.pin, shot: `shop-${much}` }));
+  // The first child can afford everything. These see "more to go" with 9,999, 4,040 and 1 of 10,000 (STRESS_BALANCES, in the same order).
+  const shoppers = ([['nearly', earners[1]!], ['partly', earners[3]!], ['barely', quiet]] as const).map(([howClose, member]) => ({ person: member.name, pin: member.pin, shot: `shop-${howClose}` }));
   const failures: string[] = [];
   for (const look of loadLooks().values()) {
     console.log(`\n${look.title} (${look.id})`);

@@ -129,7 +129,7 @@
 .koin-item-words { font-size: 22px; color: var(--ink-2); }
 /* Her balance against the price: an outline with no fill of its own. Any balance above nothing shows, and a gap always stays at the end. */
 .koin-more { flex: none; align-self: stretch; height: 16px; margin: 4px 12px 0; border: 2px solid var(--gold-ink); border-radius: var(--radius-pill); overflow: hidden; }
-.koin-more > i { display: block; height: 100%; width: clamp(8px, var(--have) * 1%, 100% - 12px); background: var(--gold-ink); }
+.koin-more > i { display: block; height: 100%; width: clamp(8px, var(--percent) * 1%, 100% - 12px); background: var(--gold-ink); }
 .koin-item-state { margin-top: auto; font-size: 22px; font-weight: 700; }
 .koin-ask.btn { margin-top: auto; width: 100%; min-height: 64px; font-size: 26px; letter-spacing: 0; text-transform: none; }
 .koin-sheet { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 72%, transparent); }

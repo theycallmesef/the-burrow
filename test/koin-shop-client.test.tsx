@@ -75,7 +75,7 @@ describe('the shop behind her PIN (ISC-82, ISC-84, ISC-122, ISC-126)', () => {
     const things = (balance: number, prices: number[], asked = false): WallShop => ({ ...SHOP, balance, items: prices.map((price, i) => (
       { id: `p${i}`, name: `A made-up prize ${i}`, picture: 'dice', price, can: balance >= price, more: Math.max(0, price - balance), asked })) });
     const bar = '<span class="koin-item-words">30 more to go</span><span class="koin-more" aria-hidden="true">';
-    expect(shopView({ shop: things(10, [40]) })).toContain(`${bar}<i style="--have:25"></i></span>`);
+    expect(shopView({ shop: things(10, [40]) })).toContain(`${bar}<i style="--percent:25"></i></span>`);
     // At nothing, or owing, the bar is there and empty.
     expect(shopView({ shop: things(0, [30]) })).toContain(`${bar}</span>`);
     expect(shopView({ shop: things(-5, [25]) })).toContain(`${bar}</span>`);
