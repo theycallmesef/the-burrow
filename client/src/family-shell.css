@@ -717,6 +717,6 @@
   }
 }
 /* While a page enters it is its own stacking layer; the desk sidebar is lifted above it so not one of its pixels
-   changes (the View Transitions probe, vt-spike.md Q4). */
+   changes (found by a View Transitions probe). */
 .side:has(~ .main[data-enter]) { z-index: 1; }
 /* end smooth pass page change */

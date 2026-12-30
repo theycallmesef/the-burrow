@@ -384,7 +384,7 @@ describe('The Illuminator review screen', () => {
     expect(markup).toContain('This passage is new');
   });
 
-  test('cards stay in the design order and expose edit, set-aside, and restore states', () => {
+  test('cards stay in the approved order and expose edit, set-aside, and restore states', () => {
     const groups = groupIlluminatorComponents(draft.payload.components);
     expect(groups.map((group) => group.label)).toEqual([
       'Recite',

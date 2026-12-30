@@ -1205,8 +1205,8 @@ const overlapsLabel = (p: Point, label: RoomLabel, r = MARK_R) =>
   Math.abs(p.x - label.x) < label.w / 2 + r && Math.abs(p.y - label.y) < label.h / 2 + r;
 
 /**
- * A mark that would sit on its room's name steps off it, the least distance that works (the
- * design nudged the pantry candle the same way), staying in its room, never coming closer than
+ * A mark that would sit on its room's name steps off it, the least distance that works,
+ * staying in its room, never coming closer than
  * the gap to another mark, and never drawing its glyph on a `taken` box (the dogs' berth). A room
  * too small for both keeps the overlap. Marks flagged in `keep` (lone candles held at their
  * Keeper spot inside `layoutFloor`) stay put so `nameBeside` moves the room name instead.

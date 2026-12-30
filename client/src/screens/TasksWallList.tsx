@@ -321,7 +321,7 @@ function stillMotion(): boolean {
   return typeof window === 'undefined' || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** One coin of the flight: an outer box that moves across, an inner one that rises and drops (two animations, as the design). */
+/** One coin of the flight: an outer box that moves across, an inner one that rises and drops (two animations). */
 function FlyingCoin({ at }: { at: (el: HTMLSpanElement | null) => void }) {
   return <span className="twl-fly" ref={at} aria-hidden="true"><span className="twl-fly-coin"><KitPicture place="root" name="koin-small" on="card" size={TICK_FLIGHT.size} /></span></span>;
 }

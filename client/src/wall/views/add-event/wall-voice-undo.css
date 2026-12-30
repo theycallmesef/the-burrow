@@ -1,6 +1,7 @@
 /* ============================================================
    THE KITCHEN WALL — the card that drops in when Pat adds an event
-   by voice, with Undo (run ISA wall-kit F7 ISC-63): the seconds left and a draining bar.
+   by voice, with Undo, the seconds left and a draining bar
+   (run ISA wall-kit F7 ISC-63).
 
    A cream card at the foot of the stage, centred, over every view.
    It sits low so the timers' "Timer set" card (wall-timers.css,
