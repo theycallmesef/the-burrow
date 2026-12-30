@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 136 136" width="128" height="128" role="img" aria-label="Anything else">
+<title>Anything else: a golden ticket with a star</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M39.1 4.0L88.9 4.0L124.0 39.1L124.0 88.9L88.9 124.0L39.1 124.0L4.0 88.9L4.0 39.1Z" fill="#fff8ea" stroke="#fff8ea" stroke-width="11"/>
+<path d="M39.1 4.0L88.9 4.0L124.0 39.1L124.0 88.9L88.9 124.0L39.1 124.0L4.0 88.9L4.0 39.1Z" fill="#e3b341" stroke="#6b4a0e" stroke-width="3.6"/>
+<path d="M41.8 10.5L86.2 10.5L117.5 41.8L117.5 86.2L86.2 117.5L41.8 117.5L10.5 86.2L10.5 41.8Z" fill="#2b3138" stroke="#b8891f" stroke-width="2.6"/>
+<g transform="translate(64 64) rotate(-14)">
+<path d="M-42 -24H42V-8A8 8 0 0 0 42 8V24H-42V8A8 8 0 0 0 -42 -8Z" fill="#e3b341" stroke="#6b4a0e" stroke-width="3.4"/>
+<path d="M-35 -17H35V-12A14 14 0 0 0 35 12V17H-35V12A14 14 0 0 0 -35 -12Z" fill="#f6d36b" stroke="#b8891f" stroke-width="2.4"/>
+<path d="M0.0 -14.0L3.5 -4.9L13.3 -4.3L5.7 1.9L8.2 11.3L0.0 6.0L-8.2 11.3L-5.7 1.9L-13.3 -4.3L-3.5 -4.9Z" fill="#c8452a" stroke="#5e1c0d" stroke-width="2.8"/>
+<path d="M-24 -6V6M24 -6V6" fill="none" stroke="#6b4a0e" stroke-width="3"/>
+</g>
+<path d="M38.0 24.0L39.6 28.4L44.0 30.0L39.6 31.6L38.0 36.0L36.4 31.6L32.0 30.0L36.4 28.4Z" fill="#6fe3ff"/>
+<path d="M90.0 93.0L91.6 97.4L96.0 99.0L91.6 100.6L90.0 105.0L88.4 100.6L84.0 99.0L88.4 97.4Z" fill="#6fe3ff"/>
+<circle cx="74" cy="24" r="1.6" fill="#f5f7f9"/><circle cx="56" cy="105" r="1.6" fill="#f5f7f9"/>
+</g>
+</svg>

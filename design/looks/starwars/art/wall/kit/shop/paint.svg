@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Paint">
+<title>Paint: a paint palette and a brush</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M39.1 4.0L88.9 4.0L124.0 39.1L124.0 88.9L88.9 124.0L39.1 124.0L4.0 88.9L4.0 39.1Z" fill="#e3b341" stroke="#6b4a0e" stroke-width="3.6"/>
+<path d="M41.8 10.5L86.2 10.5L117.5 41.8L117.5 86.2L86.2 117.5L41.8 117.5L10.5 86.2L10.5 41.8Z" fill="#2a2f2a" stroke="#b8891f" stroke-width="2.6"/>
+<path d="M60 30C84 28 102 42 101 60C100 73 88 73 81 74C73 75 76 83 74 90C71 100 55 101 43 94C22 82 20 34 60 30Z" fill="#c3cad1" stroke="#4b545d" stroke-width="3.4"/>
+<circle cx="66" cy="84" r="5.2" fill="#2a2f2a" stroke="#4b545d" stroke-width="2.6"/>
+<circle cx="43" cy="52" r="7" fill="#c8452a" stroke="#5e1c0d" stroke-width="2.4"/>
+<circle cx="61" cy="43" r="7" fill="#f6d36b" stroke="#6b4a0e" stroke-width="2.4"/>
+<circle cx="80" cy="49" r="7" fill="#2f7de1" stroke="#1f5384" stroke-width="2.4"/>
+<circle cx="38" cy="71" r="7" fill="#f08a24" stroke="#7b3a0d" stroke-width="2.4"/>
+<circle cx="50" cy="85" r="5.6" fill="#6fe3ff" stroke="#1f5384" stroke-width="2.4"/>
+<g transform="translate(86 82) rotate(-42)">
+<path d="M-3.6 -8H3.6L4.6 27Q0 32 -4.6 27Z" fill="#f08a24" stroke="#7b3a0d" stroke-width="2.8"/>
+<path d="M-5 -18H5V-7H-5Z" fill="#f5f7f9" stroke="#4b545d" stroke-width="2.8"/>
+<path d="M-5 -18Q-9 -28 1 -39Q9 -27 5 -18Z" fill="#2f7de1" stroke="#1f5384" stroke-width="2.8"/>
+</g>
+</g>
+</svg>

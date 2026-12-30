@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 136 136" width="128" height="128" role="img" aria-label="A sweet treat">
+<title>A sweet treat: a cupcake with a cherry</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M39.1 4.0L88.9 4.0L124.0 39.1L124.0 88.9L88.9 124.0L39.1 124.0L4.0 88.9L4.0 39.1Z" fill="#fff8ea" stroke="#fff8ea" stroke-width="11"/>
+<path d="M39.1 4.0L88.9 4.0L124.0 39.1L124.0 88.9L88.9 124.0L39.1 124.0L4.0 88.9L4.0 39.1Z" fill="#e3b341" stroke="#6b4a0e" stroke-width="3.6"/>
+<path d="M41.8 10.5L86.2 10.5L117.5 41.8L117.5 86.2L86.2 117.5L41.8 117.5L10.5 86.2L10.5 41.8Z" fill="#33291f" stroke="#b8891f" stroke-width="2.6"/>
+<path d="M38 70H90L83 105H45Z" fill="#c3cad1" stroke="#4b545d" stroke-width="3.4"/>
+<path d="M50 72L54 103M64 72V103M78 72L74 103" fill="none" stroke="#4b545d" stroke-width="2.6"/>
+<path d="M34 74Q28 62 40 58Q38 46 51 45Q53 34 64 33Q75 34 77 45Q90 46 88 58Q100 62 94 74Q89 80 83 75Q77 81 70 75Q64 81 57 75Q51 81 45 75Q39 80 34 74Z" fill="#8cc4f5" stroke="#1f5384" stroke-width="3.4"/>
+<path d="M42 60Q62 66 80 56M53 47Q64 51 74 45" fill="none" stroke="#1f5384" stroke-width="2.6"/>
+<path d="M48 68L52 67M70 68L74 70M62 56L66 55M84 64L86 67M56 41L59 39" fill="none" stroke="#f08a24" stroke-width="3.2"/>
+<path d="M64 24Q65 19 70 18" fill="none" stroke="#8fb573" stroke-width="3.2"/>
+<circle cx="64" cy="30" r="7" fill="#c8452a" stroke="#5e1c0d" stroke-width="3"/>
+<circle cx="61.6" cy="27.6" r="1.8" fill="#f5b9a6"/>
+</g>
+</svg>
