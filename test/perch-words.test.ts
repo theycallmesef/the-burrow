@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PerchBell } from '../client/src/App.tsx';
+import { mapDrawerNotice } from '../client/src/screens/KeeperMap.tsx';
 import { setSkin } from '../client/src/skin.ts';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
 import { LOOK_PHRASES, resolveSkin } from '../shared/skin.ts';
@@ -40,5 +41,13 @@ describe("the perch speaks the look's words (#249)", () => {
     setSkin({ letter: 'scroll', letters: 'scrolls', theOwlery: 'the Post Box', thePerch: 'the Nook' });
     expect(perch(1)).toEqual({ label: 'Open The Nook; something waits', line: '1 scroll waits in the Post Box' });
     expect(perch(2).line).toBe('2 scrolls wait in the Post Box');
+  });
+});
+
+describe("the map drawer's notice, a skin key because it says \"waits in\" (#249)", () => {
+  test('the default reads as it always has; starwars says it its own way', () => {
+    expect(mapDrawerNotice({ display_name: 'Hall lamp' })).toBe('Hall lamp waits in the drawer.');
+    setSkin(resolveSkin(loadLooks(LOOKS_DIR).get('starwars')!.skin));
+    expect(mapDrawerNotice({ display_name: 'Hall lamp' })).toBe('Hall lamp is stowed in the drawer.');
   });
 });

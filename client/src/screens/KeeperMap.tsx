@@ -358,6 +358,11 @@ export function mapRefreshNotice(report: MapRefreshReport): string {
   return `The house answered: ${parts.join(', ')}.`;
 }
 
+/** The notice when a device goes back to the unsorted drawer, in the look's words. */
+export function mapDrawerNotice(device: Pick<MapMappingDevice, 'display_name'>): string {
+  return fillWords(word('mapInDrawer'), { name: device.display_name });
+}
+
 export function replaceMappedDevice(
   mapping: MapMapping,
   updated: MapMappingDevice,
@@ -1886,7 +1891,7 @@ export function KeeperMapArea({
         room_x: null,
         room_y: null,
       },
-      (updated) => fillWords(word('mapInDrawer'), { name: updated.display_name }),
+      mapDrawerNotice,
     );
   }
 
