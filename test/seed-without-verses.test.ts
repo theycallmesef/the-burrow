@@ -7,7 +7,7 @@ import { MODULES, allMigrations } from '../server/modules/index.ts';
 import { FAMILY, hasScriptorium, seed, seedSummary } from '../server/seed.ts';
 
 function withDb(mods: typeof MODULES, run: (db: DB) => void): void {
-  const tmp = mkdtempSync(join(tmpdir(), 'burrow-seed-no-verses-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'burrow-seed-module-removed-'));
   const db = openDb(join(tmp, 'seed.sqlite'), allMigrations(mods));
   try {
     run(db);
@@ -17,6 +17,10 @@ function withDb(mods: typeof MODULES, run: (db: DB) => void): void {
   }
 }
 
+function userCount(db: DB): number {
+  return db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM users').get()!.n;
+}
+
 const WITHOUT_SCRIPTORIUM = MODULES.filter((m) => m.id !== 'scriptorium');
 
 describe('seed() with the scriptorium module removed', () => {
@@ -24,8 +28,7 @@ describe('seed() with the scriptorium module removed', () => {
     withDb(WITHOUT_SCRIPTORIUM, (db) => {
       expect(hasScriptorium(db)).toBe(false);
       expect(seed(db)).toEqual({ verses: 0, catechism: 0 });
-      const users = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM users').get()!.n;
-      expect(users).toBe(FAMILY.length);
+      expect(userCount(db)).toBe(FAMILY.length);
     });
   });
 
@@ -45,6 +48,17 @@ describe('seed() with the scriptorium module removed', () => {
       const lines = seedSummary(db, counts, FAMILY.length);
       expect(lines).toHaveLength(2);
       expect(lines[1]).toMatch(/^\d+ shared cards → \d+ personal review states\.$/);
+    });
+  });
+});
+
+// AGENTS.md: a module goes by deleting its entry from `MODULES`. Read from the registry, so a new module is covered too (#9).
+describe('seed() with any one module removed', () => {
+  test.each(MODULES.map((m) => m.id))('seeds the whole family and sums up without %s', (id) => {
+    withDb(MODULES.filter((m) => m.id !== id), (db) => {
+      const counts = seed(db);
+      expect(seedSummary(db, counts, FAMILY.length)[0]).toStartWith(`Seeded ${FAMILY.length} people, `);
+      expect(userCount(db)).toBe(FAMILY.length);
     });
   });
 });
