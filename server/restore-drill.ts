@@ -57,8 +57,6 @@ export const NOT_IN_THE_EXPORT: Record<string, string> = {
   sessions: 'secret — a restore must never resurrect a login',
   agent_tokens: 'secret',
   login_attempts: 'transient rate-limit state, minutes old',
-  bell_seen:
-    'transient read-position state, not family content — same class as login_attempts',
   audit_log: 'a record of the running system, not family content',
   scheduler_params: 'derived — refit from the review log with `bun run optimize`',
   scriptorium_params:

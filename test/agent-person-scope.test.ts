@@ -130,13 +130,6 @@ const SITES = [
     body: undefined as unknown,
     keeperMayName: false,
   },
-  {
-    site: 'core /api/perch/seen',
-    path: '/api/perch/seen',
-    method: 'POST',
-    body: { channel: 'letters' } as unknown,
-    keeperMayName: false,
-  },
 ] as const;
 
 describe('An agent acts only as the person it is bound to (ISC-532)', () => {
@@ -149,7 +142,7 @@ describe('An agent acts only as the person it is bound to (ISC-532)', () => {
     claimOwl(app.db, userId('Alex'), 3, 'Alex Sweep');
     const hers = plantToken(app, 'nora agent', nora);
     const unbound = plantToken(app, 'unbound agent', null);
-    expect(SITES.length).toBe(7);
+    expect(SITES.length).toBe(6);
 
     const seen: string[] = [];
     const want: string[] = [];
@@ -170,7 +163,7 @@ describe('An agent acts only as the person it is bound to (ISC-532)', () => {
       seen.push(`${site} unbound → ${nobody.status}`);
       want.push(`${site} unbound → 403`);
     }
-    expect(seen).toHaveLength(28);
+    expect(seen).toHaveLength(24);
     expect(seen).toEqual(want);
     app.db.close();
   });
@@ -205,7 +198,7 @@ describe('An agent acts only as the person it is bound to (ISC-532)', () => {
     app.db.close();
   });
 
-  test('ISC-534 the EIGHTH site: scriptorium /decks names only its own person', async () => {
+  test('ISC-534 one more site: scriptorium /decks names only its own person', async () => {
     const app = freshApp();
     const nora = userId('Nora');
     const hers = plantToken(app, 'nora decks', nora);
@@ -272,7 +265,7 @@ describe('An agent acts only as the person it is bound to (ISC-532)', () => {
         expect(`${site} member → ${member.status}`).not.toBe(`${site} member → 500`);
       }
     }
-    expect(seen).toHaveLength(21);
+    expect(seen).toHaveLength(18);
     expect(seen.filter((line) => line.endsWith('→ 500'))).toEqual([]);
     app.db.close();
   });

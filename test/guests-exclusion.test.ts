@@ -230,11 +230,7 @@ describe('guest exclusion from every family-facing surface', () => {
 
     const perchResponse = await app.fetch(request('/api/perch', { cookie: keeper }));
     expect(perchResponse.status).toBe(200);
-    const perch = await json<{
-      letters: number;
-      prayers: { count: number };
-      copywork: { count: number };
-    }>(perchResponse);
+    const perch = await json<{ letters: number }>(perchResponse);
 
     const familyPayloads: unknown[] = [
       owlPayload.owls,

@@ -1917,11 +1917,7 @@ export type DevotionsPanelBlock = {
 
 export type Perch = {
   letters: number;
-  prayers: { count: number; fresh: boolean };
-  copywork: { count: number; fresh: boolean };
-  devotions: { count: number; fresh: boolean };
 };
-export type PerchChannel = 'prayer' | 'letters' | 'copywork' | 'devotions';
 export type OwleryPanelBlock = {
   flights: { to: string }[];
   broadcasts: {
@@ -2977,11 +2973,6 @@ export const api = {
   endImpersonation: () =>
     call<{ ok: true }>('/api/admin/impersonate', { method: 'DELETE' }),
   perch: () => call<Perch>('/api/perch'),
-  markPerchSeen: (channel: PerchChannel) =>
-    call<{ ok: true }>('/api/perch/seen', {
-      method: 'POST',
-      body: JSON.stringify({ channel }),
-    }),
   home: () => call<{ nav: NavItem[]; widgets: HomeWidgets }>('/api/home'),
   pensieveToday: (signal?: AbortSignal) => call<PensieveToday>('/api/m/pensieve/today', { signal }),
   pensieveSearch: (query: string, signal?: AbortSignal) =>

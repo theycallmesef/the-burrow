@@ -133,7 +133,6 @@ export const CORE_ROUTES: RouteProbe[] = [
   { group: 'core', method: 'GET', path: '/api/session', admin: false, scope: '—', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/home', admin: false, scope: 'core:read', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/perch', admin: false, scope: 'core:read', klass: 'token' },
-  { group: 'core', method: 'POST', path: '/api/perch/seen', admin: false, scope: 'core:write', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/people', admin: false, scope: 'core:read', klass: 'token' },
   { group: 'core', method: 'POST', path: '/api/media', admin: false, scope: 'core:write', klass: 'token' },
   // The read side of the media door. Agents really do fetch bytes through it,
