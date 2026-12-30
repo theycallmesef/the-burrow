@@ -96,7 +96,7 @@ The page where parents and keepers set what the kitchen wall shows and when. It 
 _Avoid_: wall admin, wall config
 
 **Stamp**:
-The house's change mark. It moves whenever something in the house changes, by a save or a sync that brings in something new, so a screen knows to look again. It never says what changed.
+The house's change mark. It moves whenever something in the house changes, by a save or a sync that brings in something new, and when the server restarts, so a screen knows to look again. It never says what changed.
 _Avoid_: version, revision, timestamp
 
 **Recent save**:

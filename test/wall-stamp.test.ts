@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { createApp } from '../server/app.ts';
 import { audit } from '../server/audit.ts';
 import { READONLY_SCOPE, resetCalendarFetch, setCalendarFetch, TOKEN_URL } from '../server/modules/calendar/google.ts';
-import { seedFeeds } from '../server/modules/calendar/feeds.ts';
+import { seedFeeds, STALE_AFTER_MS } from '../server/modules/calendar/feeds.ts';
 import { tick } from '../server/modules/calendar/sync.ts';
 import { syncPensieve } from '../server/modules/pensieve/sync.ts';
 import { seed } from '../server/seed.ts';
@@ -127,9 +127,12 @@ describe('the stamp and the background syncs (#266)', () => {
     });
     let items: ReturnType<typeof event>[] = [];
     let status = 200;
+    let scope: string = READONLY_SCOPE;
+    /** Longer than the wait after one failed sync. */
+    const BACKOFF_MS = 5 * 60_000;
     setCalendarFetch(async (input) => {
       const url = String(input);
-      if (url === TOKEN_URL) return Response.json({ access_token: 'made-up', scope: READONLY_SCOPE, expires_in: 3599 });
+      if (url === TOKEN_URL) return Response.json({ access_token: 'made-up', scope, expires_in: 3599 });
       if (url.endsWith('/calendars/primary')) return Response.json({ id: 'family@example.com' });
       return Response.json({ items }, { status });
     });
@@ -143,12 +146,14 @@ describe('the stamp and the background syncs (#266)', () => {
         seedFeeds(app.db, at);
         let clock = at;
         /** One sync later: whether the stamp moved. */
-        const moved = async (result: 'synced' | 'retrying' = 'synced') => {
+        const moved = async (result: 'synced' | 'retrying' | 'disconnected' = 'synced') => {
           const before = await stampValue(app);
           const outcomes = await tick(app.db, clock += 1000);
           expect(outcomes.find(({ feed }) => feed === 'family')?.result).toBe(result);
           return (await stampValue(app)) !== before;
         };
+        expect(await moved(), 'connected, with no events yet').toBe(true);
+        expect(await moved(), 'still no events').toBe(false);
         items = [event('evt_a', 'Made-up practice')];
         expect(await moved(), 'added').toBe(true);
         expect(await moved(), 'nothing new').toBe(false);
@@ -162,6 +167,13 @@ describe('the stamp and the background syncs (#266)', () => {
         expect(await moved(), 'removed').toBe(true);
         status = 503;
         expect(await moved('retrying'), 'a failed sync').toBe(false);
+        status = 200;
+        clock += STALE_AFTER_MS + BACKOFF_MS;
+        expect(await moved(), 'a stale feed checked again, same events').toBe(true);
+        expect(await moved(), 'fresh, same events').toBe(false);
+        scope = 'https://www.googleapis.com/auth/calendar.events';
+        expect(await moved('disconnected'), 'the grant refused').toBe(true);
+        expect(await moved('disconnected'), 'still disconnected').toBe(false);
       });
     } finally {
       resetCalendarFetch();

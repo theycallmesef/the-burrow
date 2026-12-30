@@ -5,7 +5,7 @@ import type { DB } from './db.ts';
  * THE STAMP (#132, #266): the house's change mark, which a screen compares to
  * know when to read again. It joins the newest audit row's id, which every
  * mutation moves, with an in-memory counter that a background sync moves when
- * it changed rows (a sync writes no audit row). The counter starts from the
+ * it changed what a screen shows (a sync writes no audit row). The counter starts from the
  * time the database was opened, so a restart moves the stamp and every screen
  * reads once. Nothing is stored. The value is opaque: compare it, never read it.
  */
@@ -22,12 +22,12 @@ export function startStamp(db: DB): number {
 /** The counter now; a database not opened by `createApp` starts its own on first use. */
 const counterOf = (db: DB): number => counters.get(db) ?? startStamp(db);
 
-/** A background sync changed rows. Call it after the commit, so a screen that reads at once finds the new data. */
+/** A background sync changed what a screen shows: its rows, or a feed's health. Call it after the commit, so a screen that reads at once finds the new data. */
 export function syncChanged(db: DB): void {
   counters.set(db, counterOf(db) + 1);
 }
 
 /** The stamp now. */
-export function stampOf(db: DB): string {
+export function houseStamp(db: DB): string {
   return `${newestAuditId(db)}.${counterOf(db)}`;
 }

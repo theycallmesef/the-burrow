@@ -44,7 +44,7 @@ import { brandingOf, skinDelta, type HouseBranding, type Skin } from '../shared/
 import { hasUntrustedProxyHeader, inNets } from './lib/nets.ts';
 import { houseTimeZone } from './modules/calendar/time.ts';
 import { isDemoMode, isMapDemo, withRequestDemoMode } from './demo/index.ts';
-import { startStamp, stampOf } from './stamp.ts';
+import { houseStamp, startStamp } from './stamp.ts';
 
 /**
  * EVERY module that can put a media id in its own tables, and its verdict on
@@ -424,7 +424,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
   // The wall stamp (#132, #266): it moves with every save, every sync that
   // changed rows and every restart, and the wall reads the panel when it does.
   if (path === '/api/panel/stamp' && req.method === 'GET') {
-    return json({ stamp: stampOf(db) }, { headers: { 'cache-control': 'no-store' } });
+    return json({ stamp: houseStamp(db) }, { headers: { 'cache-control': 'no-store' } });
   }
 
   if (path.startsWith('/api/panel/m/')) {
