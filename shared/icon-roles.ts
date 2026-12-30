@@ -20,6 +20,11 @@ export const ICON_ROLES = {
   keeper: 'the Keeper’s Desk in the menu',
   place: 'any menu place with no icon of its own',
   menu: 'More in the phone bar; the "Blocks on the wall" row in Wall settings',
+  // The wall's doors: the dock, and the bar behind each door.
+  'wall-day': 'THE DAY door on the wall’s dock, and the bar behind it',
+  'wall-family': 'the FAMILY door on the wall’s dock, and the bar behind it',
+  'wall-house': 'THE HOUSE door on the wall’s dock, and the bar behind it',
+  'wall-home': 'HOME in the bar behind a door on the wall; CLOSE on the wall’s photo viewer',
   // Lines on Home, and the perch.
   reading: 'the Bible reading line on Home',
   prayer: 'the prayer line on Home',

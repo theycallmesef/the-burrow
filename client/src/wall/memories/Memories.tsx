@@ -21,7 +21,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { api, type PensieveSlide, type PensieveWallDay, type PensieveWallYearDay } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
 import { word, Word } from '../../skin.ts';
-import { WallDoorIcon } from '../views/WallViewBar.tsx';
+import { Icon } from '../../icons.tsx';
 import {
   allPhotos, daySet, dayWords, fitPhoto, photosWords, slidePhoto, slidesSet, stayOrFirst, stepFrom, swipeStep, takeDay, thumbPage, THUMBS_PER_PAGE, whoLines, whoWords,
   withPhoto,
@@ -71,7 +71,7 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
   const bar = (
     <header className="wall-mem-bar">
       <button type="button" className="wall-home-btn" data-mem-close="" aria-label="Close: back to where you were" onClick={onClose}>
-        <WallDoorIcon door="home" />
+        <Icon name="wall-home" className="wall-door-icon" />
         <span>CLOSE</span>
       </button>
       <div className="wall-view-name">

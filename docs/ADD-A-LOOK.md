@@ -108,7 +108,7 @@ A look may have a mascot, who keeps a finished day, an empty task list and the e
 
 ### Icons: named by role
 
-Every icon in the shared set (`client/src/icons.tsx`) has a name that says what it does, not what it pictures, so a look's own drawing of it need not copy the default's. Small marks a screen draws for itself, such as the wall's dock buttons and the map's candles, are not in the set and have no role. One role may show in several places, so draw it to suit them all. The reading, prayer, school and bank lines and the TV and copywork lines on Home come from optional modules this repo does not ship.
+Every icon in the shared set (`client/src/icons.tsx`) has a name that says what it does, not what it pictures, so a look's own drawing of it need not copy the default's. Small marks a screen draws for itself, such as the map's candles and the wall's note marks, are not in the set and have no role. One role may show in several places, so draw it to suit them all. The reading, prayer, school and bank lines and the TV and copywork lines on Home come from optional modules this repo does not ship.
 
 **To redraw an icon**, add `art/look/icons/<role>.svg`, named for a role in the list below: `art/look/icons/tasks.svg` redraws the Tasks icon everywhere it shows, in the menu and in Zone Mode on the portal and the wall. There is nothing to register, and a role you leave out keeps the default drawing. `design/looks/starwars/art/look/icons/` is a full set to learn from.
 
@@ -141,6 +141,10 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 - `keeper`: the Keeper’s Desk in the menu
 - `place`: any menu place with no icon of its own
 - `menu`: More in the phone bar; the "Blocks on the wall" row in Wall settings
+- `wall-day`: THE DAY door on the wall’s dock, and the bar behind it
+- `wall-family`: the FAMILY door on the wall’s dock, and the bar behind it
+- `wall-house`: THE HOUSE door on the wall’s dock, and the bar behind it
+- `wall-home`: HOME in the bar behind a door on the wall; CLOSE on the wall’s photo viewer
 - `reading`: the Bible reading line on Home
 - `prayer`: the prayer line on Home
 - `school`: the school line on Home
@@ -188,7 +192,7 @@ Open `/` and `/panel`. To go back, remove `BURROW_THEME`.
 
 ### See what your look borrows
 
-`bun run verify-custom` prints one line per look, such as `look oakhouse: borrows 94 of 100 kit pictures and 40 of 42 icons from the default look`. The kit pictures are the painted ones in `client/public/wall/kit/`: tasks, shop prizes, weather, small marks, the coin, the family crest and the masthead. Most come as a pair, `bed.svg` for a surface and `bed.ground.svg` for the ground, and each file counts. Redraw one by putting yours at the same path, `art/wall/kit/task/bed.svg`. Borrowing is allowed, so the line never fails the check.
+`bun run verify-custom` prints one line per look, such as `look oakhouse: borrows 94 of 100 kit pictures and 44 of 46 icons from the default look`. The kit pictures are the painted ones in `client/public/wall/kit/`: tasks, shop prizes, weather, small marks, the coin, the family crest and the masthead. Most come as a pair, `bed.svg` for a surface and `bed.ground.svg` for the ground, and each file counts. Redraw one by putting yours at the same path, `art/wall/kit/task/bed.svg`. Borrowing is allowed, so the line never fails the check.
 
 `bun run contact-sheet` writes `var/contact-sheets/<look>.html` for every look. Open yours in a browser (`var/contact-sheets/oakhouse.html`): it shows every icon and kit picture on the portal's ground, then on the wall's, and marks the ones you still borrow with the word "borrowed". The page needs no server and holds its own pictures and fonts, so you can send the one file to whoever approves the art. Run it again after you add or change a picture.
 

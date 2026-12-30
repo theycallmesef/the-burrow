@@ -63,18 +63,8 @@
 }
 .wall-home-btn { gap: 16px; min-width: 232px; font-size: 34px; font-weight: 600; letter-spacing: .13em; }
 .wall-home-btn:focus-visible, .wall-page-btn:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 4px; }
-.wall-door-icon {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  fill: none;
-  stroke: var(--on-accent);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+.wall-home-btn .wall-door-icon { width: 56px; height: 56px; }
 .wall-view-name { display: flex; align-items: center; gap: 22px; min-width: 0; }
-.wall-view-name .wall-door-icon { width: 68px; height: 68px; }
 .wall-view-name h1 {
   margin: 0;
   color: var(--on-accent);
