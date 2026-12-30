@@ -11,12 +11,12 @@ import { setSkin } from '../client/src/skin.ts';
 import { LOOKS_DIR, loadLooks } from '../server/looks.ts';
 import { LOOK_PHRASES, resolveSkin } from '../shared/skin.ts';
 
-/** The open perch with this many letters: the trigger's label and the one line in the popover. */
+/** The perch with this many letters: the trigger's label and the one line in the popover. */
 function perch(letters: number) {
   const html = renderToStaticMarkup(createElement(PerchBell, {
-    data: { letters } as never, open: true, onToggle: () => {}, onLetters: () => {}, className: 'perch-desk',
+    data: { letters } as never, path: '/', onLetters: () => {}, className: 'perch-desk',
   }));
-  return { label: html.match(/aria-label="([^"]*)"/)![1]!, line: html.match(/class="perch-line[^>]*>([^<]*)</)![1]! };
+  return { label: html.match(/aria-label="([^"]*)"/)![1]!, line: html.match(/class="perch-words"[^>]*>([^<]*)</)![1]! };
 }
 
 afterEach(() => setSkin(null));

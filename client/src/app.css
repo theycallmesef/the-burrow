@@ -439,12 +439,6 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 .school-transcript[open] > summary::after, .care-screen details[open] > summary::after { transform: rotate(225deg); }
 .done-mark.empty .big { color: var(--ink); }
 .done-mark.empty .sub { color: var(--ink-2); }
-/* The Map keeps parchment chrome around its unchanged floor paintings. */
-.app:has(.map-screen) .perch-touch .perch-trigger { background-color: var(--surface-2); color: var(--ink); border-color: var(--line-soft); }
-.app:has(.map-screen) .perch-touch svg.perch-owl { color: var(--gold-ink); }
-.app:has(.map-screen) .perch-touch .perch-branch, .app:has(.map-screen) .perch-touch .perch-branch::after { border-color: var(--ink-2); }
-.app:has(.map-screen) .perch-touch .perch-trigger:focus-visible { outline-color: var(--gold-ink); }
-
 .ring { width: 96px; height: 96px; margin: 0 auto; position: relative; display: grid; place-items: center; }
 .ring svg { position: absolute; inset: 0; }
 .ring .rv { font-family: var(--display); font-size: 38px; color: var(--ink); line-height: 1; }
@@ -1218,89 +1212,105 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 .side nav a:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 1px; }
 
 /* ---------------- the Perch ----------------
-   The closed perch is a little piece of the jewel ground, so it uses --on-*.
-   Its popover paints cream and changes back to the --ink* scale. */
+   The trigger is a little piece of the jewel ground, so it uses --on-*; open,
+   it turns into a surface like its popover, and both take the --ink* scale.
+   The default look's branch is its own decoration, in design/tokens.css: it is
+   drawn in --perch-wood, which each state here keeps readable. */
 .perch-shell { position: relative; color: var(--on-bg); }
-/* On the rows' edges: the bell box takes the same width as every door. */
+/* On the rows' edges: the trigger takes the same width as every door. */
 .perch-desk { flex: none; margin: 18px 0 0; }
 .perch-trigger {
-  display: block;
+  --perch-wood: var(--on-bg-2);
+  position: relative;
+  display: flex; align-items: center; justify-content: center; gap: 3px;
   width: 100%;
   min-height: 50px;
-  padding: 5px 8px;
+  padding: 0;
   cursor: pointer;
   background-color: var(--bg-2);
   border: var(--border) solid var(--line);
   border-radius: var(--radius-sm);
-  color: var(--on-bg);
-  font-family: var(--body);
+  color: var(--on-accent);
+  touch-action: manipulation;
 }
+svg.perch-icon { width: 26px; height: 26px; }
+.perch-quiet svg.perch-icon { color: var(--on-bg-3); opacity: .7; }
+.perch-count {
+  display: grid; place-items: center;
+  min-width: 20px; height: 20px;
+  padding: 0 3px;
+  background-color: var(--accent);
+  color: var(--surface);
+  border: 1px solid var(--surface);
+  border-radius: var(--radius-pill);
+  font: 700 13px/1 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) { .perch-trigger:hover { background-color: var(--bg); border-color: var(--on-accent); } }
+.perch-trigger:active { background-color: var(--bg); border-color: var(--on-accent); }
 .perch-trigger:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 2px; }
-.perch-branch {
-  position: relative;
-  display: block;
-  width: 82%;
-  height: 34px;
-  margin: 0 auto;
-  border-bottom: 2px solid var(--on-bg-2);
-  transform: rotate(-2deg);
+/* The Map keeps parchment chrome around its unchanged floor paintings. */
+.app:has(.map-screen) .perch-touch .perch-trigger { --perch-wood: var(--ink-2); background-color: var(--surface-2); border-color: var(--line-soft); color: var(--gold-ink); }
+@media (hover: hover) { .app:has(.map-screen) .perch-touch .perch-trigger:hover { background-color: var(--surface); border-color: var(--gold-ink); } }
+.app:has(.map-screen) .perch-touch .perch-trigger:active { background-color: var(--surface); border-color: var(--gold-ink); }
+.app:has(.map-screen) .perch-touch .perch-trigger:focus-visible { outline-color: var(--gold-ink); }
+.app:has(.map-screen) .perch-touch.perch-quiet .perch-trigger[aria-expanded="false"] svg.perch-icon { color: var(--ink-2); opacity: .75; }
+/* Open is a thick bar along the top as well as a new colour. Said for the Map too, whose rules above are stronger. */
+:is(.perch-shell, .app:has(.map-screen) .perch-touch) .perch-trigger[aria-expanded="true"] {
+  --perch-wood: var(--ink-2);
+  background-color: var(--surface);
+  background-image: linear-gradient(var(--accent-ink) 0 4px, transparent 0);
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
 }
-.perch-branch::after {
-  content: '';
-  position: absolute;
-  right: 14%;
-  bottom: -2px;
-  width: 16px;
-  border-bottom: 2px solid var(--on-bg-2);
-  transform: rotate(-30deg);
-  transform-origin: right;
-}
-.perch-owl {
-  position: absolute;
-  left: 50%;
-  bottom: -1px;
-  transform: translateX(-50%) rotate(2deg);
-}
-svg.perch-owl { width: 26px; height: 26px; color: var(--on-accent); }
+.perch-quiet .perch-trigger[aria-expanded="true"] svg.perch-icon { color: var(--ink-2); opacity: 1; }
+
+/* The popover is a list of lines with a rule between them: another kind of waiting thing is one more line. */
 .perch-popover {
-  position: absolute;
   z-index: 16;
-  top: calc(100% + 8px);
-  left: 0;
-  width: 220px;
-  padding: 10px 12px;
+  width: min(300px, calc(100vw - 2 * var(--page-gutter)));
+  padding: 4px 12px;
   background-color: var(--surface);
   border: var(--border) solid var(--line);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow);
   color: var(--ink);
 }
-.perch-desk .perch-popover {
-  right: 0;
-  left: 0;
-  width: auto;
-}
+.perch-popover:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: -5px; }
+.perch-popover ul { list-style: none; margin: 0; padding: 0; }
+.perch-popover li + li { border-top: 1px solid var(--line-soft); }
+.perch-line, .perch-empty { display: flex; align-items: center; min-height: 48px; padding: 8px 2px; }
 .perch-line {
-  display: block;
+  gap: 10px;
   width: 100%;
-  margin: 0;
-  padding: 7px 2px;
-  color: var(--ink-2);
-  font-family: var(--body);
-  font-size: 12.5px;
-  line-height: 1.35;
+  background: none;
+  border: 0;
+  color: var(--accent-ink);
+  cursor: pointer;
   text-align: left;
 }
-.perch-empty { display: flex; align-items: center; gap: 10px; }
+.perch-line:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: -1px; }
+@media (hover: hover) { .perch-line:hover .perch-words { text-decoration: underline; text-underline-offset: .2em; } }
+.perch-words { flex: 1; min-width: 0; margin: 0; font: 16px/1.35 var(--body); overflow-wrap: anywhere; }
+.perch-empty { gap: 12px; }
 .perch-empty > .look-mascot { width: 36px; height: 48px; }
-.perch-line + .perch-line { border-top: 1px dotted var(--line-soft); }
-.perch-letter-line {
-  cursor: pointer;
-  background: none;
-  border-right: 0;
-  border-bottom: 0;
-  border-left: 0;
-  color: var(--accent-ink);
+
+/* It hangs from its trigger, above it when there is no room below, in the top layer, so the side menu's scroll box
+   never cuts it. A browser with no anchors gives it a fixed place; one with no popovers shows it by the trigger's state. */
+.perch-touch .perch-trigger { anchor-name: --perch-touch; }
+.perch-desk .perch-trigger { anchor-name: --perch-desk; }
+@supports (position-area: block-end) {
+  .perch-popover { inset: auto; margin: 8px 0; position-try-fallbacks: flip-block; }
+  .perch-touch .perch-popover { position-anchor: --perch-touch; position-area: block-end span-inline-start; }
+  .perch-desk .perch-popover { position-anchor: --perch-desk; position-area: block-end span-inline-end; }
+}
+@supports not (position-area: block-end) {
+  .perch-popover { position: fixed; margin: 0; }
+  .perch-touch .perch-popover { inset: calc(52px + env(safe-area-inset-top)) 16px auto auto; }
+  .perch-desk .perch-popover { inset: auto auto 16px 16px; }
+}
+@supports not selector(:popover-open) {
+  .perch-trigger[aria-expanded="false"] + .perch-popover { display: none; }
 }
 /* The phone owl (2026-11-01 phone pass, D-owl): it sits in the page's top row,
    the row .perch-clearance reserves under the status-bar inset, and scrolls
@@ -1317,13 +1327,10 @@ svg.perch-owl { width: 26px; height: 26px; color: var(--on-accent); }
   right: 16px;
   width: 70px;
 }
-.perch-touch .perch-trigger { min-height: 44px; padding: 2px 5px; }
-.perch-touch .perch-branch { height: 31px; }
-.perch-touch .perch-popover {
-  right: 0;
-  left: auto;
-  width: min(300px, calc(100vw - 2 * var(--page-gutter)));
-}
+.perch-touch .perch-trigger { min-height: 44px; }
+/* Inside the box: the window's top edge would cut an outer ring. */
+.perch-touch .perch-trigger:focus-visible { outline-offset: -3px; }
+:is(.perch-touch, .app:has(.map-screen) .perch-touch) .perch-trigger[aria-expanded="true"]:focus-visible { outline-color: var(--ink); }
 @media (max-width: 1099px) {
   /* The owl's row: the inset plus the owl's 44 px. Every page's head begins
      directly under it. */

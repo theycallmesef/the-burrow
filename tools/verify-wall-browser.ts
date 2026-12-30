@@ -694,6 +694,51 @@ async function drivePortalCoins(cdp: CdpSession, baseUrl: string, { child, paren
   console.log('✓ The coin beside every portal balance and price verified at 390×844 and 1280×800');
 }
 
+/** The perch's trigger that this width shows: the page holds one for the phone and one for the desk. */
+const PERCH_TRIGGER = `Array.from(document.querySelectorAll('.perch-trigger')).find((el) => el.getClientRects().length > 0)`;
+
+/** What is wrong with the perch as it stands (#252): `badge` is what its count must read ('' for no count), `open` whether its popover shows. */
+const perchWrong = (badge: string, open: boolean) => `(() => {
+  const trigger = ${PERCH_TRIGGER};
+  if (!trigger) return ['no trigger on the page'];
+  const box = trigger.getBoundingClientRect(), count = trigger.querySelector('.perch-count'), drawn = count?.getBoundingClientRect();
+  const popover = trigger.nextElementSibling, pop = popover.getBoundingClientRect(), phone = innerWidth < 1100;
+  return [
+    (count?.textContent ?? '') === ${JSON.stringify(badge)} ? '' : 'the badge reads "' + (count?.textContent ?? '') + '"',
+    trigger.querySelector('.perch-icon')?.getClientRects().length ? '' : 'no icon',
+    box.width >= 44 && box.height >= 44 ? '' : 'the trigger is ' + box.width + 'x' + box.height,
+    phone && (box.top < 0 || box.bottom > 44) ? 'the trigger leaves the top band: ' + box.top + ' to ' + box.bottom : '',
+    drawn && (drawn.left < box.left || drawn.right > box.right || drawn.top < box.top || drawn.bottom > box.bottom) ? 'the badge leaves the trigger' : '',
+    popover.matches(':popover-open') === ${open} && trigger.getAttribute('aria-expanded') === '${open}' ? '' : 'the popover should be ${open ? 'open' : 'closed'}',
+    ${open} && (pop.width === 0 || pop.left < 0 || pop.right > innerWidth || pop.top < 0 || pop.bottom > innerHeight) ? 'the popover runs off the page' : '',
+    ${open} && pop.top < box.bottom && pop.bottom > box.top ? 'the popover covers its trigger' : '',
+  ].filter(Boolean);
+})()`;
+
+/** The perch closed and open, on a phone and at the desk, for the child with the most letters and for one with none (#252). */
+async function drivePerch(cdp: CdpSession, baseUrl: string, { child, quiet }: { child: Login; quiet: Login }, evidenceDir: string): Promise<void> {
+  for (const [who, login, badge] of [['many', child, '99+'], ['none', quiet, '']] as const) {
+    await signInToPortal(cdp, baseUrl, login, child);
+    for (const [width, height] of [[390, 844], [1280, 800]] as const) {
+      await cdp.setViewport(width, height, width < 600);
+      await cdp.navigate(`${baseUrl}/`);
+      // An unanswered perch looks quiet too, so wait for the answer itself.
+      await cdp.waitFor(`performance.getEntriesByType('resource').some((entry) => new URL(entry.name).pathname === '/api/perch' && entry.responseEnd > 0)`);
+      if (badge) await cdp.waitFor(`document.querySelector('.perch-count') !== null`);
+      for (const open of [false, true]) {
+        const context = `portal-perch-${who}-${open ? 'open' : 'closed'}-${width}x${height}`;
+        if (open) await cdp.eval(`${PERCH_TRIGGER}.click()`);
+        await Bun.sleep(300);
+        await cdp.screenshot(join(evidenceDir, `${context}.png`));
+        const wrong = await cdp.eval<string[]>(perchWrong(badge, open));
+        if (wrong.length > 0) throw new Error(`[${context}] ${wrong.join('; ')}`);
+        cdp.assertClean(context);
+      }
+    }
+  }
+  console.log('✓ The perch, closed and open, verified at 390×844 and 1280×800');
+}
+
 async function renderSocialPreview(cdp: CdpSession): Promise<void> {
   await cdp.setViewport(1280, 640, false);
   const svgContent = readFileSync(join(ROOT, 'docs/social-preview.svg'), 'utf8');
@@ -754,7 +799,8 @@ async function startStressRun(look: string): Promise<{ url: string; stop: () => 
 /** The wall against the stress family, once per look pack. Every look is tried before a failure is told. */
 async function verifyStress(shotsDir: string): Promise<void> {
   const family = JSON.parse(readFileSync(join(ROOT, 'data/family.stress.json'), 'utf8')) as { members: (Login & { name: string; pin: string; role: string; earnsKoin?: boolean })[] };
-  const child = family.members.find((member) => member.earnsKoin)!, parent = family.members.find((member) => member.role === 'admin')!;
+  const earners = family.members.filter((member) => member.earnsKoin);
+  const child = earners[0]!, quiet = earners.at(-1)!, parent = family.members.find((member) => member.role === 'admin')!;
   const { name: person, pin } = child;
   const failures: string[] = [];
   for (const look of loadLooks().values()) {
@@ -766,6 +812,7 @@ async function verifyStress(shotsDir: string): Promise<void> {
         await withChrome(async (cdp) => {
           await driveHouse(cdp, run.url, { person, pin, theme: look.theme }, { allViews: true, writeScreenshots: false, evidenceDir });
           await drivePortalCoins(cdp, run.url, { child, parent }, evidenceDir);
+          await drivePerch(cdp, run.url, { child, quiet }, evidenceDir);
         });
       } finally {
         await run.stop();

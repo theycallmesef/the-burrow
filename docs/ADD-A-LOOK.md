@@ -35,7 +35,7 @@ A value carries its own article ("the Owlery"), so a look can say "Comms" with n
 Some lines carry the look's voice in the whole sentence, not one noun: the Owlery's first visit says "And her name?" and "She's mine ❧", and its server refusals say "this person already has an owl". Each such line is **one key** (prefixed by its module, `owlery…`), so you rewrite the whole line in your look's voice rather than patching a pronoun. There are no pronoun keys.
 
 - **Placeholders.** A key's default value shows which placeholders it fills, and the comment above it says what they hold: `{letter}` (your `letter` word, or `{Letter}` capitalised), `{name}` (a person's or messenger's name) or `{n}` (a count; a `{letters}` beside it agrees, one letter, two letters); the mailbox and wall lines may also hold `{owl}`, `{owls}`, `{anOwl}` and the capitalised `{Owl}`, `{AnOwl}`; a few take one more, such as `{when}` ("today", "yesterday" or "3 days ago", so no "in" or "on" before it) and `{carrier}` on a sealed letter's row, `{trinket}` on the next trinket and `{status}` on the Family card. A placeholder the default does not use is not filled (the perch's lines, below, are the exception). Each care status line starts with `{name} `, since the Family card shows the rest under the messenger's name. Leave one out if your line does not need it: `"owleryNameHint": "It will carry every {letter} you ever send."`.
-- **The perch's lines** (`perch…`) work the same way: any of them may hold `{n}` (how many letters wait), `{letter}`, `{letters}`, `{thePerch}` and `{theOwlery}` (or `{ThePerch}`, `{TheOwlery}` to start a sentence), even where the default leaves it out. The default's `perchWaiting` label gives no count; `starwars` says `"Open {thePerch}; {n} {letters} incoming"`.
+- **The perch's lines** (`perch…`) work the same way: any of them may hold `{n}` (how many letters wait), `{letter}`, `{letters}`, `{thePerch}` and `{theOwlery}` (or `{ThePerch}`, `{TheOwlery}` to start a sentence), even where the default leaves it out. The default's `perchWaiting` label gives no count; `starwars` says `"Open {thePerch}; {n} {letters} incoming"`. A screen reader hears the count after a label that leaves it out. The owl's branch is the default look's own: a look that draws its own `perch` icon never gets it, not even in a season's colours.
 - **Glyphs live in the value.** The ❧ in "She's mine ❧" is part of the default value, so drop it or swap it in yours (`"owleryClaim": "Activate it ✦"`).
 - **Server text too.** A refusal the server sends, and the name and glyph of each trinket a messenger earns (`owleryTrinket…`), read the skin on each request, so they speak your look's words like the screens do.
 - **Portrait art, same path.** A picture that belongs to the voice is a file at the default's path: put yours at the same path under `art/` and it wins; leave it out and the default's shows. The Owlery's four portraits and its flying messenger are such files (see below).
@@ -135,7 +135,7 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 - `tasks`: Tasks in the menu and the phone bar; Zone Mode, on the portal and the wall
 - `groceries`: Groceries in the menu; the shopping line on Home
 - `screen`: Wall settings in the menu; the TV line on Home
-- `letters`: the Owlery in the menu and the phone bar; the waiting-letters line on Home
+- `letters`: the Owlery in the menu and the phone bar; the waiting-letters line on Home and in the perch
 - `memories`: the Pensieve in the menu
 - `family`: the family page in the menu
 - `keeper`: the Keeper’s Desk in the menu
@@ -147,7 +147,7 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 - `bank`: the bank line on Home
 - `birthday`: the birthday line on Home
 - `wall-status`: the Wall settings line on a Keeper’s Home
-- `perch`: the perch, when something waits
+- `perch`: the perch, with a count when something waits, muted when nothing does
 - `coin`: the coin row in Wall settings
 - `countdown`: the countdowns row in Wall settings
 - `dinner`: the dinner row in Wall settings
@@ -162,7 +162,7 @@ The icon roles and where each shows (`shared/icon-roles.ts` is the source; `veri
 - `check`: a chosen avatar or role, a saved notice; the Done button, a finished zone and a house part that worked, on the Zone Mode wall
 - `move`: the handle that drags words or a stamp on a letter
 - `back`: leaves a verse review
-- `go`: the button under Up next on Home
+- `go`: the button under Up next on Home; the end of a line in the perch
 - `previous`: the previous card or photo; back from a list of photos
 - `next`: the next card or photo; the end of a row that opens a page; a section that unfolds
 - `play`: plays music; marks a video among the photos; starts Zone Mode

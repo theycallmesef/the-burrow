@@ -4,7 +4,7 @@ import { setBadges } from './badges.ts';
 import { setLookIcons } from './look-icons.ts';
 import { SideWordmark } from './ui.tsx';
 import type { ReactNode } from 'react';
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import {
   api,
@@ -263,7 +263,6 @@ export function App() {
   const [branding, setBranding] = useState<HouseBranding | undefined>(undefined);
   const [impersonating, setImpersonating] = useState<SessionPayload['impersonating']>(undefined);
   const [perch, setPerch] = useState<PerchState | null>(null);
-  const [perchOpen, setPerchOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [season, setSeason] = useState<SeasonPayload>(() => seasonFromDocument());
   const [seasonHeard, setSeasonHeard] = useState(false);
@@ -364,11 +363,9 @@ export function App() {
   useEffect(() => {
     if (!me) {
       setPerch(null);
-      setPerchOpen(false);
       return;
     }
     let mounted = true;
-    setPerchOpen(false);
     const refresh = () => {
       api
         .perch()
@@ -386,10 +383,6 @@ export function App() {
   useEffect(() => onRefusedCopy(() => flushSync(() => setScreenGen((n) => n + 1))), []);
 
   useEffect(() => install({ go }), []);
-
-  function togglePerch() {
-    setPerchOpen((current) => !current);
-  }
 
   async function exitImpersonation() {
     await api.endImpersonation();
@@ -503,10 +496,10 @@ export function App() {
             ))}
           </nav>
           <PerchBell
+            key={me.id}
             data={perch}
-            open={perchOpen}
-            onToggle={togglePerch}
-            onLetters={() => { setPerchOpen(false); go('/owlery'); }}
+            path={path}
+            onLetters={() => go('/owlery')}
             className="perch-desk desk-only"
           />
           <div className="side-foot">
@@ -530,10 +523,10 @@ export function App() {
       </div>
 
       <PerchBell
+        key={me.id}
         data={perch}
-        open={perchOpen}
-        onToggle={togglePerch}
-        onLetters={() => { setPerchOpen(false); go('/owlery'); }}
+        path={path}
+        onLetters={() => go('/owlery')}
         className="perch-touch touch-only"
       />
 
@@ -770,48 +763,93 @@ function perchWords(key: PerchKey, n: number): string {
   });
 }
 
+const popoversWork = () => 'popover' in HTMLElement.prototype;
+
+/**
+ * The perch: its trigger, and the popover the browser opens from it (closing it on Esc or a tap outside). The shell
+ * draws it twice, in the side menu and at a phone's top right, and CSS shows one, so each keeps its own open state.
+ */
 export function PerchBell({
   data,
-  open,
-  onToggle,
+  path,
   onLetters,
   className,
 }: {
   data: PerchState | null;
-  open: boolean;
-  onToggle: () => void;
+  path: string;
   onLetters: () => void;
   className: string;
 }) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const popover = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
   const letters = data?.letters ?? 0;
   const waiting = letters > 0;
+  // The exact count is read after the label, unless the look's label says it already.
+  const described = waiting && !word('perchWaiting').includes('{n}');
+
+  function close() {
+    if (popoversWork()) popover.current?.hidePopover();
+    else setOpen(false);
+  }
+  // Another page, by any road, closes it.
+  useEffect(close, [path]);
+
+  function toggled(next: boolean) {
+    // At once: with no popovers of its own, a browser shows the box by this state, and a hidden box takes no focus.
+    flushSync(() => setOpen(next));
+    const box = popover.current;
+    if (!box) return;
+    const at = document.activeElement;
+    if (next) (box.querySelector('button') ?? box).focus({ preventScroll: true });
+    // A tap on nothing in particular leaves focus nowhere; a tap on another control keeps it there.
+    else if (at === null || at === document.body || box.contains(at)) trigger.current?.focus({ preventScroll: true });
+  }
+
   return (
     <div className={`perch-shell ${className} ${waiting ? 'perch-waiting' : 'perch-quiet'}`}>
       <button
+        ref={trigger}
         className="perch-trigger"
         type="button"
+        popoverTarget={id}
         aria-label={perchWords(waiting ? 'perchWaiting' : 'perchQuiet', letters)}
+        aria-describedby={described ? `${id}-count` : undefined}
         aria-expanded={open}
-        onClick={onToggle}
+        aria-controls={id}
+        onClick={() => { if (!popoversWork()) toggled(!open); }}
       >
-        <span className="perch-branch" aria-hidden="true">
-          {waiting ? <Icon name="perch" className="i perch-owl" /> : null}
-        </span>
+        <Icon name="perch" className="i perch-icon" />
+        {waiting ? <span className="perch-count" aria-hidden="true">{letters > 99 ? '99+' : letters}</span> : null}
       </button>
-      {open ? (
-        <div className="perch-popover">
-          {letters > 0 ? (
-            <button className="perch-line perch-letter-line" type="button" onClick={onLetters}>
-              {perchWords(letters === 1 ? 'perchLettersOne' : 'perchLetters', letters)}
-            </button>
-          ) : (
-            <div className="perch-empty">
-              <Mascot />
-              <p className="perch-line">{perchWords('perchEmpty', letters)}</p>
-            </div>
-          )}
-        </div>
-      ) : null}
+      <div
+        ref={popover}
+        className="perch-popover"
+        id={id}
+        popover="auto"
+        role="group"
+        aria-label={Word('thePerch')}
+        tabIndex={-1}
+        onToggle={(event) => toggled(event.newState === 'open')}
+      >
+        {waiting ? (
+          <ul>
+            <li>
+              <button className="perch-line" type="button" onClick={() => { close(); onLetters(); }}>
+                <Icon name="letters" />
+                <span className="perch-words" id={`${id}-count`}>{perchWords(letters === 1 ? 'perchLettersOne' : 'perchLetters', letters)}</span>
+                <Icon name="go" />
+              </button>
+            </li>
+          </ul>
+        ) : (
+          <div className="perch-empty">
+            <Mascot />
+            <p className="perch-words">{perchWords('perchEmpty', letters)}</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

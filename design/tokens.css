@@ -518,6 +518,22 @@
       is wrong, not the theme.
    ============================================================ */
 
+/* ---------------- THE PERCH'S BRANCH (base look and the seasons) ----------------
+   The default look's own decoration: the owl stands on a branch, and the count floats clear of it.
+   A season paints its theme over any look, so a perch whose icon a look redraws is left out. The
+   wood's colour is the trigger's (client/src/app.css), which keeps it readable in every state. Only
+   what is inside the trigger moves; its box is the same in every theme. A new season joins this list. */
+:is(:root[data-theme="base"], :root:not([data-theme]), :root[data-theme="halloween"], :root[data-theme="christmas"], :root[data-theme="christmas-evergreen"], :root[data-theme="christmas-gingerbread"]) .perch-trigger:not(:has(.look-icon)) { align-items: flex-end; padding-bottom: 4px; }
+:is(:root[data-theme="base"], :root:not([data-theme]), :root[data-theme="halloween"], :root[data-theme="christmas"], :root[data-theme="christmas-evergreen"], :root[data-theme="christmas-gingerbread"]) .perch-trigger:not(:has(.look-icon))::before {
+  content: ''; position: absolute; left: 9%; right: 9%; bottom: 7px;
+  border-bottom: 2px solid var(--perch-wood); transform: rotate(-2deg);
+}
+:is(:root[data-theme="base"], :root:not([data-theme]), :root[data-theme="halloween"], :root[data-theme="christmas"], :root[data-theme="christmas-evergreen"], :root[data-theme="christmas-gingerbread"]) .perch-trigger:not(:has(.look-icon))::after {
+  content: ''; position: absolute; right: 16%; bottom: 9px; width: 14px;
+  border-bottom: 2px solid var(--perch-wood); transform: rotate(-30deg); transform-origin: right;
+}
+:is(:root[data-theme="base"], :root:not([data-theme]), :root[data-theme="halloween"], :root[data-theme="christmas"], :root[data-theme="christmas-evergreen"], :root[data-theme="christmas-gingerbread"]) .perch-trigger:not(:has(.look-icon)) > .perch-count { margin-bottom: 11px; }
+
 /* ---------------- THE WALL'S TYPE (base look and the seasons) ----------------
    The Pi has P052 and no Iowan, so on the wall display, body and hand are one Pi-safe
    serif stack: the type roles stay, the wall just answers them with faces the Pi
