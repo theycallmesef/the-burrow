@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The wall's gaps, in both looks: mockup (#258, for #29)</title>
+<!--
+  Awaiting the household designer's approval on its PR (AGENTS.md section 4).
+
+    wall-gaps.html                                      the gallery: every state in both looks, with its checks
+    wall-gaps.html?view=home&look=starwars&state=full   the home board at its real 1920 by 1080
+    wall-gaps.html?view=shop&look=starwars&state=full   the shop at its real 1920 by 1080
+      look   base | starwars
+      state  home: full | empty     shop: full | start | rich | empty
+
+  UNDER REVIEW is what #29 adds. COPIED is the live wall's own CSS, there so the new parts are judged in their real places.
+-->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../looks/starwars/tokens.css">
+<style>
+/* Pack fonts and art by file path (the pack serves them at /look/…). */
+@font-face { font-family: 'Orbitron'; font-weight: 400 900; src: url('../looks/starwars/art/look/fonts/orbitron.woff2') format('woff2'); }
+@font-face { font-family: 'Exo 2'; font-weight: 400 700; src: url('../looks/starwars/art/look/fonts/exo2.woff2') format('woff2'); }
+@font-face { font-family: 'Source Serif 4'; font-weight: 400 700; src: url('../looks/starwars/art/look/fonts/sourceserif4.woff2') format('woff2'); }
+@font-face { font-family: 'Source Serif 4'; font-style: italic; font-weight: 400 700; src: url('../looks/starwars/art/look/fonts/sourceserif4-italic.woff2') format('woff2'); }
+
+/* ================= COPIED from the live wall (client/src), only the rules this page uses: context, not under review ================= */
+.look-mascot { display: none; flex: 0 0 auto; pointer-events: none; }
+.wall-faces { display: inline-flex; align-items: center; flex: 0 0 auto; }
+.wall-faces > .wall-kring + .wall-kring { margin-left: calc(var(--s) * -0.28); }
+.wall-kring { --s: 54px; position: relative; flex: 0 0 auto; box-sizing: border-box; display: inline-grid; place-items: center; width: var(--s); height: var(--s); padding: calc(var(--s) * 0.065); border-radius: 50%; background: linear-gradient(180deg, var(--wall-foil), var(--line) 55%, var(--gold)); box-shadow: 0 0 0 1.5px var(--kit-ring-dark), var(--shadow-sm); }
+.wall-kring-pic { grid-area: 1 / 1; box-sizing: border-box; width: 100%; height: 100%; border-radius: 50%; overflow: clip; }
+.wall-kring-pic { display: block; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line-soft); }
+.wall-kring-family > .wall-kring-pic { background: radial-gradient(circle at 50% 34%, var(--accent), var(--bg-2)); box-shadow: none; }
+.wall-kring-family .wall-kit-picture { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.wall-ring > .wall-ring-pic { position: absolute; inset: 13px; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line-soft), 0 0 0 2px var(--gold); }
+.tasks-person-mark { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; border-radius: 50%; overflow: clip; background: var(--surface); box-shadow: inset 0 0 0 3px var(--gold); color: var(--ink); }
+.tasks-person-mark[data-size="84"] { width: 84px; height: 84px; font-size: 42px; }
+.tasks-person-mark > .wall-ring-pic { position: absolute; inset: 3px; border-radius: 50%; overflow: clip; }
+.twl-open { display: flex; flex-direction: column; gap: 18px; min-height: 0; color: var(--on-bg); }
+.tasks-wall-hosted .tasks-open.twl-open { width: 100%; max-width: none; }
+.twl-bar { position: relative; display: flex; align-items: center; gap: 24px; flex: 0 0 auto; min-height: 112px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+.twl-close.btn { flex-direction: column; align-items: flex-start; gap: 2px; min-width: 220px; min-height: 96px; padding: 8px 20px; text-transform: none; letter-spacing: 0; }
+.twl-close b { font-size: 28px; font-weight: 600; color: var(--ink); }
+.twl-close small { font-size: 20px; color: var(--ink-2); }
+.twl-who { display: flex; align-items: center; gap: 20px; min-width: 0; flex: 1 1 auto; }
+.twl-who > div { min-width: 0; }
+.twl-title { margin: 0; font-size: 46px; font-weight: 600; line-height: 1.2; letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-accent); white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
+.twl-when { margin: 0; font-size: 22px; letter-spacing: 0.06em; color: var(--on-bg-2); white-space: nowrap; }
+.twl-when b { color: var(--on-bg); }
+.twl-bar .koin-tabs { flex: 0 0 auto; }
+:is(.wall-koin-mark, .wall-koin-drop, .tasks-pays-mark, .koin-purse-coin, .koin-row-pic, .koin-item-pic) > .wall-kit-picture { display: block; }
+.tasks-pays-mark { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; }
+.koin-tabs { display: flex; gap: 12px; }
+.koin-tabs .btn { min-width: 160px; min-height: 64px; font-size: 24px; letter-spacing: 0; text-transform: none; }
+.koin-story { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 24px; flex: 1 1 auto; min-height: 0; color: var(--ink); }
+.koin-story .card { display: flex; flex-direction: column; min-height: 0; padding: 24px 28px; overflow: clip; }
+.koin-story .label { display: flex; justify-content: space-between; gap: 12px; font-size: 21px; color: var(--gold-ink); }
+.koin-story .label em { font-style: normal; letter-spacing: 0.04em; text-transform: none; color: var(--ink-2); }
+.koin-purse-coin { flex: 0 0 auto; width: 120px; height: 120px; border-radius: 50%; }
+.koin-purse-head { display: flex; align-items: center; gap: 20px; margin-top: 16px; }
+.koin-purse-head b { display: block; font-size: 88px; line-height: 1; font-weight: 700; color: var(--gold-ink); font-variant-numeric: lining-nums tabular-nums; }
+.koin-purse-head > div { min-width: 0; }
+.koin-purse-head[data-long] b { font-size: 56px; }
+.koin-purse-head span { display: block; font-size: 26px; line-height: 1.2; }
+.koin-rows { list-style: none; margin: 8px 0 0; padding: 0; }
+.koin-shop { position: relative; }
+.koin-held { margin: 12px 0 0; font-size: 24px; }
+.koin-waiting-label { margin-top: 18px; }
+.koin-wait { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1.5px solid var(--surface-3); }
+.koin-wait b, .koin-answered b { font-size: 28px; }
+.koin-wait span, .koin-answered span { font-size: 22px; color: var(--ink-2); }
+.koin-wait b, .koin-answered b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.card[data-full] :is(.koin-wait, .koin-answered) b { -webkit-line-clamp: 1; }
+.koin-said { display: flex; min-width: 0; white-space: pre; }
+.koin-said > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.koin-said > :last-child { flex: 0 0 auto; }
+.koin-answered li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 0; }
+.koin-quiet { margin: 10px 0 0; font-size: 22px; line-height: 1.35; color: var(--ink-2); }
+.koin-foot { margin-top: auto; }
+.koin-items { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 16px; flex: 1 1 auto; min-height: 0; margin: 16px 0 0; padding: 0; }
+.koin-item { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 0; padding: 14px 12px; border: 2px solid var(--surface-3); border-radius: 12px; background: var(--surface-2); text-align: center; }
+.koin-item[data-asked="true"] { border: 4px solid var(--gold-ink); }
+.koin-item-pic { flex: 0 0 auto; width: 104px; height: 104px; border-radius: 50%; }
+.koin-item > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 28px; }
+.koin-item-price { display: inline-flex; align-items: center; gap: 8px; font-size: 32px; font-weight: 700; color: var(--gold-ink); font-variant-numeric: lining-nums tabular-nums; }
+.koin-item-words { font-size: 22px; color: var(--ink-2); }
+.koin-item-state { margin-top: auto; font-size: 22px; font-weight: 700; }
+.tasks-open .card { color: var(--ink); }
+.tasks-open .card .label { color: var(--ink-2); }
+.tasks-ground-button.btn { background-color: var(--bg-2); border: var(--border) solid var(--line); letter-spacing: 0; text-transform: none; }
+.tasks-overlay { position: fixed; inset: 0; z-index: 100; background-color: var(--bg-2); display: flex; align-items: center; justify-content: center; padding: var(--sp-6); color: var(--on-bg); overflow-y: auto; touch-action: pan-y; }
+.tasks-wall-work { width: 100%; max-height: calc(100dvh - 64px); overflow-y: auto; touch-action: pan-y; }
+.tasks-open { display: flex; flex-direction: column; gap: var(--sp-4); max-width: 1100px; margin: auto; }
+.tasks-ground-button.btn:not(.tasks-back) { background-color: var(--surface-3); color: var(--ink-2); border: 1px solid var(--line); }
+.wall-photo-open { position: absolute; inset: 0; display: block; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.wall-photo-word { position: absolute; left: 26px; bottom: 86px; padding: 2px 16px; border-radius: 999px; border: 2px solid var(--line); background-color: var(--bg-2); color: var(--on-bg); font-size: 24px; line-height: 1.3; white-space: nowrap; }
+.wall-header > .wall-when { flex: 0 0 auto; }
+.wall-wx { display: flex; align-items: center; gap: 14px; height: 100%; min-width: 0; color: var(--on-bg); white-space: nowrap; overflow: clip; }
+.wall-wx-mark { flex: 0 0 auto; display: block; width: 64px; height: 64px; }
+.wall-wx-mark > .wall-kit-picture { display: block; }
+.wall-wx-temp { flex: 0 0 auto; font-size: 44px; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums; color: var(--on-bg); }
+.wall-wx-words { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; font-size: 24px; color: var(--on-bg-2); }
+.wall-wx-words > span { overflow: clip; }
+.wall-wx-words > span:not(.wall-wx-age) { white-space: normal; text-overflow: ellipsis; }
+.wall-ts-button { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 240px; height: 80px; margin: 0; padding: 0 22px 0 14px; position: relative; border-radius: 999px; border: 2px solid var(--line); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; background: linear-gradient(180deg, var(--wall-speck-1), var(--wall-shade-3)), var(--bg-2); color: var(--on-bg); font: inherit; white-space: nowrap; user-select: none; box-shadow: inset 0 0 0 5px var(--wall-shade-4), 0 8px 18px var(--wall-shade-2); }
+.wall-ts-button > b { font-size: 30px; font-weight: 600; letter-spacing: 0.14em; }
+.wall-note-mark { display: block; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.wall-note-slip { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; margin: 0; padding: 30px 14px 12px; overflow: clip; border: 0; border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line), 0 12px 26px var(--wall-shade-2); font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+.wall-note-slip-pin { position: absolute; top: 6px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--kit-koin-1), var(--gold) 58%, var(--gold-ink)); }
+.wall-note-slip-label { color: var(--gold-ink); font: 600 20px/1.2 var(--display); letter-spacing: 0.24em; }
+.wall-note-slip-sheet { position: relative; flex: 0 0 auto; width: 200px; height: 122px; margin-top: 10px; border-top: 1.5px solid var(--line-soft); border-bottom: 1.5px solid var(--line-soft); }
+.wall-note-slip-ink { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.wall-note-slip-none { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 200px; height: 122px; margin-top: 10px; border: 1.5px dashed var(--line-soft); border-radius: 4px; }
+.wall-note-slip-mark { flex: 0 0 auto; width: 52px; height: 52px; }
+.wall-note-slip-mark > .wall-kit-picture { display: block; }
+.wall-note-slip-none b { font-size: 28px; font-weight: 600; line-height: 1.1; }
+.wall-note-slip-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; color: var(--accent-ink); font-size: 22px; font-weight: 600; }
+.wall-note-slip-foot .wall-note-mark { width: 26px; height: 26px; stroke: var(--accent-ink); stroke-width: 4; }
+.wall-dinner { display: flex; align-items: center; gap: 14px; width: 100%; height: 54px; min-width: 0; margin: 0; overflow: clip; color: var(--ink); }
+.wall-dinner-mark { flex: 0 0 auto; width: 50px; height: 50px; }
+.wall-dinner-mark > .wall-kit-picture { display: block; }
+.wall-dinner-word { flex: 0 0 auto; font-size: 21px; line-height: 1; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold-ink); }
+.wall-dinner-dish { flex: 1 1 auto; min-width: 0; font-size: 32px; line-height: 1.25; font-weight: 600; white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
+.wall-dinner-dish[data-lines="2"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.08; overflow: hidden; text-wrap-style: balance; overflow-wrap: anywhere; }
+.wall-countdown { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; min-width: 0; margin: 0; overflow: clip; color: var(--ink); }
+.wall-countdown-mark { flex: 0 0 auto; width: 46px; height: 46px; }
+.wall-countdown-mark > .wall-kit-picture { display: block; }
+.wall-countdown-name { flex: 0 1 auto; min-width: 0; font-size: 32px; line-height: 1.2; font-weight: 600; white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
+.wall-countdown-name[data-lines="2"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.05; overflow: hidden; text-wrap-style: balance; overflow-wrap: anywhere; }
+.wall-countdown-left { flex: 0 0 auto; font-size: 32px; line-height: 1.2; font-weight: 700; white-space: nowrap; color: var(--gold-ink); }
+.wall-countdown-of { flex: 0 0 auto; margin-left: auto; padding-left: 6px; font-size: 20px; line-height: 1.2; white-space: nowrap; color: var(--ink-2); }
+.wall-place { display: block; min-width: 0; overflow: clip; overflow-clip-margin: 12px; }
+.wall:is([data-places~="weather"], [data-places~="timer"]) .wall-header:has(> .wall-place) { gap: 22px; }
+.wall-header > .wall-place[data-place="timer"] { flex: 0 0 auto; display: flex; align-items: center; min-width: 80px; max-width: 240px; height: 80px; }
+.wall-header > .wall-place[data-place="weather"] { flex: 0 0 auto; display: flex; align-items: center; width: 340px; height: 104px; }
+.wall[data-places~="weather"] .wall-word small:not(.wall-lost) { text-transform: uppercase; }
+.wall[data-places~="people"] .wall-ev { gap: 16px; align-items: center; }
+.wall-ev > .wall-place[data-place="people"] { flex: 0 0 auto; display: flex; align-items: center; width: 120px; height: 54px; }
+.wall[data-places~="dinner"] .wall-today { padding-bottom: 92px; }
+.wall-home > .wall-place[data-place="dinner"] { position: absolute; left: 76px; top: calc(var(--wall-today-top) + var(--wall-today-height) - 92px); width: 636px; height: 66px; display: flex; align-items: center; padding-top: 12px; border-top: 1.5px solid var(--surface-3); }
+.wall-tasks > .wall-place[data-place="countdown"] { flex: 0 0 auto; display: flex; align-items: center; height: 62px; margin-top: auto; padding-top: 14px; border-top: 1.5px solid var(--surface-3); }
+.wall-home > .wall-place[data-place="note"] { position: absolute; left: 1342px; top: 182px; width: 228px; height: 270px; transform: rotate(-2.4deg); overflow-clip-margin: 24px; }
+.wall[data-places~="note"] .wall-pic { inset: 14px 14px 88px; }
+.wall[data-places~="note"] .wall-cap { display: block; left: 18px; right: 14px; bottom: 14px; }
+.wall[data-places~="note"] .wall-cap b { display: block; line-height: 1.1; }
+.wall[data-places~="note"] .wall-cap span { display: block; font-size: 22px; }
+.wall-view { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: clip; contain: layout; color: var(--on-bg); font-family: var(--body); }
+.wall-view-body { position: relative; flex: 1 1 0%; min-height: 0; min-width: 0; margin: 30px 44px 40px; }
+.wall-family { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.wall-family-tasks { display: flex; flex-direction: column; }
+.tasks-wall-hosted { display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0; color: var(--on-bg); }
+.tasks-wall-hosted :is(button, summary, select, input, textarea, a[href]) { min-width: 64px; min-height: 64px; }
+.tasks-wall-hosted .tasks-overlay:has(.tasks-open) { align-items: stretch; overflow: clip; touch-action: manipulation; padding: 32px 44px; }
+.tasks-wall-hosted .tasks-wall-work:has(> .tasks-open) { max-height: none; overflow: clip; touch-action: manipulation; }
+.tasks-wall-hosted .tasks-open { width: min(1240px, 100%); height: 100%; margin: 0 auto; }
+.wall-pat-button { flex: 1.25 1 0%; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 24px; min-width: 64px; min-height: 64px; border-radius: 14px; border: 2px solid var(--pat-door-line); font-family: inherit; color: var(--on-bg); background: radial-gradient(ellipse at 22% 50%, var(--pat-wash), transparent 60%),
+    linear-gradient(180deg, var(--pat-door-1), var(--pat-door-2)); box-shadow: 0 12px 26px var(--pat-scrim); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.wall-pat-door-words { text-align: left; }
+.wall-pat-door-words b { display: block; font-size: 36px; font-weight: 600; letter-spacing: 0.13em; white-space: nowrap; }
+.wall-pat-door-words span { font-size: 22px; letter-spacing: 0.02em; white-space: nowrap; color: var(--on-bg-2); }
+.wall-pat-orb { position: relative; flex: 0 0 auto; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--pat-orb-1), var(--pat-orb-2) 38%, var(--pat-orb-3) 72%, var(--pat-orb-4)); box-shadow: 0 0 34px var(--pat-orb-halo), 0 0 0 3px var(--pat-door-line); will-change: transform; }
+.wall-pat-button[data-pat-status="away"] .wall-pat-orb { opacity: 0.6; }
+html.wall-doc, html.wall-doc body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; background-color: oklch(from var(--bg-2) calc(l - .06) c h); user-select: none; }
+.app.panel.wall { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; min-height: 0; padding: 0; display: block; transform-origin: center center; overflow: clip; font-family: var(--body); color: var(--on-bg); touch-action: pan-x pan-y; user-select: none; background-color: var(--bg); background-image: radial-gradient(circle at 12% 18%, var(--wall-speck-1) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, var(--wall-speck-2) 0 3px, transparent 4px),
+    radial-gradient(circle at 40% 85%, var(--wall-speck-3) 0 2px, transparent 3px),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--line) 4.5%, transparent) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--line) 4.5%, transparent) 0 2px, transparent 2px 26px),
+    radial-gradient(ellipse at 50% 0%, oklch(from var(--bg) calc(l + .05) c h) 0%, var(--bg) 45%, var(--bg-2) 100%); background-size: 190px 170px, 260px 230px, 150px 210px, auto, auto, auto; background-position: 0 0, 40px 60px, 90px 20px, 0 0, 0 0, 0 0; }
+.app.panel.wall::after { content: none; }
+.app.panel.wall button { font-family: var(--body); }
+.wall-home { position: absolute; inset: 0; }
+:where(.wall-home) :where(p, h2) { margin: 0; }
+.wall-header { position: absolute; left: var(--wall-header-left); top: var(--wall-header-top); width: var(--wall-header-width); height: var(--wall-header-height); display: flex; align-items: center; justify-content: space-between; }
+.wall-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 2px; background: linear-gradient(90deg, transparent, var(--line) 12%, var(--line) 88%, transparent); }
+.wall-word { font-size: 46px; line-height: 1.1; letter-spacing: 0.34em; font-weight: 600; background: linear-gradient(180deg, var(--wall-foil), var(--line) 55%, var(--gold)); background-clip: text; color: transparent; }
+.wall-header > .wall-word { flex: 0 1 auto; min-width: 0; }
+.wall-word-name { display: block; white-space: nowrap; }
+.wall-word-name[data-lines="2"] { max-height: 2.2em; overflow: hidden; white-space: normal; letter-spacing: 0.1em; }
+.wall-word small { display: block; margin-top: 6px; font-size: 20px; font-weight: 400; letter-spacing: 0.3em; white-space: nowrap; color: var(--on-bg-2); -webkit-text-fill-color: var(--on-bg-2); }
+.wall-when { display: flex; align-items: baseline; gap: 26px; text-align: right; }
+.wall-date { font-size: 34px; color: var(--on-bg-2); }
+.wall-clock { font-size: 88px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--on-bg); }
+.wall-clock span { font-size: 36px; color: var(--on-accent); margin-left: 8px; letter-spacing: 0.08em; }
+.wall-block { position: absolute; margin: 0; overflow: hidden; text-align: left; background: var(--surface); color: var(--ink); border-radius: 8px; padding: 26px 32px; box-shadow: 0 0 0 2px var(--line), 0 0 0 8px var(--wall-shade-1), 0 18px 40px var(--wall-shade-2); }
+.wall-block::before { content: ""; position: absolute; inset: 9px; border: 1.5px solid var(--line-soft); border-radius: 4px; pointer-events: none; }
+.wall-label { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; white-space: nowrap; font: 600 21px/1.25 var(--display); letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold-ink); }
+.wall-label em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-weight: 400; font-size: 22px; letter-spacing: 0.06em; text-transform: none; color: var(--ink-2); }
+.wall-today { left: var(--wall-today-left); top: var(--wall-today-top); width: var(--wall-today-width); height: var(--wall-today-height); display: flex; flex-direction: column; }
+.wall-ev { flex: 0 0 auto; display: flex; align-items: baseline; gap: 24px; padding: 15px 0; border-bottom: 1.5px solid var(--surface-3); }
+.wall-ev:last-of-type { border-bottom: 0; }
+.wall-ev time { flex: 0 0 auto; width: 176px; white-space: nowrap; font-size: 36px; font-variant-numeric: tabular-nums; color: var(--gold-ink); }
+.wall-ev b { flex: 1 1 0%; min-width: 0; font-size: 46px; font-weight: 500; line-height: 1.12; }
+.wall-ev [data-today-title] { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-ev-next { margin: 0 -32px; padding-left: 22px; padding-right: 32px; border-left: 10px solid var(--accent); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 85%); }
+.wall-ev-next small { display: block; margin-bottom: 2px; font-size: 22px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-ink); }
+.wall-ev-now { margin: 0 -32px; padding-left: 22px; padding-right: 32px; border-left: 10px solid var(--gold); background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 14%, transparent), transparent 85%); }
+.wall-ev-now b { display: flex; align-items: baseline; gap: 10px; }
+.wall-ev-now [data-today-title] { flex: 1 1 0%; min-width: 0; }
+.wall-today-more { flex: 0 0 auto; padding-top: 8px; font-size: 26px; font-style: italic; color: var(--ink-2); }
+.wall-today-empty { flex: 0 0 auto; padding-top: 36px; font-size: 40px; line-height: 1.2; color: var(--ink); }
+.wall-music { left: var(--wall-music-left); top: var(--wall-music-top); width: var(--wall-music-width); height: var(--wall-music-height); display: flex; flex-direction: column; }
+.wall-np { flex: 1 1 0%; min-height: 0; display: flex; align-items: center; gap: 22px; }
+.wall-np > div:nth-child(2) { min-width: 0; }
+.wall-disc { flex: 0 0 auto; width: 88px; height: 88px; border-radius: 50%; box-shadow: 0 0 0 3px var(--line); background: radial-gradient(circle,
+    var(--surface) 0 9px, var(--ink) 10px 14px, color-mix(in srgb, var(--ink) 88%, var(--surface)) 15px 30px,
+    var(--ink) 31px 33px, color-mix(in srgb, var(--ink) 88%, var(--surface)) 34px 44px, var(--ink) 45px); }
+.wall-np-idle .wall-disc { opacity: 0.45; }
+.wall-np b { display: block; font-size: 33px; font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-np span { display: block; font-size: 24px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-ctl { margin-left: auto; flex: 0 0 auto; display: flex; gap: 12px; }
+.wall-ctl-big { width: 84px; height: 84px; padding: 0; margin: 0; border-radius: 50%; border: 2px solid var(--line); background: var(--accent); display: grid; place-items: center; cursor: pointer; }
+.wall-ctl-big svg { width: 36px; height: 36px; fill: var(--surface); }
+.wall-ctl { align-items: center; }
+.wall-ctl-small { width: 70px; height: 70px; padding: 0; margin: 0; border-radius: 50%; border: 2px solid var(--gold); background: var(--surface-2); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.wall-ctl-small svg { width: 30px; height: 30px; fill: var(--ink); }
+.wall-np-words { min-width: 0; flex: 1 1 0%; }
+.wall-chips { flex: 0 0 auto; display: flex; gap: 12px; margin-top: 12px; min-width: 0; }
+.wall-chip { flex: 1 1 0; min-width: 0; max-width: 260px; height: 52px; margin: 0; padding: 0 14px; border-radius: 999px; border: 2px solid var(--gold); background: var(--surface-2); color: var(--ink); cursor: pointer; touch-action: manipulation; font: 600 21px var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-chip-more { flex: 0 0 auto; }
+.wall-chip-rooms { flex: 0 0 auto; margin-left: auto; background: transparent; border-style: dashed; }
+.wall-tasks { left: var(--wall-tasks-left); top: var(--wall-tasks-top); width: var(--wall-tasks-width); height: var(--wall-tasks-height); display: flex; flex-direction: column; }
+.wall-girls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 4px; margin-top: 24px; }
+.wall-girl { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; font: inherit; color: inherit; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.wall-ring { --p: 50; position: relative; display: grid; place-items: center; width: 140px; height: 140px; margin: 0 auto 10px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--surface-3) 0); }
+.wall-ring::before { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-soft); }
+.wall-girl b { display: block; max-width: 100%; font-size: 34px; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-girl-count { font-size: 25px; color: var(--ink-2); }
+.wall-tasks-foot { margin-top: 26px; padding-top: 18px; border-top: 1.5px solid var(--surface-3); font-size: 27px; color: var(--ink-2); text-align: center; white-space: nowrap; }
+.wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-girls { gap: 10px 4px; margin-top: 12px; }
+.wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-ring { width: 96px; height: 96px; margin-bottom: 6px; }
+.wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-ring::before { inset: 10px; }
+.wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-girl b { font-size: 32px; }
+.wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-girl-count { max-width: 100%; font-size: 22px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-tasks:is([data-rows="3"], [data-rows="4"]):has(.wall-person-title) .wall-ring { width: 76px; height: 76px; }
+.wall-photo { left: var(--wall-photo-left); top: var(--wall-photo-top); width: var(--wall-photo-width); height: var(--wall-photo-height); padding: 14px; transform: rotate(var(--wall-photo-rotate)); }
+.wall-photo::before { display: none; }
+.wall-pic { position: absolute; inset: 14px 14px 74px; overflow: hidden; border-radius: 3px; background: linear-gradient(135deg, var(--ink-2), var(--line-soft) 45%, var(--accent-2)); }
+.wall-pic-none { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 0 32px; }
+.wall-pic-none p { font-size: 24px; line-height: 1.25; text-align: center; color: var(--ink-2); }
+.wall-pic-seal { flex: 0 0 auto; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, var(--surface-2) 0 34px, var(--line) 35px 38px, var(--surface-2) 39px 48px, var(--line-soft) 49px 52px, transparent 53px); box-shadow: 0 0 0 3px var(--line); }
+.wall-cap { position: absolute; left: 22px; right: 22px; bottom: 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.wall-cap b { flex: 0 0 auto; font-size: 32px; font-weight: 600; white-space: nowrap; }
+.wall-cap span { min-width: 0; font-size: 23px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-verse { left: var(--wall-verse-left); top: var(--wall-verse-top); width: var(--wall-verse-width); height: var(--wall-verse-height); padding: 22px 28px; display: flex; flex-direction: column; }
+.wall-v { flex: 1 1 0%; min-height: 0; margin-top: 6px; overflow: hidden; font-family: var(--scripture); font-size: 26px; line-height: 1.26; font-style: italic; }
+.wall-v-none { font-style: normal; color: var(--ink-2); }
+.wall-faces { min-width: 0; display: flex; gap: 4px; }
+.wall-dock { position: absolute; left: var(--wall-dock-left); top: var(--wall-dock-top); width: var(--wall-dock-width); height: var(--wall-dock-height); display: flex; gap: 28px; margin: 0; }
+.wall-door-slot { flex: 1 1 0%; min-width: 0; display: flex; }
+.wall-door-slot-pat { flex: 1.25 1 0%; }
+.wall-door-slot > * { flex: 1 1 0%; min-width: 0; }
+.wall-door { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 24px; width: 100%; margin: 0; padding: 0 20px; cursor: pointer; border-radius: 14px; border: 2px solid var(--line); color: var(--on-bg); font-family: var(--body); background: linear-gradient(180deg, var(--wall-speck-1), var(--wall-shade-4)), var(--bg-2); box-shadow: inset 0 0 0 7px var(--wall-shade-3), inset 0 0 0 8.5px color-mix(in srgb, var(--line) 40%, transparent), 0 12px 26px var(--wall-shade-2); }
+.wall-door svg { flex: 0 0 auto; width: 68px; height: 68px; fill: none; stroke: var(--on-accent); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.wall-door-words { display: block; min-width: 0; text-align: left; }
+.wall-door-words b { display: block; font-size: 36px; font-weight: 600; letter-spacing: 0.13em; white-space: nowrap; }
+.wall-door-words > span { display: block; font-size: 22px; letter-spacing: 0.02em; color: var(--on-bg-2); white-space: nowrap; }
+.wall-ring > .look-mascot { position: absolute; right: -16px; bottom: -10px; width: 54px; height: 72px; z-index: 1; }
+.wall-tasks:is([data-rows="3"], [data-rows="4"]) .wall-ring > .look-mascot { right: -10px; width: 40px; height: 54px; }
+.wall-person-title { display: block; max-width: 100%; margin: 0; font-size: 22px; line-height: 1.15; font-style: italic; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(.app.panel.wall, .wall-view) { --wall-stack: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; --hand: var(--wall-stack); }
+:is(:root[data-theme="base"], :root:not([data-theme]), :root[data-theme="halloween"], :root[data-theme="christmas"], :root[data-theme="christmas-evergreen"], :root[data-theme="christmas-gingerbread"]) :is(.app.panel.wall, .wall-view) { --display: var(--wall-stack); --body: var(--wall-stack); }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font-family: var(--body); background-color: var(--bg); color: var(--on-bg); text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+.app { position: relative; min-height: 100%; background-color: var(--bg); color: var(--ink); overflow-x: clip; }
+.app::after { content: ""; position: absolute; left: 50%; top: -14%; width: 150%; height: 56%; transform: translateX(-50%); pointer-events: none; background: radial-gradient(ellipse at 50% 0%, var(--glow) 0%, transparent 68%); }
+.label { font-family: var(--display); font-size: var(--type-caption); letter-spacing: 0.26em; text-transform: uppercase; color: var(--on-bg); margin: 0 0 8px; }
+.card { position: relative; padding: var(--card-padding); background-color: var(--surface); background-image: linear-gradient(180deg, var(--surface), var(--surface-2)); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
+.btn, button.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-width: var(--tap-target); min-height: var(--tap-target); max-width: 100%; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--accent); border-radius: var(--radius-sm); background-color: var(--accent); color: var(--surface); font: 13px/1.3 var(--display); letter-spacing: 0.12em; text-transform: uppercase; text-align: center; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; touch-action: manipulation; }
+.panel { padding: var(--sp-5); display: flex; flex-direction: column; min-height: 100dvh; }
+.panel .label { font-size: 19px; margin-bottom: var(--sp-3); color: var(--on-bg-2); letter-spacing: 0.12em; line-height: 1.3; }
+.card .label { color: var(--ink-2); }
+:where(button, a[href], [role="button"], summary, input[type="checkbox"], input[type="radio"]):where(:not(:disabled, [aria-disabled="true"], [data-no-press], [class*="backdrop"], .family-more-handle, .ow-object-drag-handle, .ow-ink-drag-handle, .ow-stamp-drag-handle, .ow-inkwrap, .ow-parch, .ad-map-marker, .ad-map-room-marker, .ad-map-place-target, .pcs-swipe, .kt-ftap)) { transition-property: var(--press-property); transition-duration: var(--motion-base); transition-timing-function: var(--ease-out); }
+
+/* ================= UNDER REVIEW ================= */
+/* 1. Accent tokens (#262). `initial` is "not set": var() then takes its fallback, so a look that sets none draws nothing. */
+:root {
+  --wall-accent-header: initial; --wall-accent-today: initial; --wall-accent-music: initial; --wall-accent-tasks: initial;
+  --wall-accent-photo: initial; --wall-accent-verse: initial; --wall-accent-dock: initial;
+  --wall-door-accent-day: initial; --wall-door-accent-family: initial; --wall-door-accent-pat: initial; --wall-door-accent-house: initial;
+}
+:root[data-theme="starwars"] { --wall-accent-tasks: var(--accent-2); --wall-door-accent-family: var(--accent-2); }
+
+/* A block's bar: 8 px along its top edge, above the inner keyline (9 px in), so nothing inside the block moves. */
+.wall-tasks { --block-accent: var(--wall-accent-tasks); }
+.wall-block::after { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: var(--block-accent, none); pointer-events: none; }
+
+/* A door's accent takes the place of its ground colour; the light, the mat, the keyline and the words stay. */
+.wall-door[data-wall-door="day"] { --door-accent: var(--wall-door-accent-day); }
+.wall-door[data-wall-door="family"] { --door-accent: var(--wall-door-accent-family); }
+.wall-door[data-wall-door="house"] { --door-accent: var(--wall-door-accent-house); }
+.wall-door { background: linear-gradient(180deg, var(--wall-speck-1), var(--wall-shade-4)), var(--door-accent, var(--bg-2)); }
+
+/* 2. The dock's icons on the 24-unit grid the icon roles use (#261): half the numbers, the same line on the wall. */
+.wall-door svg { stroke-width: 1.6; }
+
+/* 3. The "more to go" bar (#263): the balance against the price. A balance above nothing always shows, and a gap always stays. */
+.koin-more { flex: none; align-self: stretch; height: 16px; margin: 4px 12px 0; border: 2px solid var(--gold-ink); border-radius: 999px; background: var(--surface); overflow: hidden; }
+.koin-more > i { display: block; height: 100%; width: clamp(8px, var(--have) * 1%, 100% - 12px); background: var(--gold-ink); }
+
+/* 4. The mascot beside the waiting rows (#263). A look without one has no box here, so the rows keep the whole width. */
+.koin-waiting { display: flex; align-items: flex-end; gap: 12px; }
+.koin-waiting > .koin-rows { flex: 1; min-width: 0; }
+.koin-waiting > .look-mascot { width: 66px; height: 88px; margin-bottom: 10px; }
+:root[data-theme="starwars"] .look-mascot { background-image: url('../looks/starwars/art/look/droid.svg'); }
+
+/* 5. The shop's labels at the 21 px koin-wall.css asks for. On the live wall app.css's `.panel .label` (19 px) comes later and wins. */
+.koin-shop > .card .label { font-size: 21px; }
+
+/* ================= this page's own: the stage, stand-in pictures, the gallery ================= */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body.stage { width: 1920px; height: 1080px; overflow: hidden; }
+body.stage .app.panel.wall { left: 0; top: 0; }
+.face { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.face .g { fill: var(--surface-3); } .face .p { fill: var(--ink-2); }
+.scene { display: block; width: 100%; height: 100%; }
+.pen { fill: none; stroke-width: 1.6; }
+
+body.gallery { padding: 16px; background-color: var(--bg); color: var(--on-bg); font: 16px/1.4 var(--body); }
+.g-bar, .g-notes { padding: 12px 16px; margin-bottom: 16px; background-color: var(--surface); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius); }
+.g-bar h1 { font: 400 18px var(--display); margin: 0; letter-spacing: .08em; text-transform: uppercase; }
+.g-bar p { margin: 8px 0 0; max-width: 110ch; }
+.g-h { font: 400 16px var(--display); letter-spacing: .08em; text-transform: uppercase; margin: 28px 0 4px; }
+.g-sub { margin: 0 0 10px; max-width: 110ch; color: var(--on-bg-2); }
+.g-row { display: flex; gap: 24px; flex-wrap: wrap; }
+.g-cell h3 { font: 700 15px var(--body); margin: 0 0 6px; }
+.g-cell a { color: var(--on-accent); font-weight: 400; margin-left: 8px; }
+.g-wall { width: 960px; height: 540px; overflow: hidden; box-sizing: content-box; border: var(--border) solid var(--line); }
+.g-wall iframe { display: block; width: 1920px; height: 1080px; border: 0; transform: scale(.5); transform-origin: 0 0; }
+.g-check { margin: 6px 0 16px; max-width: 960px; font-size: 14px; color: var(--on-bg-2); }
+.g-check.bad { color: var(--on-accent); font-weight: 700; }
+.g-notes { max-width: 1240px; }
+.g-notes h2 { font: 400 16px var(--display); text-transform: uppercase; letter-spacing: .08em; margin: 20px 0 8px; }
+.g-notes h2:first-child { margin-top: 0; }
+.g-notes :is(p, li) { max-width: 100ch; } .g-notes li { margin: 6px 0; }
+.g-notes code { font-family: var(--mono); font-size: 14px; }
+.g-icons { display: block; width: 960px; height: 210px; border: var(--border) solid var(--line); }
+.icons { display: flex; justify-content: space-around; min-height: 100vh; padding: 16px; background-color: var(--bg-2); color: var(--on-bg); font-family: var(--body); }
+.icons figure { margin: 0; text-align: center; font-size: 14px; }
+.icons svg { width: 136px; height: 136px; fill: none; stroke: var(--on-accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+</style></head><body>
+<script>
+const q = new URLSearchParams(location.search);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const known = (value, map, fallback) => Object.hasOwn(map, value ?? '') ? value : fallback;
+const LOOKS = { base: 'The Burrow', starwars: 'Mandalorian Covert' };
+
+/* ---------------- words: [default look, Mandalorian Covert]. Only portalLine is new. ---------------- */
+const WORDS = {
+  portalLine: ['FAMILY PORTAL', 'COVERT COMMAND'],
+  tasks: ['Tasks', 'Missions'], tasksNone: ['Nothing today', 'No missions'], onThisDay: ['on this day', 'archives'],
+  coin: ['Koin', 'Credits'], theShop: ['The shop', 'Requisitions'],
+  familySub: ['tasks · verses', 'missions · verses'], houseSub: ['the Map · lights · spells', 'Schematics · lights · protocols'],
+};
+
+/* ---------------- the dock's icons on the 24-unit grid: [default look, as today; Mandalorian Covert, new] ---------------- */
+const ICON = {
+  day: ['<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/>',
+    '<path d="M4.5 14.5a5.5 5.5 0 0 1 11 0"/><circle cx="18" cy="6.5" r="2.5"/><path d="M2.5 14.5h19M6 18h12M9.5 21.5h5"/>'],
+  family: ['<path d="M12 20S3.5 15 3.5 9a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2c0 6-8.5 11-8.5 11z"/><path d="M8.5 11l2.5 2.5 4.5-5"/>',
+    '<path d="M12 2.5L20 5v8.5l-3 4.5-5 3.5L7 18l-3-4.5V5z"/><path d="M8 11.5l3 3 5-6"/>'],
+  house: ['<path d="M3 11.5L12 4l9 7.5M5.5 10v10h13V10M10 20v-5.5h4V20"/><path d="M16.5 6V4"/>',
+    '<path d="M12 2.5L15.5 8v9L14 20.5h-4L8.5 17V8z"/><path d="M8.5 9.5h7M12 13.5v3.5"/><path d="M8.5 11.5h-2M8.5 15h-2M15.5 11.5h2M15.5 15h2"/><path d="M2.5 10.5l1-1.5h2l1 1.5v5l-1 1.5h-2l-1-1.5zM17.5 10.5l1-1.5h2l1 1.5v5l-1 1.5h-2l-1-1.5z"/>'],
+  home: ['<path d="M15 5l-7 7 7 7"/><path d="M8.5 12h12"/>', '<path d="M20.5 12H11"/><path d="M11 6.5v11L3.5 12z"/>'],
+};
+const ICON_USE = { day: 'THE DAY door', family: 'FAMILY door', house: 'THE HOUSE door', home: 'HOME, on the bar behind a door' };
+
+/* ---------------- the stress family (data/family.stress.json, shared/stress.ts, server/demo/stress.ts) ---------------- */
+const HOUSE = 'The Featherstonehaugh-Cholmondeley House';
+const KIDS = [
+  ['Maximiliana Josephine Worthington-Barnes', 'Most Honourable Dishwasher Chief'],
+  ['Christopherson Alexander Wigglesworthing', 'Supreme Keeper of Missing Mitten'],
+  ['Anastasia Clementine Throckmorton-Pryces', 'Junior Admiral of the Bath Fleet'],
+  ['Nathaniel Ferdinand Butterworth-Hastings', 'High Marshal of the Sock Drawers'],
+  ['Gwendolyn Marguerite Ravenscroft-Millers', 'Lord Protector of the Cereal Box'],
+  ['Leopold Archibald Knickerbocker-Winthrop', 'First Wizard of Homework Avoided'],
+  ['Seraphina Evangeline Abernathy-Whitlocke', 'Newest Arrival, With Nothing Yet'],
+];
+const TASKS_EACH = 9;
+const SHOP = [
+  ['popcorn', 'Movie night pick with popcorn for every one of the children.', 15],
+  ['moon', 'Stay up a whole hour later than all of the other children do', 35],
+  ['ice-cream', 'Ice cream outing to the far side of town with three toppings', 500],
+  ['campfire', 'A weekend camping trip by the lake with every one of us here', 10000],
+];
+const MOST_WAITING = 3;
+/* who: a row of KIDS. balance: what is left once `waiting` (rows of SHOP) is set aside. answered: a row of SHOP a parent said yes to. */
+const SHOPS = {
+  full: { name: '9,999 held, three asks waiting', who: 1, balance: 9999, waiting: [0, 1, 2] },
+  start: { name: '1 held, three asks waiting', who: 5, balance: 1, waiting: [0, 1, 2] },
+  rich: { name: '99,999 held: everything affordable, three waiting and one answered', who: 0, balance: 99999, waiting: [1, 2, 3], answered: 0 },
+  empty: { name: 'Empty: the child with nothing', who: 6, balance: 0, waiting: [] },
+};
+const HOMES = { full: { name: 'Full' }, empty: { name: 'Empty' } };
+
+function draw(view) {
+  const look = known(q.get('look'), LOOKS, 'base'), skin = look === 'starwars' ? 1 : 0;
+  document.documentElement.dataset.theme = look;
+  const word = key => WORDS[key][skin];
+  const kit = (file, size) => `<img class="wall-kit-picture" alt="" width="${size}" height="${size}" src="${skin ? '../looks/starwars/art' : '../../client/public'}/wall/kit/${file}.svg">`;
+  const face = '<svg class="face" viewBox="0 0 60 60" aria-hidden="true"><rect class="g" width="60" height="60"/><circle class="p" cx="30" cy="23" r="10"/><path class="p" d="M12 52a18 16 0 0 1 36 0z"/></svg>';
+  const mascot = '<span class="look-mascot" aria-hidden="true"></span>';
+  const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name][skin]}</svg>`;
+
+  function home(full) {
+    const box = (id, l, t, w, h, r = 0) => `--wall-${id}-left:${l}px;--wall-${id}-top:${t}px;--wall-${id}-width:${w}px;--wall-${id}-height:${h}px;--wall-${id}-rotate:${r}deg`;
+    /* client/src/wall/home/blocks.ts, with the note pinned */
+    const boxes = [box('header', 44, 26, 1832, 104), box('today', 44, 152, 700, 400), box('music', 44, 580, 700, 260), box('tasks', 772, 152, 540, 688),
+      box('photo', 1584, 156, 292, 376, 1.6), box('verse', 1340, 560, 536, 280), box('dock', 44, 868, 1832, 172)].join(';');
+    const ring = `<span class="wall-kring" data-size="event" data-face="photo"><span class="wall-kring-pic">${face}</span></span>`;
+    const clan = `<span class="wall-kring wall-kring-family" data-size="event" data-face="family"><span class="wall-kring-pic">${kit('family', 54)}</span></span>`;
+    const people = marks => `<span class="wall-place" data-place="people"><span class="wall-faces">${marks}</span></span>`;
+    const today = full
+      ? `<h2 class="wall-label">Today <em>15 things</em></h2>
+        <div class="wall-ev wall-ev-later wall-ev-now"><time>Now</time>${people(ring + ring)}<b><span data-today-title style="font-size:28px">Christopherson and Leopold build the garden shed with their uncle</span></b></div>
+        <div class="wall-ev wall-ev-next"><time>7:30 PM</time>${people(clan)}<b><small>Next up</small><span data-today-title style="font-size:34px">Parents evening in the gymnasium with every teacher on the list</span></b></div>
+        <p class="wall-today-more">+13 more (9 earlier)</p>`
+      : '<h2 class="wall-label">Today</h2><p class="wall-today-empty">Nothing on the calendar today</p>';
+    const dinner = full ? `<div class="wall-place" data-place="dinner"><p class="wall-dinner"><span class="wall-dinner-mark">${kit('mark/dinner', 50)}</span><span class="wall-dinner-word">Dinner</span><b class="wall-dinner-dish" data-lines="2" style="font-size:24px">Slow roasted shoulder of lamb with rosemary potatoes and min</b></p></div>` : '';
+    const ctl = (cls, d) => `<button type="button" class="${cls}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
+    const music = full
+      ? `<h2 class="wall-label">Music <em>Kitchen speaker on the shelf beside thes · Playing</em></h2>
+        <div class="wall-np"><div class="wall-disc"></div><div class="wall-np-words"><b>Symphony for a Hundred Spoons in D Minor</b><span>The Featherstonehaugh Family Orchestra with the Massed Village Choirs</span></div>
+        <div class="wall-ctl">${ctl('wall-ctl-small', 'M6 5h2.5v14H6zM20 5v14L9.5 12z')}${ctl('wall-ctl-big', 'M6 5h4.5v14H6zM13.5 5H18v14h-4.5z')}${ctl('wall-ctl-small', 'M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z')}</div></div>
+        <div class="wall-chips"><button type="button" class="wall-chip">Every Song We Have Ever Danced to in the Kitchen</button><button type="button" class="wall-chip">Music for Finding the Other Shoe Before School</button><button type="button" class="wall-chip wall-chip-more">More</button><button type="button" class="wall-chip wall-chip-rooms">Rooms</button></div>`
+      : `<h2 class="wall-label">Music </h2><div class="wall-np wall-np-idle"><div class="wall-disc"></div><div><b>Nothing playing</b><span>Heart a playlist in Music to play it here</span></div></div>
+        <div class="wall-chips"><button type="button" class="wall-chip wall-chip-rooms">Rooms</button></div>`;
+    const kids = full ? KIDS : KIDS.slice(-1);
+    const rows = Math.ceil(kids.length / 3);
+    const girl = ([name, title]) => {
+      const none = name === KIDS.at(-1)[0];
+      return `<button type="button" class="wall-girl" data-done="false"><span class="wall-ring" style="--p:0"><span class="wall-ring-pic">${face}</span>${none ? mascot : ''}</span><b>${esc(name)}</b><span class="wall-person-title">${esc(title)}</span><span class="wall-girl-count">${none ? word('tasksNone') : `0 of ${TASKS_EACH}`}</span></button>`;
+    };
+    const foot = full
+      ? `<div class="wall-place" data-place="countdown"><p class="wall-countdown"><span class="wall-countdown-mark">${kit('mark/countdown', 46)}</span><b class="wall-countdown-name" data-lines="2" style="font-size:22px">The enormous village pumpkin competition ·</b><strong class="wall-countdown-left">Today!</strong><span class="wall-countdown-of">1 of 12</span></p></div>`
+      : '<p class="wall-tasks-foot">Tap your name to tick your tasks</p>';
+    const arrow = d => `<svg class="wall-note-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="${d}"/></svg>`;
+    const note = `<button type="button" class="wall-note-slip"><span class="wall-note-slip-pin"></span><span class="wall-note-slip-label">THE NOTE</span>${full
+      ? '<span class="wall-note-slip-sheet"><svg class="wall-note-slip-ink pen" viewBox="0 0 200 122" aria-hidden="true"><path stroke="var(--kit-note-gold)" d="M50 30l5 9 12 1-9 7 3 10-11-5-10 6 2-11-9-7 12-1z"/><path stroke="var(--kit-note-red)" d="M104 74L78 52l4-17 14-3 8 9 11-9 15 4 2 14z"/></svg></span>'
+      : `<span class="wall-note-slip-none"><span class="wall-note-slip-mark">${kit('mark/note', 52)}</span><b>No note yet</b></span>`}
+      <span class="wall-note-slip-foot">${full ? `${arrow('M8 24h30M28 14l10 10-10 10')}Tap to read` : `${arrow('M24 10v28M10 24h28')}Leave a note`}</span></button>`;
+    const photo = full
+      ? `<button type="button" class="wall-photo-open"><span class="wall-pic"><svg class="scene" viewBox="0 0 264 274" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="264" height="274" fill="var(--ink-2)"/><circle cx="132" cy="122" r="42" fill="var(--surface)"/><path d="M34 220l66-74 66 74z" fill="var(--line-soft)"/><path d="M110 220l72-90 56 90z" fill="var(--surface-3)"/></svg></span><span class="wall-cap"><b>${skin ? 'Archives' : 'On this day'}, 2025</b><span>last year</span></span><span class="wall-photo-word">Open</span></button>`
+      : `<div class="wall-pic wall-pic-none"><span class="wall-pic-seal"></span><p>No photos from this day yet.</p></div><div class="wall-cap"><b>${esc(HOUSE)}</b><span>${word('onThisDay')}</span></div>`;
+    const verse = full
+      ? '<h2 class="wall-label">This week <em>1 Thessalonians 5:14-20</em></h2><p class="wall-v" style="font-size:20px">Now we exhort you, brethren, warn them that are unruly, comfort the feebleminded, support the weak, be patient toward all men. See that none render evil for evil unto any man; but ever follow that which is good, both among yourselves, and to all men. Rejoice evermore. Pray without ceasing. In every thing give thanks: for this is the will of God in Christ Jesus concerning you. Quench not the Spirit. Despise not prophesyings.</p>'
+      : '<h2 class="wall-label">This week </h2><p class="wall-v wall-v-none">No verse set for this week</p>';
+    const door = (id, label, sub) => `<div class="wall-door-slot"><button type="button" class="wall-door" data-wall-door="${id}">${icon(id)}<span class="wall-door-words"><b>${label}</b><span>${sub}</span></span></button></div>`;
+    const weather = full ? `<div class="wall-place" data-place="weather"><div class="wall-wx"><span class="wall-wx-mark">${kit('wx/partly-cloudy.ground', 64)}</span><b class="wall-wx-temp">-199°</b><span class="wall-wx-words"><span>Partly cloudy</span></span></div></div>` : '';
+    return `<div class="app panel wall" data-places="${full ? 'weather timer note dinner countdown koin people' : 'timer note koin'}"><div class="wall-home" style="${boxes}">
+      <header class="wall-header"><div class="wall-word"><span class="wall-word-name" data-lines="2" style="font-size:30px">${esc(HOUSE.toUpperCase())}</span><small data-review="subtitle">${word('portalLine')}</small></div>
+        <div class="wall-place" data-place="timer"><button type="button" class="wall-ts-button">${kit('mark/timer.ground', 52)}<b>TIMER</b></button></div>${weather}
+        <div class="wall-when"><div class="wall-date">Wednesday 30 December</div><div class="wall-clock">6:25<span>PM</span></div></div></header>
+      <section class="wall-block wall-today">${today}</section>${dinner}
+      <section class="wall-block wall-music" data-playing="${full}">${music}</section>
+      <section class="wall-block wall-tasks" data-rows="${rows}" data-review="tasks"><h2 class="wall-label">${word('tasks')} <em>today · evening now</em></h2><div class="wall-girls">${kids.map(girl).join('')}</div>${foot}</section>
+      <div class="wall-place" data-place="note">${note}</div>
+      <section class="wall-block wall-photo">${photo}</section>
+      <section class="wall-block wall-verse">${verse}</section>
+      <nav class="wall-dock">${door('day', 'THE DAY', 'calendar · photos')}${door('family', 'FAMILY', word('familySub'))}
+        <div class="wall-door-slot wall-door-slot-pat"><button type="button" class="wall-pat-button" data-pat-status="away"><span class="wall-pat-orb"></span><span class="wall-pat-door-words"><b>PAT</b><span>lives on the kitchen wall</span></span></button></div>${door('house', 'THE HOUSE', word('houseSub'))}</nav>
+    </div></div>`;
+  }
+
+  function shop(s) {
+    const [name] = KIDS[s.who], held = s.waiting.reduce((sum, i) => sum + SHOP[i][2], 0);
+    const full = s.waiting.length + (s.answered === undefined ? 0 : 1) > MOST_WAITING;
+    const rows = s.waiting.map(i => `<li class="koin-wait"><b>${esc(SHOP[i][1])}</b><span>Waiting for Mom or Dad · asked at 12:00 AM</span></li>`).join('');
+    const item = ([picture, title, price], i) => {
+      const asked = s.waiting.includes(i), more = asked ? 0 : Math.max(0, price - s.balance);
+      const says = asked ? `${price} set aside` : more ? `${more} more to go` : s.waiting.length >= MOST_WAITING ? `${MOST_WAITING} are waiting already` : 'You can get this';
+      const bar = more ? `<span class="koin-more" aria-hidden="true">${s.balance > 0 ? `<i style="--have:${(s.balance / price) * 100}"></i>` : ''}</span>` : '';
+      return `<li class="koin-item"${asked ? ' data-asked="true"' : ''}><span class="koin-item-pic">${kit(`shop/${picture}`, 104)}</span><b>${esc(title)}</b><span class="koin-item-price"><span class="tasks-pays-mark">${kit('koin', 40)}</span>${price}</span><span class="koin-item-words">${says}</span>${bar}${asked ? '<span class="koin-item-state">Waiting for Mom or Dad</span>' : ''}</li>`;
+    };
+    return `<div class="app panel wall"><div class="wall-view wall-view-family"><div class="wall-family"><div class="wall-view-body wall-family-tasks"><div class="tasks-wall-hosted"><div class="tasks-overlay"><div class="tasks-wall-work"><section class="tasks-open twl-open">
+      <header class="twl-bar"><button type="button" class="btn tasks-ground-button twl-close"><b>I’m done for now</b><small>and lock my list</small></button>
+        <div class="twl-who"><span class="tasks-person-mark" data-size="84"><span class="wall-ring-pic">${face}</span></span><div><h1 class="twl-title">${esc(name)}’s list</h1><p class="twl-when">Wednesday, December 30 · locks by itself in <b>58s</b></p></div></div>
+        <div class="koin-tabs"><button type="button" class="btn tasks-ground-button" aria-pressed="false">My list</button><button type="button" class="btn tasks-ground-button" aria-pressed="true">${word('theShop')}</button><button type="button" class="btn tasks-ground-button" aria-pressed="false">My ${word('coin')}</button></div></header>
+      <div class="koin-story koin-shop"><section class="card"${full ? ' data-full' : ''}><h2 class="label">My purse <em>only mine</em></h2>
+        <div class="koin-purse-head"${s.balance >= 1000 ? ' data-long' : ''}><span class="koin-purse-coin">${kit('koin', 120)}</span><div><b>${s.balance}</b><span>${word('coin')} to spend</span></div></div>
+        ${held ? `<p class="koin-held">${held} set aside, waiting</p>` : ''}<h3 class="label koin-waiting-label">Waiting <em>up to ${MOST_WAITING} at once</em></h3>
+        ${rows ? `<div class="koin-waiting"><ul class="koin-rows">${rows}</ul>${mascot}</div>` : '<p class="koin-quiet">Nothing waiting. Tap Ask for it on anything that says You can get this.</p>'}
+        ${s.answered === undefined ? '' : `<ul class="koin-rows koin-answered"><li><b>${esc(SHOP[s.answered][1])}</b><span class="koin-said"><span>Bartholomew Montgomery Featherstonehaugh</span><span> said yes!</span></span></li></ul>`}
+        <p class="koin-quiet koin-foot">Mom or Dad answer on their phone. If they say no, your ${word('coin')} come back to you.</p></section>
+      <section class="card"><h2 class="label">${word('theShop')} <em>stocked by Mom and Dad</em></h2><ul class="koin-items">${SHOP.map(item).join('')}</ul></section></div>
+    </section></div></div></div></div></div></div></div>`;
+  }
+
+  if (view === 'icons') {
+    document.body.innerHTML = `<div class="icons">${Object.keys(ICON).map(id => `<figure>${icon(id)}<figcaption>${ICON_USE[id]}</figcaption></figure>`).join('')}</div>`;
+    return;
+  }
+  document.documentElement.classList.add('wall-doc');
+  document.body.className = 'stage';
+  document.body.innerHTML = view === 'home' ? home(known(q.get('state'), HOMES, 'full') === 'full') : shop(SHOPS[known(q.get('state'), SHOPS, 'full')]);
+  document.fonts.ready.then(() => { window.checked = check(view); parent.postMessage({ frame: location.search, checked: window.checked }, '*'); });
+}
+
+/* ---------------- each frame checks itself, and the gallery prints the answer ---------------- */
+function check(view) {
+  const all = [...document.querySelectorAll('.app, .app *')], seen = el => el.getClientRects().length > 0;
+  const root = document.documentElement, says = el => `${el.className || el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 24)}"`;
+  const scrolls = all.filter(el => { const c = getComputedStyle(el); return (/auto|scroll/.test(c.overflowY) && el.scrollHeight > el.clientHeight) || (/auto|scroll/.test(c.overflowX) && el.scrollWidth > el.clientWidth); }).map(says);
+  const small = all.filter(el => seen(el) && [...el.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(el).fontSize) < 20).map(says);
+  const targets = [...document.querySelectorAll('button')].filter(el => el.offsetWidth < 64 || el.offsetHeight < 64).map(says);
+  /* The cards under review hold everything in them: nothing runs past the foot, and the purse's note stays clear of its rows. */
+  const cut = [...document.querySelectorAll('.koin-story .card, .koin-item, .wall-tasks')].filter(el => el.scrollHeight > el.clientHeight + 1).map(says);
+  return { stage: `${root.scrollWidth}×${root.scrollHeight}`, scrolls, small, targets, cut, doors: view === 'home' ? doorContrast() : [] };
+}
+
+/* The words and the icon on each door against the lightest and the darkest colour its ground paints. */
+function doorContrast() {
+  const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const painted = (...layers) => { pen.clearRect(0, 0, 1, 1); for (const c of layers) { pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); } return pen.getImageData(0, 0, 1, 1).data; };
+  const light = ([r, g, b]) => [r, g, b].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+  const ratio = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x); return (hi + .05) / (lo + .05); };
+  return [...document.querySelectorAll('.wall-door')].map(door => {
+    const css = getComputedStyle(door), token = name => css.getPropertyValue(name).trim(), ground = css.backgroundColor;
+    const least = colour => Math.min(...['--wall-speck-1', '--wall-shade-4'].map(end => ratio(painted(colour), painted(ground, token(end)))));
+    const colour = part => getComputedStyle(door.querySelector(part)).color;
+    return { door: door.dataset.wallDoor, accented: Boolean(token('--door-accent')), name: least(colour('b')), line: least(colour('.wall-door-words > span')), icon: least(getComputedStyle(door.querySelector('svg')).stroke) };
+  });
+}
+
+function gallery() {
+  document.documentElement.dataset.theme = 'base';
+  document.body.className = 'gallery';
+  const cell = (view, look, state, title) => {
+    const src = `?view=${view}&look=${look}&state=${state}`;
+    return `<div class="g-cell"><h3>${LOOKS[look]} · ${esc(title)}<a href="${src}">real size</a></h3><div class="g-wall"><iframe title="${LOOKS[look]}, ${esc(title)}" src="${src}"></iframe></div><p class="g-check" data-frame="${src}">Checking…</p></div>`;
+  };
+  const rows = (view, states) => Object.entries(states).map(([state, s]) => `<div class="g-row">${Object.keys(LOOKS).map(look => cell(view, look, state, s.name)).join('')}</div>`).join('');
+  const icons = Object.entries(LOOKS).map(([look, name]) => `<div class="g-cell"><h3>${name}</h3><iframe class="g-icons" title="${name}, the door icons" src="?view=icons&look=${look}"></iframe></div>`).join('');
+  document.body.innerHTML = `<div class="g-bar"><h1>The wall's gaps in both looks · mockup · #258</h1>
+      <p>Each frame is the wall at half size; “real size” opens it at 1920×1080. The people, balances and prices are the stress family's. The line under each frame is measured in that frame as it draws.</p></div>
+    <h2 class="g-h">The home board</h2><p class="g-sub">New: the bar along the top of Missions, the blue FAMILY door, the dock's icons, and the line under the house name. The Burrow is exactly as today.</p>${rows('home', HOMES)}
+    <h2 class="g-h">The shop</h2><p class="g-sub">New in both looks: the bar under “more to go”. New in Mandalorian Covert only: the droid beside the waiting rows.</p>${rows('shop', SHOPS)}
+    <h2 class="g-h">The door icons, large</h2><p class="g-sub">The Burrow's are today's drawings moved to the 24-unit grid. Mandalorian Covert's are new.</p><div class="g-row">${icons}</div>
+    <div class="g-notes" style="margin-top:24px">
+    <h2>Please decide</h2>
+    <ol>
+      <li><b>The line under the house name</b> in Mandalorian Covert: “COVERT COMMAND”. Others that fit: “CLAN COMMAND”, “COVERT PORTAL”.</li>
+      <li><b>The icons:</b> a big sun on the horizon with a small one above it for THE DAY, a crest with a tick for FAMILY, a ship seen from above for THE HOUSE, an arrow with a closed head for HOME. Pat's door draws an orb and no icon, so the fourth icon is HOME, which the bar behind a door draws today from the same set.</li>
+      <li><b>The droid stands beside the last waiting row</b>, and only while something waits. The rows narrow to make room for it, so a long name is cut a little sooner.</li>
+      <li><b>The bar never looks full or empty by accident.</b> At 9,999 of 10,000 a gap stays at the end, and at 1 of 10,000 a sliver shows. At 0 it is empty.</li>
+    </ol>
+    <h2>Notes for the build</h2>
+    <ul>
+      <li>Accent tokens (#262): <code>--wall-accent-&lt;block&gt;</code> and <code>--wall-door-accent-&lt;door&gt;</code>, each <code>initial</code> in the shared tokens. That makes <code>var()</code> take its fallback, so an unset accent draws nothing and an unset door keeps its ground.</li>
+      <li>The accent bar is 8 px and sits above the block's inner keyline, so nothing in the block moves.</li>
+      <li>The header line (#259) still gives way to the date or the lost-connection notice. That is unchanged, so it is not drawn here. Neither is “earned today”, which #259 brings for approval as words.</li>
+      <li>The shop's labels (“My purse”, “Waiting”) are 19 px on the live wall, under the 20 px rule: <code>.panel .label</code> in <code>app.css</code> beats the 21 px in <code>koin-wall.css</code>. They are drawn here at 21 px, and #263 should do the same.</li>
+      <li>With no photo and a very long house name, the photo's caption runs off its card on the live wall too. That is copied here and is not part of #29.</li>
+      <li>The music chips are 52 px tall and are copied as they are on the live wall. They are the only targets here under 64 px, and they are not part of #29.</li>
+    </ul></div>`;
+  addEventListener('message', ({ data }) => {
+    const line = data?.checked && document.querySelector(`.g-check[data-frame="${CSS.escape(data.frame)}"]`);
+    if (!line) return;
+    const { stage, scrolls, small, targets, cut, doors } = data.checked;
+    const chips = targets.filter(t => t.startsWith('wall-chip')).length, others = targets.filter(t => !t.startsWith('wall-chip'));
+    const family = doors.find(d => d.door === 'family');
+    const bad = stage !== '1920×1080' || scrolls.length || small.length || others.length || cut.length || doors.some(d => d.name < 4.5 || d.line < 4.5 || d.icon < 3);
+    const list = (what, found) => `${what}: ${found.length ? found.join(', ') : 'none'}`;
+    line.classList.toggle('bad', Boolean(bad));
+    line.textContent = [bad ? 'FAILS' : 'Passes', `stage ${stage}`, list('scrolls', scrolls), list('text under 20 px', small), list('targets under 64 px', others) + (chips ? ` (and ${chips} music chips, as today)` : ''), list('cut', cut),
+      family ? `FAMILY door${family.accented ? ', accented' : ''}, least contrast: name ${family.name.toFixed(1)}, line ${family.line.toFixed(1)}, icon ${family.icon.toFixed(1)}` : ''].filter(Boolean).join(' · ');
+  });
+}
+
+const VIEWS = { home: 1, shop: 1, icons: 1 };
+if (known(q.get('view'), VIEWS, '')) draw(q.get('view')); else gallery();
+</script>
+</body></html>
