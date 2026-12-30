@@ -6,17 +6,15 @@
  * - Esc and hidePopover() give focus back to where it was at the opening, if it stands inside the popover.
  * - A click outside closes the popover without giving focus back, and lands on what it hit, or on nothing (the body).
  * - An element hidden or taken off the page keeps no focus.
- * The browser check (tools/verify-wall-browser.ts --stress) holds the same acts to a real Chrome.
+ * The browser check (tools/verify-wall-browser.ts --stress) does Esc, the click outside and the button in a real Chrome.
  */
-import type { TinyDom } from './tiny-dom.ts';
-import { TinyElement, TinyNode } from './tiny-dom.ts';
+import { patchElements, type TinyDom, TinyElement, TinyNode } from './tiny-dom.ts';
 
-type Focus = { focus: () => void };
 type Open = { popover: TinyElement; before: TinyElement | null };
 
 const attribute = (el: TinyElement, name: string) => [...el.attributes].find(([key]) => key.toLowerCase() === name)?.[1] ?? null;
 
-/** Every listener for `type` from `target` up, as the browser would call them (React answers clicks at its root). */
+/** Every listener for `type` from `target` up, in one plain pass: no capture phase, and nothing stops it. React answers clicks at its root. */
 function dispatch(target: TinyElement, type: string, more: Record<string, unknown> = {}, bubbles = true): void {
   const event = { type, target, bubbles, cancelable: true, defaultPrevented: false, timeStamp: Date.now(), preventDefault() {}, stopPropagation() {}, ...more };
   for (let node: TinyNode | null = target; node; node = bubbles ? node.parentNode : null) {
@@ -49,8 +47,7 @@ export function installTinyPopovers(dom: TinyDom) {
     tell(el, 'open', 'closed');
   }
 
-  const proto = TinyElement.prototype as unknown as Record<string, unknown>;
-  const mine: PropertyDescriptorMap = {
+  const restore = patchElements({
     popover: { configurable: true, get(this: TinyElement) { return attribute(this, 'popover'); } },
     showPopover: { configurable: true, value(this: TinyElement) { show(this); } },
     hidePopover: { configurable: true, value(this: TinyElement) { hide(this, true); } },
@@ -62,14 +59,12 @@ export function installTinyPopovers(dom: TinyDom) {
         return TinyNode.prototype.removeChild.call(this, child);
       },
     },
-  };
-  const before = Object.keys(mine).map((key) => [key, Object.getOwnPropertyDescriptor(proto, key)] as const);
-  Object.defineProperties(proto, mine);
+  });
 
   const autos = () => shown.map((one) => one.popover).filter((el) => attribute(el, 'popover') === 'auto');
   return {
     isOpen: (el: TinyElement) => entry(el) !== undefined,
-    /** A finger or a mouse on `el`: an open `auto` popover it is not in, nor the button of, closes first. */
+    /** A mouse on `el`: an open `auto` popover it is not in, nor the button of, closes first. */
     click(el: TinyElement) {
       for (const popover of autos()) {
         let inside = popover.contains(el);
@@ -78,7 +73,7 @@ export function installTinyPopovers(dom: TinyDom) {
       }
       let hit: TinyElement | null = el;
       while (hit && !focusable(hit)) hit = hit.parentElement;
-      if (hit) (hit as Focus).focus();
+      if (hit) hit.focus();
       else document.activeElement = document.body;
       dispatch(el, 'click', { button: 0 });
       const id = attribute(el, 'popovertarget');
@@ -90,11 +85,6 @@ export function installTinyPopovers(dom: TinyDom) {
       const top = autos().at(-1);
       if (top) hide(top, true);
     },
-    restore() {
-      for (const [key, was] of before) {
-        if (was) Object.defineProperty(proto, key, was);
-        else delete proto[key];
-      }
-    },
+    restore,
   };
 }

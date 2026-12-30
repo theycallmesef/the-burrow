@@ -1,6 +1,6 @@
 /**
  * The perch behaves like a popover (#253): mounted, opened and closed. The browser's part (Esc, the click outside, the
- * toggle event) is a stand-in, test/fixtures/tiny-popover.ts; the browser check does the same acts in a real Chrome.
+ * toggle event) is a stand-in, test/fixtures/tiny-popover.ts; the browser check does the ways of closing it in a real Chrome.
  */
 import { describe, expect, test } from 'bun:test';
 import { PerchBell } from '../client/src/App.tsx';
@@ -22,7 +22,7 @@ async function mount(letters: number) {
   };
   const draw = (path: string, waiting = letters) => doing(() => root.render(
     <>
-      <PerchBell data={{ letters: waiting } as never} path={path} onLetters={() => went.push('/owlery')} className="perch-touch" />
+      <PerchBell data={{ letters: waiting } as never} path={path} go={(href) => went.push(href)} className="perch-touch" />
       <p className="page">A page</p>
       <button className="elsewhere" type="button">Elsewhere</button>
     </>,

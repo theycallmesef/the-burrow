@@ -7,7 +7,7 @@ import type { Letter } from '../client/src/api.ts';
 import { layOutLetter } from '../client/src/screens/owlery-letter-fit.ts';
 import { LayeredLetter } from '../client/src/screens/Owlery.tsx';
 import { STRESS } from './fixtures/stress-family.ts';
-import { fakeSizes, installTinyDom, type TinyElement } from './fixtures/tiny-dom.ts';
+import { patchElements, installTinyDom, type TinyElement } from './fixtures/tiny-dom.ts';
 
 const box = (top: number, height: number, left = 0, right = 500) => ({ top, height, left, right });
 
@@ -56,7 +56,7 @@ describe('the letter page', () => {
     let room = 700;
     const height = (el: TinyElement) => (el.className === 'ow-positioned-reader-text'
       ? Math.ceil((String(el.textContent).length * 10) / (room * .7)) * 28 : 156);
-    const restoreLayout = fakeSizes({
+    const restoreLayout = patchElements({
       clientWidth: { configurable: true, get: () => room },
       clientHeight: { configurable: true, get: () => 154 },
       offsetHeight: { configurable: true, get(this: TinyElement) { return height(this); } },

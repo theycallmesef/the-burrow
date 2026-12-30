@@ -369,11 +369,11 @@ export function fakeLineLayout(room: number, em: (lines: string | null) => numbe
     clientHeight: { configurable: true, get: () => 100 },
     scrollHeight: { configurable: true, get(this: TinyElement) { return Math.ceil(wide(this) / room) * 50; } },
   };
-  return fakeSizes(sizes);
+  return patchElements(sizes);
 }
 
-/** Gives every element these sizes, for a test that models its own layout. Answers what puts the elements back. */
-export function fakeSizes(sizes: PropertyDescriptorMap): () => void {
+/** Gives every element these properties: sizes, for a test that models its own layout, or what a browser adds. Answers what puts the elements back. */
+export function patchElements(sizes: PropertyDescriptorMap): () => void {
   const before = Object.keys(sizes).map((key) => [key, Object.getOwnPropertyDescriptor(TinyElement.prototype, key)] as const);
   Object.defineProperties(TinyElement.prototype, sizes);
   return () => {
@@ -390,7 +390,7 @@ export function fakeSizes(sizes: PropertyDescriptorMap): () => void {
  * breaks a line after a space or a hyphen. `resize` gives the element a new width and tells its observers.
  */
 export function fakeWordLayout({ room, letterEm, size }: { room: number; letterEm: number; size?: number }): { resize: (room: number) => void; restore: () => void } {
-  const restoreSizes = fakeSizes({
+  const restoreSizes = patchElements({
     clientWidth: { configurable: true, get: () => room },
     scrollWidth: {
       configurable: true,

@@ -14,7 +14,7 @@ import { LOOK_PHRASES, resolveSkin } from '../shared/skin.ts';
 /** The perch with this many letters: the trigger's label and the one line in the popover. */
 function perch(letters: number) {
   const html = renderToStaticMarkup(createElement(PerchBell, {
-    data: { letters } as never, path: '/', onLetters: () => {}, className: 'perch-desk',
+    data: { letters } as never, path: '/', go: () => {}, className: 'perch-desk',
   }));
   return { label: html.match(/aria-label="([^"]*)"/)![1]!, line: html.match(/class="perch-words"[^>]*>([^<]*)</)![1]! };
 }
