@@ -161,6 +161,25 @@ class CdpSession {
     writeFileSync(outPath, Buffer.from(data, 'base64'));
   }
 
+  /** A real mouse click at a place on the page. */
+  async clickAt(x: number, y: number): Promise<void> {
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await this.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+    }
+  }
+
+  /** A real finger's tap there, with the mouse events the browser makes up after it. */
+  async tapAt(x: number, y: number): Promise<void> {
+    await this.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await this.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+
+  async pressEscape(): Promise<void> {
+    for (const type of ['keyDown', 'keyUp']) {
+      await this.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    }
+  }
+
   assertClean(context: string): void {
     if (this.pageErrors.length > 0) {
       throw new Error(`[${context}] Page errors:\n  ${this.pageErrors.join('\n  ')}`);
@@ -715,7 +734,67 @@ const perchWrong = (badge: string, open: boolean) => `(() => {
   ].filter(Boolean);
 })()`;
 
-/** The perch closed and open, on a phone and at the desk, for the child with the most letters and for one with none (#252). */
+/**
+ * The perch, opened, then closed by each road there is, with focus where it belongs (#253). Esc, the clicks and the taps
+ * on the perch and outside it are real input; the link to another page and Back are done by script.
+ */
+async function drivePerchCloses(cdp: CdpSession, { hasLetters, touch }: { hasLetters: boolean; touch: boolean }, context: string): Promise<void> {
+  const focusIn = hasLetters ? "popover.querySelector('.perch-line')" : 'popover';
+  const settled = (open: boolean) => `(() => {
+    const trigger = ${PERCH_TRIGGER}, popover = trigger?.nextElementSibling;
+    return trigger && popover.matches(':popover-open') === ${open} && trigger.getAttribute('aria-expanded') === '${open}'
+      && document.activeElement === ${open ? focusIn : 'trigger'};
+  })()`;
+  const press = (x: number, y: number) => (touch ? cdp.tapAt(x, y) : cdp.clickAt(x, y));
+  /** True soon, and still true a moment later: a tap's late mouse events could still move the focus. */
+  const holds = async (predicate: string) => {
+    try {
+      await cdp.waitFor(predicate, 3_000);
+      await Bun.sleep(150);
+      return await cdp.eval<boolean>(predicate);
+    } catch {
+      return false;
+    }
+  };
+  const must = async (what: string, predicate: string) => {
+    if (await holds(predicate)) return;
+    const focus = await cdp.eval<string>(`document.activeElement?.outerHTML.slice(0, 120) ?? 'nothing'`);
+    throw new Error(`[${context}] the perch, ${what}: not as it should be (focus on ${focus})`);
+  };
+  const centre = (el: string) => cdp.eval<[number, number]>(`(() => { const box = ${el}.getBoundingClientRect(); return [box.left + box.width / 2, box.top + box.height / 2]; })()`);
+  const open = async () => {
+    await press(...await centre(PERCH_TRIGGER));
+    await must('opened', settled(true));
+  };
+
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: touch });
+  await cdp.waitFor(`(document.querySelector('.perch-count') !== null) === ${hasLetters}`);
+  await open();
+  await cdp.pressEscape();
+  await must('closed by Esc', settled(false));
+  await open();
+  // The page's own edge, where nothing takes a click.
+  await press(...await cdp.eval<[number, number]>('[innerWidth - 3, innerHeight / 2]'));
+  await must('closed by a click outside', settled(false));
+  await open();
+  await press(...await centre(PERCH_TRIGGER));
+  await must('closed by its trigger', settled(false));
+  // A page further on, then the browser's own Back with the perch open.
+  await cdp.eval(`Array.from(document.querySelectorAll('a[href="/tasks"]')).find((el) => el.getClientRects().length > 0).click()`);
+  await must('on another page', `location.pathname === '/tasks'`);
+  await open();
+  await cdp.eval('history.back()');
+  await must('closed by Back', `location.pathname === '/' && ${settled(false)}`);
+  if (hasLetters) {
+    await open();
+    await press(...await centre(`${PERCH_TRIGGER}.nextElementSibling.querySelector('.perch-line')`));
+    await must('closed by its letters line, on the Owlery', `location.pathname === '/owlery' && ${settled(false)}`);
+  }
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  cdp.assertClean(context);
+}
+
+/** The perch closed and open, on a phone and at the desk, for the child with the most letters and for one with none (#252), then closed each way (#253). */
 async function drivePerch(cdp: CdpSession, baseUrl: string, { child, quiet }: { child: Login; quiet: Login }, evidenceDir: string): Promise<void> {
   for (const [who, login, badge] of [['many', child, '99+'], ['none', quiet, '']] as const) {
     await signInToPortal(cdp, baseUrl, login, child);
@@ -734,9 +813,11 @@ async function drivePerch(cdp: CdpSession, baseUrl: string, { child, quiet }: { 
         if (wrong.length > 0) throw new Error(`[${context}] ${wrong.join('; ')}`);
         cdp.assertClean(context);
       }
+      await cdp.navigate(`${baseUrl}/`);
+      await drivePerchCloses(cdp, { hasLetters: badge !== '', touch: width < 600 }, `portal-perch-${who}-closes-${width}x${height}`);
     }
   }
-  console.log('✓ The perch, closed and open, verified at 390×844 and 1280×800');
+  console.log('✓ The perch, closed and open, and each way it closes, verified at 390×844 and 1280×800');
 }
 
 async function renderSocialPreview(cdp: CdpSession): Promise<void> {

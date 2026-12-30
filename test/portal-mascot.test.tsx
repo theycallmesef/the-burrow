@@ -32,7 +32,7 @@ const upNext = (waiting: number) => {
   return { plan, html: renderToStaticMarkup(createElement(HomeUpNext, { plan, go: NOOP })) };
 };
 const perch = (letters: number) => renderToStaticMarkup(createElement(PerchBell, {
-  data: { letters } as never, path: '/', onLetters: NOOP, className: 'perch-desk',
+  data: { letters } as never, path: '/', go: NOOP, className: 'perch-desk',
 }));
 
 describe('the mascot on the task list', () => {

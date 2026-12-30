@@ -499,7 +499,7 @@ export function App() {
             key={me.id}
             data={perch}
             path={path}
-            onLetters={() => go('/owlery')}
+            go={go}
             className="perch-desk desk-only"
           />
           <div className="side-foot">
@@ -526,7 +526,7 @@ export function App() {
         key={me.id}
         data={perch}
         path={path}
-        onLetters={() => go('/owlery')}
+        go={go}
         className="perch-touch touch-only"
       />
 
@@ -772,12 +772,12 @@ const popoversWork = () => 'popover' in HTMLElement.prototype;
 export function PerchBell({
   data,
   path,
-  onLetters,
+  go,
   className,
 }: {
   data: PerchState | null;
   path: string;
-  onLetters: () => void;
+  go: (href: string) => void;
   className: string;
 }) {
   const id = useId();
@@ -836,7 +836,7 @@ export function PerchBell({
         {waiting ? (
           <ul>
             <li>
-              <button className="perch-line" type="button" onClick={() => { close(); onLetters(); }}>
+              <button className="perch-line" type="button" onClick={() => { close(); go('/owlery'); }}>
                 <Icon name="letters" />
                 <span className="perch-words" id={`${id}-count`}>{perchWords(letters === 1 ? 'perchLettersOne' : 'perchLetters', letters)}</span>
                 <Icon name="go" />
