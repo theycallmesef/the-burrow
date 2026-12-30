@@ -97,6 +97,19 @@
   --wall-shade-2: rgba(0,0,0,.45);       /* a card's and a door's drop shadow */
   --wall-shade-3: rgba(0,0,0,.25);       /* a door's inner mat */
   --wall-shade-4: rgba(0,0,0,.22);       /* a door's foot */
+  /* A look's accents for the wall (#262): one per block, a bar along its top, and one per dock door, its ground.
+     `initial` means not set: var() then takes its fallback, so nothing is drawn until a look's block sets one. */
+  --wall-accent-header: initial;
+  --wall-accent-today:  initial;
+  --wall-accent-music:  initial;
+  --wall-accent-tasks:  initial;
+  --wall-accent-photo:  initial;
+  --wall-accent-verse:  initial;
+  --wall-accent-dock:   initial;
+  --wall-door-accent-day:    initial;
+  --wall-door-accent-family: initial;
+  --wall-door-accent-pat:    initial;
+  --wall-door-accent-house:  initial;
   --pat-glow-1:    #fff8dc;
   --pat-glow-2:    #f6c95a;
   --pat-glow-3:    #9ff0e2;

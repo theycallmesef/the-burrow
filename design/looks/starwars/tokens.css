@@ -46,6 +46,8 @@
   --accent:     #a3361c;   /* rust Mando red: actions, counts, CTA */
   --accent-ink: #8a2c15;
   --accent-2:   #1f5384;   /* clone blue: tasks, secondary */
+  --wall-accent-tasks:       var(--accent-2);   /* the bar along the top of Missions */
+  --wall-door-accent-family: var(--accent-2);   /* and the door that opens them; its small line passes at 4.6:1, so no lighter */
   --gold:       #8f98a2;   /* named for the base look; here beskar */
   --gold-ink:   #444c55;
   --disabled-bg: #dccca5;

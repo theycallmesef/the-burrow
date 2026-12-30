@@ -244,7 +244,9 @@
   border: 2px solid var(--pat-door-line);
   font-family: inherit;
   color: var(--on-bg);
+  /* The first layer is a look's accent: flat over her wash and her ground, so the words read on it alone. */
   background:
+    linear-gradient(var(--wall-door-accent-pat, transparent) 0 100%),
     radial-gradient(ellipse at 22% 50%, var(--pat-wash), transparent 60%),
     linear-gradient(180deg, var(--pat-door-1), var(--pat-door-2));
   box-shadow: 0 12px 26px var(--pat-scrim);
