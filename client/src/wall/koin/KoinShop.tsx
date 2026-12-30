@@ -6,10 +6,11 @@
  *
  * Her purse and what waits for Mom or Dad (up to three), then two rows of four
  * things with their prices and, in words, whether she can get each or how many
- * more she needs, with a bar of how close she is (#263). "Ask for it" holds the Koin at once; the answer comes on a
- * parent's phone, and the wall shows it as a sheet the next time she opens her
- * shop, and in her list of answers. Nothing here says yes, sets a price or gives
- * Koin. Each picture is the kit's, drawn by KitPicture in its fixed box: the
+ * more she needs, with a bar of how close she is (#263). "Ask for it" holds the
+ * Koin at once; the answer comes on a parent's phone, and the wall shows it as a
+ * sheet the next time she opens her shop, and in her list of answers. Nothing here
+ * says yes, sets a price or gives Koin. Each picture is the kit's, drawn by
+ * KitPicture in its fixed box: the
  * coin, and a prize's `shop/<key>` (the kit's `shop/any` for a key it does not
  * hold); a kit without it leaves the box empty, never a glyph.
  */
@@ -19,7 +20,7 @@ import type { TaskTransport } from '../../tasks-client.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
 import { KIT, type KitLists } from '../kit/kit.ts';
 import { Mascot } from '../mascot/Mascot.tsx';
-import { answerWords, askWords, haveOfPrice, itemWords, longBalance, markAnswerShown, randomKoinKey, SHOP_PAGE, shownAnswers, storyTime, unseenAnswer, type AskAnswer, type WallShop } from './koin-wall.ts';
+import { answerWords, askWords, percentOfPrice, itemWords, longBalance, markAnswerShown, randomKoinKey, SHOP_PAGE, shownAnswers, storyTime, unseenAnswer, type AskAnswer, type WallShop } from './koin-wall.ts';
 import { shopPictureKey } from '../../../../shared/koin-shop.ts';
 import './koin-wall.css';
 
@@ -90,7 +91,7 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
                 <b>{item.name}</b>
                 <span className="koin-item-price"><span className="tasks-pays-mark" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={PRICE_PX} kit={kit} /></span>{item.price}</span>
                 <span className="koin-item-words">{itemWords(item, shop)}</span>
-                <MoreBar have={haveOfPrice(item, shop.balance)} />
+                <MoreBar have={percentOfPrice(item, shop.balance)} />
                 {item.asked
                   ? <span className="koin-item-state">Waiting for Mom or Dad</span>
                   : canAsk && item.can

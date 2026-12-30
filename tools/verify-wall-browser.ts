@@ -939,7 +939,7 @@ async function verifyStress(shotsDir: string): Promise<void> {
   const earners = family.members.filter((member) => member.earnsKoin);
   const child = earners[0]!, quiet = earners.at(-1)!, parent = family.members.find((member) => member.role === 'admin')!;
   const { name: person, pin } = child;
-  // The first child can afford everything. These see "more to go" one short, half way and at nearly nothing.
+  // The first child can afford everything. These see "more to go" with 9,999, 4,040 and 1 of 10,000.
   const shoppers = ([['nearly', earners[1]!], ['partly', earners[3]!], ['barely', earners.at(-1)!]] as const).map(([much, m]) => ({ person: m.name, pin: m.pin, shot: `shop-${much}` }));
   const failures: string[] = [];
   for (const look of loadLooks().values()) {

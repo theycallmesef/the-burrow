@@ -139,7 +139,7 @@ A small one-colour line picture that names an action or a place, such as tasks, 
 _Avoid_: glyph (a person's avatar), symbol
 
 **Mascot**:
-A look's helper character, who cheers a finished day and keeps an empty list or an empty perch company. The default look has none; the Star Wars look's is a droid.
+A look's helper character, who cheers a finished day and keeps an empty list, an empty perch or what waits in the shop company. The default look has none; the Star Wars look's is a droid.
 _Avoid_: droid (that look's mascot), helper, character
 
 **Type role**:

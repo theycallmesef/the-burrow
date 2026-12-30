@@ -134,7 +134,7 @@ export function itemWords(item: WallShopItem, shop: Pick<WallShop, 'waiting' | '
 }
 
 /** How much of its price she has, in percent, for the bar under "more to go"; null where no bar belongs: she can afford it, or asked already (#263). */
-export function haveOfPrice(item: Pick<WallShopItem, 'asked' | 'more' | 'price'>, balance: number): number | null {
+export function percentOfPrice(item: Pick<WallShopItem, 'asked' | 'more' | 'price'>, balance: number): number | null {
   if (item.asked || item.more <= 0) return null;
   return (Math.max(0, balance) / item.price) * 100;
 }
