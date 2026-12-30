@@ -2192,7 +2192,7 @@ export const scriptorium: BurrowModule = {
       path: '/decks',
       scope: 'scriptorium:read',
       handler: (ctx) => {
-        // ISC-534 — the EIGHTH face-value site, missed by the ISC-532 sweep
+        // ISC-534 — one more face-value site, missed by the ISC-532 sweep
         // because it does not go through `targetUser`. `me` feeds the per-deck
         // `studying` flag, so a child-bound token could enumerate ANY person's
         // shelf membership — something no person lane can ask for at all.

@@ -138,6 +138,12 @@ describe('the Perch route', () => {
     );
     expect(seen.status).toBe(404);
   });
+
+  test('a read-only agent is refused on a core write route', async () => {
+    const app = freshApp();
+    const readOnly = bearerFor(app, 'core:read', userId('Nora'));
+    expect((await app.fetch(req('/api/media', { method: 'POST', bearer: readOnly }))).status).toBe(403);
+  });
 });
 
 describe('the Perch letter half and schema', () => {

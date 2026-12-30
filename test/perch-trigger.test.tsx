@@ -16,7 +16,7 @@ import { STRESS } from './fixtures/stress-family.ts';
 
 function perch(letters: number) {
   const html = renderToStaticMarkup(createElement(PerchBell, {
-    data: { letters } as never, path: '/', go: () => {}, className: 'perch-touch',
+    data: { letters }, path: '/', go: () => {}, className: 'perch-touch',
   }));
   const [trigger, popover] = html.split('</button><div') as [string, string];
   return { html, trigger, popover, count: trigger.match(/class="perch-count" aria-hidden="true">([^<]*)</)?.[1] ?? null };
