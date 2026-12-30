@@ -71,6 +71,29 @@ describe('the shop behind her PIN (ISC-82, ISC-84, ISC-122, ISC-126)', () => {
     expect(EMOJI.test(bare)).toBe(false);
   });
 
+  test('a bar under "more to go" shows her balance against the price, with no text, and only there (#263)', () => {
+    const things = (balance: number, prices: number[], asked = false): WallShop => ({ ...SHOP, balance, items: prices.map((price, i) => (
+      { id: `p${i}`, name: `A made-up prize ${i}`, picture: 'dice', price, can: balance >= price, more: Math.max(0, price - balance), asked })) });
+    const bar = '<span class="koin-item-words">30 more to go</span><span class="koin-more" aria-hidden="true">';
+    expect(shopView({ shop: things(10, [40]) })).toContain(`${bar}<i style="--have:25"></i></span>`);
+    // At nothing, or owing, the bar is there and empty.
+    expect(shopView({ shop: things(0, [30]) })).toContain(`${bar}</span>`);
+    expect(shopView({ shop: things(-5, [25]) })).toContain(`${bar}</span>`);
+    // Affordable, or asked for already ("set aside"): no bar.
+    expect(shopView({ shop: things(40, [40, 15]) })).not.toContain('koin-more');
+    expect(shopView({ shop: things(10, [40], true) })).not.toContain('koin-more');
+    // Only the one she cannot get yet, among the three.
+    expect(shopView().match(/class="koin-more"/g)).toHaveLength(1);
+  });
+
+  test("the look's mascot stands beside the waiting rows, and only while something waits (#263)", () => {
+    const mascot = '<span class="look-mascot" aria-hidden="true"></span>';
+    const html = shopView();
+    expect(html).toMatch(/<div class="koin-waiting"><ul class="koin-rows">.*?<\/ul><span class="look-mascot" aria-hidden="true"><\/span><\/div>/);
+    expect(html.split(mascot)).toHaveLength(2);
+    expect(shopView({ shop: { ...SHOP, waiting: [] } })).not.toContain('look-mascot');
+  });
+
   test('three waiting already: no thing offers Ask for it, and says so in words', () => {
     const full: WallShop = { ...SHOP, balance: 99, waiting: [1, 2, 3].map((seq) => ({ seq, item_id: `w${seq}`, item_name: `Waiting ${seq}`, price: 1, at: AT })), items: SHOP.items.map((i) => ({ ...i, can: false, more: 0, asked: false })) };
     const html = shopView({ shop: full });

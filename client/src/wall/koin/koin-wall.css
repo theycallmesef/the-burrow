@@ -98,8 +98,14 @@
 
 /* ---------- the shop behind her PIN (release G4; the approved mockup, beats-7-koin-shop) ---------- */
 .koin-shop { position: relative; }
+/* 21 px as .koin-story .label asks: app.css's `.panel .label` (19 px, under the wall's 20) comes later and would win. */
+.koin-shop > .card .label { font-size: 21px; }
 .koin-held { margin: 12px 0 0; font-size: 24px; }
 .koin-waiting-label { margin-top: 18px; }
+/* The look's mascot (mascot/mascot.css) beside the last waiting row. A look without one has no box, so the rows keep the whole width. */
+.koin-waiting { display: flex; align-items: flex-end; gap: 12px; }
+.koin-waiting > .koin-rows { flex: 1; min-width: 0; }
+.koin-waiting > .look-mascot { width: 66px; height: 88px; margin-bottom: 10px; }
 .koin-wait { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1.5px solid var(--surface-3); }
 .koin-wait b, .koin-answered b { font-size: 28px; }
 .koin-wait span, .koin-answered span { font-size: 22px; color: var(--ink-2); }
@@ -121,6 +127,9 @@
 .koin-item > b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 28px; }
 .koin-item-price { display: inline-flex; align-items: center; gap: 8px; font-size: 32px; font-weight: 700; color: var(--gold-ink); font-variant-numeric: lining-nums tabular-nums; }
 .koin-item-words { font-size: 22px; color: var(--ink-2); }
+/* Her balance against the price: an outline with no fill of its own. Any balance above nothing shows, and a gap always stays at the end. */
+.koin-more { flex: none; align-self: stretch; height: 16px; margin: 4px 12px 0; border: 2px solid var(--gold-ink); border-radius: var(--radius-pill); overflow: hidden; }
+.koin-more > i { display: block; height: 100%; width: clamp(8px, var(--have) * 1%, 100% - 12px); background: var(--gold-ink); }
 .koin-item-state { margin-top: auto; font-size: 22px; font-weight: 700; }
 .koin-ask.btn { margin-top: auto; width: 100%; min-height: 64px; font-size: 26px; letter-spacing: 0; text-transform: none; }
 .koin-sheet { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 72%, transparent); }

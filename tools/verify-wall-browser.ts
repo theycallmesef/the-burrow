@@ -274,7 +274,9 @@ async function startTempServer(tmpDir: string): Promise<{ url: string; stop: () 
 }
 
 /** Whose house the wall is showing: whom to open behind FAMILY, and the `data-theme` it must paint, when known. */
-type House = { person: string; pin: string; theme?: string };
+type House = { person: string; pin: string; theme?: string; shoppers?: Shopper[] };
+/** A child whose shop is opened at the wall too, and the name its picture is saved under. */
+type Shopper = { person: string; pin: string; shot: string };
 type DriveOptions = { allViews: boolean; writeScreenshots: boolean; evidenceDir: string | null };
 
 /** Each element a finger could scroll now, as `tag.class width/visible x height/visible`. The page itself hides its overflow, so its own size cannot tell. */
@@ -293,6 +295,25 @@ const LISTS_WITH_NO_TASK = `Array.from(document.querySelectorAll('.tasks-board-c
     return height > 0 && top >= box.top - 1 && bottom <= box.bottom + 1;
   });
 }).map((card) => card.querySelector('.tasks-who-name').textContent)`;
+
+/** What is wrong with the open shop (#263): a part outside its card, text or a button too small for the wall, or a bar without "more to go" (or the words without a bar). */
+const SHOP_WRONG = `(() => {
+  const shop = document.querySelector('.koin-shop');
+  const says = (el) => '.' + el.className + ' "' + el.textContent.trim().slice(0, 30) + '"';
+  const seen = (el) => el.getClientRects().length > 0;
+  const outside = [['.koin-item > *, .koin-more > i', '.koin-item'], ['.card > *, .koin-waiting > *, .koin-item', '.card']].flatMap(([parts, holder]) =>
+    Array.from(shop.querySelectorAll(parts)).filter((el) => {
+      if (!seen(el)) return false;
+      const a = el.getBoundingClientRect(), b = el.parentElement.closest(holder).getBoundingClientRect();
+      return a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1;
+    }).map((el) => says(el) + ' is outside its ' + holder));
+  const small = Array.from(shop.querySelectorAll('*')).filter((el) => seen(el) && Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(el).fontSize) < 20)
+    .map((el) => says(el) + ' is under 20px');
+  const targets = Array.from(shop.querySelectorAll('button')).filter((el) => el.offsetWidth < 64 || el.offsetHeight < 64).map((el) => says(el) + ' is under 64px');
+  const bars = Array.from(shop.querySelectorAll('.koin-item')).filter((item) => /more to go$/.test(item.querySelector('.koin-item-words').textContent) !== (item.querySelector('.koin-more') !== null))
+    .map((item) => says(item) + ' has a bar and no "more to go", or the words and no bar');
+  return [...outside, ...small, ...targets, ...bars];
+})()`;
 
 /** What the front page cuts (#162): a line of the masthead's title, the chore report, the weather ear or the foot that runs past its box, or a head its ears have pushed taller. */
 const FRONT_CUT = `(() => {
@@ -329,6 +350,61 @@ async function assertWall(cdp: CdpSession, context: string): Promise<void> {
   const scrollers = await cdp.eval<string[]>(SCROLLERS);
   if (scrollers.length > 0) throw new Error(`[${context}] The wall can scroll inside:\n  ${scrollers.join('\n  ')}`);
   cdp.assertClean(context);
+}
+
+/** From the wall's home to the FAMILY board. */
+async function openFamilyBoard(cdp: CdpSession, baseUrl: string): Promise<void> {
+  await cdp.navigate(`${baseUrl}/panel`, 700);
+  await cdp.eval(`(() => {
+    const btn = document.querySelector('[data-wall-door="family"]') || Array.from(document.querySelectorAll('button')).find(b => /FAMILY/i.test(b.textContent || ''));
+    if (!btn) throw new Error('FAMILY button not found');
+    btn.click();
+  })()`);
+  await Bun.sleep(600);
+}
+
+/** From the FAMILY board to that person's PIN pad. */
+async function openPinPad(cdp: CdpSession, person: string): Promise<void> {
+  await cdp.eval(`(() => {
+    const name = ${JSON.stringify(person)};
+    const personBtn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes(name) || (b.getAttribute('aria-label') || '').includes(name));
+    if (!personBtn) throw new Error('FAMILY person button (' + name + ') not found to open PIN pad');
+    personBtn.click();
+  })()`);
+  await cdp.waitFor(
+    `Array.from(document.querySelectorAll('button')).some(b => (b.textContent || '').trim() === '1')`,
+    5_000,
+  );
+  await Bun.sleep(400);
+}
+
+/** From the PIN pad to the open list. */
+async function enterPin(cdp: CdpSession, pin: string): Promise<void> {
+  for (const digit of pin) {
+    await cdp.eval(`(() => {
+      const key = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim() === '${digit}');
+      if (!key) throw new Error('PIN pad digit "${digit}" button not found');
+      key.click();
+    })()`);
+    await Bun.sleep(100);
+  }
+  await cdp.waitFor(
+    `document.querySelector('.tasks-open') !== null && document.querySelector('.koin-tabs') !== null`,
+    5_000,
+  );
+  // The sheet fades in over the board while the list is read.
+  await Bun.sleep(700);
+}
+
+/** From the open list to its shop, checked (#263). */
+async function openShop(cdp: CdpSession, context: string, evidence: () => Promise<void>): Promise<void> {
+  await cdp.eval(`document.querySelectorAll('.koin-tabs button')[1].click()`);
+  await cdp.waitFor(`document.querySelector('.koin-shop .koin-item') !== null`, 5_000);
+  await Bun.sleep(400);
+  await evidence();
+  await assertWall(cdp, context);
+  const wrong = await cdp.eval<string[]>(SHOP_WRONG);
+  if (wrong.length > 0) throw new Error(`[${context}] The shop:\n  ${wrong.join('\n  ')}`);
 }
 
 /** Opens the wall (and with `allViews` each of its views, then the portal on a phone) at `baseUrl`; throws at the first thing wrong. */
@@ -430,47 +506,27 @@ async function driveHouse(cdp: CdpSession, baseUrl: string, house: House, { allV
     console.log('✓ THE DAY (Month & Week views + Add event button) verified at 1920×1080');
 
     // 3. FAMILY (PIN pad + one person's PIN)
-    await cdp.navigate(`${baseUrl}/panel`, 700);
-    await cdp.eval(`(() => {
-      const btn = document.querySelector('[data-wall-door="family"]') || Array.from(document.querySelectorAll('button')).find(b => /FAMILY/i.test(b.textContent || ''));
-      if (!btn) throw new Error('FAMILY button not found');
-      btn.click();
-    })()`);
-    await Bun.sleep(600);
+    await openFamilyBoard(cdp, baseUrl);
     await evidence('wall-family-board-1920x1080');
     await assertWall(cdp, 'family-board');
     const namesWithNoTask = await cdp.eval<string[]>(LISTS_WITH_NO_TASK);
     if (namesWithNoTask.length > 0) throw new Error(`[family-board] No whole task shows on the list of: ${namesWithNoTask.join(', ')}`);
-    await cdp.eval(`(() => {
-      const name = ${JSON.stringify(house.person)};
-      const personBtn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes(name) || (b.getAttribute('aria-label') || '').includes(name));
-      if (!personBtn) throw new Error('FAMILY person button (' + name + ') not found to open PIN pad');
-      personBtn.click();
-    })()`);
-    await cdp.waitFor(
-      `Array.from(document.querySelectorAll('button')).some(b => (b.textContent || '').trim() === '1')`,
-      5_000,
-    );
-    await Bun.sleep(400);
+    await openPinPad(cdp, house.person);
     await evidence('wall-pin-pad-1920x1080');
     await assertWall(cdp, 'pin-pad');
-    for (const digit of house.pin) {
-      await cdp.eval(`(() => {
-        const key = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim() === '${digit}');
-        if (!key) throw new Error('PIN pad digit "${digit}" button not found');
-        key.click();
-      })()`);
-      await Bun.sleep(100);
-    }
-    await cdp.waitFor(
-      `document.querySelector('.tasks-open') !== null && document.querySelector('.koin-tabs') !== null`,
-      5_000,
-    );
-    // Her sheet fades in over the board while her list is read.
-    await Bun.sleep(700);
+    await enterPin(cdp, house.pin);
     await evidence('wall-family-1920x1080');
     await assertWall(cdp, 'family-pin');
     console.log('✓ FAMILY view & PIN task/koin list verified at 1920×1080');
+
+    await openShop(cdp, 'shop', () => evidence('wall-shop-1920x1080'));
+    for (const { person, pin, shot } of house.shoppers ?? []) {
+      await openFamilyBoard(cdp, baseUrl);
+      await openPinPad(cdp, person);
+      await enterPin(cdp, pin);
+      await openShop(cdp, shot, () => evidence(`wall-${shot}-1920x1080`));
+    }
+    console.log('✓ The shop verified at 1920×1080');
 
     // 4. THE HOUSE (2-floor sample Map)
     await cdp.navigate(`${baseUrl}/panel`, 700);
@@ -883,6 +939,8 @@ async function verifyStress(shotsDir: string): Promise<void> {
   const earners = family.members.filter((member) => member.earnsKoin);
   const child = earners[0]!, quiet = earners.at(-1)!, parent = family.members.find((member) => member.role === 'admin')!;
   const { name: person, pin } = child;
+  // The first child can afford everything. These see "more to go" one short, half way and at nearly nothing.
+  const shoppers = ([['nearly', earners[1]!], ['partly', earners[3]!], ['barely', earners.at(-1)!]] as const).map(([much, m]) => ({ person: m.name, pin: m.pin, shot: `shop-${much}` }));
   const failures: string[] = [];
   for (const look of loadLooks().values()) {
     console.log(`\n${look.title} (${look.id})`);
@@ -891,7 +949,7 @@ async function verifyStress(shotsDir: string): Promise<void> {
       const run = await startStressRun(look.id);
       try {
         await withChrome(async (cdp) => {
-          await driveHouse(cdp, run.url, { person, pin, theme: look.theme }, { allViews: true, writeScreenshots: false, evidenceDir });
+          await driveHouse(cdp, run.url, { person, pin, theme: look.theme, shoppers }, { allViews: true, writeScreenshots: false, evidenceDir });
           await drivePortalCoins(cdp, run.url, { child, parent }, evidenceDir);
           await drivePerch(cdp, run.url, { child, quiet }, evidenceDir);
         });

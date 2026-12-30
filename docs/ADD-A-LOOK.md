@@ -104,7 +104,7 @@ The id is lower-case letters, digits and `-`. The label is the badge's accessibl
 
 ### The mascot
 
-A look may have a mascot, who keeps a finished day, an empty task list and the empty perch company, on the wall and the portal. Put its picture under `art/look/` and turn it on in your `tokens.css`: `:root[data-theme="oakhouse"] .look-mascot { display: block; background: url('/look/mascot.svg') center / contain no-repeat; }`. Each place sets its own size, about 3 wide to 4 high. It is decoration, hidden from screen readers. A look that leaves the rule out shows none, and no gap.
+A look may have a mascot, who keeps a finished day, an empty task list, the empty perch and a child's waiting asks in the shop company, on the wall and the portal. Put its picture under `art/look/` and turn it on in your `tokens.css`: `:root[data-theme="oakhouse"] .look-mascot { display: block; background: url('/look/mascot.svg') center / contain no-repeat; }`. Each place sets its own size, about 3 wide to 4 high. It is decoration, hidden from screen readers. A look that leaves the rule out shows none, and no gap.
 
 ### Icons: named by role
 
