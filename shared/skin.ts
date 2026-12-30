@@ -627,7 +627,8 @@ export const LOOK_PHRASES = [
   'have flown from',
   'flying to everyone',
   'sealed, until',
-  // The perch
+  // The perch. Its letters line is all nouns from the skin around "waits in", so those two are listed bare on
+  // purpose, plain as they are: any other line that says them takes a skin key too (`mapInDrawer`).
   'something waits',
   'nothing waits',
   'all is well',
