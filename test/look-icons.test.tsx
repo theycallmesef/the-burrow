@@ -9,10 +9,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Icon } from '../client/src/icons.tsx';
 import { setLookIcons } from '../client/src/look-icons.ts';
 import { Dock } from '../client/src/wall/home/Dock.tsx';
+import { WallMemoriesView } from '../client/src/wall/memories/Memories.tsx';
 import { WallViewBar } from '../client/src/wall/views/WallViewBar.tsx';
 import { createApp } from '../server/app.ts';
 import { COOKIE, createUser } from '../server/auth.ts';
-import { loadLooks, lookIssues, setLooksDir } from '../server/looks.ts';
+import { LOOKS_DIR, loadLooks, lookIssues, setLooksDir } from '../server/looks.ts';
 import { ICON_ROLE_NAMES, type IconRole } from '../shared/icon-roles.ts';
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000"><path d="M4 4h16v16H4z"/></svg>';
@@ -163,6 +164,21 @@ describe('the wall\'s doors (#261)', () => {
     }
     expect(bar('day')).toContain('/look/icons/wall-home.svg');
     expect(dock() + bar('day')).not.toContain('<path');
+  });
+
+  test('Star Wars redraws every one', () => {
+    expect(loadLooks(LOOKS_DIR).get('starwars')!.icons).toEqual(expect.arrayContaining(ROLES));
+  });
+
+  test('CLOSE on the photo viewer draws the HOME icon, redrawn or not', () => {
+    const viewer = () => renderToStaticMarkup(createElement(WallMemoriesView, {
+      set: { source: 'day', date: null, years: [] }, currentId: null, sizes: new Map(), failed: new Set<string>(),
+      onClose: () => {}, onShow: () => {}, onSize: () => {}, onFailed: () => {},
+    }));
+    expect(viewer()).toContain(`${icon('wall-home')}<span>CLOSE</span>`);
+    setLookIcons(ROLES);
+    expect(viewer()).toContain(`${icon('wall-home')}<span>CLOSE</span>`);
+    expect(viewer()).toContain('/look/icons/wall-home.svg');
   });
 
   test('a redrawn icon takes the same colour as a built-in one: the rule sets the colour and strokes with it', async () => {
