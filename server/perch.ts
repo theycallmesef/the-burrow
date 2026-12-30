@@ -5,7 +5,7 @@ export type Perch = {
 };
 
 /**
- * The Perch is a view over the family modules: it counts what waits for a person and stores nothing of its own.
+ * The Perch counts the delivered, unopened letters addressed to a person. It stores nothing of its own.
  */
 export function perchFor(db: DB, userId: string, at = new Date()): Perch {
   const atIso = at.toISOString();
