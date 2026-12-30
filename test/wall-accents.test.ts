@@ -6,6 +6,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { WALL_DOCK } from '../client/src/wall/contract.ts';
 import { WALL_BLOCK_IDS } from '../client/src/wall/home/blocks.ts';
+import { contrast, parseColor, resolveVars, type Rgb } from '../server/look-ground.ts';
 import { themeTokens, tokensCss, tokenThemes } from './fixtures/christmas-looks.ts';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -14,37 +15,22 @@ const DOORS = WALL_DOCK.map((door) => `--wall-door-accent-${door.id}`);
 const ACCENTS = [...BLOCKS, ...DOORS];
 const SHARED = read('design/tokens.css');
 
-type Rgb = [number, number, number];
 type Theme = Map<string, string>;
 
-/** A token's colour in a theme, following var() and the shared :root values. */
+/** Each shared setting, which a theme's own values lie over. */
+const SHARED_VALUES = new Map([...SHARED.slice(SHARED.indexOf(':root {'), SHARED.indexOf('\n}')).matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]));
+
 function colour(theme: Theme, name: string): { rgb: Rgb; alpha: number } {
-  const value = theme.get(name) ?? SHARED.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1]?.trim() ?? '';
-  const other = value.match(/^var\((--[\w-]+)\)$/)?.[1];
-  if (other) return colour(theme, other);
-  if (/^#[0-9a-f]{6}$/i.test(value)) return { rgb: [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16)) as Rgb, alpha: 1 };
-  const rgba = value.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/);
-  if (!rgba) throw new Error(`${name} is not a colour this check can read: "${value}"`);
-  return { rgb: [Number(rgba[1]), Number(rgba[2]), Number(rgba[3])], alpha: Number(rgba[4]) };
+  const found = parseColor(resolveVars(`var(${name})`, new Map([...SHARED_VALUES, ...theme])) ?? '');
+  if (!found) throw new Error(`${name} is not a colour this check can read`);
+  return found;
 }
 
-const luminance = (rgb: Rgb) => rgb
-  .map((v) => v / 255)
-  .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i]!, 0);
-
-function contrast(a: Rgb, b: Rgb): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi! + 0.05) / (lo! + 0.05);
-}
-
-/** The least contrast of a ground ink on a door: its accent under the light at its top and the shade at its foot. */
+/** The least contrast of a ground ink on an accented door: flat for Pat's; for the rest, under the light at its top and the shade at its foot. */
 function leastOnDoor(theme: Theme, accent: string, ink: string): number {
   const ground = colour(theme, accent).rgb;
-  return Math.min(...['--wall-speck-1', '--wall-shade-4'].map((name) => {
-    const over = colour(theme, name);
-    return contrast(colour(theme, ink).rgb, ground.map((v, i) => over.rgb[i]! * over.alpha + v * (1 - over.alpha)) as Rgb);
-  }));
+  const layers = accent === '--wall-door-accent-pat' ? [{ rgb: ground, alpha: 1 }] : ['--wall-speck-1', '--wall-shade-4'].map((name) => colour(theme, name));
+  return Math.min(...layers.map(({ rgb, alpha }) => contrast(colour(theme, ink).rgb, [0, 1, 2].map((i) => rgb[i]! * alpha + ground[i]! * (1 - alpha)) as unknown as Rgb)));
 }
 
 const accentsOf = (theme: Theme) => [...theme].filter(([name]) => /^--wall-(door-)?accent-/.test(name));
@@ -84,6 +70,7 @@ describe('the wall accents', () => {
       for (const [name] of accentsOf(theme)) {
         expect(ACCENTS, `${id} ${name}`).toContain(name);
         if (!DOORS.includes(name)) continue;
+        expect(colour(theme, name).alpha, `${id} ${name} is see-through`).toBe(1);
         for (const ink of ['--on-bg', '--on-bg-2']) expect(leastOnDoor(theme, name, ink), `${id} ${name} ${ink}`).toBeGreaterThanOrEqual(4.5);
         expect(leastOnDoor(theme, name, '--on-accent'), `${id} ${name} icon`).toBeGreaterThanOrEqual(3);
       }
