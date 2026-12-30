@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Brush hair">
+<title>Brush hair: a hairbrush and a hair bow</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="#fff8ea">
+<rect x="16.5" y="34" width="7.5" height="25" rx="3.7" transform="rotate(-18 20 32)" stroke-width="7.2"/>
+<ellipse cx="20.3" cy="22" rx="13" ry="17" transform="rotate(-18 20 32)" stroke-width="7.4"/>
+<ellipse cx="20.3" cy="22" rx="8.5" ry="12" transform="rotate(-18 20 32)" stroke-width="7"/>
+<path d="M45 43c-4-6-9-8-12-7-1 4-1 10 0 14 4 1 8-1 12-7z" stroke-width="7.2"/>
+<path d="M45 43c4-6 9-8 13-7 1 4 1 10 0 14-5 1-9-1-13-7z" stroke-width="7.2"/>
+<path d="M43 45l-5 13 5-1.5 2 2 2-2 5 1.5-5-13z" stroke-width="7"/>
+<rect x="41" y="38.5" width="8" height="9" rx="2.5" stroke-width="7.2"/>
+</g>
+<rect x="16.5" y="34" width="7.5" height="25" rx="3.7" transform="rotate(-18 20 32)" fill="#f08a24" stroke="#232a30" stroke-width="2.2"/>
+<ellipse cx="20.3" cy="22" rx="13" ry="17" transform="rotate(-18 20 32)" fill="#c3cad1" stroke="#232a30" stroke-width="2.4"/>
+<ellipse cx="20.3" cy="22" rx="8.5" ry="12" transform="rotate(-18 20 32)" fill="#12212b" stroke="#232a30" stroke-width="2"/>
+<path d="M16.5 15h.1M24 15h.1M20.3 19h.1M16.5 23h.1M24 23h.1M20.3 27h.1M20.3 11.5h.1" transform="rotate(-18 20 32)" fill="none" stroke="#6fe3ff" stroke-width="2.6"/>
+<path d="M45 43c-4-6-9-8-12-7-1 4-1 10 0 14 4 1 8-1 12-7z" fill="#a3361c" stroke="#232a30" stroke-width="2.2"/>
+<path d="M45 43c4-6 9-8 13-7 1 4 1 10 0 14-5 1-9-1-13-7z" fill="#a3361c" stroke="#232a30" stroke-width="2.2"/>
+<path d="M43 45l-5 13 5-1.5 2 2 2-2 5 1.5-5-13z" fill="#a3361c" stroke="#232a30" stroke-width="2"/>
+<rect x="41" y="38.5" width="8" height="9" rx="2.5" fill="#f6d36b" stroke="#232a30" stroke-width="2.2"/>
+</g>
+</svg>

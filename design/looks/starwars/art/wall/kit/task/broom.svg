@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sweep">
+<title>Sweep: a broom and a dust pile</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M34 58c1-6 5-6 7-9 3-4 7-2 9 1 5 0 9 3 9 8z" fill="#aeb7c0" stroke="#232a30" stroke-width="2.2"/>
+<circle cx="43" cy="53.5" r="1.4" fill="#232a30"/>
+<circle cx="50" cy="54.5" r="1.4" fill="#232a30"/>
+<rect x="27.2" y="2" width="5.6" height="37" rx="2.6" transform="rotate(24 30 34) translate(1 1) scale(.92)" fill="#f08a24" stroke="#232a30" stroke-width="2.2"/>
+<path d="M22 42h16l5 19c-8 2-18 2-26 0z" transform="rotate(24 30 34) translate(1 1) scale(.92)" fill="#f6d36b" stroke="#232a30" stroke-width="2.4"/>
+<path d="M25.5 49l-2 9M30 49v10M34.5 49l2 9" transform="rotate(24 30 34) translate(1 1) scale(.92)" fill="none" stroke="#a3361c" stroke-width="2"/>
+<rect x="20" y="36" width="20" height="8" rx="2" transform="rotate(24 30 34) translate(1 1) scale(.92)" fill="#c3cad1" stroke="#232a30" stroke-width="2.2"/>
+<path d="M24 40h12" transform="rotate(24 30 34) translate(1 1) scale(.92)" fill="none" stroke="#1f5384" stroke-width="2"/>
+</g>
+</svg>

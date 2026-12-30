@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Get dressed">
+<title>Get dressed: a dress on a steel hanger</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="#fff8ea">
+<path d="M32 17v-4c4-1 5-3.5 4-5.5-1.5-3-7-2.5-7 1" stroke-width="10.6"/>
+<path d="M32 16L14 24M32 16l18 8" stroke-width="10.6"/>
+<path d="M22 19l5-2c2 4 8 4 10 0l5 2 2 8-4 9 13 22H11l13-22-4-9z" stroke-width="7.4"/>
+<path d="M24 34h16l2.3 5.5H21.7z" stroke-width="7"/>
+</g>
+<path d="M32 17v-4c4-1 5-3.5 4-5.5-1.5-3-7-2.5-7 1" fill="none" stroke="#232a30" stroke-width="5.6"/>
+<path d="M32 17v-4c4-1 5-3.5 4-5.5-1.5-3-7-2.5-7 1" fill="none" stroke="#aeb7c0" stroke-width="2.2"/>
+<path d="M32 16L14 24M32 16l18 8" fill="none" stroke="#232a30" stroke-width="5.6"/>
+<path d="M32 16L14 24M32 16l18 8" fill="none" stroke="#aeb7c0" stroke-width="2.2"/>
+<path d="M22 19l5-2c2 4 8 4 10 0l5 2 2 8-4 9 13 22H11l13-22-4-9z" fill="#2f7de1" stroke="#232a30" stroke-width="2.4"/>
+<path d="M24 34h16l2.3 5.5H21.7z" fill="#f08a24" stroke="#232a30" stroke-width="2"/>
+<path d="M17.5 52.5h29" fill="none" stroke="#f6d36b" stroke-width="2.6"/>
+<path d="M27 44l-3 5M37 44l3 5" fill="none" stroke="#1f5384" stroke-width="2.2"/>
+</g>
+</svg>

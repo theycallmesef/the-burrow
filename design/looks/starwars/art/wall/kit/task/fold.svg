@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Fold clothes">
+<title>Fold clothes: a neat stack of folded clothes</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<rect x="5" y="46" width="54" height="12.5" rx="5" fill="#1f5384" stroke="#232a30" stroke-width="2.4"/>
+<path d="M15 52.3h38" fill="none" stroke="#6fe3ff" stroke-width="2"/>
+<rect x="7" y="34" width="50" height="12.5" rx="5" fill="#f2a45c" stroke="#232a30" stroke-width="2.4"/>
+<path d="M17 40.3h34" fill="none" stroke="#a3361c" stroke-width="2"/>
+<rect x="5" y="22" width="54" height="12.5" rx="5" fill="#f5f7f9" stroke="#232a30" stroke-width="2.4"/>
+<path d="M15 28.3h38" fill="none" stroke="#aeb7c0" stroke-width="2"/>
+<path d="M10 22V12a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v10z" fill="#a3361c" stroke="#232a30" stroke-width="2.4"/>
+<path d="M22 8h20l-10 9z" fill="#12212b" stroke="#232a30" stroke-width="2"/>
+<path d="M14 17.5h8M42 17.5h8" fill="none" stroke="#f08a24" stroke-width="2.2"/>
+</g>
+</svg>

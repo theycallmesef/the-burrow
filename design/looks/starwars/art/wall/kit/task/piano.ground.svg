@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Piano">
+<title>Piano: a keyboard with a lit panel and music notes</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="#fff8ea">
+<path d="M23 17V7.5l13-3V14" stroke-width="7.8"/>
+<ellipse cx="20" cy="17" rx="4" ry="3.2" stroke-width="7"/>
+<ellipse cx="33" cy="14.5" rx="4" ry="3.2" stroke-width="7"/>
+<path d="M49 17V7c1 3 5 3 5 7" stroke-width="10.4"/>
+<ellipse cx="46" cy="17" rx="3.8" ry="3" stroke-width="7"/>
+<rect x="9" y="47" width="7" height="11.5" rx="2" stroke-width="7.2"/>
+<rect x="48" y="47" width="7" height="11.5" rx="2" stroke-width="7.2"/>
+<rect x="16" y="46" width="32" height="8" rx="2" stroke-width="7.2"/>
+<path d="M11 24h42l3 4v12H8V28z" stroke-width="7.4"/>
+<rect x="17" y="28" width="30" height="8" rx="1.5" stroke-width="6.8"/>
+<rect x="5" y="38" width="54" height="12" rx="2" stroke-width="7.4"/>
+</g>
+<path d="M23 17V7.5l13-3V14" fill="none" stroke="#232a30" stroke-width="2.8"/>
+<ellipse cx="20" cy="17" rx="4" ry="3.2" fill="#f08a24" stroke="#232a30" stroke-width="2"/>
+<ellipse cx="33" cy="14.5" rx="4" ry="3.2" fill="#f08a24" stroke="#232a30" stroke-width="2"/>
+<path d="M49 17V7c1 3 5 3 5 7" fill="none" stroke="#232a30" stroke-width="5.4"/>
+<path d="M49 17V7c1 3 5 3 5 7" fill="none" stroke="#f2a45c" stroke-width="2"/>
+<ellipse cx="46" cy="17" rx="3.8" ry="3" fill="#f2a45c" stroke="#232a30" stroke-width="2"/>
+<rect x="9" y="47" width="7" height="11.5" rx="2" fill="#aeb7c0" stroke="#232a30" stroke-width="2.2"/>
+<rect x="48" y="47" width="7" height="11.5" rx="2" fill="#aeb7c0" stroke="#232a30" stroke-width="2.2"/>
+<rect x="16" y="46" width="32" height="8" rx="2" fill="#12212b" stroke="#232a30" stroke-width="2.2"/>
+<path d="M11 24h42l3 4v12H8V28z" fill="#c3cad1" stroke="#232a30" stroke-width="2.4"/>
+<rect x="17" y="28" width="30" height="8" rx="1.5" fill="#12212b" stroke="#232a30" stroke-width="1.8"/>
+<path d="M21 32h9M34 32h9" fill="none" stroke="#6fe3ff" stroke-width="2"/>
+<rect x="5" y="38" width="54" height="12" rx="2" fill="#f5f7f9" stroke="#232a30" stroke-width="2.4"/>
+<path d="M12.7 44v5M20.4 44v5M28.1 44v5M35.9 44v5M43.6 44v5M51.3 44v5" fill="none" stroke="#232a30" stroke-width="1.4"/>
+<path d="M12.7 40v4.5M20.4 40v4.5M35.9 40v4.5M43.6 40v4.5M51.3 40v4.5" fill="none" stroke="#232a30" stroke-width="3.6"/>
+</g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Any other task">
+<title>Any other task: a datapad list with ticks and a star</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="#fff8ea">
+<path d="M14 5.5h32l6 6v41l-6 6H14l-6-6v-41z" stroke-width="7.4"/>
+<path d="M14 13h32v39H14z" stroke-width="7"/>
+<path d="M47.5 34.5L50.86 43.14L59.5 46.5L50.86 49.86L47.5 58.5L44.14 49.86L35.5 46.5L44.14 43.14z" stroke-width="7.2"/>
+</g>
+<path d="M14 5.5h32l6 6v41l-6 6H14l-6-6v-41z" fill="#c3cad1" stroke="#232a30" stroke-width="2.4"/>
+<path d="M14 13h32v39H14z" fill="#12212b" stroke="#232a30" stroke-width="2"/>
+<path d="M25 9.2h10" fill="none" stroke="#a3361c" stroke-width="2.6"/>
+<path d="M18 21l2.5 2.5 4.5-5M18 32l2.5 2.5 4.5-5M18 43l2.5 2.5 4.5-5" fill="none" stroke="#6fe3ff" stroke-width="2.6"/>
+<path d="M30 21.5h11M30 32.5h11M30 43.5h4" fill="none" stroke="#f1e8d2" stroke-width="2.6"/>
+<path d="M47.5 34.5L50.86 43.14L59.5 46.5L50.86 49.86L47.5 58.5L44.14 49.86L35.5 46.5L44.14 43.14z" fill="#f6d36b" stroke="#232a30" stroke-width="2.2"/>
+</g>
+</svg>
