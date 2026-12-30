@@ -74,7 +74,7 @@ function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
         <span ref={name} className="wall-word-name">{houseName}</span>
         {lost
           ? <small className="wall-lost" role="alert"><span className="wall-lost-mark" aria-hidden="true">!</span>{lost}</small>
-          : <small>{dateUnder ? clock.date : 'FAMILY PORTAL'}</small>}
+          : <small>{dateUnder ? clock.date : word('wallHeaderLine')}</small>}
       </div>
       {timers ? <TimerPills /> : null}
       {timerOn ? <div className="wall-place" data-place="timer"><TimerControl /></div> : null}

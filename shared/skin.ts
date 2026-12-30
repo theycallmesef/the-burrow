@@ -281,6 +281,12 @@ export const DEFAULT_SKIN = {
   tasksNone: 'Nothing today',
   /** Her wall column when nothing is on her list. */
   tasksEmpty: 'Nothing on your list today.',
+  /** On a child's list at the wall, before the number of coins today's ticks paid her: "earned today 6". One short line. */
+  tasksEarnedToday: 'earned today',
+
+  // ── the kitchen wall ──
+  /** The line under the house name in the wall's header, in capitals (the wall forces them only while the weather place is on, so write them); one short line of about the default's length. The date or the lost-connection notice takes its place when either needs it. */
+  wallHeaderLine: 'FAMILY PORTAL',
 
   // ── navigation labels (served by the server's navigation()) ──
   navHome: 'Home',
@@ -596,10 +602,10 @@ export const GUARDED_WORDS = [
 ] as const;
 
 /**
- * Phrases (Burrow- and owl-specific copy) written straight into client code: a
+ * Phrases (the default look's own copy) written straight into client code: a
  * look cannot reword (the look-phrases census, owner #24, counts them). Same
  * whole-word match as GUARDED_WORDS, but case-insensitive: list each phrase once, lowercase.
- * Seeded with the Comms first-visit lines, then the Owlery's own words and the perch's. Left out
+ * Seeded with the Comms first-visit lines, then the Owlery's own words, the perch's and some of the wall's lines. Left out
  * on purpose: "ruffled" and "hungry" alone (also the owl's care-state ids,
  * `'hungry ruffled'`), so the copy around them is listed instead.
  */
@@ -634,6 +640,9 @@ export const LOOK_PHRASES = [
   'all is well',
   'waits in',
   'wait in',
+  // The kitchen wall: the header's line and a child's list
+  'family portal',
+  'earned today',
 ] as const;
 
 /** The navigation label key for each module id (and the shell's own doors). */
