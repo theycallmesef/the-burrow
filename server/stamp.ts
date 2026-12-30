@@ -13,19 +13,21 @@ const counters = new WeakMap<DB, number>();
 let lastStart = 0;
 
 /** Start the counter for a newly opened house; two starts in one millisecond still differ. */
-export function startStamp(db: DB): void {
+export function startStamp(db: DB): number {
   lastStart = Math.max(Date.now(), lastStart + 1);
   counters.set(db, lastStart);
+  return lastStart;
 }
+
+/** The counter now; a database not opened by `createApp` starts its own on first use. */
+const counterOf = (db: DB): number => counters.get(db) ?? startStamp(db);
 
 /** A background sync changed rows. Call it after the commit, so a screen that reads at once finds the new data. */
 export function syncChanged(db: DB): void {
-  if (!counters.has(db)) startStamp(db);
-  counters.set(db, counters.get(db)! + 1);
+  counters.set(db, counterOf(db) + 1);
 }
 
 /** The stamp now. */
 export function stampOf(db: DB): string {
-  if (!counters.has(db)) startStamp(db);
-  return `${newestAuditId(db)}.${counters.get(db)!}`;
+  return `${newestAuditId(db)}.${counterOf(db)}`;
 }
