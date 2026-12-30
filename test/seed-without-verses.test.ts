@@ -17,6 +17,10 @@ function withDb(mods: typeof MODULES, run: (db: DB) => void): void {
   }
 }
 
+function userCount(db: DB): number {
+  return db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM users').get()!.n;
+}
+
 const WITHOUT_SCRIPTORIUM = MODULES.filter((m) => m.id !== 'scriptorium');
 
 describe('seed() with the scriptorium module removed', () => {
@@ -24,8 +28,7 @@ describe('seed() with the scriptorium module removed', () => {
     withDb(WITHOUT_SCRIPTORIUM, (db) => {
       expect(hasScriptorium(db)).toBe(false);
       expect(seed(db)).toEqual({ verses: 0, catechism: 0 });
-      const users = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM users').get()!.n;
-      expect(users).toBe(FAMILY.length);
+      expect(userCount(db)).toBe(FAMILY.length);
     });
   });
 
@@ -55,8 +58,7 @@ describe('seed() with any one module removed', () => {
     withDb(MODULES.filter((m) => m.id !== id), (db) => {
       const counts = seed(db);
       expect(seedSummary(db, counts, FAMILY.length)[0]).toStartWith(`Seeded ${FAMILY.length} people, `);
-      const users = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM users').get()!.n;
-      expect(users).toBe(FAMILY.length);
+      expect(userCount(db)).toBe(FAMILY.length);
     });
   });
 });
