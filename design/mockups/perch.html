@@ -8,6 +8,7 @@
 /* Pack fonts and art by file path (the pack serves them at /look/…). */
 @font-face{font-family:'Orbitron';font-weight:400 900;src:url('../looks/starwars/art/look/fonts/orbitron.woff2') format('woff2')}
 @font-face{font-family:'Exo 2';font-weight:400 700;src:url('../looks/starwars/art/look/fonts/exo2.woff2') format('woff2')}
+.look-mascot { display: none; }                               /* the default look has none (mascot.css) */
 :root[data-theme="starwars"] .look-mascot { background-image: url('../looks/starwars/art/look/droid.svg'); }
 
 * { box-sizing: border-box; }
@@ -120,7 +121,7 @@ body.gallery { padding: 16px; }
 .perch-trigger:is(:active, .is-pressed) { scale: var(--press-scale); background-color: var(--bg); border-color: var(--on-accent); }
 .perch-trigger:is(:focus-visible, .is-focus) { outline: 3px solid var(--on-accent); outline-offset: 2px; }
 .perch-touch .perch-trigger:is(:focus-visible, .is-focus) { outline-offset: -3px; }
-.perch-trigger[aria-expanded="true"] { background-color: var(--surface); border-color: var(--accent-ink); color: var(--accent-ink); box-shadow: inset 0 4px 0 var(--accent-ink); }
+.perch-trigger[aria-expanded="true"] { background-color: var(--surface); border-color: var(--accent-ink); color: var(--accent-ink); background-image: linear-gradient(var(--accent-ink) 0 4px, transparent 0); }
 .perch-quiet .perch-trigger[aria-expanded="true"] .perch-icon { color: var(--ink-2); opacity: 1; }
 :root[data-theme="base"] .perch-trigger[aria-expanded="true"]::before,
 :root[data-theme="base"] .perch-trigger[aria-expanded="true"]::after { border-color: var(--ink-2); }
@@ -130,7 +131,7 @@ body.gallery { padding: 16px; }
 .on-map .perch-trigger:not([aria-expanded="true"]) { background-color: var(--surface-2); border-color: var(--line-soft); color: var(--gold-ink); }
 .on-map .perch-trigger:not([aria-expanded="true"]):is(:hover, .is-hover, .is-pressed) { background-color: var(--surface); border-color: var(--gold-ink); }
 .on-map .perch-trigger:is(:focus-visible, .is-focus) { outline-color: var(--gold-ink); }
-.on-map .perch-quiet .perch-icon { color: var(--ink-2); }
+.on-map .perch-quiet .perch-trigger .perch-icon { color: var(--ink-2); opacity: 1; }
 :root[data-theme="base"] .on-map .perch-trigger::before, :root[data-theme="base"] .on-map .perch-trigger::after { border-color: var(--ink-2); }
 
 /* The popover: a surface, so --ink*. It is a list of lines, divided by a rule, so another kind is one more line. */
@@ -144,11 +145,11 @@ body.gallery { padding: 16px; }
 .perch-popover li + li { border-top: 1px solid var(--line-soft); }
 .perch-line {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 0; padding: 8px 2px;
-  background: none; border: 0; border-radius: var(--radius-sm); color: var(--accent-ink);
+  background: none; border: 0; border-radius: calc(var(--radius-sm) / 2); color: var(--accent-ink);
   font: 16px/1.35 var(--body); text-align: left; cursor: pointer;
 }
 .perch-line span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.perch-line:hover span { text-decoration: underline; text-underline-offset: .2em; }
+@media (hover: hover) { .perch-line:hover span { text-decoration: underline; text-underline-offset: .2em; } }
 .perch-line:active { scale: var(--press-scale); }
 .perch-line:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: -1px; }
 .perch-empty { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 2px; }
@@ -190,9 +191,8 @@ const PERCH_WORDS = [
   ['perchEmpty', 'Nothing waits. All is well.', 'No incoming signals. All channels clear.', 'The popover, nothing waiting'],
 ];
 const HAVE = { thePerch: ['the Perch', 'the Comm Deck'], letter: ['letter', 'holo-message'], letters: ['letters', 'holo-messages'], theOwlery: ['the Owlery', 'Comms'] };
-/* The stress house. Mandalorian Covert says "Clan {surname}": the family file names no surname, so the app would say "Clan House";
-   the longest surname is drawn here instead, as the harder case. */
-const HOUSE = ['The Featherstonehaugh-Cholmondeley House', 'Clan Featherstonehaugh-Cholmondeley'];
+/* A family's own house name beats a look's, so both looks show the stress house by its whole name. */
+const HOUSE = 'The Featherstonehaugh-Cholmondeley House';
 const wordIn = (skin, key, vars = {}) => {
   const row = PERCH_WORDS.find(r => r[0] === key), text = row ? row[1 + skin] : HAVE[key][skin];
   return text.replace(/\{(\w+)\}/g, (_, slot) => {
@@ -260,7 +260,7 @@ function frame() {
   }
 
   const s = STATES[known(q.get('state'), STATES, 'many')], page = known(q.get('page'), PAGES, 'today');
-  const house = HOUSE[skin], cut = house.lastIndexOf(' ') + 1, mark = `${esc(house.slice(0, cut))}<b>${esc(house.slice(cut))}</b>`;
+  const cut = HOUSE.lastIndexOf(' ') + 1, mark = `${esc(HOUSE.slice(0, cut))}<b>${esc(HOUSE.slice(cut))}</b>`;
   const link = (icon, a, b = a, on = '') => `<a class="${on}">${ico(icon)}${esc(skin ? b : a)}</a>`;
   const on = page === 'today' ? 'on' : '';
   const main = page === 'today'
@@ -326,11 +326,11 @@ function gallery() {
     <ul>
       <li>On a phone the trigger stays 70×44 at 16 px from the right, and the badge stays inside it. The stand-in banner and Today's house name already leave exactly that room.</li>
       <li>Today is the one page whose title shares the trigger's row. The longest house name wraps beside it and the row grows. Every other title starts under the row.</li>
-      <li>Mandalorian Covert's name here is the longest surname. The stress family file names no surname, so the running app shows “Clan House”.</li>
       <li>The popover is a native <code>popover="auto"</code>, so the side menu's scroll box no longer cuts it off. It hangs from the trigger by CSS anchor positioning, opens upward when there is no room below, and has a fixed place where a browser lacks anchors.</li>
       <li>The browser does not return focus after a click outside, so the page does. It leaves focus alone when the click landed on another control.</li>
-      <li>The branch is written under <code>[data-theme="base"]</code>. Halloween and Christmas have their own theme names and show the branch today, so the build must list them too if they keep it.</li>
+      <li>The branch is written under <code>[data-theme="base"]</code>. So another look draws none. Halloween and Christmas have their own <code>data-theme</code> and show the branch today, so the build must list them too if they keep it.</li>
       <li>The Map's parchment trigger on a phone needs the new states as well; they are on the states sheet.</li>
+      <li>The letters line gains the letters icon and the arrow, both icons a look can already redraw. The press uses the app's shared press rule; it is copied here only so the mockup stands alone.</li>
       <li>The lines are a list with a rule between them, so a new kind of waiting thing is one more row.</li>
     </ul></div>`;
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { q.set(b.dataset.k, b.dataset.v); location.search = q.toString(); });
