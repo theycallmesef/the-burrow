@@ -1,6 +1,6 @@
 /**
  * Two lines on the kitchen wall speak the look's words (#259): the one under the house name in the header, and the
- * one over what a child earned on her list. Under the default skin each reads as it always has, byte for byte.
+ * one before what a child earned today on her list. Under the default skin each reads as it always has, byte for byte.
  */
 import { afterEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
