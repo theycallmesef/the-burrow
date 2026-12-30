@@ -281,12 +281,12 @@ export const DEFAULT_SKIN = {
   tasksNone: 'Nothing today',
   /** Her wall column when nothing is on her list. */
   tasksEmpty: 'Nothing on your list today.',
+  /** On a child's list at the wall, before the number of coins today's ticks paid her: "earned today 6". One short line. */
+  tasksEarnedToday: 'earned today',
 
   // ── the kitchen wall ──
   /** The line under the house name in the wall's header, in capitals (the wall forces them only while the weather place is on, so write them); one short line of about the default's length. The date or the lost-connection notice takes its place when either needs it. */
   wallHeaderLine: 'FAMILY PORTAL',
-  /** On a child's list at the wall, before the number of coins today's ticks paid her: "earned today 6". One short line. */
-  earnedToday: 'earned today',
 
   // ── navigation labels (served by the server's navigation()) ──
   navHome: 'Home',
