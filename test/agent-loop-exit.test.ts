@@ -109,6 +109,7 @@ test('an interrupt mid-stage still exits 130', async () => {
   const child = start('run.sh', [], { STUB_HANG: '1' });
   const deadline = Date.now() + 4000;
   while (!existsSync(join(root, 'in-stage')) && Date.now() < deadline) await Bun.sleep(20);
+  expect(existsSync(join(root, 'in-stage'))).toBe(true);
   child.kill('SIGTERM');
   expect(await child.exited).toBe(130);
 });
