@@ -133,6 +133,12 @@ export function itemWords(item: WallShopItem, shop: Pick<WallShop, 'waiting' | '
   return 'You can get this';
 }
 
+/** How much of its price she has, in percent, for the bar under "more to go"; null where no bar belongs: she can afford it, or asked already (#263). */
+export function percentOfPrice(item: Pick<WallShopItem, 'asked' | 'more' | 'price'>, balance: number): number | null {
+  if (item.asked || item.more <= 0) return null;
+  return (Math.max(0, balance) / item.price) * 100;
+}
+
 /** A fresh idempotency key safe on plain HTTP LAN origins where crypto.randomUUID is unavailable. */
 export function randomKoinKey(prefix: string, cryptoApi: Partial<Pick<Crypto, 'randomUUID' | 'getRandomValues'>> | undefined = globalThis.crypto): string {
   const uuid = typeof cryptoApi?.randomUUID === 'function' ? cryptoApi.randomUUID() : null;

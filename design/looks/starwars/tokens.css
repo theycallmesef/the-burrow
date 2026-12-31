@@ -129,7 +129,7 @@
 :root[data-theme="starwars"] .wall-month-title b { font-size: 33px; }
 :root[data-theme="starwars"] .wall-view-bar.has-extra .wall-view-name p { letter-spacing: 0; }
 
-/* the helper droid: drawn beside a finished day, an empty list and an empty perch (client/src/wall/mascot/Mascot.tsx). The words carry the meaning; the droid is only company. */
+/* the helper droid: drawn beside a finished day, an empty list, an empty perch and what waits in the shop (client/src/wall/mascot/Mascot.tsx). The words carry the meaning; the droid is only company. */
 :root[data-theme="starwars"] .look-mascot { display: block; background: url('/look/droid.svg') center / contain no-repeat; }
 
 /* The portal's ground hook: a quiet starfield, stars only, in two scales (about 1 px and 1.4 px).

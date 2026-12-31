@@ -6,19 +6,21 @@
  *
  * Her purse and what waits for Mom or Dad (up to three), then two rows of four
  * things with their prices and, in words, whether she can get each or how many
- * more she needs. "Ask for it" holds the Koin at once; the answer comes on a
- * parent's phone, and the wall shows it as a sheet the next time she opens her
- * shop, and in her list of answers. Nothing here says yes, sets a price or gives
- * Koin. Each picture is the kit's, drawn by KitPicture in its fixed box: the
- * coin, and a prize's `shop/<key>` (the kit's `shop/any` for a key it does not
- * hold); a kit without it leaves the box empty, never a glyph.
+ * more she needs, with a bar of how close she is (#263). "Ask for it" holds the
+ * Koin at once; the answer comes on a parent's phone, and the wall shows it as a
+ * sheet the next time she opens her shop, and in her list of answers. Nothing here
+ * says yes, sets a price or gives Koin. Each picture is the kit's, drawn by
+ * KitPicture in its fixed box: the coin, and a prize's `shop/<key>` (the kit's
+ * `shop/any` for a key it does not hold); a kit without it leaves the box empty,
+ * never a glyph.
  */
 import { word, Word } from '../../skin.ts';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { TaskTransport } from '../../tasks-client.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
 import { KIT, type KitLists } from '../kit/kit.ts';
-import { answerWords, askWords, itemWords, longBalance, markAnswerShown, randomKoinKey, SHOP_PAGE, shownAnswers, storyTime, unseenAnswer, type AskAnswer, type WallShop } from './koin-wall.ts';
+import { Mascot } from '../mascot/Mascot.tsx';
+import { answerWords, askWords, itemWords, longBalance, markAnswerShown, percentOfPrice, randomKoinKey, SHOP_PAGE, shownAnswers, storyTime, unseenAnswer, type AskAnswer, type WallShop } from './koin-wall.ts';
 import { shopPictureKey } from '../../../../shared/koin-shop.ts';
 import './koin-wall.css';
 
@@ -28,6 +30,12 @@ type Answered = WallShop['answered'][number];
 const PURSE_PX = 120, PRIZE_PX = 104, PRICE_PX = 40;
 /** The most rows, waiting and answered together, her purse has room for above its closing note; and the most of them answered. */
 const PURSE_ROWS = 4, ANSWERED_ROWS = 2;
+
+/** How close she is to a thing she can't afford yet. The words above it say how many more, so it has none and readers skip it. */
+function MoreBar({ percent }: { percent: number | null }) {
+  if (percent === null) return null;
+  return <span className="koin-more" aria-hidden="true">{percent > 0 ? <i style={{ '--percent': percent } as CSSProperties} /> : null}</span>;
+}
 
 /** The page as drawn: pure, so a test renders every state. */
 export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, onPage, onSheet, kit = KIT }: {
@@ -55,9 +63,12 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
         {held ? <p className="koin-held">{held} set aside, waiting</p> : null}
         <h3 className="label koin-waiting-label">Waiting <em>up to {shop.most_waiting} at once</em></h3>
         {shop.waiting.length ? (
-          <ul className="koin-rows">
-            {shop.waiting.map((w) => <li key={w.seq} className="koin-wait"><b>{w.item_name}</b><span>Waiting for Mom or Dad · asked at {storyTime(w.at)}</span></li>)}
-          </ul>
+          <div className="koin-waiting">
+            <ul className="koin-rows">
+              {shop.waiting.map((w) => <li key={w.seq} className="koin-wait"><b>{w.item_name}</b><span>Waiting for Mom or Dad · asked at {storyTime(w.at)}</span></li>)}
+            </ul>
+            <Mascot />
+          </div>
         ) : <p className="koin-quiet">Nothing waiting. Tap Ask for it on anything that says You can get this.</p>}
         {answered.length ? (
           <ul className="koin-rows koin-answered" aria-label="Answered">
@@ -80,6 +91,7 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
                 <b>{item.name}</b>
                 <span className="koin-item-price"><span className="tasks-pays-mark" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={PRICE_PX} kit={kit} /></span>{item.price}</span>
                 <span className="koin-item-words">{itemWords(item, shop)}</span>
+                <MoreBar percent={percentOfPrice(item, shop.balance)} />
                 {item.asked
                   ? <span className="koin-item-state">Waiting for Mom or Dad</span>
                   : canAsk && item.can
