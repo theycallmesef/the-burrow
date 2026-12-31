@@ -34,7 +34,7 @@ export const KEY_NAMES: Readonly<Record<string, string>> = {
   '+': 'plus', '=': 'equals', '%': 'percent', '*': 'star',
 };
 
-/** The most an event's title may hold, in letters: the design's limit. */
+/** The most letters the keyboard takes when its page sets no limit of its own. */
 export const TYPE_MAX = 60;
 
 export type KeyPress =

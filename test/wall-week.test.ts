@@ -17,7 +17,7 @@
  *   sheet   an event opened large, closed in one tap
  *   short   every block at least 64 px tall with its time on it
  *
- * The page's layout in the face the wall draws is measured in real Chrome, not here.
+ * The page's layout in the face the wall draws is not covered here.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, setSystemTime, test } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
