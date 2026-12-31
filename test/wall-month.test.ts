@@ -10,7 +10,7 @@
  *   move   the month before and after, and a month outside the mirror in words
  *   day    a tap opens the day's whole list large, and one tap closes it
  *   marks  today, the past, several-day events and the two calendars, by word and shape
- *   read   the page reads again on the wall's cadence and keeps its month through a failed read
+ *   read   the page reads again on the stamp and keeps its month through a failed read
  *
  * Layout (what fits in a cell, the 20 px floor, 64 px targets, no scroll) is
  * measured in a real browser in the Pi's face, not here.

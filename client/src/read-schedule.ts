@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
  * wall's and the portal's: a read fires when the stamp moves, when the
  * backstop has passed since the last read went out, and at any time it is
  * given. While the page is hidden nothing fires, and one read fires when it is
- * shown again. A read that failed is tried again after READ_RETRY_MS, so a
+ * shown again. A read that failed (its `read` says false) is tried again after READ_RETRY_MS, so a
  * long backstop never means a long wait for a house that was only restarting.
  *
  * Live sources the stamp cannot see (music, the map, Zone Mode) keep their own timers.
@@ -52,7 +52,7 @@ const BROWSER: ReadPage = {
 };
 
 type ReadRule = {
-  /** One read; false when it failed. It records its own failure and never rejects. */
+  /** One read; false to read again soon: it failed, or its answer is already out of date. It records its own failure and never rejects. */
   read: () => Promise<boolean>;
   backstopMs: number;
   stamp?: StampSignal;

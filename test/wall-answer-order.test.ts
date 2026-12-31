@@ -634,7 +634,7 @@ describe('THE DAY\'s grocery list (WallDay.tsx, ISC-180)', () => {
     const day = groceryRig();
     const add = day.list.add('Lemons'); // the add answers; its refresh goes out and is slow
     await flush();
-    const poll = day.list.poll(); // the minute's read goes out after it, and fails
+    const poll = day.list.poll(); // the scheduled read goes out after it, and fails
     await flush();
     day.reads[1]!.reject(new Error('offline'));
     await poll;
@@ -649,7 +649,7 @@ describe('THE DAY\'s grocery list (WallDay.tsx, ISC-180)', () => {
     const day = groceryRig(() => new Promise<void>((resolve) => { adds.push(resolve); }));
     const add = day.list.add('Eggs'); // submitted off the kiosk; the house has not answered the add yet
     await flush();
-    const poll = day.list.poll(); // the minute's read goes out while the add waits, and fails
+    const poll = day.list.poll(); // the scheduled read goes out while the add waits, and fails
     await flush();
     day.reads[0]!.reject(new Error('offline'));
     await poll;

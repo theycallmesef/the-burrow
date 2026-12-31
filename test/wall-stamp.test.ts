@@ -19,6 +19,7 @@ import { createReadSchedule } from '../client/src/read-schedule.ts';
 import { createPanelReader, PANEL_BACKSTOP_MS } from '../client/src/wall/home/reader.ts';
 import { createStampWatch, STAMP_CHECK_MS } from '../client/src/wall/home/stamp.ts';
 import { nextHouseTurn } from '../client/src/wall/home/turns.ts';
+import { currentPart } from '../server/modules/tasks/model.ts';
 import { fakeImmich, library, localToday, PEOPLE } from './fixtures/pensieve-immich.ts';
 import { fakeClock, settle, source } from './wall-note-rig.ts';
 
@@ -376,6 +377,18 @@ describe('the wall page', () => {
       '2026-12-30T18:00:00.000Z', '2026-12-30T23:00:00.000Z', '2026-12-31T06:00:00.000Z', '2026-12-31T18:00:00.000Z']);
     // Central time ends daylight saving on 1 November 2026: midnight at UTC-5, noon at UTC-6.
     expect(turns('2026-11-01T04:00:00Z', 2)).toEqual(['2026-11-01T05:00:00.000Z', '2026-11-01T18:00:00.000Z']);
+  });
+
+  test('the part of day the server answers changes at each turn, and nowhere before it', () => {
+    let at = Date.parse('2026-12-30T12:00:00Z');
+    const parts: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const before = currentPart(at);
+      at = nextHouseTurn(at);
+      expect(currentPart(at - 1)).toBe(before);
+      parts.push(currentPart(at));
+    }
+    expect(parts).toEqual(['afternoon', 'evening', 'morning']);
   });
 
   test('a panel built before the turn is shown, and asks for another read soon', async () => {

@@ -401,7 +401,7 @@ describe('grocery kitchen panel lane', () => {
     expect(wallDay).toContain('const counted = groceries.state !== null || blocks.grocery !== undefined;');
     expect(wallDay).toContain('runPanelGroceryAdd(name, {');
     expect(wallDay).toContain('add: api.panelAddGroceryItem,');
-    // The list's one read serves both the minute's poll and the add's refresh.
+    // The list's one read serves both the scheduled poll and the add's refresh.
     expect(wallDay).toContain('read: api.panelGroceryState,');
     expect(wallDay).toMatch(/refresh: \(\) => \{[^}]*deps\.read\(\)/);
     // The add box lives only in GroceryPanelSection; WallDay draws no field of its own.
@@ -424,7 +424,7 @@ describe('grocery kitchen panel lane', () => {
       focus: () => undefined,
     });
     const flush = async () => { for (let i = 0; i < 6; i += 1) await Promise.resolve(); };
-    const poll = list.poll(); // the minute's read goes out
+    const poll = list.poll(); // the scheduled read goes out
     await flush();
     const add = list.add('Lemons'); // the add answers, and its refresh goes out
     await flush();
@@ -445,7 +445,7 @@ describe('grocery kitchen panel lane', () => {
 
   test('THE DAY: an add\'s refresh that fails after a newer poll showed the list writes no error over it', async () => {
     // Reviewer's order (follow-up read): the add succeeds, its own refresh
-    // stalls, the minute's poll loads the updated list, then the refresh fails.
+    // stalls, the scheduled poll loads the updated list, then the refresh fails.
     const after = { needs: 2, items: [{ id: 'g1', name: 'Eggs', qty_note: null }, { id: 'g2', name: 'Lemons', qty_note: null }] } as unknown as GroceryPanelState;
     const reads: { resolve: (state: GroceryPanelState) => void; reject: (error: Error) => void }[] = [];
     const shown: GroceryPanelState[] = [];
@@ -464,7 +464,7 @@ describe('grocery kitchen panel lane', () => {
     expect(reads).toHaveLength(1); // the add's refresh is out, and stalls
     const poll = list.poll();
     await flush();
-    reads[1]!.resolve(after); // the minute's poll lands with the updated list
+    reads[1]!.resolve(after); // the scheduled poll lands with the updated list
     await poll;
     expect(shown.at(-1)).toBe(after);
     expect(problem).toBe('');
