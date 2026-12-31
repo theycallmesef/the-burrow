@@ -8,9 +8,10 @@ import { useEffect, useRef, useState } from 'react';
  * shown again. A read that failed (its `read` says false) is tried again after READ_RETRY_MS, so a
  * long backstop never means a long wait for a house that was only restarting.
  *
- * Live sources the stamp cannot see (music, the map, Zone Mode) keep their own
- * intervals and the same hidden/shown rule (#268): `startPolling` for a plain
- * interval, `whileVisible` for a stream.
+ * Live sources the stamp cannot see keep their own intervals and, on the portal,
+ * the same hidden/shown rule (#268): `startPolling` for a plain interval (music,
+ * the session), `whileVisible` for a stream (the camera). The map, its music
+ * controls and Zone Mode wait from each answer, in loops of their own.
  */
 
 /** After a failed read, the next one goes out this soon (or at the backstop, when that is sooner). */

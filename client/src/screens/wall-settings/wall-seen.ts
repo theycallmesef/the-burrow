@@ -5,6 +5,7 @@
  * given. A wall that is asleep is asked after still, since it may wake.
  */
 import { useEffect, useState } from 'react';
+import { BROWSER } from '../../read-schedule.ts';
 import { call, WRITE_EVENT, WRITE_SENT_EVENT, type WriteEventDetail } from '../../api.ts';
 import type { WallSeen, WallSeenAnswer } from '../../../../shared/wall-seen.ts';
 import type { WallSettingsSection } from './sections.ts';
@@ -28,45 +29,60 @@ export function createSeenWatch(deps: {
   /** One ask. No stamp: from now, which is at or after the save just made. */
   ask: (stamp: string | null) => Promise<WallSeenAnswer>;
   show: (seen: WallSeen | null) => void;
-  /** True while the page is visible; a hidden page asks nothing more than the first time, which fixes the stamp close to the save. */
+  /** True while the page is visible; a hidden page asks only the first time, which fixes the stamp close to the save. */
   visible: () => boolean;
+  onVisibility: (listener: () => void) => () => void;
   schedule: (run: () => void, ms: number) => number;
   cancel: (id: number) => void;
 }): SeenWatch {
   let id = 0;
   // Each save starts a new run; an answer for an older one is dropped.
   let run = 0;
+  // The next ask, waiting for its time or, on a hidden page, to be shown.
+  let next: (() => void) | null = null;
+  const askNext = () => {
+    const ask = next;
+    next = null;
+    ask?.();
+  };
   const watch = async (mine: number, stamp: string | null): Promise<void> => {
     let mark = stamp;
-    if (stamp === null || deps.visible()) {
-      try {
-        const answer = await deps.ask(stamp);
-        if (mine !== run) return;
-        deps.show(answer.seen);
-        if (answer.seen === 'on') return;
-        mark = answer.stamp;
-      } catch {
-        // The words stay as they are; the next ask may be answered.
-        if (mine !== run) return;
-      }
+    try {
+      const answer = await deps.ask(stamp);
+      if (mine !== run) return;
+      deps.show(answer.seen);
+      if (answer.seen === 'on') return;
+      mark = answer.stamp;
+    } catch {
+      // The words stay as they are; the next ask may be answered.
+      if (mine !== run) return;
     }
-    id = deps.schedule(() => { void watch(mine, mark); }, SEEN_CHECK_MS);
+    next = () => { void watch(mine, mark); };
+    if (deps.visible()) id = deps.schedule(askNext, SEEN_CHECK_MS);
   };
-  const stop = () => {
+  const end = () => {
     run += 1;
+    next = null;
     deps.cancel(id);
   };
+  const off = deps.onVisibility(() => {
+    deps.cancel(id);
+    if (deps.visible()) askNext();
+  });
   return {
     saved() {
-      stop();
+      end();
       deps.show('waiting');
       void watch(run, null);
     },
     sent() {
-      stop();
+      end();
       deps.show(null);
     },
-    stop,
+    stop() {
+      end();
+      off();
+    },
   };
 }
 
@@ -89,9 +105,7 @@ export function useWallSeen(section: Saves): WallSeen | null {
     const watch = createSeenWatch({
       ask: (stamp) => call<WallSeenAnswer>(stamp === null ? SEEN_PATH : `${SEEN_PATH}?stamp=${encodeURIComponent(stamp)}`, { signal: AbortSignal.timeout(SEEN_REQUEST_MS) }),
       show: setSeen,
-      visible: () => document.visibilityState !== 'hidden',
-      schedule: (run, ms) => window.setTimeout(run, ms),
-      cancel: (id) => window.clearTimeout(id),
+      ...BROWSER,
     });
     // `call` announces every write the house took, so no section reports its own.
     const sent = (event: Event) => {

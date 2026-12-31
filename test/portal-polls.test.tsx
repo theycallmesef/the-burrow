@@ -84,6 +84,17 @@ test('a music poll the house refused keeps its interval', async () => {
   });
 });
 
+test('a music read still out as the page hides is given up, and never holds back the one as it is shown', async () => {
+  const signals: AbortSignal[] = [];
+  await mounted('/api/m/music/rooms', (_url, init) => { signals.push(init!.signal!); return new Promise(nothing); }, <MusicHomeCard initial={{ room: null }} go={nothing} />, async (page) => {
+    await page.advance(10_000);
+    expect(page.reads).toHaveLength(1);
+    await page.show(false);
+    await page.show(true);
+    expect(signals.map((signal) => signal.aborted)).toEqual([true, false]);
+  });
+});
+
 test("the camera's live view: closed while hidden, opened once when shown again", async () => {
   const signals: AbortSignal[] = [];
   const eye = <MapCameraModal device={device('camera.study', 'camera')} roomLabel={null} onClose={nothing} />;
@@ -127,17 +138,18 @@ test("the camera's still pictures: a new one every 2 s, none while hidden, one w
 function session(polled: boolean) {
   const clock = fakeClock();
   let visible = true, reads = 0;
-  let changed = nothing, focus = nothing;
+  const listeners = new Set<() => void>();
+  let focus: () => void = nothing;
   const stop = followSession({
     refresh: async () => { reads += 1; },
     polled,
     onFocus: (listener) => { focus = listener; return () => { focus = nothing; }; },
     page: {
       now: clock.now, schedule: clock.schedule, cancel: clock.cancel, visible: () => visible,
-      onVisibility: (listener) => { changed = listener; return () => { changed = nothing; }; },
+      onVisibility: (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     },
   });
-  return { clock, stop, reads: () => reads, focus: () => focus(), show: (next: boolean) => { visible = next; changed(); } };
+  return { clock, stop, reads: () => reads, focus: () => focus(), show: (next: boolean) => { visible = next; for (const listener of [...listeners]) listener(); } };
 }
 
 test("the Remembrall's session poll: every 5 s, never while hidden, and one read for a return, however the browser tells it", async () => {
@@ -157,13 +169,14 @@ test("the Remembrall's session poll: every 5 s, never while hidden, and one read
   s.show(true);
   expect(s.reads()).toBe(4);
   // Another window had the focus; this page stayed on the screen.
-  await s.clock.advance(2_000);
-  s.focus();
+  await s.clock.advance(5_000);
   expect(s.reads()).toBe(5);
+  s.focus();
+  expect(s.reads()).toBe(6);
   s.stop();
   s.focus();
   await s.clock.advance(60_000);
-  expect(s.reads()).toBe(5);
+  expect(s.reads()).toBe(6);
 });
 
 test('the session elsewhere: read on arrival and on every focus, with no poll', async () => {

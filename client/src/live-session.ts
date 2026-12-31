@@ -6,7 +6,7 @@ export const SESSION_POLL_MS = 5_000;
 /** A browser shows a page and focuses it as two events, moments apart: one return, one read. */
 const ONE_RETURN_MS = 1_000;
 
-/** The shell's session reads for one page: on arrival, on focus and, when `polled`, every SESSION_POLL_MS while visible (#268). Returns the stop. */
+/** The shell's session reads for one page: on arrival, on focus and, when `polled`, every SESSION_POLL_MS while visible and once as it is shown again (#268). Returns the stop. */
 export function followSession(
   { refresh, polled, onFocus, page = BROWSER }: {
     refresh: () => Promise<unknown>;
@@ -15,17 +15,17 @@ export function followSession(
     page?: ReadPage;
   },
 ): () => void {
-  let sent = 0;
-  const read = () => { sent = page.now(); return refresh(); };
+  let shown = -Infinity;
   let stop = () => {};
-  if (polled) stop = startPolling(read, SESSION_POLL_MS, page);
-  else void read();
-  const off = onFocus(() => {
-    // The poll reads as the page is shown, so focus reads only when that one did not just go out.
-    if (polled && (!page.visible() || page.now() - sent < ONE_RETURN_MS)) return;
-    void read();
+  if (polled) stop = startPolling(refresh, SESSION_POLL_MS, page);
+  else void refresh();
+  const offVisibility = page.onVisibility(() => { if (page.visible()) shown = page.now(); });
+  const offFocus = onFocus(() => {
+    // The poll reads as the page is shown; the focus of that same return asks nothing more.
+    if (polled && (!page.visible() || page.now() - shown < ONE_RETURN_MS)) return;
+    void refresh();
   });
-  return () => { stop(); off(); };
+  return () => { stop(); offVisibility(); offFocus(); };
 }
 
 /** Shared mount/navigation/focus reads; only the newest response reaches App. */
