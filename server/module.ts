@@ -83,7 +83,8 @@ type ModuleParts = {
    * Optional: whether the source of this module's block on the home board was
    * ever set up (#120): a calendar connected, a verse in a deck. False only
    * when it never was, never for a block that is empty today or a source that
-   * is not answering. Demo mode counts as set up where the demo fills the block.
+   * is not answering. Demo mode on counts as set up for a block that has demo
+   * data (the calendar, the photo, the music), whatever keys are set.
    * Blocks on the wall hints at a showing block that is not. A module whose
    * empty block is a reason to use it, not to hide it (Tasks), omits it.
    */

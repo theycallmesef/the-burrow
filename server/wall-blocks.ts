@@ -34,8 +34,9 @@ export function setHiddenBlocks(db: DB, hidden: readonly ContentBlock[]): void {
 
 /** The showing blocks whose own module says their source is not set up (#120), in the page's order. Asked fresh each time; nothing is stored. */
 export function blocksNotSetUp(db: DB, mods: readonly BurrowModule[], hidden: readonly ContentBlock[], now: Date): ContentBlock[] {
-  return CONTENT_BLOCKS.filter((id) => !hidden.includes(id)
-    && mods.some(({ wallBlockSetUp }) => wallBlockSetUp?.block === id && !wallBlockSetUp.check({ db, now })));
+  const showing = CONTENT_BLOCKS.filter((id) => !hidden.includes(id));
+  const checks = mods.flatMap(({ wallBlockSetUp }) => wallBlockSetUp ?? []);
+  return showing.filter((id) => checks.some(({ block, check }) => block === id && !check({ db, now })));
 }
 
 /** What the parents' route answers: one reading of the house, so the page's hints and the status line agree. */

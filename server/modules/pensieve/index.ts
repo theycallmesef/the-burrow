@@ -32,7 +32,8 @@ import { wallSettings as pensieveWallSettings } from './wall-settings.ts';
 import { assetImageResponse, faceResponse, videoResponse } from './bytes.ts';
 import { uuid } from './items.ts';
 import { exportMapping, familyPerson, mappingRows, requireParent, restoreMapping, setMapping } from './mapping.ts';
-import { startPensieve, statusOf } from './sync.ts';
+import { startPensieve } from './sync.ts';
+import { immichConfig } from './immich.ts';
 import {
   dayView, libraryView, mappingView, memoriesView, panelView, peopleList, peopleView, personView, searchView, slidesView, todayView, wallDayHolds,
   wallDayView, wallImageIds, widgetView, yearView,
@@ -115,8 +116,8 @@ function restorePensieve(db: DB, files: readonly ExportFile[], people: RestorePe
 
 export const pensieve: BurrowModule = {
   wallSettings: pensieveWallSettings,
-  // With no last sync given, the status is `not_connected` only when there is no photo server at all.
-  wallBlockSetUp: { block: 'photo', check: ({ now: at }) => isDemoMode() || statusOf(null, at.getTime()) !== 'not_connected' },
+  // The block's `not_connected` is no photo server named at all; one that is not answering is set up.
+  wallBlockSetUp: { block: 'photo', check: () => isDemoMode() || immichConfig() !== null },
   id: 'pensieve',
   title: 'Pensieve',
   nav: { label: 'Pensieve', glyph: '🌀', href: '/pensieve', order: 77 },

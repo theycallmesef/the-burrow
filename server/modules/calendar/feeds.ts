@@ -345,8 +345,9 @@ export function viewFeeds(db: DB, at: number): CalendarFeed[] {
 
 /**
  * Whether the house has a calendar at all: a feed holding its credentials (it reads `not_connected`
- * until its first sync answers), one in any state but `not_connected`, or events of the house's own,
- * added at the wall with no Google behind them. A broken, paused or stale feed is set up.
+ * until its first sync answers), one in any state but `not_connected`, or any event held: with no
+ * feed those are the house's own, added at the wall with no Google behind them, and the block shows
+ * them. A broken, paused or stale feed is set up.
  */
 export function calendarSetUp(db: DB, at: number): boolean {
   return anyConfigured()
