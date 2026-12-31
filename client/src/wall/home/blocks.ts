@@ -154,12 +154,6 @@ export function wallBlockStyle(boxes: Partial<Record<WallBlockId, WallBox>>): CS
   return style as CSSProperties;
 }
 
-/** The shown blocks wider or taller than with every block showing, for the places on. */
-export function wallBlocksGrown(hidden: readonly WallBlockId[], placesOn: readonly WallPlaceId[] = []): WallBlockId[] {
-  const full = wallBlockBoxes([], placesOn), now = wallBlockBoxes(hidden, placesOn);
-  return WALL_BLOCK_IDS.filter((id) => now[id] && boxGrew(full[id]!, now[id]));
-}
-
 /** Whether a box runs further across or down than it did. */
 export const boxGrew = (before: WallBox, now: WallBox): boolean => now.width > before.width || now.height > before.height;
 

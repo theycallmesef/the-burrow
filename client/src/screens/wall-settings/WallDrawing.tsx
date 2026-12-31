@@ -20,7 +20,8 @@ import type { SkinKey } from '../../../../shared/skin.ts';
 import { word } from '../../skin.ts';
 import { dinnerBox, WALL_PLACES, wallPlacesBesideHidden, wallPlacesOn, type WallBox, type WallPlaceId } from '../../wall/home/places.ts';
 import { BLOCK_NAME_KEYS, hiddenColumns, type ContentBlock } from '../../../../shared/wall-blocks.ts';
-import { stepPath, WALL_BLOCK_IDS, wallBlockBoxes, wallBlocksGrown } from '../../wall/home/blocks.ts';
+import { stepPath, WALL_BLOCK_IDS, wallBlockBoxes } from '../../wall/home/blocks.ts';
+import { grownBlocks } from '../../wall/home/lit.ts';
 import { WALL_H, WALL_W } from '../../wall/contract.ts';
 
 /** The word each block wears as a group heading on the hub; the Tasks block wears the `tasks` word itself. */
@@ -185,7 +186,7 @@ export function WallDrawing({ settings, hidden = [], keeper, hovered, onJump }: 
 export function previewOf(hidden: readonly ContentBlock[], placesOn: readonly WallPlaceId[] = wallPlacesOn()) {
   const note = placesOn.includes('note');
   const places: WallPlaceId[] = note ? ['note'] : [];
-  const grown: readonly string[] = wallBlocksGrown(hidden, places);
+  const grown: readonly string[] = grownBlocks([], hidden, places);
   return {
     blocks: Object.entries(wallBlockBoxes(hidden, places)).map(([id, box]) => ({ id, box: box!, grown: grown.includes(id) })),
     places: note ? [{ id: 'note', box: WALL_PLACES.note as WallBox }] : [],
