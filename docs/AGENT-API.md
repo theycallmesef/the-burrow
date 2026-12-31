@@ -109,7 +109,8 @@ into "something went wrong", and never retry the same request.
 |-------|-------|-------|
 | `GET /api/session` | — | a person's cookie returns identity and navigation; a bearer token receives `{ user: null }` |
 | `GET /api/home` | `core:read` | the bound person's home screen; `?user=` must be the bound person |
-| `GET /api/perch` | `core:read` | same identity rule; answers `{ letters: number }`, the delivered, unopened letters addressed to that person |
+| `GET /api/perch` | `core:read` | same identity rule; answers `{ letters: number, next_landing: string \| null }`: the delivered, unopened letters addressed to that person, and when the next one still in flight to them lands (ISO), or `null` |
+| `GET /api/stamp` | a person's cookie | the portal's copy of the wall stamp, `{ stamp }`, for a parent or a child; a guest and a bearer token get `403` |
 | `GET /api/people` | `core:read` | the roster, guests excluded, no secret hashes |
 | `POST /api/media` | `core:write` | **multipart**, field `file`; type decided by magic bytes |
 | `GET /api/media/:id` | `core:read` | raw bytes; every module votes on who may fetch them |

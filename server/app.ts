@@ -600,6 +600,14 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     return json(perchFor(db, userId));
   }
 
+  // The portal stamp (#250): the wall's own value, for a signed-in parent or child. A guest's portal asks for none,
+  // and an agent has no screen to keep.
+  if (path === '/api/stamp' && req.method === 'GET') {
+    requireScope(actor, 'core:read');
+    if (actor.kind !== 'user' || actor.user.role === 'guest') throw forbidden('the stamp is for the family');
+    return json({ stamp: houseStamp(db) }, { headers: { 'cache-control': 'no-store' } });
+  }
+
   if (path === '/api/people' && req.method === 'GET') {
     requireScope(actor, 'core:read');
     // The family roster in the viewer's words: through the one name seam, so a

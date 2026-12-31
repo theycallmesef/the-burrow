@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server/app.ts';
+import { audit } from '../server/audit.ts';
 import { COOKIE } from '../server/auth.ts';
 import { hasTable, openDb, type DB } from '../server/db.ts';
 import { sha256, rid } from '../server/lib/ids.ts';
@@ -106,7 +107,7 @@ describe('the Perch route', () => {
     const pinned = await app.fetch(
       req(`/api/perch?user=${encodeURIComponent(userId('Alex'))}`, { cookie: noraCookie }),
     );
-    expect(await pinned.json()).toEqual({ letters: 1 });
+    expect(await pinned.json()).toEqual({ letters: 1, next_landing: null });
 
     const bearer = bearerFor(app, 'core:read core:write', userId('Nora'));
     expect((await app.fetch(req('/api/perch', { bearer }))).status).toBe(200);
@@ -146,6 +147,34 @@ describe('the Perch route', () => {
   });
 });
 
+describe('the portal stamp route (#250)', () => {
+  test("answers a parent and a child the wall's own stamp, and moves with a change", async () => {
+    const app = freshApp();
+    const stampOf = async (path: string, cookie?: string) => {
+      const res = await app.fetch(req(path, { cookie }));
+      expect(res.status).toBe(200);
+      expect(res.headers.get('cache-control')).toBe('no-store');
+      return ((await res.json()) as { stamp: string }).stamp;
+    };
+    const [parent, child] = [cookieFor(app, 'Sam'), cookieFor(app, 'Nora')];
+    const before = await stampOf('/api/panel/stamp');
+    expect(await stampOf('/api/stamp', parent)).toBe(before);
+    expect(await stampOf('/api/stamp', child)).toBe(before);
+    audit(app.db, { kind: 'anon', scopes: [] }, 'test.change', null, {});
+    expect(await stampOf('/api/stamp', child)).not.toBe(before);
+  });
+
+  test('refuses a guest, a signed-out request and an agent', async () => {
+    const app = freshApp();
+    expect((await app.fetch(req('/api/stamp'))).status).toBe(401);
+    expect((await app.fetch(req('/api/stamp', { bearer: bearerFor(app, 'core:read', userId('Nora')) }))).status).toBe(403);
+    const cookie = cookieFor(app, 'Nora');
+    app.db.query("UPDATE users SET role = 'guest' WHERE id = ?").run(userId('Nora'));
+    expect((await app.fetch(req('/api/perch', { cookie }))).status).toBe(200);
+    expect((await app.fetch(req('/api/stamp', { cookie }))).status).toBe(403);
+  });
+});
+
 describe('the Perch letter half and schema', () => {
   test('opening one sealed letter drops letters count to zero', () => {
     const db = freshDb();
@@ -161,9 +190,9 @@ describe('the Perch letter half and schema', () => {
       120,
     );
 
-    expect(perchFor(db, recipient, at)).toEqual({ letters: 1 });
+    expect(perchFor(db, recipient, at)).toEqual({ letters: 1, next_landing: null });
     openLetter(db, recipient, letter, at);
-    expect(perchFor(db, recipient, at)).toEqual({ letters: 0 });
+    expect(perchFor(db, recipient, at)).toEqual({ letters: 0, next_landing: null });
   });
 
   test('only delivered unopened personal letters count', () => {
@@ -201,6 +230,24 @@ describe('the Perch letter half and schema', () => {
     expect(perchFor(db, recipient, at).letters).toBe(0);
   });
 
+  test('the answer carries when the next letter in flight to this person lands, or null', () => {
+    const db = freshDb();
+    const at = new Date('2026-07-27T17:00:00.000Z');
+    const [sender, recipient] = [userId('Maya'), userId('Nora')];
+    const after = (seconds: number) => new Date(at.getTime() + seconds * 1000);
+    claimOwl(db, sender, 2, 'Sable');
+    claimOwl(db, userId('Alex'), 2, 'Quill');
+    expect(perchFor(db, recipient, at).next_landing).toBeNull();
+    sendLetter(db, sender, { audience: recipient, body_text: 'later' }, at, 300);
+    sendLetter(db, userId('Alex'), { audience: recipient, body_text: 'sooner' }, at, 120);
+
+    expect(perchFor(db, recipient, at)).toEqual({ letters: 0, next_landing: after(120).toISOString() });
+    expect(perchFor(db, recipient, after(120))).toEqual({ letters: 1, next_landing: after(300).toISOString() });
+    expect(perchFor(db, recipient, after(300))).toEqual({ letters: 2, next_landing: null });
+    // Only the one it flies to is told.
+    expect(perchFor(db, sender, at).next_landing).toBeNull();
+  });
+
   test('an old database with read positions opens without them, keeps its letters, and round-trips', () => {
     const path = join(tmp, `${rid('perch-old')}.sqlite`);
     const old = openDb(path, allMigrations());
@@ -217,7 +264,7 @@ describe('the Perch letter half and schema', () => {
     for (const open of ['first', 'again']) {
       const db = openDb(path, allMigrations());
       expect(hasTable(db, 'bell_seen'), open).toBe(false);
-      expect(perchFor(db, userId('Nora'), at), open).toEqual({ letters: 1 });
+      expect(perchFor(db, userId('Nora'), at), open).toEqual({ letters: 1, next_landing: null });
       expect(db.query('PRAGMA foreign_key_check').all(), open).toEqual([]);
       db.close();
     }
@@ -349,7 +396,7 @@ describe('the Perch letter half and schema', () => {
 });
 
 describe('the Perch client contract', () => {
-  test('the shell pins placement, disclosure behavior, and polling cadence', () => {
+  test('the shell pins placement and disclosure behavior, and keeps no timer of its own for the perch', () => {
     const app = readFileSync(join(import.meta.dir, '../client/src/App.tsx'), 'utf8');
     const api = readFileSync(join(import.meta.dir, '../client/src/api.ts'), 'utf8');
     const css = readFileSync(join(import.meta.dir, '../client/src/app.css'), 'utf8');
@@ -362,8 +409,7 @@ describe('the Perch client contract', () => {
     expect(app).toContain('className="perch-touch touch-only"');
     expect(app.indexOf("if (path === '/panel')")).toBeLessThan(app.indexOf('<PerchBell'));
     expect(app.indexOf("if (path === '/review')")).toBeLessThan(app.indexOf('<PerchBell'));
-    expect(app).toContain('window.setInterval(refresh, 120_000)');
-    expect(app.match(/window\.setInterval/g)).toHaveLength(1);
+    expect(app).not.toContain('window.setInterval');
     expect(app).toContain("go('/owlery')");
     expect(app).toContain('const waiting = letters > 0;');
 

@@ -41,7 +41,7 @@ import { MODULES } from '../server/modules/index.ts';
  */
 
 // A person's own profile (#199): their cookie only, whoever a token is bound to.
-const isPersonOnly = (row: ReachRow): boolean => row.path === '/api/me/profile';
+const isPersonOnly = (row: ReachRow): boolean => row.path === '/api/me/profile' || row.path === '/api/stamp';
 // Blocks on the wall (#116) is the house's own wall setting: parents only, never a keeper scope or an agent.
 const isCoreAdmin = (row: ReachRow): boolean =>
   row.path.startsWith('/api/admin/') || row.path === '/api/audit' || row.path === '/api/wall-settings/blocks';
@@ -211,6 +211,7 @@ describe('the agent-reach audit', () => {
     expect(
       result.keeperBlocked.filter((row) => !isCoreAdmin(row)).map((row) => `${row.method} ${row.path}`).sort(),
     ).toEqual([
+      'GET /api/stamp',
       'PATCH /api/m/tasks/koin/items/:id',
       'PATCH /api/me/profile',
       'POST /api/m/calendar/countdowns/voice',

@@ -22,7 +22,7 @@ import { CLOCK_TICK_MS, houseLostLine } from './home/header.ts';
 import { createPanelReader, PANEL_BACKSTOP_MS, todaysPanel } from './home/reader.ts';
 import { nextHouseTurn } from './home/turns.ts';
 import { WallStampContext } from './home/wall-stamp.ts';
-import { createStampWatch, STAMP_REQUEST_MS } from './home/stamp.ts';
+import { useStampWatch } from './home/stamp.ts';
 import { wallId } from './home/wall-id.ts';
 import { WALL_ID_HEADER } from '../../../shared/wall-seen.ts';
 import { buildMark, createFreshWatch, documentBuildMark, FRESH_REQUEST_MS, type FreshReloaded } from './home/fresh.ts';
@@ -224,16 +224,7 @@ function WallStage() {
   useEffect(() => { void reload(); }, [reload]);
 
   // The wall stamp (#132): a change made anywhere reaches the panel, and the open door's own reads, in seconds.
-  useEffect(() => createStampWatch({
-    fetchStamp: async () => {
-      const answer = await call<{ stamp: string }>('/api/panel/stamp', { signal: AbortSignal.timeout(STAMP_REQUEST_MS) });
-      return answer.stamp;
-    },
-    read: stamp.moved,
-    visible: () => document.visibilityState === 'visible',
-    schedule: (run, ms) => window.setTimeout(run, ms),
-    cancel: (id) => window.clearTimeout(id),
-  }).start(), [stamp]);
+  useStampWatch('/api/panel/stamp', stamp);
 
   // When Pat's turn ends the house may hold something she just did (an event, a
   // dinner, a countdown): read the panel at once

@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
 import { createAnswerOrder } from '../../answer-order.ts';
+import { call } from '../../api.ts';
+import type { StampSignal } from '../../read-schedule.ts';
 
 /**
  * The wall stamp (#132, #266): changes reach the kitchen wall in seconds. GET
@@ -59,4 +62,21 @@ export function createStampWatch(deps: {
       return () => { live = false; deps.cancel(id); };
     },
   };
+}
+
+/** The page's one stamp watch: `address` is the wall's stamp or the portal's (#250). Null watches nothing. */
+export function useStampWatch(address: '/api/panel/stamp' | '/api/stamp' | null, stamp: StampSignal): void {
+  useEffect(() => {
+    if (!address) return;
+    return createStampWatch({
+      fetchStamp: async () => {
+        const answer = await call<{ stamp: string }>(address, { signal: AbortSignal.timeout(STAMP_REQUEST_MS) });
+        return answer.stamp;
+      },
+      read: stamp.moved,
+      visible: () => document.visibilityState === 'visible',
+      schedule: (run, ms) => window.setTimeout(run, ms),
+      cancel: (id) => window.clearTimeout(id),
+    }).start();
+  }, [address, stamp]);
 }

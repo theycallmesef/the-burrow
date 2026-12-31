@@ -6,6 +6,8 @@ import { TaskFamilyDialog } from './TaskFamilyDialog.tsx';
 import { DeskMasthead } from '../desk-head.tsx';
 import { PersonGlyph, PersonTitle } from '../ui.tsx';
 import { back } from '../navigation.ts';
+import { TASKS_BACKSTOP_MS, usePortalStamp } from '../portal-stamp.ts';
+import { useReadSchedule } from '../read-schedule.ts';
 import '../tasks.css';
 
 type FamilyGirl = TasksFamilyPayload['lists'][number];
@@ -58,16 +60,15 @@ export function TasksFamily({ go, request = api.tasksRequest }: { go: (href: str
   const load=useCallback(async()=>{
     const seq=++generation.current;
     try {const value=await request<TasksFamilyPayload>('/family');if(mounted.current&&seq===generation.current){setFamily(value);setProblem('');}}
-    // A failed re-read (the minute poll included) keeps the lists on screen under its line; a refused one takes them down (ISC-102, ISC-94).
+    // A failed re-read (the backstop's included) keeps the lists on screen under its line; a refused one takes them down (ISC-102, ISC-94).
     catch(error){if(mounted.current&&seq===generation.current){if(isRefusal(error))setFamily(null);setProblem(error instanceof Error?error.message:'The family lists could not be opened.');}throw error;}
   },[request]);
+  const refresh=useReadSchedule({read:()=>load().then(()=>true,()=>false),backstopMs:TASKS_BACKSTOP_MS,stamp:usePortalStamp()});
   useEffect(() => {
     mounted.current=true;
-    const refresh=()=>{void load().catch(()=>{});};refresh();
-    const timer = setInterval(refresh, 60000), visible = () => { if (document.visibilityState === 'visible') refresh(); };
-    document.addEventListener('visibilitychange', visible);
-    return () => { mounted.current=false;generation.current++;clearInterval(timer); document.removeEventListener('visibilitychange', visible); };
-  }, [load]);
+    void refresh();
+    return () => { mounted.current=false;generation.current++; };
+  }, [load, refresh]);
   return <div className="tasks-page tasks-family-page">
     {/* The desk keeps its head (Tasks / Family lists · the day); the phone's shorter pair keeps its subline on one line. One is visible at each width (phone pass 2026-11-01). */}
     <div className="desk-only"><DeskMasthead heading="Family lists" title={word('tasks')} sub={family ? `Family lists · ${familyDayLine(family)}` : 'Family lists'}/></div>

@@ -15,6 +15,10 @@ import {
   type SessionPayload,
 } from './api.ts';
 import { Icon } from './icons.tsx';
+import { usePerch } from './perch.ts';
+import { PortalStampContext } from './portal-stamp.ts';
+import { createStampSignal } from './read-schedule.ts';
+import { useStampWatch } from './wall/home/stamp.ts';
 import { identify, currentVisit, onRefusedCopy } from './kept.ts';
 import { install, push, popped, ownReturn, back, restamp, showingAlready } from './navigation.ts';
 import { regionRef, PageMark, EarlierCopyLine } from './page-region.tsx';
@@ -257,7 +261,6 @@ export function App() {
   const [nav, setNav] = useState<NavItem[]>([]);
   const [branding, setBranding] = useState<HouseBranding | undefined>(undefined);
   const [impersonating, setImpersonating] = useState<SessionPayload['impersonating']>(undefined);
-  const [perch, setPerch] = useState<PerchState | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [season, setSeason] = useState<SeasonPayload>(() => seasonFromDocument());
   const [seasonHeard, setSeasonHeard] = useState(false);
@@ -279,6 +282,11 @@ export function App() {
 
   const wallPage = path === '/panel' || path.startsWith('/panel/');
   usePaintedSeason(wallPage || !seasonHeard ? null : season);
+
+  // The portal's reads on the stamp (#250). A wall page watches its own stamp, and a guest is answered none.
+  const [stamp] = useState(createStampSignal);
+  useStampWatch(me && me.role !== 'guest' && !wallPage ? '/api/stamp' : null, stamp);
+  const perch = usePerch(me && !wallPage ? me.id : null, path, stamp);
 
   function go(next: string) {
     if (showingAlready(next)) return;
@@ -354,26 +362,6 @@ export function App() {
     restamp();
     setPath('/');
   }, [me, path]);
-
-  useEffect(() => {
-    if (!me) {
-      setPerch(null);
-      return;
-    }
-    let mounted = true;
-    const refresh = () => {
-      api
-        .perch()
-        .then((next) => { if (mounted) setPerch(next); })
-        .catch(() => undefined);
-    };
-    refresh();
-    const timer = window.setInterval(refresh, 120_000);
-    return () => {
-      mounted = false;
-      window.clearInterval(timer);
-    };
-  }, [me?.id, path]);
 
   useEffect(() => onRefusedCopy(() => flushSync(() => setScreenGen((n) => n + 1))), []);
 
@@ -472,7 +460,7 @@ export function App() {
       <Admin remembrall={me.remembrall} />
     ) : null);
 
-  const screen = routed ?? unknown;
+  const screen = <PortalStampContext.Provider value={stamp}>{routed ?? unknown}</PortalStampContext.Provider>;
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
   const houseName = branding?.houseName ?? word('houseName');
 
@@ -770,7 +758,7 @@ export function PerchBell({
   go,
   className,
 }: {
-  data: PerchState | null;
+  data: Pick<PerchState, 'letters'> | null;
   path: string;
   go: (href: string) => void;
   className: string;

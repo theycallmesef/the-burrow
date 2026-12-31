@@ -324,16 +324,9 @@ describe('the stamp watch', () => {
 });
 
 describe('the wall page', () => {
-  test('starts the stamp watch on the stamp route, gated on visibility, and moves the one signal every read on the stamp hears', () => {
+  test('watches the panel stamp route, and moves the one signal every read on the stamp hears (the watch itself: portal-reads.test.tsx)', () => {
     const page = source('client/src/wall/WallPage.tsx');
-    const at = page.indexOf('useEffect(() => createStampWatch({');
-    expect(at).toBeGreaterThan(-1);
-    const end = page.indexOf('}).start(), [stamp]);', at);
-    expect(end).toBeGreaterThan(at);
-    const wiring = page.slice(at, end);
-    expect(wiring).toContain("'/api/panel/stamp', { signal: AbortSignal.timeout(STAMP_REQUEST_MS) }");
-    expect(wiring).toContain('read: stamp.moved');
-    expect(wiring).toContain("visible: () => document.visibilityState === 'visible'");
+    expect(page).toContain("useStampWatch('/api/panel/stamp', stamp);");
     expect(page).toContain('<WallStampContext.Provider value={stamp}>');
   });
 

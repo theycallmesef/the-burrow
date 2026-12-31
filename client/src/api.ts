@@ -1917,6 +1917,8 @@ export type DevotionsPanelBlock = {
 
 export type Perch = {
   letters: number;
+  /** When the next letter still in flight to this person lands (ISO), or null when none is. */
+  next_landing: string | null;
 };
 export type OwleryPanelBlock = {
   flights: { to: string }[];

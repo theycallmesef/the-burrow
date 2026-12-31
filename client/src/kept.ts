@@ -63,6 +63,7 @@ type AddressRule =
 const NEVER_KEPT: readonly AddressRule[] = [
   { path: '/api/session' }, { prefix: '/api/session/' },                       // the session read (ISC-86)
   { path: '/api/perch' }, { prefix: '/api/perch/' },                           // the Perch (ISC-86)
+  { path: '/api/stamp' },                                                      // the portal stamp (#250)
   { path: '/api/panel' }, { prefix: '/api/panel/' },                           // every /panel read, wherever made (Family.tsx:250)
   { path: '/api/m/scriptorium/queue' }, { prefix: '/api/m/scriptorium/guided/' },   // the review session and its queue
   { prefix: '/api/m/scriptorium/study/decks/', suffix: '/next' },              // the new Remembrall's study card
@@ -1051,7 +1052,7 @@ function onScreen(t: Ticket, at: number): void {
 /** The shell's and the stickers' own reads, and QUIET_PENDING, never make a visit cold or hold it. */
 function counts(address: string, visitPath: string): boolean {
   const path = routedPath(address);
-  if (path === '/api/session' || path.startsWith('/api/perch') || path.startsWith('/api/m/christmas/spots/')) return false;
+  if (path === '/api/session' || path === '/api/stamp' || path.startsWith('/api/perch') || path.startsWith('/api/m/christmas/spots/')) return false;
   return !QUIET_PENDING.some((q) => q.address === path && (q.onPaths === undefined || q.onPaths.includes(visitPath)));
 }
 
@@ -1140,7 +1141,7 @@ function elapsedSince(from: number): number {
 }
 
 /** Resolves when no counted GET of K or N is outstanding (at once if none), or `capMs` after `from`.
- *  Counted: origin 'page', address not '/api/session', '/api/perch*', '/api/m/christmas/spots/*' (the shell's and the
+ *  Counted: origin 'page', address not '/api/session', '/api/stamp', '/api/perch*', '/api/m/christmas/spots/*' (the shell's and the
  *  stickers' own reads) and not in QUIET_PENDING. Abandoned GETs count as settled. */
 export function visitSettled(v: VisitId, capMs: number, from: number): Promise<'settled' | 'cap'> {
   const record = visits.get(v);
