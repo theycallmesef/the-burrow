@@ -203,18 +203,18 @@ describe('the page asks after a save', () => {
     expect(shown).toEqual(['waiting', 'waiting', 'on']);
   });
 
-  test('a hidden page asks nothing, and a page left stops asking', async () => {
-    const r = rig([{ seen: 'waiting', stamp: '5.1' }]);
+  test('a hidden page asks once, to fix the stamp, then waits to be seen; a page left stops asking', async () => {
+    const r = rig([{ seen: 'waiting', stamp: '5.1' }, { seen: 'waiting', stamp: '5.1' }]);
     r.state.visible = false;
     r.watch.saved();
     await r.clock.advance(SEEN_CHECK_MS * 3);
-    expect(r.asked).toEqual([]);
+    expect(r.asked).toEqual([null]);
     r.state.visible = true;
     await r.clock.advance(SEEN_CHECK_MS);
-    expect(r.asked).toEqual([null]);
+    expect(r.asked).toEqual([null, '5.1']);
     r.watch.stop();
     await r.clock.advance(SEEN_CHECK_MS * 3);
-    expect(r.asked).toHaveLength(1);
+    expect(r.asked).toHaveLength(2);
     expect(r.clock.pending()).toBe(0);
   });
 });
@@ -236,11 +236,18 @@ describe('every Wall settings page', () => {
     expect(WALL_SETTINGS_SECTIONS.map((section) => section.id).sort()).toEqual(Object.keys(SAVES).sort());
     for (const section of WALL_SETTINGS_SECTIONS) {
       for (const [id, paths] of Object.entries(SAVES)) {
-        for (const path of paths) expect(isSaveOf(section.saves, path), `${section.id}: ${path}`).toBe(id === section.id);
+        for (const path of paths) expect(isSaveOf(section.savesTo, { path }), `${section.id}: ${path}`).toBe(id === section.id);
       }
     }
     // Checking the wall's account saves nothing.
-    expect(isSaveOf(WALL_SETTINGS_SECTIONS.find((section) => section.id === 'calendar')!.saves, '/api/m/calendar/wall/check')).toBe(false);
+    expect(isSaveOf(WALL_SETTINGS_SECTIONS.find((section) => section.id === 'calendar')!.savesTo, { path: '/api/m/calendar/wall/check' })).toBe(false);
+  });
+
+  test('a coin answer that changed nothing is no save', () => {
+    const { savesTo } = WALL_SETTINGS_SECTIONS.find((section) => section.id === 'coin')!;
+    const path = '/api/m/tasks/koin/hand';
+    expect(isSaveOf(savesTo, { path, answer: { state: 'done', seq: 1, balance: 5 } })).toBe(true);
+    for (const state of ['cannot_afford', 'already']) expect(isSaveOf(savesTo, { path, answer: { state } }), state).toBe(false);
   });
 
   test('says nothing before a save, then the look\'s words for each answer', async () => {

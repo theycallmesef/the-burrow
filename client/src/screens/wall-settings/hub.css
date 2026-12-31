@@ -68,8 +68,7 @@
 .wall-shell-back:hover { text-decoration: underline; }
 .wall-shell-title { margin: 4px 0 0; font: 400 26px var(--display); letter-spacing: var(--track); text-transform: uppercase; color: var(--on-bg); overflow-wrap: anywhere; }
 @media (max-width: 640px) { .wall-shell-title[data-long] { font-size: 20px; letter-spacing: .06em; } } /* a long word in one line (#164) */
-.wall-shell-status { margin: 6px 0 0; font-size: 20px; color: var(--on-bg); }
-.wall-shell-seen { margin: 6px 0 0; font-size: 20px; color: var(--on-bg); }
+.wall-shell-status, .wall-shell-seen { margin: 6px 0 0; font-size: 20px; color: var(--on-bg); }
 .wall-shell-seen:empty { margin: 0; }
 .wall-shell-warn { color: var(--on-accent); font-weight: 700; }
 .wall-shell-warn::before { content: "\26A0\FE0E  "; }

@@ -117,7 +117,7 @@ export function SettingPage({ id, settings, me, go, path }: { id: string; settin
   // A save that answers its status (Blocks on the wall) moves the shell's line at once.
   const [status, setStatus] = useState<WallStatus | null>(null);
   const setting = status ? { ...read, status } : read;
-  const seen = useWallSeen(open.saves);
+  const seen = useWallSeen(open.savesTo);
   return <SettingShell setting={setting} seen={seen} go={go}><open.Section me={me} go={go} path={path} onStatus={setStatus} /></SettingShell>;
 }
 

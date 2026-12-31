@@ -7,7 +7,8 @@ import type { DB } from './db.ts';
  * mutation moves, with an in-memory counter that a background sync moves when
  * it changed what a screen shows (a sync writes no audit row). The counter starts from the
  * time the database was opened, so a restart moves the stamp and every screen
- * reads once. Nothing is stored. The value is opaque: compare it, never read it.
+ * reads once. Nothing is stored. The value is opaque to
+ * a screen, which only asks whether it differs; the server alone orders two (`stampReached`, #137).
  */
 const counters = new WeakMap<DB, number>();
 let lastStart = 0;

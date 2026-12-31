@@ -2440,14 +2440,15 @@ class ApiError extends Error {
  * does it) without wrapping or patching `fetch`.
  */
 export const WRITE_EVENT = 'burrow:write';
-export type WriteEventDetail = { path: string; method: string };
+/** `answer` is the body the house answered, for a listener that must tell a save from a refusal said with a 200. */
+export type WriteEventDetail = { path: string; method: string; answer?: unknown };
 
 /** Send `WRITE_EVENT` for a successful write. Where there is no window to tell (the server, a test's stand-in), nothing is sent. */
-function announceWrite(path: string, method: string): void {
+function announceWrite(path: string, method: string, answer?: unknown): void {
   if (method === 'GET' || method === 'HEAD') return;
   if (documentRetired()) return;                         // S4: a retired document reports nothing
   if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function' || typeof CustomEvent === 'undefined') return;
-  window.dispatchEvent(new CustomEvent<WriteEventDetail>(WRITE_EVENT, { detail: { path, method } }));
+  window.dispatchEvent(new CustomEvent<WriteEventDetail>(WRITE_EVENT, { detail: { path, method, answer } }));
 }
 
 /** A promise that never settles: the answer for a seed's capture and for a read whose person has gone. A fresh one
@@ -2545,7 +2546,7 @@ export async function call<T>(path: string, init: RequestInit = {}): Promise<T> 
       }
       if (write) {                                       // 7. the marks land before the event
         report();
-        announceWrite(path, method);
+        announceWrite(path, method, body);
         return body as T;
       }
       if (!t) return body as T;
