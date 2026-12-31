@@ -1,9 +1,10 @@
 import { createAnswerOrder } from '../../answer-order.ts';
 
 /**
- * The wall stamp (#132): changes reach the kitchen wall in seconds. GET
- * /api/panel/stamp answers the newest audit row's id, and every mutation
- * already writes one, so nothing can forget to move it. While the page is
+ * The wall stamp (#132, #266): changes reach the kitchen wall in seconds. GET
+ * /api/panel/stamp answers an opaque value that moves with every save, every
+ * background sync that changed something and every server restart
+ * (server/stamp.ts); the wall only asks whether it differs. While the page is
  * visible the wall asks for the stamp every STAMP_CHECK_MS; when it moves,
  * the wall reads the panel at once. The reader's own 45-second read
  * (PANEL_POLL_MS) stays as the backstop, so a stamp check that fails, hangs
@@ -20,7 +21,7 @@ export type StampWatch = { start: () => () => void };
 
 export function createStampWatch(deps: {
   /** One GET /api/panel/stamp: the stamp, or a rejection when it could not be read. */
-  fetchStamp: () => Promise<number>;
+  fetchStamp: () => Promise<string>;
   /** Read the panel now. */
   read: () => void;
   /** True while the page is visible; a hidden page asks nothing. */
@@ -33,7 +34,7 @@ export function createStampWatch(deps: {
       let live = true;
       let id = 0;
       // The stamp the wall last saw; null until the first answer, which is only recorded.
-      let seen: number | null = null;
+      let seen: string | null = null;
       // Checks are numbered as they go out (answer-order.ts); an answer older than
       // one already taken is dropped, so a slow answer never puts an old stamp back.
       const order = createAnswerOrder();
@@ -45,8 +46,8 @@ export function createStampWatch(deps: {
         const asked = order.ask();
         void deps.fetchStamp().then(
           (stamp) => {
-            // The number is checked first, so a nonsense answer never counts as the newest one.
-            if (!live || !Number.isFinite(stamp) || !order.show(asked)) return;
+            // The value is checked first, so a nonsense answer never counts as the newest one.
+            if (!live || typeof stamp !== 'string' || stamp === '' || !order.show(asked)) return;
             const before = seen;
             seen = stamp;
             if (before !== null && before !== stamp) deps.read();

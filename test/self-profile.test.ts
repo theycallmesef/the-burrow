@@ -36,7 +36,7 @@ const selfEdits = () =>
 describe('a child', () => {
   test('changes their avatar and title: audited, in the activity, and the wall\'s stamp moves', async () => {
     const before = await desk(child);
-    const stamp = await house.get<{ stamp: number }>('/api/panel/stamp');
+    const stamp = await house.get<{ stamp: string }>('/api/panel/stamp');
     const saved = await edit(child, { glyph: '🐙', title: ' Chief of Socks ' });
     expect(saved).toEqual({
       status: 200,
@@ -49,7 +49,7 @@ describe('a child', () => {
     expect(JSON.parse(row!.meta)).toEqual({ glyph: '🐙', title: 'Chief of Socks' });
     const log = await house.get<ActivityLogPage>('/api/admin/stats/log', parent);
     expect(log.items.find((item) => item.user_id === before.id && item.what === 'changed their own profile')).toBeDefined();
-    expect(await house.get<{ stamp: number }>('/api/panel/stamp')).not.toEqual(stamp);
+    expect(await house.get<{ stamp: string }>('/api/panel/stamp')).not.toEqual(stamp);
   });
 
   test('is refused every other field, and nothing beside it is saved', async () => {

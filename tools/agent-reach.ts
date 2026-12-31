@@ -194,7 +194,7 @@ export function panelRoutes(): RouteProbe[] {
       admin: false,
       scope: '—',
       klass: 'panel' as const,
-      note: 'the wall stamp: newest audit id; no login, LAN only, not a token route',
+      note: 'the wall stamp: an opaque change mark; no login, LAN only, not a token route',
     },
     ...MODULES.filter((module) => module.panelApi).map((module) => ({
       group: module.id,

@@ -40,7 +40,7 @@ async function send(path: string, init: { method?: string; body?: unknown; cooki
   }));
 }
 const recentSaves = async () => ((await (await send('/api/panel')).json()) as { recentSaves: Save[] }).recentSaves;
-const stamp = async () => ((await (await send('/api/panel/stamp')).json()) as { stamp: number }).stamp;
+const newestAudit = () => app.db.query<{ id: number }, []>('SELECT MAX(id) AS id FROM audit_log').get()!.id;
 
 function parentSession(): string {
   const raw = `${rid('sid')}${crypto.randomUUID().replaceAll('-', '')}`;
@@ -58,13 +58,13 @@ describe('the recent saves on the panel', () => {
     expect(await recentSaves()).toEqual([]);
     const cookie = parentSession();
     expect((await send(dinnerPath(), { method: 'PUT', cookie, body: { dish: 'Made-up stew' } })).status).toBe(200);
-    const first = await stamp();
+    const first = newestAudit();
     expect(await recentSaves()).toEqual([{ setting: 'dinner', id: first }]);
 
     expect((await send(dinnerPath(), { method: 'PUT', cookie, body: { dish: 'Made-up soup' } })).status).toBe(200);
-    const second = await stamp();
+    const second = newestAudit();
     expect((await send(dinnerPath(), { method: 'DELETE', cookie })).status).toBe(200);
-    const third = await stamp();
+    const third = newestAudit();
     expect(await recentSaves()).toEqual([first, second, third].map((id) => ({ setting: 'dinner', id })));
   });
 
