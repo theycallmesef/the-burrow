@@ -5,8 +5,9 @@
  * given. A wall that is asleep is asked after still, since it may wake.
  */
 import { useEffect, useState } from 'react';
-import { call, WRITE_EVENT, type WriteEventDetail } from '../../api.ts';
+import { call, WRITE_EVENT, WRITE_SENT_EVENT, type WriteEventDetail } from '../../api.ts';
 import type { WallSeen, WallSeenAnswer } from '../../../../shared/wall-seen.ts';
+import type { WallSettingsSection } from './sections.ts';
 
 /** How often the page asks while no wall has the save. */
 export const SEEN_CHECK_MS = 2_000;
@@ -18,13 +19,15 @@ export const SEEN_PATH = '/api/wall-settings/seen';
 export type SeenWatch = {
   /** A save the house took: start again from it. */
   saved: () => void;
+  /** A new save goes out: what was said of the last one is old, whether or not the house takes this one. */
+  sent: () => void;
   stop: () => void;
 };
 
 export function createSeenWatch(deps: {
   /** One ask. No stamp: from now, which is at or after the save just made. */
   ask: (stamp: string | null) => Promise<WallSeenAnswer>;
-  show: (seen: WallSeen) => void;
+  show: (seen: WallSeen | null) => void;
   /** True while the page is visible; a hidden page asks nothing more than the first time, which fixes the stamp close to the save. */
   visible: () => boolean;
   schedule: (run: () => void, ms: number) => number;
@@ -49,32 +52,38 @@ export function createSeenWatch(deps: {
     }
     id = deps.schedule(() => { void watch(mine, mark); }, SEEN_CHECK_MS);
   };
+  const stop = () => {
+    run += 1;
+    deps.cancel(id);
+  };
   return {
     saved() {
-      deps.cancel(id);
-      run += 1;
+      stop();
       deps.show('waiting');
       void watch(run, null);
     },
-    stop() {
-      run += 1;
-      deps.cancel(id);
+    sent() {
+      stop();
+      deps.show(null);
     },
+    stop,
   };
 }
 
-/**
- * Is this write a save of the setting whose saves go to `savesTo` or under it? A coin route that changed
- * nothing (a take they could not afford, an ask already answered) says so in its `state`, with a 200.
- */
-export function isSaveOf(savesTo: string, { path, answer }: Pick<WriteEventDetail, 'path' | 'answer'>): boolean {
-  const state = (answer as { state?: unknown } | null | undefined)?.state;
-  if (state !== undefined && state !== 'done') return false;
+type Saves = Pick<WallSettingsSection, 'savesTo' | 'saved'>;
+
+/** Does this write go to the section's address or under it? */
+export function isWriteOf({ savesTo }: Saves, { path }: Pick<WriteEventDetail, 'path'>): boolean {
   return path === savesTo || path.startsWith(`${savesTo}/`);
 }
 
-/** What the open setting's last save says about the wall; null until one is made on this page. */
-export function useWallSeen(savesTo: string): WallSeen | null {
+/** Is this write, which the house answered with a 200, a save of the section's setting? */
+export function isSaveOf(section: Saves, wrote: Pick<WriteEventDetail, 'path' | 'answer'>): boolean {
+  return isWriteOf(section, wrote) && (section.saved?.(wrote.answer) ?? true);
+}
+
+/** What the open setting's last save says about the wall; null until one is made on this page, and again while the next goes out. */
+export function useWallSeen(section: Saves): WallSeen | null {
   const [seen, setSeen] = useState<WallSeen | null>(null);
   useEffect(() => {
     const watch = createSeenWatch({
@@ -85,11 +94,19 @@ export function useWallSeen(savesTo: string): WallSeen | null {
       cancel: (id) => window.clearTimeout(id),
     });
     // `call` announces every write the house took, so no section reports its own.
-    const wrote = (event: Event) => {
-      if (isSaveOf(savesTo, (event as CustomEvent<WriteEventDetail>).detail)) watch.saved();
+    const sent = (event: Event) => {
+      if (isWriteOf(section, (event as CustomEvent<WriteEventDetail>).detail)) watch.sent();
     };
+    const wrote = (event: Event) => {
+      if (isSaveOf(section, (event as CustomEvent<WriteEventDetail>).detail)) watch.saved();
+    };
+    window.addEventListener(WRITE_SENT_EVENT, sent);
     window.addEventListener(WRITE_EVENT, wrote);
-    return () => { window.removeEventListener(WRITE_EVENT, wrote); watch.stop(); };
-  }, [savesTo]);
+    return () => {
+      window.removeEventListener(WRITE_SENT_EVENT, sent);
+      window.removeEventListener(WRITE_EVENT, wrote);
+      watch.stop();
+    };
+  }, [section]);
   return seen;
 }

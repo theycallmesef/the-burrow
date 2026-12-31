@@ -4,7 +4,7 @@ import { randomKoinKey } from '../koin/koin-wall.ts';
 /** Where a wall keeps its own id (#137). */
 export const WALL_ID_KEY = 'burrow.wall.id';
 
-let pageId: string | null = null;
+let thisWall: string | null = null;
 
 /**
  * This wall's random id, sent with its panel reads so the house can tell a parent
@@ -12,12 +12,12 @@ let pageId: string | null = null;
  * lasts the life of the page.
  */
 export function wallId(): string {
-  if (pageId) return pageId;
+  if (thisWall) return thisWall;
   try {
     const kept = globalThis.localStorage?.getItem(WALL_ID_KEY);
-    if (kept && WALL_ID.test(kept)) return (pageId = kept);
+    if (kept && WALL_ID.test(kept)) return (thisWall = kept);
   } catch { /* storage refused: a new id below */ }
-  pageId = randomKoinKey('wall');
-  try { globalThis.localStorage?.setItem(WALL_ID_KEY, pageId); } catch { /* this page's memory holds it */ }
-  return pageId;
+  thisWall = randomKoinKey('wall');
+  try { globalThis.localStorage?.setItem(WALL_ID_KEY, thisWall); } catch { /* this page's memory holds it */ }
+  return thisWall;
 }

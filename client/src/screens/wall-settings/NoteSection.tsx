@@ -27,6 +27,7 @@ export type NoteRead = {
 };
 
 const ROUTE = '/api/m/owlery/note';
+export const RESTORE_PATH = `${ROUTE}/restore`;
 /** The hub: WALL_SETTINGS_PATH in sections.ts, written here because sections.ts imports this file. */
 export const HUB = '/wall-settings';
 
@@ -85,7 +86,7 @@ export function NoteSection({ go }: WallSettingsSectionProps) {
     setDone('');
     const asked = order.ask();
     try {
-      const answer = await call<NoteRead>(`${ROUTE}/restore`, { method: 'POST', body: JSON.stringify({ sheet }) });
+      const answer = await call<NoteRead>(RESTORE_PATH, { method: 'POST', body: JSON.stringify({ sheet }) });
       if (order.show(asked)) setRead(answer);
       setDone('The note is back.');
     } catch (error) {

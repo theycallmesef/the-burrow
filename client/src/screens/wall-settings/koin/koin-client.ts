@@ -32,6 +32,16 @@ export const sendTakeOut = (id: string) => call<{ ok: true }>(`/api/m/tasks/koin
 /** A parent's yes or no to one request: one tap, nothing else sent. */
 export const sendAnswer = (seq: number, yes: boolean) => call<AnswerReply>(`/api/m/tasks/koin/requests/${seq}/${yes ? 'yes' : 'no'}`, { method: 'POST' });
 
+/**
+ * Did this answer to a coin write save it (#137)? Some say no with a 200: a take they could not afford, an ask
+ * someone answered first. A hand entry's `already` is the parent's own retry of one that was saved, and carries its `seq`.
+ */
+export function koinSaved(answer: unknown): boolean {
+  const { state, seq } = (answer ?? {}) as { state?: unknown; seq?: unknown };
+  if (state === 'already') return seq !== undefined;
+  return state === undefined || state === 'done';
+}
+
 /** What a parent's tap says back (ISC-140): done, or who answered first and how. */
 export function answerReplyWords(reply: AnswerReply, item: string, girl: string): string {
   if (reply.state === 'done') return reply.outcome === 'yes' ? `Yes. ${girl} gets ${item}.` : `Sent back. ${girl}'s ${word('coin')} for ${item} went back to her.`;

@@ -2443,12 +2443,15 @@ export const WRITE_EVENT = 'burrow:write';
 /** `answer` is the body the house answered, for a listener that must tell a save from a refusal said with a 200. */
 export type WriteEventDetail = { path: string; method: string; answer?: unknown };
 
-/** Send `WRITE_EVENT` for a successful write. Where there is no window to tell (the server, a test's stand-in), nothing is sent. */
-function announceWrite(path: string, method: string, answer?: unknown): void {
-  if (method === 'GET' || method === 'HEAD') return;
+/** The window event `call` sends as a write goes out, before anyone knows whether the house takes it: words about an earlier save are old from here. */
+export const WRITE_SENT_EVENT = 'burrow:write-sent';
+
+/** Send a write's event. Where there is no window to tell (the server, a test's stand-in), nothing is sent. */
+function announceWrite(type: typeof WRITE_EVENT | typeof WRITE_SENT_EVENT, detail: WriteEventDetail): void {
+  if (detail.method === 'GET' || detail.method === 'HEAD') return;
   if (documentRetired()) return;                         // S4: a retired document reports nothing
   if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function' || typeof CustomEvent === 'undefined') return;
-  window.dispatchEvent(new CustomEvent<WriteEventDetail>(WRITE_EVENT, { detail: { path, method, answer } }));
+  window.dispatchEvent(new CustomEvent<WriteEventDetail>(type, { detail }));
 }
 
 /** A promise that never settles: the answer for a seed's capture and for a read whose person has gone. A fresh one
@@ -2497,6 +2500,7 @@ export async function call<T>(path: string, init: RequestInit = {}): Promise<T> 
     for (let sends = 1; ; sends += 1) {
       const sent = sending(path, method, init.headers);  // S6: marked the moment it is sent
       if (!sent) return stop();
+      if (write) announceWrite(WRITE_SENT_EVENT, { path, method });
       let res: Response;
       try {
         res = await fetch(path, {
@@ -2546,7 +2550,7 @@ export async function call<T>(path: string, init: RequestInit = {}): Promise<T> 
       }
       if (write) {                                       // 7. the marks land before the event
         report();
-        announceWrite(path, method, body);
+        announceWrite(WRITE_EVENT, { path, method, answer: body });
         return body as T;
       }
       if (!t) return body as T;
@@ -2615,7 +2619,7 @@ export function reportWrite(path: string, method: string, ok: boolean,
   extra?: { readonly also?: readonly string[]; readonly none?: true }): void {
   if (extra?.none) return;
   wrote(path, method, extra);
-  if (ok) announceWrite(path, method.toUpperCase());
+  if (ok) announceWrite(WRITE_EVENT, { path, method: method.toUpperCase() });
 }
 
 async function musicCall<T>(path: string, init: RequestInit = {}): Promise<T> {

@@ -6,8 +6,9 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { audit } from '../server/audit.ts';
 import { houseStamp, isStamp, stampReached, startStamp, syncChanged } from '../server/stamp.ts';
+import { userId } from '../server/seed.ts';
 import { noteWallRead, WALL_AWAKE_MS, wallSeen, WALLS_KEPT } from '../server/wall-seen.ts';
-import { WRITE_EVENT } from '../client/src/api.ts';
+import { call, WRITE_EVENT } from '../client/src/api.ts';
 import { setSkin } from '../client/src/skin.ts';
 import { createSeenWatch, isSaveOf, SEEN_CHECK_MS } from '../client/src/screens/wall-settings/wall-seen.ts';
 import { WALL_SETTINGS_SECTIONS } from '../client/src/screens/wall-settings/sections.ts';
@@ -157,7 +158,7 @@ describe('the page asks after a save', () => {
   function rig(answers: (WallSeenAnswer | Error)[]) {
     const clock = fakeClock();
     const asked: (string | null)[] = [];
-    const shown: WallSeen[] = [];
+    const shown: (WallSeen | null)[] = [];
     const state = { visible: true };
     const watch = createSeenWatch({
       ask: async (stamp) => {
@@ -188,7 +189,7 @@ describe('the page asks after a save', () => {
   test('a second save starts again; the first one\'s late answer is dropped', async () => {
     const clock = fakeClock();
     const pending: ((answer: WallSeenAnswer) => void)[] = [];
-    const shown: WallSeen[] = [];
+    const shown: (WallSeen | null)[] = [];
     const watch = createSeenWatch({
       ask: () => new Promise((resolve) => { pending.push(resolve); }),
       show: (seen) => { shown.push(seen); }, visible: () => true, schedule: clock.schedule, cancel: clock.cancel,
@@ -236,18 +237,32 @@ describe('every Wall settings page', () => {
     expect(WALL_SETTINGS_SECTIONS.map((section) => section.id).sort()).toEqual(Object.keys(SAVES).sort());
     for (const section of WALL_SETTINGS_SECTIONS) {
       for (const [id, paths] of Object.entries(SAVES)) {
-        for (const path of paths) expect(isSaveOf(section.savesTo, { path }), `${section.id}: ${path}`).toBe(id === section.id);
+        for (const path of paths) expect(isSaveOf(section, { path }), `${section.id}: ${path}`).toBe(id === section.id);
       }
     }
     // Checking the wall's account saves nothing.
-    expect(isSaveOf(WALL_SETTINGS_SECTIONS.find((section) => section.id === 'calendar')!.savesTo, { path: '/api/m/calendar/wall/check' })).toBe(false);
+    expect(isSaveOf(WALL_SETTINGS_SECTIONS.find((section) => section.id === 'calendar')!, { path: '/api/m/calendar/wall/check' })).toBe(false);
   });
 
   test('a coin answer that changed nothing is no save', () => {
-    const { savesTo } = WALL_SETTINGS_SECTIONS.find((section) => section.id === 'coin')!;
+    const coin = WALL_SETTINGS_SECTIONS.find((section) => section.id === 'coin')!;
+    const hand = '/api/m/tasks/koin/hand';
+    expect(isSaveOf(coin, { path: hand, answer: { state: 'done', seq: 1, balance: 5 } })).toBe(true);
+    expect(isSaveOf(coin, { path: hand, answer: { state: 'cannot_afford', balance: 5 } })).toBe(false);
+    expect(isSaveOf(coin, { path: '/api/m/tasks/koin/requests/4/yes', answer: { state: 'already', outcome: 'no', by: 'Sam', user_id: 'u1' } })).toBe(false);
+  });
+
+  test('a hand entry sent again after its answer was lost is a save: the house has it', async () => {
+    const coin = WALL_SETTINGS_SECTIONS.find((section) => section.id === 'coin')!;
+    const h = koinHouse();
+    h.switchOn('Nora');
     const path = '/api/m/tasks/koin/hand';
-    expect(isSaveOf(savesTo, { path, answer: { state: 'done', seq: 1, balance: 5 } })).toBe(true);
-    for (const state of ['cannot_afford', 'already']) expect(isSaveOf(savesTo, { path, answer: { state } }), state).toBe(false);
+    const entry = { user_id: userId('Nora'), amount: 5, reason: 'A made-up reason', request_key: 'made-up-key-1' };
+    for (const state of ['done', 'already']) {
+      const answer = await (await h.call('Sam', path, 'POST', entry)).json() as { state: string };
+      expect(answer.state).toBe(state);
+      expect(isSaveOf(coin, { path, answer }), state).toBe(true);
+    }
   });
 
   test('says nothing before a save, then the look\'s words for each answer', async () => {
@@ -303,6 +318,50 @@ describe('every Wall settings page', () => {
       }
     } finally {
       setSkin(null);
+      globalThis.fetch = realFetch;
+      dom.restore();
+    }
+  });
+
+  test('a save the house does not take never leaves the words of the one before it', async () => {
+    const heard = new Map<string, Set<(event: Event) => void>>();
+    const dom = installTinyDom({
+      addEventListener: (type: string, fn: (event: Event) => void) => { heard.set(type, (heard.get(type) ?? new Set()).add(fn)); },
+      removeEventListener: (type: string, fn: (event: Event) => void) => { heard.get(type)?.delete(fn); },
+      dispatchEvent: (event: Event) => { for (const fn of heard.get(event.type) ?? []) fn(event); return true; },
+      setTimeout: () => 1,
+      clearTimeout: () => {},
+    });
+    const realFetch = globalThis.fetch;
+    const path = '/api/m/tasks/koin/hand';
+    let answer = () => Response.json({ state: 'done', seq: 1, balance: 5 });
+    globalThis.fetch = (async (input: unknown) => {
+      if (String(input).startsWith(SEEN)) return Response.json({ seen: 'on', stamp: '5.1' });
+      return String(input) === path ? answer() : new Promise<Response>(() => {});
+    }) as typeof fetch;
+    try {
+      const { createRoot } = await import('react-dom/client');
+      const { act } = await import('react');
+      const line = () => dom.container.querySelector('.wall-shell-seen')!.textContent;
+      const save = () => act(async () => {
+        await call(path, { method: 'POST', body: '{}' }).catch(() => {});
+        for (let n = 0; n < 5; n += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      const setting: WallSettingView = { id: 'coin', label: 'wallLabelFaces', icon: 'faces', block: 'today', status: { key: 'wallStatusFacesNone', values: {}, tone: 'normal' } };
+      const root = createRoot(dom.container as unknown as HTMLElement);
+      await act(async () => { root.render(createElement(SettingPage, { id: 'coin', settings: [setting], me: { id: 'u-sam', role: 'admin' } as never, go: () => {} })); });
+      const taken = answer;
+      for (const refused of [() => Response.json({ message: 'no' }, { status: 500 }), () => Response.json({ state: 'cannot_afford', balance: 5 })]) {
+        answer = taken;
+        await save();
+        expect(line()).toBe(DEFAULT_SKIN.wallSeenOn);
+        answer = refused;
+        await save();
+        expect(line()).toBe('');
+      }
+      await act(async () => { root.unmount(); });
+      expect([...heard.values()].every((fns) => fns.size === 0)).toBe(true);
+    } finally {
       globalThis.fetch = realFetch;
       dom.restore();
     }

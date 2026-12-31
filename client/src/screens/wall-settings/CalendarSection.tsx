@@ -23,6 +23,7 @@ export const WRITER_WORDS: Readonly<Record<CalendarWallState['writer']['state'],
 };
 
 const BASE = '/api/m/calendar/wall';
+export const SWITCH_PATH = `${BASE}/switch`;
 
 export function CalendarSection(_props: WallSettingsSectionProps) {
   const [view, setView] = useState<CalendarWallState | null>(null);
@@ -58,7 +59,7 @@ export function CalendarSection(_props: WallSettingsSectionProps) {
           </p>
           {view.not_sure > 0 ? <p>{view.not_sure === 1 ? 'One add is' : `${view.not_sure} adds are`} still being checked with Google.</p> : null}
           <button type="button" className="btn" aria-pressed={view.switch_on} disabled={busy}
-            onClick={() => void run(() => call<CalendarWallState>(`${BASE}/switch`, { method: 'POST', body: JSON.stringify({ on: !view.switch_on }) }))}>
+            onClick={() => void run(() => call<CalendarWallState>(SWITCH_PATH, { method: 'POST', body: JSON.stringify({ on: !view.switch_on }) }))}>
             {view.switch_on ? 'Turn it off' : 'Turn it on'}
           </button>
         </>

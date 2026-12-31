@@ -17,21 +17,21 @@ export type CountdownsPage = {
   events: { id: string; title: string; date: string }[];
 };
 
-const BASE = '/api/m/calendar/countdowns';
+export const COUNTDOWNS_PATH = '/api/m/calendar/countdowns';
 const send = (path: string, method: string, body?: unknown) =>
   call<CountdownsPage>(path, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 
 export const countdownsApi = {
-  page: () => call<CountdownsPage>(BASE),
+  page: () => call<CountdownsPage>(COUNTDOWNS_PATH),
   /** Count down to an event on the calendar, by its id. */
-  addEvent: (event: string) => send(BASE, 'POST', { event }),
+  addEvent: (event: string) => send(COUNTDOWNS_PATH, 'POST', { event }),
   /** Count down to a name and a day, YYYY-MM-DD. */
-  addDate: (name: string, day: string) => send(BASE, 'POST', { name, day }),
+  addDate: (name: string, day: string) => send(COUNTDOWNS_PATH, 'POST', { name, day }),
   /** Remove one a parent or Pat added. */
-  remove: (id: string) => send(`${BASE}/${encodeURIComponent(id)}`, 'DELETE'),
+  remove: (id: string) => send(`${COUNTDOWNS_PATH}/${encodeURIComponent(id)}`, 'DELETE'),
   /** Hide one that came by itself, or show it on the wall again. */
-  hide: (id: string) => send(`${BASE}/hidden/${encodeURIComponent(id)}`, 'PUT'),
-  show: (id: string) => send(`${BASE}/hidden/${encodeURIComponent(id)}`, 'DELETE'),
+  hide: (id: string) => send(`${COUNTDOWNS_PATH}/hidden/${encodeURIComponent(id)}`, 'PUT'),
+  show: (id: string) => send(`${COUNTDOWNS_PATH}/hidden/${encodeURIComponent(id)}`, 'DELETE'),
 };
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
