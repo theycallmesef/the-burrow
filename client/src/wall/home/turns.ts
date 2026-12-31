@@ -3,7 +3,8 @@ import { houseClock, houseDay } from './header.ts';
 /**
  * When the board changes with nobody saving anything (#267): the house day
  * turns at midnight, and the part of day at noon and at five (`currentPart` in
- * server/modules/tasks/model.ts). The wall reads the panel at each.
+ * server/modules/tasks/model.ts). The wall reads the panel at each, and the
+ * portal its task lists (#250).
  */
 function stretch(at: number): string {
   const now = new Date(at);
@@ -32,3 +33,7 @@ export function firstChange(now: number, withinMs: number, key: (at: number) => 
 export function nextHouseTurn(now: number): number {
   return firstChange(now, 14 * 3_600_000, stretch);
 }
+
+/** Is an answer that names its day and part of day for the one it is now? Not when the house's clock is a little behind this page's at a turn. */
+export const isForNow = (answer: { day: string; current_part: string }): boolean =>
+  `${answer.day} ${answer.current_part}` === stretch(Date.now());

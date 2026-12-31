@@ -133,6 +133,8 @@ export const CORE_ROUTES: RouteProbe[] = [
   { group: 'core', method: 'GET', path: '/api/session', admin: false, scope: '—', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/home', admin: false, scope: 'core:read', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/perch', admin: false, scope: 'core:read', klass: 'token' },
+  // The portal stamp (#250): a parent's or child's cookie only, so both tokens are refused.
+  { group: 'core', method: 'GET', path: '/api/stamp', admin: false, scope: 'core:read', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/people', admin: false, scope: 'core:read', klass: 'token' },
   { group: 'core', method: 'POST', path: '/api/media', admin: false, scope: 'core:write', klass: 'token' },
   // The read side of the media door. Agents really do fetch bytes through it,

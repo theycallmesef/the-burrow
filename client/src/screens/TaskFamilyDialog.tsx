@@ -6,7 +6,7 @@ import { TaskEditor } from './TaskEditor.tsx';
 import { PersonGlyph } from '../ui.tsx';
 import { TaskOverlay } from './TaskPin.tsx';
 
-export function TaskFamilyDialog({person,taskId,request,onChange,onClose}:{person:TaskPerson;taskId:string;request:TaskTransport;onChange:()=>Promise<void>;onClose:()=>void}) {
+export function TaskFamilyDialog({person,taskId,request,onChange,onClose}:{person:TaskPerson;taskId:string;request:TaskTransport;onChange:()=>Promise<unknown>;onClose:()=>void}) {
   const [payload,setPayload]=useState<TasksKeeperPayload|null>(null),[busy,setBusy]=useState(false),[problem,setProblem]=useState('');
   const mounted=useRef(false),pending=useRef(false),generation=useRef(0),panel=useRef<HTMLElement>(null),close=useRef(onClose);close.current=onClose;
   const load=useCallback(async()=>{

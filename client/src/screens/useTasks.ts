@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, isRefusal, type TaskItem, type TasksToday } from '../api.ts';
 import { kept } from '../kept.ts';
+import { TASKS_BACKSTOP_MS, usePortalStamp } from '../portal-stamp.ts';
+import { useReadSchedule } from '../read-schedule.ts';
 import { createTaskSpeaker, type TaskTransport } from '../tasks-client.ts';
+import { isForNow, nextHouseTurn } from '../wall/home/turns.ts';
 import { TICK_TIMED_OUT, TickGuard, type TapPoint } from '../tick.ts';
 
 export function useTaskSpeaker(request:TaskTransport,wallSession?:string) {
@@ -27,14 +30,19 @@ export function taskTickKey(item:Pick<TaskItem,'id'|'part'>,step_id?:string):str
 export function useTasksToday(initial?:TasksToday) {
   // Its own kept poll wins over the list handed in from a kept /api/home (ISA Decisions, the kept.ts probe lane's ruling (a)).
   const [today,setToday]=useState<TasksToday|null>(()=>kept(()=>api.tasksToday())??initial??null),[problem,setProblem]=useState(''),[,rerender]=useState(0);
-  const mounted=useRef(true),revision=useRef(0),self=useRef({}),reload=useRef<()=>void>(()=>{});
+  const mounted=useRef(true),revision=useRef(0),self=useRef({}),stamp=usePortalStamp();
   // One guard per list (smooth pass CONTRACT.md §11.2): only the tapped control waits for its save, and saves go in tap order.
   const [guard]=useState(()=>new TickGuard(()=>{if(mounted.current)rerender(n=>n+1);},{serial:true}));
-  useEffect(()=>{mounted.current=true;let active=true;
-    const load=()=>{const at=revision.current;if(!guard.idle())return;api.tasksToday().then(value=>{if(active&&at===revision.current)setToday(value);}).catch(error=>{if(!active)return;if(isRefusal(error))setToday(null);setProblem(error.message);});};
-    reload.current=load;load();const timer=setInterval(load,60000);const visible=()=>{if(document.visibilityState==='visible')load();};document.addEventListener('visibilitychange',visible);
-    const off=onTasksTicked((value,source)=>{if(active&&source!==self.current&&guard.idle()){revision.current++;setToday(value);}});
-    return()=>{active=false;mounted.current=false;reload.current=()=>{};clearInterval(timer);document.removeEventListener('visibilitychange',visible);off();};
+  // Read on the stamp, as the day and part of day turn, and at the backstop. A read a tick got in the way of is not shown, and says false to go out again soon.
+  const load=async():Promise<boolean>=>{
+    const at=revision.current;if(!guard.idle())return false;
+    try{const value=await api.tasksToday();if(!mounted.current)return true;if(at!==revision.current)return false;setToday(value);return isForNow(value);}
+    catch(error){if(mounted.current){if(isRefusal(error))setToday(null);setProblem(error instanceof Error?error.message:'Your list could not be opened.');}return false;}
+  };
+  const reload=useReadSchedule({read:load,backstopMs:TASKS_BACKSTOP_MS,stamp,at:nextHouseTurn});
+  useEffect(()=>{mounted.current=true;void reload();
+    const off=onTasksTicked((value,source)=>{if(source!==self.current&&guard.idle()){revision.current++;setToday(value);}});
+    return()=>{mounted.current=false;off();};
   },[]);
   const saving=(item:TaskItem,step_id?:string)=>guard.saving(taskTickKey(item,step_id));
   /** Resolves the server's list, or null when the tap was refused (already saving, or a double tap's second tap) or the save failed. */
@@ -45,7 +53,7 @@ export function useTasksToday(initial?:TasksToday) {
       write:()=>{revision.current++;if(mounted.current)setProblem('');return api.tasksRequest<TasksToday>(step_id?'/steps':'/marks','POST',{task_id:item.id,part:item.part,day,done,...(step_id?{step_id}:{})});},
       // A failed tick painted nothing (no task type runs ahead): say so, and read the list again in case the save landed.
       // At the timeout notice the write is still out, so the guard is not idle and that re-read waits.
-      failed:message=>{if(!mounted.current)return;setProblem(message);reload.current();},
+      failed:message=>{if(!mounted.current)return;setProblem(message);void reload();},
       // The answer is the list as saved: it is on screen before the box takes another tap (a box still drawn from before
       // the save would send the same mark again). A "not saved yet" notice is no longer true.
       landed:saved=>{if(mounted.current){setToday(saved);setProblem(shown=>shown===TICK_TIMED_OUT?'':shown);}}});

@@ -6,6 +6,7 @@
     { "prefix": "/api/session/", "why": "the session read (ISC-86)" },
     { "path": "/api/perch", "why": "the Perch (ISC-86)" },
     { "prefix": "/api/perch/", "why": "the Perch (ISC-86)" },
+    { "path": "/api/stamp", "why": "the portal stamp (#250): asked every few seconds, and only a fresh one says anything" },
     { "path": "/api/panel", "why": "every /panel read, wherever made" },
     { "prefix": "/api/panel/", "why": "every /panel read, wherever made" },
     { "path": "/api/m/scriptorium/queue", "why": "the review session and its queue" },
