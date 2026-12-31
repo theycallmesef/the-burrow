@@ -10,11 +10,26 @@ import { Icon } from '../icons.tsx';
 import { word } from '../skin.ts';
 import { readSince, saveLanded } from '../draft.ts';
 import { kept } from '../kept.ts';
+import { startPolling, whileVisible } from '../read-schedule.ts';
 import { back, forgetOpened, initialOpened, useOpened } from '../navigation.ts';
 
 /** An album's or artist's opened level (O18): the item's id, never the item. */
 type MusicCollectionLevel = string;
 
+/** How often a visible page asks what the speakers play, and what is up next. */
+const MUSIC_POLL_MS = 2_000;
+/** Polls while the page is visible, one read at a time. One still out as the page hides is given up, so it never holds back the read as the page is shown. */
+function pollMusic(read: (signal: AbortSignal) => Promise<void>): () => void {
+  return whileVisible(() => {
+    const controller = new AbortController(); let reading = false;
+    const stop = startPolling(async () => {
+      if (reading) return;
+      reading = true;
+      try { await read(controller.signal); } finally { reading = false; }
+    }, MUSIC_POLL_MS);
+    return () => { stop(); controller.abort(); };
+  });
+}
 const labels = { track: 'Song', album: 'Album', artist: 'Artist', playlist: 'Playlist' };
 // The transport triangles carry U+FE0E (text presentation): without it iOS
 // draws ▶ and ◀ as blue emoji tiles inside the red Play disc (phone pass P6).
@@ -179,18 +194,15 @@ export function Music({ me, go }: { me: Person; go: (path: string) => void }) {
   const mounted = useRef(true);
   const room = rooms.rooms.find(r => r.id === rooms.target) ?? null;
   useEffect(() => {
-    mounted.current = true; const controller = new AbortController(); let reading = false;
-    const poll = async () => { if (reading) return; reading = true; try { const view = await api.musicRooms(controller.signal); if (!controller.signal.aborted) setRooms(view); } catch (e) { if (!controller.signal.aborted) { setMessage(musicFailure('rooms', e)); setRooms(current => ({ ...current, rooms: current.rooms.map(r => ({ ...r, state: 'Offline', symbol: '⊘', playable: false, reason: 'House connection unknown.' })) })); } } finally { reading = false; } };
-    void poll(); api.musicBrowse(controller.signal).then(result => { if (!controller.signal.aborted) setBrowse(result); }).catch(e => { if (!controller.signal.aborted) setMessage(musicFailure('browse', e)); });
-    const timer = setInterval(poll, 2000);
-    return () => { mounted.current = false; controller.abort(); clearInterval(timer); };
+    mounted.current = true; const controller = new AbortController();
+    const stop = pollMusic(async signal => { try { const view = await api.musicRooms(signal); if (!signal.aborted) setRooms(view); } catch (e) { if (!signal.aborted) { setMessage(musicFailure('rooms', e)); setRooms(current => ({ ...current, rooms: current.rooms.map(r => ({ ...r, state: 'Offline', symbol: '⊘', playable: false, reason: 'House connection unknown.' })) })); } } });
+    api.musicBrowse(controller.signal).then(result => { if (!controller.signal.aborted) setBrowse(result); }).catch(e => { if (!controller.signal.aborted) setMessage(musicFailure('browse', e)); });
+    return () => { mounted.current = false; controller.abort(); stop(); };
   }, [me.id]);
   useEffect(() => {
     if (!room?.playable || pane !== 'now') { setQueue(null); setQueueState('unavailable'); return; }
     setQueue(null); setQueueState('loading');
-    const controller = new AbortController(); let reading = false;
-    const poll = async () => { if (reading) return; reading = true; try { const result = await api.musicQueue(room.id, controller.signal); if (!controller.signal.aborted) { setQueue(result.queue); setQueueState(result.queue ? 'ready' : 'unavailable'); } } catch (e) { if (!controller.signal.aborted) { setQueue(null); setQueueState('unavailable'); setMessage(musicFailure('queue', e)); } } finally { reading = false; } };
-    void poll(); const timer = setInterval(poll, 2000); return () => { controller.abort(); clearInterval(timer); };
+    return pollMusic(async signal => { try { const result = await api.musicQueue(room.id, signal); if (!signal.aborted) { setQueue(result.queue); setQueueState(result.queue ? 'ready' : 'unavailable'); } } catch (e) { if (!signal.aborted) { setQueue(null); setQueueState('unavailable'); setMessage(musicFailure('queue', e)); } } });
   }, [room?.id, room?.playable, pane]);
   useEffect(() => {
     if (!query.trim()) { setSections(null); setSearching(false); return; }
@@ -271,7 +283,7 @@ export function Music({ me, go }: { me: Person; go: (path: string) => void }) {
  *  speakers' state is withheld from a kept /api/home. */
 export function MusicHomeCard({ initial, go, measure }: { initial: { room: MusicRoom | null }; go: (path: string) => void; measure?: (el: HTMLElement | null) => void }) {
   const [room, setRoom] = useState(initial.room); const [pending, setPending] = useState(false); const sending = useRef(false); const [message, setMessage] = useState('');
-  useEffect(() => { const controller = new AbortController(); let reading = false; const poll = async () => { if (reading) return; reading = true; try { const view = await api.musicRooms(controller.signal); if (!controller.signal.aborted) { setRoom(view.rooms.find(r => r.id === view.target) ?? null); setMessage(''); } } catch (error) { if (!controller.signal.aborted) { setMessage(musicFailure('rooms', error)); setRoom(current => current ? { ...current, state: 'Offline', symbol: '⊘', playable: false, reason: 'House connection unknown.' } : null); } } finally { reading = false; } }; void poll(); const timer = setInterval(poll, 2000); return () => { clearInterval(timer); controller.abort(); }; }, []);
+  useEffect(() => pollMusic(async signal => { try { const view = await api.musicRooms(signal); if (!signal.aborted) { setRoom(view.rooms.find(r => r.id === view.target) ?? null); setMessage(''); } } catch (error) { if (!signal.aborted) { setMessage(musicFailure('rooms', error)); setRoom(current => current ? { ...current, state: 'Offline', symbol: '⊘', playable: false, reason: 'House connection unknown.' } : null); } } }), []);
   const control = async () => { if (sending.current || !room?.playable) return; sending.current = true; setPending(true); try { const result = await api.musicControl({ room: room.id, action: room.state === 'Playing' ? 'pause' : 'play' }); setMessage('outcome' in result && result.outcome === 'confirmed' ? 'Confirmed by the speaker.' : 'Speaker result unknown.'); } catch (error) { setMessage(musicFailure('command', error)); } finally { sending.current = false; setPending(false); } };
   return <section className="mu-home" ref={measure}><header><h2>{`♫ ${word('music')}`}</h2>{room ? <MusicBadge state={room.state} symbol={room.symbol} /> : null}</header><div className="mu-home-row"><Art src={room?.art} title={room?.title || word('music')} /><div className="mu-text"><h3>{room?.title || 'Your music is ready'}</h3><p>{room?.artist}</p><p className="mu-home-room" title={room?.group_names.join(', ')}>♧ {room ? `${room.name}${room.members.length > 1 ? ` + ${room.members.length - 1}` : ''}` : 'Choose a room'}</p></div><button className="mu-play" aria-label={room?.state === 'Playing' ? 'Pause' : 'Play'} disabled={pending || !room?.playable || room.state === 'TV audio'} onClick={control}><PlayIcon pending={pending} playing={room?.state === 'Playing'} /></button></div><footer><span>{message || (room ? `${room.state} at ${clock(room.position)}` : '')}</span><button onClick={() => go('/music')}>{`Open ${word('music')} ›`}</button></footer></section>;
 }

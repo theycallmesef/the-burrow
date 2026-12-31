@@ -38,6 +38,8 @@ import {
 } from './map-pins.ts';
 import { ROOM_NAME_LINE_EM, mapChipPx, placeRoomName, roomOutline, type Drawn } from './map-room-names.ts';
 import { fitNowAndOnceFaceLoads } from '../wall/home/fit.ts';
+import { createAnswerOrder } from '../answer-order.ts';
+import { BROWSER, createReadSchedule, whileVisible } from '../read-schedule.ts';
 import { MapMusicModal } from './MapMusic.tsx';
 import { MapDinner } from './MapDinner.tsx';
 import { word, Word } from '../skin.ts';
@@ -505,31 +507,6 @@ export function MapSpellsStrip({
       {problem ? <p className="map-spell-problem" role="alert">{problem}</p> : null}
     </section>
   );
-}
-
-type MapCameraSnapshotRefreshOptions = {
-  schedule: (callback: () => void, delay: number) => unknown;
-  cancel: (handle: unknown) => void;
-  onRefresh: () => void;
-};
-
-export function startMapCameraSnapshotRefresh({
-  schedule,
-  cancel,
-  onRefresh,
-}: MapCameraSnapshotRefreshOptions): () => void {
-  let stopped = false;
-  let handle: unknown;
-  const refresh = () => {
-    if (stopped) return;
-    onRefresh();
-    handle = schedule(refresh, MAP_CAMERA_SNAPSHOT_REFRESH_MS);
-  };
-  handle = schedule(refresh, MAP_CAMERA_SNAPSHOT_REFRESH_MS);
-  return () => {
-    stopped = true;
-    cancel(handle);
-  };
 }
 
 type MapCameraStreamSessionOptions = {
@@ -1474,7 +1451,7 @@ export function MapCameraModalView({
   );
 }
 
-function MapCameraModal({
+export function MapCameraModal({
   device,
   roomLabel,
   onClose,
@@ -1513,26 +1490,31 @@ function MapCameraModal({
 
   useEffect(() => {
     if (usingSnapshot || device.state === 'unavailable') return;
-    return startMapCameraStreamSession({
-      read: (onFrame, signal) => readMapCameraStream(
-        device.entity_id,
-        onFrame,
-        signal,
-      ),
-      createObjectUrl: (frame) => URL.createObjectURL(frame),
-      revokeObjectUrl: (url) => URL.revokeObjectURL(url),
-      onFrameUrl: setLiveFrameUrl,
-      onFallback: activateSnapshotFallback,
+    return whileVisible(() => {
+      const stop = startMapCameraStreamSession({
+        read: (onFrame, signal) => readMapCameraStream(
+          device.entity_id,
+          onFrame,
+          signal,
+        ),
+        createObjectUrl: (frame) => URL.createObjectURL(frame),
+        revokeObjectUrl: (url) => URL.revokeObjectURL(url),
+        onFrameUrl: setLiveFrameUrl,
+        onFallback: activateSnapshotFallback,
+      });
+      // Its last frame is revoked: a picture still naming it could fail as the page is shown, and end the live view.
+      return () => { stop(); setLiveFrameUrl(null); };
     });
   }, [activateSnapshotFallback, device.entity_id, device.state, usingSnapshot]);
 
   useEffect(() => {
     if (!usingSnapshot || device.state === 'unavailable') return;
-    return startMapCameraSnapshotRefresh({
-      schedule: (callback, delay) => window.setTimeout(callback, delay),
-      cancel: (handle) => window.clearTimeout(handle as number),
-      onRefresh: () => setSnapshotRevision((current) => current + 1),
-    });
+    // The fallback already asked for the first picture; this asks for the ones after it.
+    return createReadSchedule({
+      read: async () => { setSnapshotRevision((current) => current + 1); return true; },
+      backstopMs: MAP_CAMERA_SNAPSHOT_REFRESH_MS,
+      page: BROWSER,
+    }).start();
   }, [device.entity_id, device.state, usingSnapshot]);
 
   return (
@@ -2274,11 +2256,17 @@ export function Map() {
   const [busySpell, setBusySpell] = useState<string | null>(null);
   const [spellProblem, setSpellProblem] = useState('');
   const mounted = useRef(false);
+  const [order] = useState(createAnswerOrder);
+  /** Rejects only when the read that failed is still the newest: one left out as the page hid says nothing after the read on return. */
   const refreshState = useCallback(async () => {
-    const next = await api.mapState();
-    if (mounted.current) setState(next);
-    return next;
-  }, []);
+    const asked = order.ask();
+    try {
+      const next = await api.mapState();
+      if (mounted.current && order.show(asked)) setState(next);
+    } catch (error) {
+      if (order.show(asked)) throw error;
+    }
+  }, [order]);
 
   useEffect(() => {
     mounted.current = true;
@@ -2297,6 +2285,7 @@ export function Map() {
   useEffect(() => {
     let stopped = false;
     let timer: number | null = null;
+    let newest = 0;
     const reportRefreshFailure = (error: unknown) => {
       if (!stopped) {
         setProblem(error instanceof Error ? error.message : 'The map lost the house.');
@@ -2306,22 +2295,25 @@ export function Map() {
       if (timer !== null) window.clearTimeout(timer);
       timer = null;
     };
+    const poll = () => {
+      const mine = ++newest;
+      void refreshState()
+        .catch(reportRefreshFailure)
+        // Only the newest read sets the next one, so a slow answer never starts a second loop.
+        .finally(() => { if (mine === newest) schedulePoll(); });
+    };
     const schedulePoll = () => {
       const delay = mapPollDelay(document.visibilityState);
       if (stopped || delay === null || timer !== null) return;
       timer = window.setTimeout(() => {
         timer = null;
-        void refreshState()
-          .catch(reportRefreshFailure)
-          .finally(schedulePoll);
+        poll();
       }, delay);
     };
     const refreshWhenVisible = () => {
       clearPoll();
       if (mapPollDelay(document.visibilityState) === null) return;
-      void refreshState()
-        .catch(reportRefreshFailure)
-        .finally(schedulePoll);
+      poll();
     };
     schedulePoll();
     document.addEventListener('visibilitychange', refreshWhenVisible);

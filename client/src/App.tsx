@@ -34,7 +34,7 @@ import { SignIn } from './screens/SignIn.tsx';
 import { Home } from './screens/Home.tsx';
 import { Owlery } from './screens/Owlery.tsx';
 import { Review } from './screens/Review.tsx';
-import { makeSessionReader } from './live-session.ts';
+import { followSession, makeSessionReader } from './live-session.ts';
 import { Family } from './screens/Family.tsx';
 import { Profile } from './screens/Profile.tsx';
 import { Panel } from './screens/Panel.tsx';
@@ -326,12 +326,15 @@ export function App() {
   }, [moreOpen]);
 
   useEffect(() => {
-    const refresh = () => { void loadSession(); };
-    refresh();
-    window.addEventListener('focus', refresh);
-    const inRemembrall = !switchedRemembrall(me) && isRemembrallPath(path);
-    const timer = inRemembrall ? setInterval(refresh, 5000) : undefined;
-    return () => { sessionReader.invalidate(); clearInterval(timer); window.removeEventListener('focus', refresh); };
+    const stop = followSession({
+      refresh: loadSession,
+      polled: !switchedRemembrall(me) && isRemembrallPath(path),
+      onFocus: (listener) => {
+        window.addEventListener('focus', listener);
+        return () => window.removeEventListener('focus', listener);
+      },
+    });
+    return () => { sessionReader.invalidate(); stop(); };
   }, [path, me?.id]);
 
   useEffect(() => {

@@ -71,7 +71,7 @@ export function MapMusicModal({ device, onClose }: { device: MapDevice; onClose:
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     dialog.current?.focus({ preventScroll: true });
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timer: number | undefined;
     let stopped = false;
     const poll = async () => {
       if (stopped || document.visibilityState !== 'visible' || controlsFlight.current) return;
@@ -87,18 +87,18 @@ export function MapMusicModal({ device, onClose }: { device: MapDevice; onClose:
         }
       } finally {
         if (controlsFlight.current === flight) controlsFlight.current = null;
-        if (!stopped && document.visibilityState === 'visible') timer = setTimeout(() => void poll(), 2_000);
+        if (!stopped && document.visibilityState === 'visible') timer = window.setTimeout(() => void poll(), 2_000);
       }
     };
     const visibility = () => {
-      if (timer) clearTimeout(timer);
+      window.clearTimeout(timer);
       if (document.visibilityState === 'hidden') {
         controlsFlight.current?.abort(); action.current?.abort();
         setControls(previous => previous ? { ...previous, sync: { ...previous.sync, fresh: false } } : null);
       } else { setVisibilityRevision(value => value + 1); void poll(); }
     };
     document.addEventListener('visibilitychange', visibility); void poll();
-    return () => { alive.current = false; stopped = true; if (timer) clearTimeout(timer); controlsFlight.current?.abort(); action.current?.abort(); document.removeEventListener('visibilitychange', visibility); document.body.style.overflow = previousOverflow; if (opener?.isConnected) opener.focus({ preventScroll: true }); };
+    return () => { alive.current = false; stopped = true; window.clearTimeout(timer); controlsFlight.current?.abort(); action.current?.abort(); document.removeEventListener('visibilitychange', visibility); document.body.style.overflow = previousOverflow; if (opener?.isConnected) opener.focus({ preventScroll: true }); };
   }, []);
 
   useEffect(() => {

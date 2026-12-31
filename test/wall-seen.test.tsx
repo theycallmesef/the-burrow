@@ -165,6 +165,8 @@ describe('the page asks after a save', () => {
     const asked: (string | null)[] = [];
     const shown: (WallSeen | null)[] = [];
     const state = { visible: true };
+    let changed = () => {};
+    const show = async (visible: boolean) => { state.visible = visible; changed(); await settle(); };
     const watch = createSeenWatch({
       ask: async (stamp) => {
         asked.push(stamp);
@@ -174,10 +176,11 @@ describe('the page asks after a save', () => {
       },
       show: (seen) => { shown.push(seen); },
       visible: () => state.visible,
+      onVisibility: (listener) => { changed = listener; return () => { changed = () => {}; }; },
       schedule: clock.schedule,
       cancel: clock.cancel,
     });
-    return { clock, asked, shown, state, watch };
+    return { clock, asked, shown, show, watch };
   }
 
   test('waiting at once, asked again with the stamp it was given, and stops once a wall has it', async () => {
@@ -197,7 +200,7 @@ describe('the page asks after a save', () => {
     const shown: (WallSeen | null)[] = [];
     const watch = createSeenWatch({
       ask: () => new Promise((resolve) => { pending.push(resolve); }),
-      show: (seen) => { shown.push(seen); }, visible: () => true, schedule: clock.schedule, cancel: clock.cancel,
+      show: (seen) => { shown.push(seen); }, visible: () => true, onVisibility: () => () => {}, schedule: clock.schedule, cancel: clock.cancel,
     });
     watch.saved();
     watch.saved();
@@ -209,19 +212,34 @@ describe('the page asks after a save', () => {
     expect(shown).toEqual(['waiting', 'waiting', 'on']);
   });
 
-  test('a hidden page asks once, to fix the stamp, then waits to be seen; a page left stops asking', async () => {
-    const r = rig([{ seen: 'waiting', stamp: '5.1' }, { seen: 'waiting', stamp: '5.1' }]);
-    r.state.visible = false;
+  test('a hidden page asks once, to fix the stamp, then as it is shown and every 2 s; a page left stops asking', async () => {
+    const r = rig([{ seen: 'waiting', stamp: '5.1' }, { seen: 'waiting', stamp: '5.1' }, { seen: 'waiting', stamp: '5.1' }]);
+    await r.show(false);
     r.watch.saved();
     await r.clock.advance(SEEN_CHECK_MS * 3);
     expect(r.asked).toEqual([null]);
-    r.state.visible = true;
-    await r.clock.advance(SEEN_CHECK_MS);
+    await r.show(true);
     expect(r.asked).toEqual([null, '5.1']);
-    r.watch.stop();
-    await r.clock.advance(SEEN_CHECK_MS * 3);
+    await r.clock.advance(SEEN_CHECK_MS - 1);
     expect(r.asked).toHaveLength(2);
+    await r.clock.advance(1);
+    expect(r.asked).toHaveLength(3);
+    r.watch.stop();
+    await r.show(false);
+    await r.show(true);
+    await r.clock.advance(SEEN_CHECK_MS * 3);
+    expect(r.asked).toHaveLength(3);
     expect(r.clock.pending()).toBe(0);
+  });
+
+  test('a hidden page whose first ask failed asks nothing more until it is shown', async () => {
+    const r = rig([new Error('down'), { seen: 'on', stamp: '5.1' }]);
+    await r.show(false);
+    r.watch.saved();
+    await r.clock.advance(SEEN_CHECK_MS * 3);
+    expect(r.asked).toEqual([null]);
+    await r.show(true);
+    expect(r.shown).toEqual(['waiting', 'on']);
   });
 });
 
@@ -279,6 +297,7 @@ describe('every Wall settings page', () => {
       setTimeout: (run: () => void) => timers.push(run),
       clearTimeout: () => {},
     });
+    (dom.document as unknown as { visibilityState: string }).visibilityState = 'visible';
     const realFetch = globalThis.fetch;
     let seen: WallSeen = 'waiting';
     const asked: string[] = [];
