@@ -7,7 +7,8 @@ import type { DB } from './db.ts';
  * mutation moves, with an in-memory counter that a background sync moves when
  * it changed what a screen shows (a sync writes no audit row). The counter starts from the
  * time the database was opened, so a restart moves the stamp and every screen
- * reads once. Nothing is stored. The value is opaque: compare it, never read it.
+ * reads once. Nothing is stored. The value is opaque to
+ * a screen, which only asks whether it differs; the server alone orders two (`stampReached`, #137).
  */
 const counters = new WeakMap<DB, number>();
 let lastStart = 0;
@@ -30,4 +31,16 @@ export function syncChanged(db: DB): void {
 /** The stamp now. */
 export function houseStamp(db: DB): string {
   return `${newestAuditId(db)}.${counterOf(db)}`;
+}
+
+const STAMP = /^(\d{1,15})\.(\d{1,15})$/;
+
+/** Is this a stamp `houseStamp` could have made? */
+export const isStamp = (value: string): boolean => STAMP.test(value);
+
+/** Is `stamp` at or after `mark`? Both halves only grow, so it is when neither half is behind. Only the server compares stamps for order. */
+export function stampReached(stamp: string, mark: string): boolean {
+  const [, audits, count] = STAMP.exec(stamp) ?? [];
+  const [, markAudits, markCount] = STAMP.exec(mark) ?? [];
+  return Number(audits) >= Number(markAudits) && Number(count) >= Number(markCount);
 }

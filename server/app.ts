@@ -44,7 +44,9 @@ import { brandingOf, skinDelta, type HouseBranding, type Skin } from '../shared/
 import { hasUntrustedProxyHeader, inNets } from './lib/nets.ts';
 import { houseTimeZone } from './modules/calendar/time.ts';
 import { isDemoMode, isMapDemo, withRequestDemoMode } from './demo/index.ts';
-import { houseStamp, startStamp } from './stamp.ts';
+import { houseStamp, isStamp, startStamp } from './stamp.ts';
+import { noteWallRead, wallSeen } from './wall-seen.ts';
+import { WALL_ID_HEADER, type WallSeenAnswer } from '../shared/wall-seen.ts';
 
 /**
  * EVERY module that can put a media id in its own tables, and its verdict on
@@ -406,6 +408,8 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
   // ── the ambient wall panel: no login, by design (ISC-12) ──
   if (path === '/api/panel' && req.method === 'GET') {
     const today = new Date();
+    // Taken before anything is read: whatever this stamp covers is in the answer (#137).
+    const stamp = houseStamp(db);
     // The recent saves (#134), read before the blocks: a save the wall lights is always in the data beside it.
     const saves = recentSaves(db, MODULES, today);
     // Blocks on the wall (#116): the home board leaves these out; every block's data is still sent, for the doors.
@@ -418,6 +422,8 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     }
     // The wall belongs to the house, not a guest surface: it wears the house season.
     const season = houseSeason(db, { userId: null, family: true, today });
+    // Which wall has which stamp (#137), from the wall's own addresses only. In memory: an audit row would move the stamp.
+    if (inNets(ip, process.env.BURROW_WALL_NETS)) noteWallRead(db, req.headers.get(WALL_ID_HEADER), stamp);
     return json({ today: today.toISOString(), tz: houseTimeZone(), season, ...brandedSkin(readSkin()), hidden, recentSaves: saves, blocks });
   }
 
@@ -552,6 +558,17 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const settings = wallSettingsFor(db, actor as Actor, MODULES);
     if (settings.length === 0) throw notFound();
     return json({ settings, hidden: hiddenBlocks(db) });
+  }
+
+  // Whether a wall has a save yet (#137), for whoever may see a wall setting. Without a stamp it is judged from
+  // now, which is at or after the save the page just made; the page asks again with the stamp it was answered.
+  if (path === '/api/wall-settings/seen' && req.method === 'GET') {
+    requireScope(actor, 'core:read');
+    if (wallSettingsFor(db, actor as Actor, MODULES).length === 0) throw notFound();
+    const stamp = url.searchParams.get('stamp') ?? houseStamp(db);
+    if (!isStamp(stamp)) throw badRequest('stamp is not one this house answered');
+    const answer: WallSeenAnswer = { seen: wallSeen(db, stamp), stamp };
+    return json(answer, { headers: { 'cache-control': 'no-store' } });
   }
 
   // Blocks on the wall (#116): the house's own wall setting. Parents only, never a keeper scope: a keeper,

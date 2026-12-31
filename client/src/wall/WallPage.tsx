@@ -20,6 +20,8 @@ import { HomeBoard, wallBoardPlaces, wallHidden } from './home/HomeBoard.tsx';
 import { CLOCK_TICK_MS, houseLostLine } from './home/header.ts';
 import { createPanelReader, todaysPanel } from './home/reader.ts';
 import { createStampWatch, STAMP_REQUEST_MS } from './home/stamp.ts';
+import { wallId } from './home/wall-id.ts';
+import { WALL_ID_HEADER } from '../../../shared/wall-seen.ts';
 import { buildMark, createFreshWatch, documentBuildMark, FRESH_REQUEST_MS, type FreshReloaded } from './home/fresh.ts';
 import { WallViewHost, useWallAutoView } from './views/WallViewHost.tsx';
 import { PatButton, PatLayer, PatProvider, usePat, usePatNow } from './pat/Pat.tsx';
@@ -197,7 +199,7 @@ function WallStage() {
   const reader = useMemo(() => createPanelReader({
     // The reader hands each read a signal it aborts at the read's deadline, so a read nobody is waiting for
     // closes its request instead of holding a connection open (the same path and answer as api.panel).
-    load: (signal) => call<WallPanel>('/api/panel', { signal }),
+    load: (signal) => call<WallPanel>('/api/panel', { signal, headers: { [WALL_ID_HEADER]: wallId() } }),
     apply: (next, asked) => {
       setSkin(next.skin);
       setBadges(next.badges);

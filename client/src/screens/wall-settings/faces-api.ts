@@ -20,16 +20,16 @@ export type FacesPage = {
   library: { id: string; name: string; face: string }[];
 };
 
-const BASE = '/api/m/pensieve/faces';
+export const FACES_PATH = '/api/m/pensieve/faces';
 
 export const facesApi = {
-  page: () => call<FacesPage>(BASE),
+  page: () => call<FacesPage>(FACES_PATH),
   /** A face the photo library knows, or null for the letter. */
   choose: (userId: string, personId: string | null) =>
-    call<FacesPage>(`${BASE}/${encodeURIComponent(userId)}/photo`, { method: 'PUT', body: JSON.stringify({ personId }) }),
+    call<FacesPage>(`${FACES_PATH}/${encodeURIComponent(userId)}/photo`, { method: 'PUT', body: JSON.stringify({ personId }) }),
   /** The names a title may call this person; none goes back to their first name. */
   names: (userId: string, names: string[]) =>
-    call<FacesPage>(`${BASE}/${encodeURIComponent(userId)}/names`, { method: 'PUT', body: JSON.stringify({ names }) }),
+    call<FacesPage>(`${FACES_PATH}/${encodeURIComponent(userId)}/names`, { method: 'PUT', body: JSON.stringify({ names }) }),
 };
 
 /** A typed line of names, as the page sends it: split on commas, each trimmed, blanks dropped. */

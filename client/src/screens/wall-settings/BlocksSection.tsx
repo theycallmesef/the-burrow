@@ -1,8 +1,8 @@
 /**
  * Blocks on the wall (#116 for #45; approved mockup design/mockups/wall-blocks.html, `switches`):
  * the house's own wall setting, one page of /wall-settings. A parent switches a content block off
- * the kitchen wall and the block in its column grows into the space; the wall picks it up on its
- * next poll. The header and the doors are never offered.
+ * the kitchen wall and the block in its column grows into the space; the page's shell says when the
+ * wall has it (#137). The header and the doors are never offered.
  *
  * One switch per block the wall can hide, and Tasks locked with its reason. A hidden block's
  * column partner is locked too: a column never empties. The rules are the route's own
@@ -38,14 +38,14 @@ export function toggled(hidden: readonly ContentBlock[], id: ContentBlock): Cont
 export type BlocksViewProps = {
   hidden: readonly ContentBlock[] | null;
   busy: boolean;
-  /** 'saved' after a save the house took, 'failed' after one it did not. */
-  saved: 'saved' | 'failed' | null;
+  /** The last save was one the house did not take. */
+  failed: boolean;
   problem: string;
   onToggle: (id: ContentBlock) => void;
 };
 
 /** The page as drawn from its state; BlocksSection below holds the state and talks to the Burrow. */
-export function BlocksView({ hidden, busy, saved, problem, onToggle }: BlocksViewProps) {
+export function BlocksView({ hidden, busy, failed, problem, onToggle }: BlocksViewProps) {
   return (
     <section className="ws-blocks" aria-label={word('wallLabelBlocks')}>
       {problem ? <p className="ws-blocks-words" role="alert">{problem}</p> : null}
@@ -80,7 +80,7 @@ export function BlocksView({ hidden, busy, saved, problem, onToggle }: BlocksVie
                 </button>
               );
             })}
-            <p className="ws-blocks-saved" aria-live="polite">{saved ? word(saved === 'saved' ? 'wallBlocksSaved' : 'wallBlocksSaveFailed') : ''}</p>
+            <p className="ws-blocks-failed" aria-live="polite">{failed ? word('wallBlocksSaveFailed') : ''}</p>
           </div>
         </div>
       )}
@@ -97,7 +97,7 @@ export function BlocksSection({ onStatus }: WallSettingsSectionProps) {
   const [hidden, setHidden] = useState<ContentBlock[] | null>(null);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState<'saved' | 'failed' | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -114,17 +114,17 @@ export function BlocksSection({ onStatus }: WallSettingsSectionProps) {
     const sent = toggled(hidden, id);
     setHidden(sent);
     setBusy(true);
-    setSaved(null);
+    setFailed(false);
     const asked = order.ask();
     try {
       const answer = await call<{ hidden: ContentBlock[]; status: WallStatus }>(BLOCKS_PATH, { method: 'PUT', body: JSON.stringify({ hidden: sent }) });
-      if (order.show(asked)) { setHidden(answer.hidden); setSaved('saved'); onStatus?.(answer.status); }
+      if (order.show(asked)) { setHidden(answer.hidden); onStatus?.(answer.status); }
     } catch {
-      if (order.current(asked)) { setHidden(before); setSaved('failed'); }
+      if (order.current(asked)) { setHidden(before); setFailed(true); }
     } finally {
       setBusy(false);
     }
   }
 
-  return <BlocksView hidden={hidden} busy={busy} saved={saved} problem={problem} onToggle={(id) => void toggle(id)} />;
+  return <BlocksView hidden={hidden} busy={busy} failed={failed} problem={problem} onToggle={(id) => void toggle(id)} />;
 }
