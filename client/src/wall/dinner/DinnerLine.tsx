@@ -19,6 +19,7 @@ import type { GroceryDinner } from '../../api.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
 import type { KitLists } from '../kit/kit.ts';
 import { DISH_SIZES, dinnerOn } from './dinner.ts';
+import { refitOnWidth } from '../home/fit.ts';
 import './wall-dinner.css';
 
 export const READY: boolean = true;
@@ -27,7 +28,7 @@ export const READY: boolean = true;
 export type DinnerLineProps = { dinner: GroceryDinner[] | undefined; day: string; kit?: KitLists };
 
 /**
- * Steps the dish's type down until it fits its line, measured after layout and again once the fonts are in.
+ * Steps the dish's type down until it fits its line, measured after layout, again once the fonts are in, and when Today widens.
  * A dish too long for one line at the smallest step goes on two lines (`data-lines="2"`, wall-dinner.css).
  */
 function useDishFit(dish: React.RefObject<HTMLElement | null>, text: string | null) {
@@ -42,10 +43,7 @@ function useDishFit(dish: React.RefObject<HTMLElement | null>, text: string | nu
       }
       element.setAttribute('data-lines', '2');
     };
-    fit();
-    let live = true;
-    void document.fonts?.ready.then(() => { if (live) fit(); });
-    return () => { live = false; };
+    return refitOnWidth(element, fit);
   }, [dish, text]);
 }
 

@@ -1,8 +1,8 @@
 /**
  * Blocks on the wall (#116 for #45): the house's own wall setting, not a module's.
  *
- * A parent hides a content block from the kitchen wall's home board; its column
- * partner grows into the space (client/src/wall/home/blocks.ts). The set lives in
+ * A parent hides a content block from the kitchen wall's home board, and the blocks
+ * left grow into the space (client/src/wall/home/blocks.ts). The set lives in
  * the core table `wall_hidden_blocks`, one row per hidden block. The rules for a
  * set the wall can draw are shared with the setting page (shared/wall-blocks.ts).
  *
@@ -13,7 +13,7 @@
 import type { DB } from './db.ts';
 import type { BurrowModule, ExportFile } from './module.ts';
 import { readSkin } from './seed.ts';
-import { say, WHOLE_WALL, type WallStatus } from '../shared/wall-settings.ts';
+import { hiddenStatus, WHOLE_WALL, type WallStatus } from '../shared/wall-settings.ts';
 import { BLOCK_NAME_KEYS, checkHidden, CONTENT_BLOCKS, type ContentBlock, type WallBlocksAnswer } from '../shared/wall-blocks.ts';
 import type { SkinKey } from '../shared/skin.ts';
 import type { IconRole } from '../shared/icon-roles.ts';
@@ -43,20 +43,17 @@ export function blocksNotSetUp(db: DB, mods: readonly BurrowModule[], hidden: re
 export function blocksAnswer(db: DB, mods: readonly BurrowModule[], now: Date): WallBlocksAnswer {
   const hidden = hiddenBlocks(db);
   const notSetUp = blocksNotSetUp(db, mods, hidden, now);
-  const status = hiddenStatus(hidden);
+  const status = blocksStatus(hidden);
   const skin = readSkin();
   const clauses = notSetUp.map((id) => ({ key: 'wallStatusBlocksNotSetUp' as const, values: { block: skin[BLOCK_NAME_KEYS[id]] } }));
   // Calm, whatever is not set up: Home's keeper row keeps to what matters.
   return { hidden, notSetUp, status: clauses.length ? { ...status, clauses } : status };
 }
 
-/** The status line's first words: "All showing", "Music hidden", "Music and Verse hidden", in the look's words. */
-function hiddenStatus(hidden: readonly ContentBlock[]): WallStatus {
+/** The status line, in the look's words. */
+export function blocksStatus(hidden: readonly ContentBlock[]): WallStatus {
   const skin = readSkin();
-  const name = (id: ContentBlock) => skin[BLOCK_NAME_KEYS[id]];
-  if (hidden.length === 0) return say('wallStatusBlocksAll');
-  if (hidden.length === 1) return say('wallStatusBlocksOne', { a: name(hidden[0]!) });
-  return say('wallStatusBlocksTwo', { a: name(hidden[0]!), b: name(hidden[1]!) });
+  return hiddenStatus(hidden, (id) => skin[BLOCK_NAME_KEYS[id]]);
 }
 
 /**

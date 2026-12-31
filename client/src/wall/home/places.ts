@@ -25,7 +25,7 @@ import { READY as PEOPLE } from '../people/EventPeople.tsx';
 import { facesChosen } from '../people/faces.tsx';
 import { TODAY_BUDGET, TODAY_ROW_PX, type TodayRowKind } from './today.ts';
 import { createContext } from 'react';
-import { wallBlockBoxes, type WallBlockId, type WallBox } from './blocks.ts';
+import { wallBlockBox, wallBlockBoxes, type WallBlockId, type WallBox } from './blocks.ts';
 import type { CalendarCountdown, GroceryDinner, MapWeather, WallPerson } from '../../api.ts';
 import { comingCountdowns } from '../countdowns/countdowns.ts';
 import { dinnerOn } from '../dinner/dinner.ts';
@@ -101,7 +101,7 @@ export const WALL_PLACES = {
   timer: { lane: 'I', in: 'header', width: 240, minWidth: 80, height: 80 },
   /** Pinned beside the photo, on the stage itself, its pin included. */
   note: { lane: 'E', in: 'stage', left: 1342, top: 182, width: 228, height: 270, rotate: -2.4 },
-  /** Over the Today block's foot, inside its padding: the dinner mark, DINNER and tonight's dish (ISC-92). */
+  /** Over the everyday Today's foot, inside its padding (`dinnerBox` for any other): the dinner mark, DINNER and tonight's dish (ISC-92). */
   dinner: { lane: 'D10', in: 'today', left: 76, top: 460, width: 636, height: 66 },
   /** The Tasks block's foot, in place of "Tap your name": the nearest countdown (ISC-37). */
   countdown: { lane: 'D4', in: 'tasks', width: 496, height: 62 },
@@ -120,6 +120,16 @@ export const WALL_PLACES = {
   top?: number;
   rotate?: number;
 }>;
+
+/** The dinner's box in a Today drawn at `today`: at its foot, as wide as its rows (wall-places.css). */
+export function dinnerBox(today: WallBox): WallBox {
+  const usual = wallBlockBox('today');
+  const { left, top, width, height } = WALL_PLACES.dinner;
+  return {
+    left: left + today.left - usual.left, top: top + today.top + today.height - (usual.top + usual.height),
+    width: width + today.width - usual.width, height,
+  };
+}
 
 /** The places a hidden block takes with it (Blocks on the wall, #116): a place inside a hidden block is not drawn and moves nowhere else. */
 export function wallPlacesBesideHidden(places: readonly WallPlaceId[], hidden: readonly WallBlockId[]): WallPlaceId[] {

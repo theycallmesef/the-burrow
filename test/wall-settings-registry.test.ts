@@ -76,7 +76,7 @@ const STATUS_KEYS: Record<string, string[]> = {
   countdowns: ['wallStatusCountdowns', 'wallStatusCountdownsTomorrow', 'wallStatusCountdownsToday', 'wallStatusCountdownsNone'],
   calendar: ['wallStatusEventsReady', 'wallStatusEventsCheck', 'wallStatusEventsOff'],
   dinner: ['wallStatusDinner', 'wallStatusDinnerNone'],
-  blocks: ['wallStatusBlocksAll', 'wallStatusBlocksOne', 'wallStatusBlocksTwo', 'wallStatusBlocksNotSetUp'],
+  blocks: ['wallStatusBlocksAll', 'wallStatusBlocksOne', 'wallStatusBlocksTwo', 'wallStatusBlocksThree', 'wallStatusBlocksNotSetUp'],
   note: ['wallStatusNoteBlank', 'wallStatusNoteJust', 'wallStatusNoteMinutes', 'wallStatusNoteHours', 'wallStatusNoteDay', 'wallStatusNoteDays'],
   // Not one setting's (#118): the summary answers it for any setting whose place sits in a hidden block.
   'in a hidden block': ['wallStatusNotOnWall'],

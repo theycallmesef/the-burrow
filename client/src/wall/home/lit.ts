@@ -1,7 +1,6 @@
-import { BLOCK_PARTNER, type ContentBlock } from '../../../../shared/wall-blocks.ts';
 import type { RecentSave } from '../../../../shared/wall-settings.ts';
-import { wallBlockBox, type WallBlockId, type WallBox } from './blocks.ts';
-import { WALL_PLACES, type WallPlaceId } from './places.ts';
+import { boxGrew, wallBlockBoxes, WALL_BLOCK_IDS, type WallBlockId, type WallBox } from './blocks.ts';
+import { dinnerBox, WALL_PLACES, type WallPlaceId } from './places.ts';
 
 /**
  * The highlight ring (#134 and #135 for #46): what a saved wall setting lights,
@@ -30,9 +29,16 @@ export type LitBoard = {
   people: boolean;
 };
 
-/** The blocks that grew between two hidden sets: the column partner of each block newly hidden. A block shown again grows nothing. */
-export function grownBlocks(before: readonly WallBlockId[], now: readonly WallBlockId[]): WallBlockId[] {
-  return now.filter((id) => !before.includes(id)).flatMap((id) => BLOCK_PARTNER[id as ContentBlock] ?? []);
+/**
+ * The blocks that grew between two hidden sets, wider or taller, by the boxes the board draws for its
+ * places. Only a block newly hidden grows others: one shown again grows nothing. A block that was hidden
+ * before is held to its everyday box.
+ */
+export function grownBlocks(before: readonly WallBlockId[], now: readonly WallBlockId[], places: readonly WallPlaceId[] = []): WallBlockId[] {
+  if (now.every((id) => before.includes(id))) return [];
+  const was = { ...wallBlockBoxes([], places), ...wallBlockBoxes(before, places) };
+  const is = wallBlockBoxes(now, places);
+  return WALL_BLOCK_IDS.filter((id) => is[id] && boxGrew(was[id]!, is[id]));
 }
 
 /** What a save lights on this board; nothing when the setting has no ring, or what it changed is not drawn. */
@@ -86,10 +92,7 @@ function blockRing(id: WallBlockId, { boxes }: Pick<LitBoard, 'boxes'>): LitRing
 /** The dinner's ring. It keeps to Today's foot, wherever a grown Today puts it (wall-places.css). */
 function dinnerRing({ places, boxes }: Pick<LitBoard, 'places' | 'boxes'>): LitRing[] {
   if (!places.includes('dinner') || !boxes.today) return [];
-  const usual = wallBlockBox('today');
-  const drop = boxes.today.top + boxes.today.height - (usual.top + usual.height);
-  const { left, top, width, height } = WALL_PLACES.dinner;
-  return [ringRound({ left, top: top + drop, width, height }, OUT.dinner, 'surface', 'dinner')];
+  return [ringRound(dinnerBox(boxes.today), OUT.dinner, 'surface', 'dinner')];
 }
 
 /** The note's ring, on the slip's own edge and tilted with it. */

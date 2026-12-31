@@ -286,6 +286,31 @@ describe('each wall setting lights what it changed (#135)', () => {
     expect(w.rings()).toEqual(['note']);
   }));
 
+  test('with Tasks hidden a coin or countdown save lights nothing, then or once Tasks is back (#284)', () => board(async (w) => {
+    const saves = [save('coin', 1), save('coin', 2, 'u-maya'), save('countdowns', 3)];
+    await w.show(full([], { hidden: ['tasks'] }));
+    await w.show(full(saves, { hidden: ['tasks'] }));
+    expect(w.rings()).toEqual([]);
+    expect(w.pending()).toBe(0);
+    await w.show(full(saves));
+    expect(w.rings()).toEqual([]);
+  }));
+
+  test('hiding Tasks lights the blocks that widened; the ring of a Verse stepped round the note is its outline (#284)', () => board(async (w) => {
+    await w.show(full([]));
+    await w.show(full([save('blocks', 1)], { hidden: ['tasks'] }));
+    // The photo beside the note does not widen, nor the verse under it.
+    expect(w.boxes()).toEqual([['today', '44px', '152px', '1268px', '400px'], ['music', '44px', '580px', '1268px', '260px']]);
+    await w.wait(15_000);
+    // The dinner's ring runs the wide Today's dinner.
+    await w.show(full([save('dinner', 2)], { hidden: ['tasks'] }));
+    expect(w.boxes()).toEqual([['dinner', '68px', '467px', '1220px', '63px']]);
+    await w.wait(15_000);
+    await w.show(full([save('blocks', 3)], { hidden: ['tasks', 'photo'] }));
+    expect(w.boxes()).toEqual([['verse', '1092px', '152px', '784px', '688px']]);
+    expect(w.find('.wall-lit-step path')).toHaveLength(2);
+  }));
+
   test('a place that is not on the board today lights nothing, and neither do the night hours', () => board(async (w) => {
     const bare = { calendar: { ...blocks.calendar, events: [], countdowns: [] }, tasks: null };
     await w.show(full([], bare));

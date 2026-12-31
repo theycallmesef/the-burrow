@@ -4,7 +4,7 @@
 
    Round the place or block a parent just saved a setting for, for 15 seconds
    (home/lit.ts, which also gives each ring its box). Drawn
-   with a shadow alone, so it moves nothing; the pulse is opacity alone,
+   with a shadow alone (a stepped block's with two lines), so it moves nothing; the pulse is opacity alone,
    and steady for anyone who asks for less motion.
    ============================================================ */
 
@@ -21,6 +21,11 @@
    edge: the note stands under 6 px from the photo. The corner is the look's, let out to the block's 8px (wall.css), or the slip's 6px (wall-note.css). */
 .wall-lit-edge { border-radius: calc(var(--radius) + 4px); box-shadow: inset 0 0 0 5px var(--accent), 0 0 0 5px var(--on-accent); }
 .wall-lit-edge[data-lit="note"] { border-radius: calc(var(--radius) + 2px); }
+/* A block that steps around the note: the same two lines, along its outline. */
+.wall-lit-step { overflow: visible; box-shadow: none; }
+.wall-lit-step path { fill: none; stroke-width: 5; }
+.wall-lit-step .wall-lit-out { stroke: var(--on-accent); }
+.wall-lit-step .wall-lit-in { stroke: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .wall-lit { animation: wall-lit-pulse 2.5s ease-in-out infinite; }
 }

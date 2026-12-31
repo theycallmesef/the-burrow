@@ -96,3 +96,12 @@ export function clock12(time: string): string {
 /** The most asks the hub counts out loud: past it the line says "99+". */
 export const ASKS_CAP = 99;
 export const capAsks = (n: number): string => (n > ASKS_CAP ? `${ASKS_CAP}+` : String(n));
+
+/** The hidden blocks as a status line, for the route and the page alike: "All showing", "Tasks hidden", "Today and Verse hidden", "Music, Tasks and Verse hidden". `name` answers a block's name in the look's words. */
+export function hiddenStatus(hidden: readonly ContentBlock[], name: (id: ContentBlock) => string): WallStatus {
+  // Never more than three: one column and one block of each side column left.
+  const [a = '', b = '', c = ''] = hidden.map(name);
+  if (hidden.length === 0) return say('wallStatusBlocksAll');
+  if (hidden.length === 1) return say('wallStatusBlocksOne', { a });
+  return hidden.length === 2 ? say('wallStatusBlocksTwo', { a, b }) : say('wallStatusBlocksThree', { a, b, c });
+}

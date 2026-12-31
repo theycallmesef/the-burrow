@@ -3,6 +3,7 @@ import type { CalendarDayView } from '../../api.ts';
 import { todayBlock, todayBudget, TODAY_ROW_PX } from './today.ts';
 import { TODAY_ROW_PX_WITH_PEOPLE, WALL_PLACES, WallPlacesShown, type WallPlaceId } from './places.ts';
 import { wallBlockBox } from './blocks.ts';
+import { refitOnWidth } from './fit.ts';
 import { EventPeople } from '../people/EventPeople.tsx';
 import { workOf } from '../people/match.ts';
 
@@ -14,7 +15,7 @@ const PAST_SIZES = [33, 30, 28, 26, 24] as const;
  * Steps each title's type down until it fits its line, measured after layout.
  * The next event is fitted first, and no later or all-day title may be drawn
  * larger than it, so "Next up" is always the block's largest type (ISC-14).
- * A title too long even at its floor ends in an ellipsis.
+ * A title too long even at its floor ends in an ellipsis. Fitted again when the block widens (Tasks hidden).
  */
 function useTitleFit(block: React.RefObject<HTMLElement | null>, key: string) {
   useLayoutEffect(() => {
@@ -34,10 +35,7 @@ function useTitleFit(block: React.RefObject<HTMLElement | null>, key: string) {
       for (const element of root.querySelectorAll<HTMLElement>('[data-today-row="later"] [data-today-title], [data-today-row="allday"] [data-today-title]')) fitOne(element, LATER_SIZES, cap);
       for (const element of root.querySelectorAll<HTMLElement>('[data-today-row="past"] [data-today-title]')) fitOne(element, PAST_SIZES, Infinity);
     };
-    fit();
-    let live = true;
-    void document.fonts?.ready.then(() => { if (live) fit(); });
-    return () => { live = false; };
+    return refitOnWidth(root, fit);
   }, [block, key]);
 }
 

@@ -338,6 +338,24 @@ const FRONT_CUT = `(() => {
   return grown.concat(cut);
 })()`;
 
+/** What is wrong inside the home board's blocks: words or a control out of their block or under the note, or text under 20px. A tilted photo is left out: its box is not its edge. */
+const BLOCKS_WRONG = `(() => {
+  const note = document.querySelector('.wall-home > [data-place="note"]').getBoundingClientRect();
+  return Array.from(document.querySelectorAll('.wall-block:not(.wall-photo)')).flatMap((block) => {
+    const box = block.getBoundingClientRect();
+    return Array.from(block.querySelectorAll('b, em, time, p, button, span')).flatMap((el) => {
+      const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
+      if (!width || !height || el.closest('.wall-hidden')) return [];
+      const says = block.dataset.wallBlock + ' "' + el.textContent.trim().slice(0, 30) + '"';
+      return [
+        left < box.left - 1 || right > box.right + 1 || top < box.top - 1 || bottom > box.bottom + 1 ? says + ' is outside its block' : '',
+        left < note.right && right > note.left && top < note.bottom && bottom > note.top ? says + ' is under the note' : '',
+        el.childElementCount === 0 && el.textContent.trim() && parseFloat(getComputedStyle(el).fontSize) < 20 ? says + ' is under 20px' : '',
+      ].filter(Boolean);
+    });
+  });
+})()`;
+
 async function assertFrontUncut(cdp: CdpSession, context: string): Promise<void> {
   const cut = await cdp.eval<string[]>(FRONT_CUT);
   if (cut.length > 0) throw new Error(`[${context}] The front page cuts:\n  ${cut.join('\n  ')}`);
@@ -770,6 +788,33 @@ async function drivePortalCoins(cdp: CdpSession, baseUrl: string, { child, paren
   console.log('✓ The coin beside every portal balance and price verified at 390×844 and 1280×800');
 }
 
+/** The hidden sets whose home board is opened and pictured (#284): Tasks, and with it the Photo, whose Verse steps around the note. */
+const HIDDEN_SETS = [['tasks'], ['tasks', 'photo']] as const;
+
+/** The home board with blocks hidden: signed in as a parent, saves each set, opens the wall and takes its picture, then shows every block again. */
+async function driveHiddenBlocks(cdp: CdpSession, baseUrl: string, parent: Login, evidenceDir: string): Promise<void> {
+  await cdp.setViewport(1920, 1080, false);
+  await signInToPortal(cdp, baseUrl, parent, parent);
+  const hide = (hidden: readonly string[]) => cdp.eval(`(async () => {
+    const res = await fetch('/api/wall-settings/blocks', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ hidden }))} });
+    if (!res.ok) throw new Error('hide blocks: ' + res.status);
+  })()`);
+  for (const hidden of HIDDEN_SETS) {
+    const context = `wall-home-no-${hidden.join('-')}`;
+    await hide(hidden);
+    await cdp.navigate(`${baseUrl}/panel`, 1100);
+    await cdp.waitFor(`document.querySelector('[data-place="dinner"]') !== null`, 10_000);
+    await cdp.screenshot(join(evidenceDir, `${context}.png`));
+    await assertWall(cdp, context);
+    const still = await cdp.eval<string[]>(`${JSON.stringify(hidden)}.filter((id) => document.querySelector('[data-wall-block="' + id + '"]') !== null)`);
+    if (still.length > 0) throw new Error(`[${context}] still on the wall: ${still.join(', ')}`);
+    const wrong = await cdp.eval<string[]>(BLOCKS_WRONG);
+    if (wrong.length > 0) throw new Error(`[${context}] The blocks:\n  ${wrong.join('\n  ')}`);
+  }
+  await hide([]);
+  console.log('✓ /panel home board verified with Tasks hidden, and with Tasks and the photo hidden');
+}
+
 /** The perch's trigger that this width shows: the page holds one for the phone and one for the desk. */
 const PERCH_TRIGGER = `Array.from(document.querySelectorAll('.perch-trigger')).find((el) => el.getClientRects().length > 0)`;
 
@@ -953,6 +998,7 @@ async function verifyStress(shotsDir: string): Promise<void> {
           await driveHouse(cdp, run.url, { person, pin, theme: look.theme, shoppers }, { allViews: true, writeScreenshots: false, evidenceDir });
           await drivePortalCoins(cdp, run.url, { child, parent }, evidenceDir);
           await drivePerch(cdp, run.url, { child, quiet }, evidenceDir);
+          await driveHiddenBlocks(cdp, run.url, parent, evidenceDir);
         });
       } finally {
         await run.stop();
