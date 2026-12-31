@@ -53,17 +53,18 @@ export function hiddenWords(hidden: readonly ContentBlock[]): string {
   return fillWords(word(status.key), status.values);
 }
 
-export function drawingOf(settings: readonly WallSettingView[], hidden: readonly ContentBlock[] = []): Drawing {
+/** `placesOn` is the wall's own places, not the viewer's settings: a keeper who may not see the note's setting still gets the blocks as the note shapes them. */
+export function drawingOf(settings: readonly WallSettingView[], hidden: readonly ContentBlock[] = [], placesOn: readonly WallPlaceId[] = wallPlacesOn()): Drawing {
   const litBlocks = new Set(settings.map((setting) => setting.block));
   const placeIds = new Set(settings.map((setting) => setting.place).filter((id): id is string => id !== undefined && hasBox(id)));
   const off = (block: string) => (hidden as readonly string[]).includes(block);
   // A place greys exactly when the board leaves it out (the board's own `wallPlacesBesideHidden`), so the drawing tells the wall's truth.
   const shown = new Set(wallPlacesBesideHidden([...placeIds] as WallPlaceId[], hidden));
-  // The full wall's boxes for these places, a hidden block where it would sit: the note narrows the photo, as it does on the wall.
-  const full = wallBlockBoxes([], [...placeIds] as WallPlaceId[]);
+  // The full wall's boxes for the places that are on, a hidden block where it would sit: the note narrows the photo, as it does on the wall.
+  const full = wallBlockBoxes([], placesOn);
   // With a whole column hidden (#284) the shown blocks are drawn as the wall widens them, and the hidden ones over them.
   const over = hiddenColumns(hidden).length > 0;
-  const now = over ? wallBlockBoxes(hidden, [...placeIds] as WallPlaceId[]) : full;
+  const now = over ? wallBlockBoxes(hidden, placesOn) : full;
   const ids = over ? [...WALL_BLOCK_IDS.filter((id) => !off(id)), ...WALL_BLOCK_IDS.filter(off)] : WALL_BLOCK_IDS;
   const placeBox = (id: string) => (id === 'dinner' ? dinnerBox(now.today ?? full.today!) : WALL_PLACES[id as keyof typeof WALL_PLACES] as WallBox);
   return {

@@ -240,7 +240,7 @@ describe('settings in a hidden block', () => {
     expect((await res.json() as { hidden: string[] }).hidden).toEqual(['today']);
   });
 
-  test('Tasks hidden (#284): the coin and the countdowns warn, the rest keep their own, and a coin save is still taken', async () => {
+  test('Tasks hidden (#284): the coin and the countdowns warn, the rest keep their own, and a save of either is still taken', async () => {
     const h = koinHouse();
     setHiddenBlocks(h.db, ['tasks']);
     const got = await summary(await h.call('Sam', '/api/wall-settings'));
@@ -250,6 +250,8 @@ describe('settings in a hidden block', () => {
     expect((await h.call('Sam', `/api/m/tasks/koin/people/${nora}`, 'PUT', { earns: true })).status).toBe(200);
     const given = await h.call('Sam', '/api/m/tasks/koin/hand', 'POST', { user_id: nora, amount: 4, reason: 'For a made-up kindness', request_key: rid('made-up') });
     expect(await given.json()).toMatchObject({ state: 'done' });
+    const day = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
+    expect((await h.call('Sam', '/api/m/calendar/countdowns', 'POST', { name: 'Made-up trip', day })).status).toBe(200);
   });
 
   test('Music hidden: no setting lives in Music, so nothing warns', async () => {

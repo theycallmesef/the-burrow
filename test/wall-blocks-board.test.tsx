@@ -263,7 +263,7 @@ describe('the setting page', () => {
     expect(html).toContain(DEFAULT_SKIN.wallBlocksLead);
   });
 
-  test('Music hidden: Music is off, Today says it grew and is locked with its reason', () => {
+  test('Music hidden: Music is off, Today is locked with its reason', () => {
     const html = page(['music']);
     expect(tag(html, 'music')).toContain('aria-checked="false"');
     expect(sw(html, 'music')).toContain(DEFAULT_SKIN.wallBlocksOff);
@@ -498,7 +498,8 @@ describe('the hub with a block hidden', () => {
 
   test('Tasks hidden (#284): the others are drawn as they widen, Tasks an outline over them that still jumps to its rows', () => {
     const html = hub(['tasks']);
-    const { today } = wallBlockBoxes(['tasks']);
+    // The note is pinned on the wall, though none of these settings is the note's.
+    const { today } = wallBlockBoxes(['tasks'], ['note']);
     expect(html).toContain(`x="${today!.left}" y="${today!.top}" width="${today!.width}" height="${today!.height}"`);
     expect(classOf(html, 'data-block="tasks"')).toBe('wd-block wd-hidden wd-over');
     expect(html.indexOf('data-block="tasks"')).toBeGreaterThan(html.indexOf('data-block="today"'));
@@ -551,6 +552,16 @@ describe('a setting in a hidden block', () => {
     expect(hiddenHome({ block: 'tasks', place: 'koin' }, ['today'])).toBeNull();
     expect(hiddenHome({ block: 'tasks', place: 'countdown' }, ['tasks'])).toBe('tasks');
     expect(hiddenHome({ block: 'photo', place: 'note' }, ['music'])).toBeNull();
+  });
+
+  test('the drawing has the wall\'s own boxes for a keeper who may not see the note\'s setting (#284)', () => {
+    const coinOnly: WallSettingView[] = [{ id: 'coin', label: 'coinName', icon: 'coin', block: 'tasks', place: 'koin', status: { key: 'wallStatusAsksNone', values: {}, tone: 'normal' } }];
+    for (const hidden of [['tasks'], ['tasks', 'photo']] as ContentBlock[][]) for (const places of [['note'], []] as WallPlaceId[][]) {
+      const shown = drawingOf(coinOnly, hidden, places).blocks.filter((block) => !block.hidden);
+      expect(Object.fromEntries(shown.map(({ id, box }) => [id, box]))).toEqual(wallBlockBoxes(hidden, places));
+    }
+    expect(drawingOf(coinOnly, ['tasks', 'photo']).blocks.find(({ id }) => id === 'verse')!.box.step).toBeDefined();
+    expect(drawingOf(coinOnly, ['tasks']).places).toEqual([]);
   });
 
   test('the drawing greys the places the board leaves out, and only those', () => {
