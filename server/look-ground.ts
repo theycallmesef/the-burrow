@@ -92,7 +92,8 @@ export function resolveVars(text: string, values: Values): string | null {
   return out.includes('var(') ? null : out;
 }
 
-const over = (c: { rgb: Rgb; alpha: number }, ground: Rgb): Rgb => [0, 1, 2].map((i) => Math.round(c.rgb[i]! * c.alpha + ground[i]! * (1 - c.alpha))) as unknown as Rgb;
+/** `c` painted over an opaque `ground`. */
+export const over = (c: { rgb: Rgb; alpha: number }, ground: Rgb): Rgb => [0, 1, 2].map((i) => Math.round(c.rgb[i]! * c.alpha + ground[i]! * (1 - c.alpha))) as unknown as Rgb;
 
 /** Which ground a rule paints: the portal's or the kitchen wall's. */
 type Ground = 'portal' | 'wall';

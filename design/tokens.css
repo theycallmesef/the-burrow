@@ -87,7 +87,8 @@
   /* The kitchen wall (run ISA burrow-wall-command-center, pass 1). Identical in
      every theme, so they live here and never in a theme block: the wall's
      look follows the season through the theme tokens it reads, and these
-     only carry the approved mockup's fixed light, shade and Pat's glow.
+     only carry the approved mockup's fixed light, shade and Pat's glow. The accents
+     (--wall-accent-*, --wall-door-accent-*) are the exception: a look's block sets its own.
      The wall's type stack is below, scoped onto the wall (P052 is the Palatino-style face the Pi has). */
   --wall-foil:    #ffe9a6;               /* the gold foil's bright stop on THE BURROW */
   --wall-speck-1: rgba(255,255,255,.10); /* the ground's flecks, and the doors' top light */
@@ -97,6 +98,19 @@
   --wall-shade-2: rgba(0,0,0,.45);       /* a card's and a door's drop shadow */
   --wall-shade-3: rgba(0,0,0,.25);       /* a door's inner mat */
   --wall-shade-4: rgba(0,0,0,.22);       /* a door's foot */
+  /* A look's accents for the wall (#262): one per block, a bar along its top, and one per dock door, its fill.
+     `initial` means not set: var() then takes its fallback, so nothing is drawn until a look's block sets one. */
+  --wall-accent-header: initial;
+  --wall-accent-today:  initial;
+  --wall-accent-music:  initial;
+  --wall-accent-tasks:  initial;
+  --wall-accent-photo:  initial;
+  --wall-accent-verse:  initial;
+  --wall-accent-dock:   initial;
+  --wall-door-accent-day:    initial;
+  --wall-door-accent-family: initial;
+  --wall-door-accent-pat:    initial;
+  --wall-door-accent-house:  initial;
   --pat-glow-1:    #fff8dc;
   --pat-glow-2:    #f6c95a;
   --pat-glow-3:    #9ff0e2;

@@ -37,10 +37,24 @@ export function themeBlock(theme: string, tokens: string = tokensCss()): string 
   return tokens.slice(open + 1, close);
 }
 
+/** Every `--name: value` in a block's body, comments removed. */
+function declarations(block: string): Map<string, string> {
+  const body = block.replace(/\/\*[\s\S]*?\*\//g, '');
+  return new Map([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((match) => [match[1]!, match[2]!.trim()]));
+}
+
 /** Every `--name: value` in one theme's block, comments removed. */
 export function themeTokens(theme: string, tokens: string = tokensCss()): Map<string, string> {
-  const body = themeBlock(theme, tokens).replace(/\/\*[\s\S]*?\*\//g, '');
-  return new Map([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((match) => [match[1]!, match[2]!.trim()]));
+  return declarations(themeBlock(theme, tokens));
+}
+
+/** Every `--name: value` in the shared `:root` block, which a theme's own values lie over. */
+export function sharedTokens(): Map<string, string> {
+  const tokens = readFileSync(TOKENS_PATH, 'utf8');
+  const open = tokens.indexOf(':root {');
+  const close = tokens.indexOf('\n}', open);
+  if (open < 0 || close < 0) throw new Error('design/tokens.css has no shared :root block');
+  return declarations(tokens.slice(open + ':root {'.length, close));
 }
 
 /** One colour token of one theme, as `#rrggbb`. Throws when it is missing or not a six-digit hex. */
