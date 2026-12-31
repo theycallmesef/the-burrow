@@ -32,3 +32,7 @@ export function firstChange(now: number, withinMs: number, key: (at: number) => 
 export function nextHouseTurn(now: number): number {
   return firstChange(now, 14 * 3_600_000, stretch);
 }
+
+/** Is an answer that names its day and part of day for the one it is now? Not when the house's clock is a little behind this page's at a turn. */
+export const isForNow = (answer: { day: string; current_part: string }): boolean =>
+  `${answer.day} ${answer.current_part}` === stretch(Date.now());

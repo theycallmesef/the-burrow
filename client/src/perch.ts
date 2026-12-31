@@ -5,6 +5,8 @@ import { useReadSchedule, type StampSignal } from './read-schedule.ts';
 
 /** The perch hears a new letter by the stamp and a landing by its time (#250); this is for what neither says. */
 export const PERCH_BACKSTOP_MS = 10 * 60_000;
+/** The soonest a landing is asked for after an answer that still had it in flight. */
+export const LANDING_RETRY_MS = 2_000;
 
 /**
  * The shell's perch for `userId` (null: nobody, and nothing is read). Read on
@@ -24,10 +26,10 @@ export function usePerch(userId: string | null, path: string, stamp: StampSignal
       try {
         const next = await api.perch();
         if (user.current !== userId || !order.show(asked)) return true;
-        landing.current = next.next_landing === null ? null : Date.parse(next.next_landing);
+        // Still in flight to the house, landed by this page's clock: the house's is a little behind, so ask again in a moment.
+        landing.current = next.next_landing === null ? null : Math.max(Date.parse(next.next_landing), Date.now() + LANDING_RETRY_MS);
         setPerch(next);
-        // Still in flight to the house, landed by this page's clock: the house's is a little behind, so read again soon.
-        return landing.current === null || landing.current > Date.now();
+        return true;
       } catch {
         return false;
       }

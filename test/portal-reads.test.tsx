@@ -6,7 +6,7 @@
 import { expect, test } from 'bun:test';
 import { createElement, type ReactNode } from 'react';
 import type { TaskItem } from '../client/src/api.ts';
-import { PERCH_BACKSTOP_MS, usePerch } from '../client/src/perch.ts';
+import { LANDING_RETRY_MS, PERCH_BACKSTOP_MS, usePerch } from '../client/src/perch.ts';
 import { PortalStampContext, TASKS_BACKSTOP_MS, usePortalStamp } from '../client/src/portal-stamp.ts';
 import { createStampSignal, READ_RETRY_MS } from '../client/src/read-schedule.ts';
 import { TasksFamily } from '../client/src/screens/TasksFamily.tsx';
@@ -56,6 +56,26 @@ for (const [name, path, answer, screen, backstop] of [
   });
 }
 
+for (const [name, path, screen] of [
+  ["today's list", '/api/m/tasks/today', createElement(Today)],
+  ["family's lists", '/api/m/tasks/family', createElement(TasksFamily, { go: () => {} })],
+] as const) {
+  test(`the ${name}: read as the house day turns, and again soon when the answer is still for the day before`, async () => {
+    let day = '2026-12-30', part = 'evening';
+    await mountedReads({ path, answer: () => ({ ...LISTS, day, current_part: part }), screen, within, from: '2026-12-31T05:59:00Z' }, async (page) => {
+      await page.advance(59_999);
+      expect(page.reads).toHaveLength(1);
+      await page.advance(1);
+      expect(page.reads).toHaveLength(2);
+      [day, part] = ['2026-12-31', 'morning'];
+      await page.advance(READ_RETRY_MS);
+      expect(page.reads).toHaveLength(3);
+      await page.advance(TASKS_BACKSTOP_MS - 1);
+      expect(page.reads).toHaveLength(3);
+    });
+  });
+}
+
 test('the backstops: the perch 10 minutes, the task lists 5', () => {
   expect([PERCH_BACKSTOP_MS, TASKS_BACKSTOP_MS]).toEqual([600_000, 300_000]);
 });
@@ -77,7 +97,7 @@ test('the perch reads as the letter in flight lands, and shows it', async () => 
   });
 });
 
-test("a house's clock behind the page's: the landing is asked for again soon, not at the backstop", async () => {
+test("a house's clock behind the page's: the landing is asked for again in a moment", async () => {
   let lands = 0, landed = false;
   await perchPage(() => {
     lands ||= Date.now() + 60_000;
@@ -86,7 +106,7 @@ test("a house's clock behind the page's: the landing is asked for again soon, no
     await page.advance(60_000);
     expect(page.reads).toHaveLength(2);
     landed = true;
-    await page.advance(READ_RETRY_MS);
+    await page.advance(LANDING_RETRY_MS);
     expect(page.reads).toHaveLength(3);
     expect(page.text()).toBe('letters 1');
   });

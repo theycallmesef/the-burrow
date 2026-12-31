@@ -4,6 +4,7 @@ import { kept } from '../kept.ts';
 import { TASKS_BACKSTOP_MS, usePortalStamp } from '../portal-stamp.ts';
 import { useReadSchedule } from '../read-schedule.ts';
 import { createTaskSpeaker, type TaskTransport } from '../tasks-client.ts';
+import { isForNow, nextHouseTurn } from '../wall/home/turns.ts';
 import { TICK_TIMED_OUT, TickGuard, type TapPoint } from '../tick.ts';
 
 export function useTaskSpeaker(request:TaskTransport,wallSession?:string) {
@@ -32,13 +33,13 @@ export function useTasksToday(initial?:TasksToday) {
   const mounted=useRef(true),revision=useRef(0),self=useRef({}),stamp=usePortalStamp();
   // One guard per list (smooth pass CONTRACT.md §11.2): only the tapped control waits for its save, and saves go in tap order.
   const [guard]=useState(()=>new TickGuard(()=>{if(mounted.current)rerender(n=>n+1);},{serial:true}));
-  // Read on the stamp and at the backstop. A read a tick got in the way of is not shown, and says false to go out again soon.
+  // Read on the stamp, as the day and part of day turn, and at the backstop. A read a tick got in the way of is not shown, and says false to go out again soon.
   const load=async():Promise<boolean>=>{
     const at=revision.current;if(!guard.idle())return false;
-    try{const value=await api.tasksToday();if(!mounted.current)return true;if(at!==revision.current)return false;setToday(value);return true;}
+    try{const value=await api.tasksToday();if(!mounted.current)return true;if(at!==revision.current)return false;setToday(value);return isForNow(value);}
     catch(error){if(mounted.current){if(isRefusal(error))setToday(null);setProblem(error instanceof Error?error.message:'Your list could not be opened.');}return false;}
   };
-  const reload=useReadSchedule({read:load,backstopMs:TASKS_BACKSTOP_MS,stamp});
+  const reload=useReadSchedule({read:load,backstopMs:TASKS_BACKSTOP_MS,stamp,at:nextHouseTurn});
   useEffect(()=>{mounted.current=true;void reload();
     const off=onTasksTicked((value,source)=>{if(source!==self.current&&guard.idle()){revision.current++;setToday(value);}});
     return()=>{mounted.current=false;off();};

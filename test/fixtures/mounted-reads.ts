@@ -21,28 +21,31 @@ export type MountedReads = {
 
 /** Mounts `screen` inside `within`, which hands it the stamp `moved` moves. `answer` is the house's answer to an address, or a promise of it; an Error from it is a 500. */
 export async function mountedReads(
-  { path, answer, screen, within }: {
+  { path, answer, screen, within, from = '2026-12-30T15:00:00Z' }: {
     path: string;
     answer: (url: string) => unknown;
     screen: ReactNode;
     within: (stamp: StampSignal, screen: ReactNode) => ReactNode;
+    /** When it is mounted: a morning in the house, far from any turn of the day, unless said. */
+    from?: string;
   },
   run: (page: MountedReads) => Promise<void>,
 ): Promise<void> {
-  const clock = fakeClock();
+  const real = { fetch: globalThis.fetch, now: Date.now };
+  Date.now = () => Date.parse(from);
+  const clock = fakeClock(); // starts from Date.now
+  Date.now = clock.now;
   const dom = installTinyDom({
     setTimeout: clock.schedule, clearTimeout: clock.cancel, location: { search: '' }, dispatchEvent: () => true,
   });
   const page = dom.document as unknown as { visibilityState: string };
   page.visibilityState = 'visible';
-  const real = { fetch: globalThis.fetch, now: Date.now };
   const reads: string[] = [];
   globalThis.fetch = (async (url: unknown) => {
     if (String(url).includes(path)) reads.push(String(url));
     const body = await answer(String(url));
     return body instanceof Error ? Response.json({ error: body.message }, { status: 500 }) : Response.json(body);
   }) as unknown as typeof fetch;
-  Date.now = clock.now;
   const { createRoot } = await import('react-dom/client');
   const { act } = await import('react');
   const root = createRoot(dom.container as unknown as HTMLElement);
