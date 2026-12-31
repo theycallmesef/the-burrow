@@ -12,9 +12,11 @@
  */
 import { call, type CalendarEvent, type CalendarFeed } from '../../api.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
+import { oneAtATime } from '../../read-schedule.ts';
 import { houseDay } from '../home/header.ts';
 import { workOf } from '../people/match.ts';
-import { PANEL_POLL_MS, PANEL_READ_TIMEOUT_MS } from '../home/reader.ts';
+import { PANEL_READ_TIMEOUT_MS } from '../home/reader.ts';
+import { firstChange } from '../home/turns.ts';
 
 // ── days as YYYY-MM-DD, at noon UTC (the same arithmetic as screens/Calendar.tsx) ──
 
@@ -553,15 +555,7 @@ export const MONTH_CLOCK_MS = 30_000;
  * the house's own clock (`houseDay`), so a 23- or 25-hour day is measured as it is.
  */
 export function msToHouseDayTurn(now: number): number {
-  const day = wallToday(now);
-  let before = now;
-  let after = now + 26 * 3_600_000;
-  while (after - before > 1) {
-    const mid = before + Math.floor((after - before) / 2);
-    if (wallToday(mid) === day) before = mid;
-    else after = mid;
-  }
-  return after - now;
+  return firstChange(now, 26 * 3_600_000, wallToday) - now;
 }
 
 /**
@@ -795,13 +789,11 @@ export const DAY_CARD_STEPS = [
   { columns: 3, title: 32 },
 ] as const;
 
-// ── reading the month on the wall's cadence ──
+// ── reading the month ──
 
 export type MonthReader = {
-  /** Read this month now; resolves when the answer is applied or the failure recorded. */
-  read: (key: string) => Promise<void>;
-  /** Read `current()` again every PANEL_POLL_MS until the returned stop is called. */
-  start: (current: () => string, schedule: (run: () => void, ms: number) => number, cancel: (id: number) => void) => () => void;
+  /** Read this month now; resolves when the answer is applied, or false once the failure is recorded. */
+  read: (key: string) => Promise<boolean>;
 };
 
 /** A month answer the page can trust: the month it asked for, with lists where lists belong. */
@@ -816,7 +808,7 @@ export function isWallMonth(value: unknown, key: string): value is WallCalendarM
 /**
  * The month's reader. A failed read is recorded and never clears what is on
  * screen; reads of one month never overlap, so a slow answer is never
- * overtaken by an older one; a read with no answer by PANEL_READ_TIMEOUT_MS
+ * overtaken by an older one (oneAtATime); a read with no answer by PANEL_READ_TIMEOUT_MS
  * is a failure.
  *
  * Each month's answer is kept under its own month (`apply`), and the page draws
@@ -834,9 +826,8 @@ export function createMonthReader(deps: {
   fail: (key: string) => void;
   timeoutMs?: number;
 }): MonthReader {
-  const inFlight = new Map<string, Promise<void>>();
   const windowOrder = createAnswerOrder();
-  const readOnce = async (key: string): Promise<void> => {
+  const readOnce = async (key: string): Promise<boolean> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => reject(new Error('The house did not answer in time.')), deps.timeoutMs ?? PANEL_READ_TIMEOUT_MS);
@@ -847,33 +838,15 @@ export function createMonthReader(deps: {
       if (!isWallMonth(answer, key)) throw new Error('The house answered with something that is not a month.');
       deps.apply(key, answer);
       if (windowOrder.show(asked)) deps.keep(answer.kept);
+      return true;
     } catch {
       deps.fail(key);
+      return false;
     } finally {
       clearTimeout(timer);
     }
   };
-  const read = (key: string): Promise<void> => {
-    const running = inFlight.get(key);
-    if (running) return running;
-    const next = readOnce(key).finally(() => { inFlight.delete(key); });
-    inFlight.set(key, next);
-    return next;
-  };
-  return {
-    read,
-    start(current, schedule, cancel) {
-      let live = true;
-      let id = 0;
-      const tick = () => {
-        if (!live) return;
-        id = schedule(tick, PANEL_POLL_MS);
-        void read(current());
-      };
-      id = schedule(tick, PANEL_POLL_MS);
-      return () => { live = false; cancel(id); };
-    },
-  };
+  return { read: oneAtATime(readOnce) };
 }
 
 /** The page's one network call: the calendar module's wall route. */

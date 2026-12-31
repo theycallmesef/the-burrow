@@ -68,7 +68,6 @@ import {
 import { createWeekStore, WEEK_START, weekStore } from '../client/src/wall/views/week/state.ts';
 import { WallDaySheet } from '../client/src/wall/views/WallMonth.tsx';
 import { lineTitle, openShown, READY as WEEK_READY, WallWeek, WallWeekNav, weekGeometry, WeekEventSheet } from '../client/src/wall/views/week/WallWeek.tsx';
-import { PANEL_POLL_MS } from '../client/src/wall/home/reader.ts';
 import { installTinyDom } from './fixtures/tiny-dom.ts';
 
 const ROOT = join(import.meta.dir, '..');
@@ -437,7 +436,7 @@ describe('cannot tell: a failed or stale read says so in words (ISC-28)', () => 
     expect(fresh.cover).toBeNull();
   });
 
-  test('cannot tell: the reader keeps what it held through a failed read, and reads again on the wall\'s cadence', async () => {
+  test('cannot tell: the reader keeps what it held through a failed read, and reads again on the stamp', async () => {
     const applied: string[] = [], failed: string[] = [];
     let answer: unknown = week([]);
     const reader = createWeekReader({ load: async () => answer, apply: (from) => applied.push(from), fail: (from) => failed.push(from), timeoutMs: 50 });
@@ -445,10 +444,7 @@ describe('cannot tell: a failed or stale read says so in words (ISC-28)', () => 
     answer = { from: '2026-11-29' };
     await reader.read('2026-11-22');
     expect([applied, failed]).toEqual([['2026-11-22'], ['2026-11-22']]);
-    const timers: [() => void, number][] = [];
-    const stop = reader.start(() => '2026-11-22', (run, ms) => { timers.push([run, ms]); return timers.length; }, () => undefined);
-    expect(timers[0]![1]).toBe(PANEL_POLL_MS);
-    stop();
+    expect(source('client/src/wall/views/week/WallWeek.tsx')).toContain('useReadSchedule({ read: () => reader.read(current.current), backstopMs: DAY_BACKSTOP_MS, stamp: useWallStamp() })');
   });
 });
 

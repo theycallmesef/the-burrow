@@ -11,8 +11,8 @@ import { WALL_ID, type WallSeen } from '../shared/wall-seen.ts';
 type Read = { stamp: string; at: number };
 const houses = new WeakMap<DB, Map<string, Read>>();
 
-/** A wall that has not read the panel for this long is not awake. A wall reads every 45 s. */
-export const WALL_AWAKE_MS = 2 * 60_000;
+/** A wall that has not read the panel for this long is not awake. A quiet wall reads every 3 minutes (PANEL_BACKSTOP_MS), so this is longer. */
+export const WALL_AWAKE_MS = 4 * 60_000;
 /** The most walls kept; past it the one that read longest ago goes, so made-up ids cannot fill the memory. */
 export const WALLS_KEPT = 32;
 

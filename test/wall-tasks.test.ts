@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { TasksBoard } from '../client/src/api.ts';
 import { taskRings, tasksPartLine } from '../client/src/wall/home/tasks.ts';
 import { TasksBlock } from '../client/src/wall/home/TasksBlock.tsx';
-import { createPanelReader, PANEL_POLL_MS, PANEL_READ_TIMEOUT_MS } from '../client/src/wall/home/reader.ts';
+import { createPanelReader } from '../client/src/wall/home/reader.ts';
 
 type Item = TasksBoard['lists'][number]['items'][number];
 function item(id: string, done: boolean, part: Item['part'] = 'morning'): Item {
@@ -141,29 +141,6 @@ describe('wall Tasks · wall tick and remote tick', () => {
     // The poll and both reloads each went to the house; none waited for another (ISC-19).
     expect(loads).toBe(3);
     expect(taskRings(applied.at(-1)!)[0]!.words).toBe('3 of 4');
-  });
-
-  test('remote tick: the shell reads the panel again often enough that a read and its answer both land inside 60 seconds', () => {
-    const timers: number[] = [];
-    const reader = createPanelReader({ load: async () => ({ today: '', blocks: {} }) as never, apply: () => {}, now: () => 0 });
-    const stop = reader.start((_run, ms) => { timers.push(ms); return timers.length; }, () => {});
-    expect(timers).toEqual([PANEL_POLL_MS]);
-    // The gap plus the longest a read may wait for its answer stays inside ISC-20's minute.
-    expect(PANEL_POLL_MS + PANEL_READ_TIMEOUT_MS).toBeLessThan(60_000);
-    stop();
-  });
-
-  test('remote tick: the next read is scheduled as a read starts, so a slow answer never stretches the gap', () => {
-    const runs: (() => void)[] = [];
-    let loads = 0;
-    // An answer that never comes back.
-    const reader = createPanelReader({ load: () => { loads += 1; return new Promise(() => {}); }, apply: () => {}, now: () => 0, timeoutMs: 1 });
-    const stop = reader.start((run) => { runs.push(run); return runs.length; }, () => {});
-    runs[0]!();
-    expect(loads).toBe(1);
-    // The next read is already on the clock while the first still waits.
-    expect(runs).toHaveLength(2);
-    stop();
   });
 
   test('remote tick: a read that never answers times out, so the reads after it still reach the house', async () => {

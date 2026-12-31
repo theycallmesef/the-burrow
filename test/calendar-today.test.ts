@@ -527,15 +527,16 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     expect(panelSource).toContain('<CalendarPanelSection block={blocks.calendar} now={now} />');
     // Its box's height (Blocks on the wall, #116): a grown Today shows more rows.
     expect(homeBoardSource).toContain('<TodayBlock calendar={blocks?.calendar} now={now} height={boxes.today.height} />');
-    // It refreshes on the panel's existing minute cadence, not a second timer:
+    // It refreshes with the panel, not on a second timer:
     // the shell's reader is the only one that reads /api/panel.
-    expect(readerSource).toContain('export const PANEL_POLL_MS = 45_000;');
+    expect(readerSource).toContain('export const PANEL_BACKSTOP_MS = 3 * 60_000;');
     expect(todayBlockSource).not.toMatch(/setInterval\(|\bapi\.(?!ts')|fetch\(/);
-    // THE DAY's one timer is the grocery list's own read, never the calendar's.
-    expect(panelSource.match(/setInterval\(/g) ?? []).toHaveLength(1);
+    // THE DAY's one scheduled read is the grocery list's own, never the calendar's.
+    expect(panelSource).not.toMatch(/setInterval\(|setTimeout\(/);
+    expect(panelSource.match(/useReadSchedule\(\{/g) ?? []).toHaveLength(1);
     // Since the list's reads became ordered (an old read never replaces what an add showed),
-    // the timer calls the list's own poll, and that list reads the grocery state and nothing else.
-    expect(panelSource).toMatch(/read: api\.panelGroceryState,[\s\S]*?window\.setInterval\(\(\) => void list\.poll\(\), 60_000\)/);
+    // the schedule calls the list's own poll, and that list reads the grocery state and nothing else.
+    expect(panelSource).toMatch(/read: api\.panelGroceryState,[\s\S]*?useReadSchedule\(\{ read: list\.poll, backstopMs: DAY_BACKSTOP_MS, stamp: useWallStamp\(\) \}\)/);
     expect(panelSource).not.toMatch(/api\.(panelCalendar|calendar)\w*\(/);
 
     // The stylesheet is owned by this component, not by App.tsx.

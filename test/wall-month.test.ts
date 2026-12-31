@@ -10,7 +10,7 @@
  *   move   the month before and after, and a month outside the mirror in words
  *   day    a tap opens the day's whole list large, and one tap closes it
  *   marks  today, the past, several-day events and the two calendars, by word and shape
- *   read   the page reads again on the wall's cadence and keeps its month through a failed read
+ *   read   the page reads again on the stamp and keeps its month through a failed read
  *
  * Layout (what fits in a cell, the 20 px floor, 64 px targets, no scroll) is
  * measured in a real browser in the Pi's face, not here.
@@ -57,7 +57,8 @@ import type { SheetLayout, SheetProbe } from '../client/src/wall/views/day-sheet
 import { windowStarts } from '../client/src/wall/views/fit-rows.ts';
 import { WallViewHost } from '../client/src/wall/views/WallViewHost.tsx';
 import { WALL_DAY_PAGES } from '../client/src/wall/views/WallDayDoor.tsx';
-import { PANEL_POLL_MS } from '../client/src/wall/home/reader.ts';
+import { DAY_BACKSTOP_MS } from '../client/src/wall/home/reader.ts';
+import { createReadSchedule, createStampSignal } from '../client/src/read-schedule.ts';
 import { houseDay } from '../client/src/wall/home/header.ts';
 import type { WallPanel } from '../client/src/wall/contract.ts';
 
@@ -1037,12 +1038,13 @@ describe('state: a calendar the wall cannot vouch for says so, never an empty mo
   });
 });
 
-describe('read: the page reads again on the wall\'s cadence and survives a failed read', () => {
+describe('read: the page reads again on the stamp and survives a failed read', () => {
   function clock() {
     let now = 0, seq = 0;
     const timers = new Map<number, { at: number; run: () => void }>();
-    const flush = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
+    const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
     return {
+      now: () => now,
       schedule: (run: () => void, ms: number) => { const id = ++seq; timers.set(id, { at: now + ms, run }); return id; },
       cancel: (id: number) => { timers.delete(id); },
       async advance(ms: number) {
@@ -1059,7 +1061,7 @@ describe('read: the page reads again on the wall\'s cadence and survives a faile
     };
   }
 
-  test('read: the shown month is read again every PANEL_POLL_MS, so a phone\'s new event appears untouched', async () => {
+  test('read: the shown month is read again on the stamp and at the 10 min backstop, so a phone\'s new event appears untouched', async () => {
     const c = clock();
     const asked: string[] = [];
     let events: WallMonthEvent[] = [];
@@ -1071,17 +1073,29 @@ describe('read: the page reads again on the wall\'s cadence and survives a faile
       fail: () => { throw new Error('no failure expected'); },
     });
     let shown = '2026-11';
-    const stop = reader.start(() => shown, c.schedule, c.cancel);
-    await reader.read(shown);
+    const stamp = createStampSignal();
+    // As useWallMonth wires it.
+    const schedule = createReadSchedule({
+      read: () => reader.read(shown),
+      backstopMs: DAY_BACKSTOP_MS,
+      stamp,
+      page: { now: c.now, visible: () => true, onVisibility: () => () => undefined, schedule: c.schedule, cancel: c.cancel },
+    });
+    expect(readFileSync(join(ROOT, 'client/src/wall/views/WallMonth.tsx'), 'utf8'))
+      .toContain('useReadSchedule({ read: () => reader.read(current.current), backstopMs: DAY_BACKSTOP_MS, stamp: useWallStamp() })');
+    expect(DAY_BACKSTOP_MS).toBe(600_000);
+    const stop = schedule.start();
+    await schedule.read();
     expect(applied.at(-1)!.events).toEqual([]);
     events = [ev('new', '2026-11-30', '18:00', 'Added on a phone')];
-    await c.advance(PANEL_POLL_MS);
+    stamp.moved();
+    await c.advance(0);
     expect(applied.at(-1)!.events.map((e) => e.title)).toEqual(['Added on a phone']);
     shown = '2026-12';
-    await c.advance(PANEL_POLL_MS);
+    await c.advance(DAY_BACKSTOP_MS);
     expect(asked).toEqual(['2026-11', '2026-11', '2026-12']);
     stop();
-    await c.advance(3 * PANEL_POLL_MS);
+    await c.advance(3 * DAY_BACKSTOP_MS);
     expect(asked).toHaveLength(3);
   });
 
@@ -1172,9 +1186,15 @@ describe('read: the page reads again on the wall\'s cadence and survives a faile
     });
     const one = reader.read('2026-11');
     const two = reader.read('2026-11');
-    release();
-    await Promise.all([one, two]);
     expect(calls).toBe(1);
+    release();
+    await one;
+    // The second was asked while the first was out, maybe for a change the first missed: it follows.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(calls).toBe(2);
+    release();
+    await two;
+    expect(calls).toBe(2);
   });
 
   test('read: two quick month changes never put an older read\'s answer on screen, the mirror\'s window included', async () => {

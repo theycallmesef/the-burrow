@@ -17,8 +17,9 @@
  */
 import { call, type CalendarEvent, type CalendarFeed } from '../../../api.ts';
 import type { WallPerson } from '../../../api.ts';
+import { oneAtATime } from '../../../read-schedule.ts';
 import { eventFaces, workOf, type EventFaces } from '../../people/match.ts';
-import { PANEL_POLL_MS, PANEL_READ_TIMEOUT_MS } from '../../home/reader.ts';
+import { PANEL_READ_TIMEOUT_MS } from '../../home/reader.ts';
 import { showsFor } from '../../people/filter.ts';
 import {
   addDays,
@@ -730,7 +731,7 @@ export function weekWorkMark(model: WeekModel): string {
   return workMark(model.work);
 }
 
-// ── reading the week on the wall's cadence ──
+// ── reading the week ──
 
 /** A week answer the page can trust: the week it asked for, with lists where lists belong. */
 export function isWallWeek(value: unknown, from: string): value is WallCalendarWeek {
@@ -742,8 +743,7 @@ export function isWallWeek(value: unknown, from: string): value is WallCalendarW
 }
 
 export type WeekReader = {
-  read: (from: string) => Promise<void>;
-  start: (current: () => string, schedule: (run: () => void, ms: number) => number, cancel: (id: number) => void) => () => void;
+  read: (from: string) => Promise<boolean>;
 };
 
 /**
@@ -759,8 +759,7 @@ export function createWeekReader(deps: {
   fail: (from: string) => void;
   timeoutMs?: number;
 }): WeekReader {
-  const inFlight = new Map<string, Promise<void>>();
-  const readOnce = async (from: string): Promise<void> => {
+  const readOnce = async (from: string): Promise<boolean> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => reject(new Error('The house did not answer in time.')), deps.timeoutMs ?? PANEL_READ_TIMEOUT_MS);
@@ -769,33 +768,15 @@ export function createWeekReader(deps: {
       const answer = await Promise.race([deps.load(from), timeout]);
       if (!isWallWeek(answer, from)) throw new Error('The house answered with something that is not a week.');
       deps.apply(from, answer);
+      return true;
     } catch {
       deps.fail(from);
+      return false;
     } finally {
       clearTimeout(timer);
     }
   };
-  const read = (from: string): Promise<void> => {
-    const running = inFlight.get(from);
-    if (running) return running;
-    const next = readOnce(from).finally(() => { inFlight.delete(from); });
-    inFlight.set(from, next);
-    return next;
-  };
-  return {
-    read,
-    start(current, schedule, cancel) {
-      let live = true;
-      let id = 0;
-      const tick = () => {
-        if (!live) return;
-        id = schedule(tick, PANEL_POLL_MS);
-        void read(current());
-      };
-      id = schedule(tick, PANEL_POLL_MS);
-      return () => { live = false; cancel(id); };
-    },
-  };
+  return { read: oneAtATime(readOnce) };
 }
 
 /** The page's one network call: the calendar module's wall route. */

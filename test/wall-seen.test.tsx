@@ -7,6 +7,7 @@ import { createElement } from 'react';
 import { audit } from '../server/audit.ts';
 import { houseStamp, isStamp, stampReached, startStamp, syncChanged } from '../server/stamp.ts';
 import { userId } from '../server/seed.ts';
+import { PANEL_BACKSTOP_MS, PANEL_READ_TIMEOUT_MS } from '../client/src/wall/home/reader.ts';
 import { noteWallRead, WALL_AWAKE_MS, wallSeen, WALLS_KEPT } from '../server/wall-seen.ts';
 import { call, WRITE_EVENT } from '../client/src/api.ts';
 import { setSkin } from '../client/src/skin.ts';
@@ -109,7 +110,11 @@ describe('a wall read and the answer after a save, over HTTP', () => {
 });
 
 describe('the notes', () => {
-  test('a wall that last read over 2 minutes ago is not awake, though a save it had read stays on it', () => {
+  test('a quiet wall, reading only at its backstop, always counts as awake', () => {
+    expect(WALL_AWAKE_MS).toBeGreaterThan(PANEL_BACKSTOP_MS + PANEL_READ_TIMEOUT_MS);
+  });
+
+  test('a wall that last read over 4 minutes ago is not awake, though a save it had read stays on it', () => {
     const { db } = koinHouse();
     const old = houseStamp(db);
     noteWallRead(db, WALL, old, 1_000);

@@ -54,6 +54,9 @@ import {
 import { useWeekState, weekStore } from './state.ts';
 import './wall-week.css';
 import { wordInSentence } from '../../../skin.ts';
+import { useReadSchedule } from '../../../read-schedule.ts';
+import { DAY_BACKSTOP_MS } from '../../home/reader.ts';
+import { useWallStamp } from '../../home/wall-stamp.ts';
 
 export const READY: boolean = true;
 
@@ -63,7 +66,7 @@ export type WallWeekProps = { panel: WallPanel; now: number; visible: boolean };
 
 export type WallWeekRead = { data: WallCalendarWeek | null; failed: boolean };
 
-/** The week on screen and every week read so far, read again on the wall's cadence (month.ts's rule). */
+/** The week on screen and every week read so far, read again on the stamp with a backstop (the Month page's rule). */
 export function useWallWeek(from: string): WallWeekRead {
   const current = useRef(from);
   current.current = from;
@@ -73,8 +76,8 @@ export function useWallWeek(from: string): WallWeekRead {
     apply: (week, data) => setStore((s) => ({ answers: { ...s.answers, [week]: data }, failed: { ...s.failed, [week]: false } })),
     fail: (week) => setStore((s) => ({ ...s, failed: { ...s.failed, [week]: true } })),
   }), []);
-  useEffect(() => reader.start(() => current.current, (run, ms) => window.setTimeout(run, ms), (id) => window.clearTimeout(id)), [reader]);
-  useEffect(() => { void reader.read(from); }, [reader, from]);
+  const read = useReadSchedule({ read: () => reader.read(current.current), backstopMs: DAY_BACKSTOP_MS, stamp: useWallStamp() });
+  useEffect(() => { void read(); }, [read, from]);
   return { data: store.answers[from] ?? null, failed: store.failed[from] === true };
 }
 

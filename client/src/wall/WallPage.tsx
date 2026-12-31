@@ -8,6 +8,7 @@ import { wallSlides } from '../screens/PensieveWall.tsx';
 import { WallMemories } from './memories/Memories.tsx';
 import { BASE_SEASON, everydaySeason, isSeasonTheme, type SeasonPayload } from '../../../shared/christmas.ts';
 import { createAnswerOrder } from '../answer-order.ts';
+import { createStampSignal, useReadSchedule } from '../read-schedule.ts';
 
 function seasonFromDocument(): SeasonPayload {
   if (typeof document === 'undefined') return BASE_SEASON;
@@ -18,7 +19,9 @@ function seasonFromDocument(): SeasonPayload {
 import { WALL_H, WALL_W, type WallDoor, type WallPanel, type WallView, type WallViewHostProps } from './contract.ts';
 import { HomeBoard, wallBoardPlaces, wallHidden } from './home/HomeBoard.tsx';
 import { CLOCK_TICK_MS, houseLostLine } from './home/header.ts';
-import { createPanelReader, todaysPanel } from './home/reader.ts';
+import { createPanelReader, PANEL_BACKSTOP_MS, todaysPanel } from './home/reader.ts';
+import { nextHouseTurn } from './home/turns.ts';
+import { WallStampContext } from './home/wall-stamp.ts';
 import { createStampWatch, STAMP_REQUEST_MS } from './home/stamp.ts';
 import { wallId } from './home/wall-id.ts';
 import { WALL_ID_HEADER } from '../../../shared/wall-seen.ts';
@@ -205,40 +208,41 @@ function WallStage() {
       setBadges(next.badges);
       setLookIcons(next.icons);
       setBoard({ panel: next, asked });
+      // The panel read at midnight is the new day's: the clock turns with it, or it would be withheld until the next tick.
+      setNow(new Date());
       setSeason(next.season ?? BASE_SEASON);
     },
     now: Date.now,
     onHeard: setHeardAt,
   }), []);
-  const reload = useCallback(() => reader.read(), [reader]);
+  // Read on the stamp, at the backstop, and as the house day and the part of day turn (#267).
+  const [stamp] = useState(createStampSignal);
+  const reload = useReadSchedule({ read: reader.read, backstopMs: PANEL_BACKSTOP_MS, stamp, at: nextHouseTurn });
   // A sheet over the home board that holds work in progress (hold.ts): the wall does not reload under it.
   const [hold] = useState(createWallHold);
 
-  useEffect(() => {
-    void reader.read();
-    return reader.start((run, ms) => window.setTimeout(run, ms), (id) => window.clearTimeout(id));
-  }, [reader]);
+  useEffect(() => { void reload(); }, [reload]);
 
-  // The wall stamp (#132): a change made anywhere reaches the wall in seconds; the 45 s read stays the backstop.
+  // The wall stamp (#132): a change made anywhere reaches the panel, and the open door's own reads, in seconds.
   useEffect(() => createStampWatch({
     fetchStamp: async () => {
       const answer = await call<{ stamp: string }>('/api/panel/stamp', { signal: AbortSignal.timeout(STAMP_REQUEST_MS) });
       return answer.stamp;
     },
-    read: () => { void reload(); },
+    read: stamp.moved,
     visible: () => document.visibilityState === 'visible',
     schedule: (run, ms) => window.setTimeout(run, ms),
     cancel: (id) => window.clearTimeout(id),
-  }).start(), [reload]);
+  }).start(), [stamp]);
 
   // When Pat's turn ends the house may hold something she just did (an event, a
-  // dinner, a countdown): read the panel at once rather than at the next poll
+  // dinner, a countdown): read the panel at once
   // (run ISA wall-kit ISC-124). Only her exported state is read.
   const patWasActive = useRef(pat.active);
   useEffect(() => {
-    if (patWasActive.current && !pat.active) void reader.read();
+    if (patWasActive.current && !pat.active) void reload();
     patWasActive.current = pat.active;
-  }, [pat.active, reader]);
+  }, [pat.active, reload]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), CLOCK_TICK_MS);
@@ -347,6 +351,7 @@ function WallStage() {
 
   return (
       <WallHoldContext.Provider value={hold}>
+      <WallStampContext.Provider value={stamp}>
       <WallFacesProvider people={panel?.blocks.pensieve?.people}>
       <div
         className="app panel wall"
@@ -397,6 +402,7 @@ function WallStage() {
         <TimersLayer home={view === 'home'} />
       </div>
       </WallFacesProvider>
+      </WallStampContext.Provider>
       </WallHoldContext.Provider>
   );
 }
