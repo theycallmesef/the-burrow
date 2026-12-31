@@ -1,11 +1,10 @@
 /**
- * The parents' wall settings (run ISA wall-kit, build plan
- * A-R2): one section per thing a parent
+ * The parents' wall settings (run ISA wall-kit, build plan A-R2): one section per thing a parent
  * sets for the kitchen wall from a signed-in phone, each its lane's file.
  *
- * The page /wall-settings lists the sections that are on, grouped by wall block, and /wall-settings/<id>
- * opens one. A section is on only while its lane's file says READY; while every one is off there is no such page and
- * both addresses are what any unknown address is today.
+ * The page /wall-settings lists the settings the server says this viewer may see, grouped by wall block;
+ * /wall-settings/<id> opens one, only while its lane's file says READY. Any other address, or every address for
+ * a viewer who may see none, is an unknown page.
  */
 import type { ComponentType } from 'react';
 import { WALL_SETTINGS_PATH, parseWallSettingsAddress } from './paths.ts';

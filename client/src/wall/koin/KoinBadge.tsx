@@ -8,7 +8,7 @@
  * 2026-11-22 15:41 and 18:36).
  *
  * The board lists the girls in family order and this badge never reorders them.
- * The coin is the kit's painted `koin` (KitPicture), `koin-small` for the 22 px
+ * The coin is the kit's painted `koin` (KitPicture), `koin-small` for the 46 px
  * coins that fall; a kit without it leaves each box empty, never a glyph.
  */
 import { word } from '../../skin.ts';

@@ -1,5 +1,5 @@
 /**
- * THE DRAWN ICONS — one family of line glyphs, drawn for the home page approved 2026-09-26.
+ * THE DRAWN ICONS — one family of line glyphs, first drawn for the home page approved 2026-09-26.
  *
  * They replace emoji on the home page, the menu and the phone bar. Every icon
  * is stroked in `currentColor`, so it takes whichever ink scale the element

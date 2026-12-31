@@ -27,8 +27,8 @@
   flex: 0 1 auto; min-width: 0; font-size: 32px; line-height: 1.2; font-weight: 600;
   white-space: nowrap; overflow: clip; text-overflow: ellipsis;
 }
-/* Still too long at 26 px: two lines at 22 px (set by CountdownLine), as the approved design wraps a long
-   name. Two lines at 1.05 are 46.2 px, inside the line's 46.5. The clamp is the backstop past two lines. */
+/* Still too long at 26 px: two lines at 22 px (set by CountdownLine).
+   Two lines at 1.05 are 46.2 px, inside the line's 46.5. The clamp is the backstop past two lines. */
 .wall-countdown-name[data-lines="2"] {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   white-space: normal; line-height: 1.05; overflow: hidden; text-wrap: balance; overflow-wrap: anywhere;
