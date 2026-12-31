@@ -95,6 +95,46 @@ test('a music read still out as the page hides is given up, and never holds back
   });
 });
 
+/** A map whose one spell says which answer it is. */
+const mapSaying = (display_name: string) => ({ ...MAP, spells: [{ id: 1, entity_id: 'scene.evening', display_name, glyph: '*', sort: 0, cast_by: 'anyone', zone: null }] });
+
+/** The map with one read out from before the page hid (`out[1]`) and the one on return (`out[2]`). */
+const mapWithTwoReadsOut = (run: (page: MountedReads, answer: (at: number, body: unknown) => Promise<void>) => Promise<void>) => {
+  const out: ((body: unknown) => void)[] = [];
+  return mounted('/api/m/map/state', () => new Promise((resolve) => { out.push(resolve); }), <Map />, async (page) => {
+    const answer = (at: number, body: unknown) => { out[at]!(body); return page.advance(0); };
+    await answer(0, mapSaying('First'));
+    await page.advance(4_000);
+    await page.show(false);
+    await page.show(true);
+    expect(page.reads).toHaveLength(3);
+    await run(page, answer);
+  });
+};
+
+for (const [what, body] of [['answer', mapSaying('Older')], ['failure', new Error('asleep')]] as const) {
+  test(`the ${what} of a map read from before the page hid never replaces the one on return`, async () => {
+    await mapWithTwoReadsOut(async (page, answer) => {
+      await answer(2, mapSaying('Newer'));
+      const shown = page.text();
+      expect(shown).toContain('Newer');
+      await answer(1, body);
+      expect(page.text()).toBe(shown);
+    });
+  });
+}
+
+test('a slow map read on return: the one from before the page hid starts no second loop', async () => {
+  await mapWithTwoReadsOut(async (page, answer) => {
+    await answer(1, mapSaying('Older'));
+    await page.advance(20_000);
+    expect(page.reads).toHaveLength(3);
+    await answer(2, mapSaying('Newer'));
+    await page.advance(4_000);
+    expect(page.reads).toHaveLength(4);
+  });
+});
+
 test("the camera's live view: closed while hidden, opened once when shown again", async () => {
   const signals: AbortSignal[] = [];
   const eye = <MapCameraModal device={device('camera.study', 'camera')} roomLabel={null} onClose={nothing} />;

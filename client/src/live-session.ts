@@ -6,7 +6,7 @@ export const SESSION_POLL_MS = 5_000;
 /** A browser shows a page and focuses it as two events, moments apart: one return, one read. */
 const ONE_RETURN_MS = 1_000;
 
-/** The shell's session reads for one page: on arrival, on focus and, when `polled`, every SESSION_POLL_MS while visible and once as it is shown again (#268). Returns the stop. */
+/** The shell's session reads for one page: on arrival, on focus and, when `polled`, every SESSION_POLL_MS while visible and once as it is shown again, which also answers for the focus of that return (#268). Returns the stop. */
 export function followSession(
   { refresh, polled, onFocus, page = BROWSER }: {
     refresh: () => Promise<unknown>;

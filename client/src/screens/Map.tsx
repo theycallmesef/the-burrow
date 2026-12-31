@@ -38,6 +38,7 @@ import {
 } from './map-pins.ts';
 import { ROOM_NAME_LINE_EM, mapChipPx, placeRoomName, roomOutline, type Drawn } from './map-room-names.ts';
 import { fitNowAndOnceFaceLoads } from '../wall/home/fit.ts';
+import { createAnswerOrder } from '../answer-order.ts';
 import { BROWSER, createReadSchedule, whileVisible } from '../read-schedule.ts';
 import { MapMusicModal } from './MapMusic.tsx';
 import { MapDinner } from './MapDinner.tsx';
@@ -2255,11 +2256,17 @@ export function Map() {
   const [busySpell, setBusySpell] = useState<string | null>(null);
   const [spellProblem, setSpellProblem] = useState('');
   const mounted = useRef(false);
+  const [order] = useState(createAnswerOrder);
+  /** Rejects only when the read that failed is still the newest: one left out as the page hid says nothing after the read on return. */
   const refreshState = useCallback(async () => {
-    const next = await api.mapState();
-    if (mounted.current) setState(next);
-    return next;
-  }, []);
+    const asked = order.ask();
+    try {
+      const next = await api.mapState();
+      if (mounted.current && order.show(asked)) setState(next);
+    } catch (error) {
+      if (order.show(asked)) throw error;
+    }
+  }, [order]);
 
   useEffect(() => {
     mounted.current = true;
@@ -2278,6 +2285,7 @@ export function Map() {
   useEffect(() => {
     let stopped = false;
     let timer: number | null = null;
+    let newest = 0;
     const reportRefreshFailure = (error: unknown) => {
       if (!stopped) {
         setProblem(error instanceof Error ? error.message : 'The map lost the house.');
@@ -2287,22 +2295,25 @@ export function Map() {
       if (timer !== null) window.clearTimeout(timer);
       timer = null;
     };
+    const poll = () => {
+      const mine = ++newest;
+      void refreshState()
+        .catch(reportRefreshFailure)
+        // Only the newest read sets the next one, so a slow answer never starts a second loop.
+        .finally(() => { if (mine === newest) schedulePoll(); });
+    };
     const schedulePoll = () => {
       const delay = mapPollDelay(document.visibilityState);
       if (stopped || delay === null || timer !== null) return;
       timer = window.setTimeout(() => {
         timer = null;
-        void refreshState()
-          .catch(reportRefreshFailure)
-          .finally(schedulePoll);
+        poll();
       }, delay);
     };
     const refreshWhenVisible = () => {
       clearPoll();
       if (mapPollDelay(document.visibilityState) === null) return;
-      void refreshState()
-        .catch(reportRefreshFailure)
-        .finally(schedulePoll);
+      poll();
     };
     schedulePoll();
     document.addEventListener('visibilitychange', refreshWhenVisible);

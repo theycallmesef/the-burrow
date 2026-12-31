@@ -10,8 +10,9 @@ import { useEffect, useRef, useState } from 'react';
  *
  * Live sources the stamp cannot see keep their own intervals and, on the portal,
  * the same hidden/shown rule (#268): `startPolling` for a plain interval (music,
- * the session), `whileVisible` for a stream (the camera). The map, its music
- * controls and Zone Mode wait from each answer, in loops of their own.
+ * the session), `whileVisible` for a stream (the camera, whose still pictures
+ * run on `createReadSchedule`). The map, its music controls and Zone Mode wait
+ * from each answer, in loops of their own.
  */
 
 /** After a failed read, the next one goes out this soon (or at the backstop, when that is sooner). */
