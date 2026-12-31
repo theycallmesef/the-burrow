@@ -12,6 +12,10 @@ export type MountedReads = {
   reads: string[];
   now: () => number;
   text: () => string;
+  /** Where every picture on the page comes from. */
+  images: () => string[];
+  /** Press the button named `label` (its aria-label). */
+  press: (label: string) => Promise<void>;
   moved: () => Promise<void>;
   advance: (ms: number) => Promise<void>;
   show: (visible: boolean) => Promise<void>;
@@ -23,7 +27,7 @@ export type MountedReads = {
 export async function mountedReads(
   { path, answer, screen, within, from = '2026-12-30T15:00:00Z' }: {
     path: string;
-    answer: (url: string) => unknown;
+    answer: (url: string, init?: RequestInit) => unknown;
     screen: ReactNode;
     within: (stamp: StampSignal, screen: ReactNode) => ReactNode;
     /** When it is mounted: a morning in the house, far from any turn of the day, unless said. */
@@ -37,13 +41,14 @@ export async function mountedReads(
   Date.now = clock.now;
   const dom = installTinyDom({
     setTimeout: clock.schedule, clearTimeout: clock.cancel, location: { search: '' }, dispatchEvent: () => true,
+    requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
   });
   const page = dom.document as unknown as { visibilityState: string };
   page.visibilityState = 'visible';
   const reads: string[] = [];
-  globalThis.fetch = (async (url: unknown) => {
+  globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
     if (String(url).includes(path)) reads.push(String(url));
-    const body = await answer(String(url));
+    const body = await answer(String(url), init);
     return body instanceof Error ? Response.json({ error: body.message }, { status: 500 }) : Response.json(body);
   }) as unknown as typeof fetch;
   const { createRoot } = await import('react-dom/client');
@@ -62,6 +67,13 @@ export async function mountedReads(
       reads,
       now: clock.now,
       text: () => dom.container.textContent ?? '',
+      images: () => dom.container.querySelectorAll('img').map((img) => img.getAttribute('src') ?? ''),
+      press: (label) => step(() => {
+        const button = dom.container.querySelector(`button[aria-label="${label}"]`);
+        const props = Object.entries(button ?? {}).find(([key]) => key.startsWith('__reactProps$'))?.[1] as { onClick?: () => void } | undefined;
+        if (!props?.onClick) throw new Error(`no button to press: ${label}`);
+        props.onClick();
+      }),
       moved: () => step(stamp.moved),
       advance: (ms) => step(() => clock.advance(ms)),
       show: (visible) => step(() => {

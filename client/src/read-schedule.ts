@@ -8,7 +8,9 @@ import { useEffect, useRef, useState } from 'react';
  * shown again. A read that failed (its `read` says false) is tried again after READ_RETRY_MS, so a
  * long backstop never means a long wait for a house that was only restarting.
  *
- * Live sources the stamp cannot see (music, the map, Zone Mode) keep their own timers.
+ * Live sources the stamp cannot see (music, the map, Zone Mode) keep their own
+ * intervals and the same hidden/shown rule (#268): `startPolling` for a plain
+ * interval, `whileVisible` for a stream.
  */
 
 /** After a failed read, the next one goes out this soon (or at the backstop, when that is sooner). */
@@ -40,7 +42,7 @@ export type ReadPage = {
   cancel: (id: number) => void;
 };
 
-const BROWSER: ReadPage = {
+export const BROWSER: ReadPage = {
   now: () => Date.now(),
   visible: () => document.visibilityState === 'visible',
   onVisibility: (listener) => {
@@ -127,6 +129,26 @@ export function createReadSchedule(deps: ReadRule & { page: ReadPage }): ReadSch
       return () => { pause(); offStamp?.(); offVisibility(); };
     },
   };
+}
+
+/** A live source the stamp cannot see: read now, then every `everyMs`, by the same hidden/shown rule. `read` records its own failure. Returns the stop. */
+export function startPolling(read: () => Promise<unknown>, everyMs: number, page: ReadPage = BROWSER): () => void {
+  // Never false: a failed poll keeps its interval.
+  const schedule = createReadSchedule({ read: async () => { await read(); return true; }, backstopMs: everyMs, page });
+  void schedule.read();
+  return schedule.start();
+}
+
+/** Something open only while the page is visible, such as a stream: closed as the page hides, opened anew when it is shown. Returns the stop. */
+export function whileVisible(open: () => () => void, page: ReadPage = BROWSER): () => void {
+  let close: (() => void) | null = null;
+  const follow = () => {
+    if (page.visible()) close ??= open();
+    else { close?.(); close = null; }
+  };
+  const off = page.onVisibility(follow);
+  follow();
+  return () => { off(); close?.(); close = null; };
 }
 
 /** The rule for as long as the component is on the page. Returns the schedule's `read`, the same function every render; the first read is the caller's. */

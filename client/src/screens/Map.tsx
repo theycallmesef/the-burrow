@@ -38,6 +38,7 @@ import {
 } from './map-pins.ts';
 import { ROOM_NAME_LINE_EM, mapChipPx, placeRoomName, roomOutline, type Drawn } from './map-room-names.ts';
 import { fitNowAndOnceFaceLoads } from '../wall/home/fit.ts';
+import { BROWSER, createReadSchedule, whileVisible } from '../read-schedule.ts';
 import { MapMusicModal } from './MapMusic.tsx';
 import { MapDinner } from './MapDinner.tsx';
 import { word, Word } from '../skin.ts';
@@ -505,31 +506,6 @@ export function MapSpellsStrip({
       {problem ? <p className="map-spell-problem" role="alert">{problem}</p> : null}
     </section>
   );
-}
-
-type MapCameraSnapshotRefreshOptions = {
-  schedule: (callback: () => void, delay: number) => unknown;
-  cancel: (handle: unknown) => void;
-  onRefresh: () => void;
-};
-
-export function startMapCameraSnapshotRefresh({
-  schedule,
-  cancel,
-  onRefresh,
-}: MapCameraSnapshotRefreshOptions): () => void {
-  let stopped = false;
-  let handle: unknown;
-  const refresh = () => {
-    if (stopped) return;
-    onRefresh();
-    handle = schedule(refresh, MAP_CAMERA_SNAPSHOT_REFRESH_MS);
-  };
-  handle = schedule(refresh, MAP_CAMERA_SNAPSHOT_REFRESH_MS);
-  return () => {
-    stopped = true;
-    cancel(handle);
-  };
 }
 
 type MapCameraStreamSessionOptions = {
@@ -1474,7 +1450,7 @@ export function MapCameraModalView({
   );
 }
 
-function MapCameraModal({
+export function MapCameraModal({
   device,
   roomLabel,
   onClose,
@@ -1513,26 +1489,31 @@ function MapCameraModal({
 
   useEffect(() => {
     if (usingSnapshot || device.state === 'unavailable') return;
-    return startMapCameraStreamSession({
-      read: (onFrame, signal) => readMapCameraStream(
-        device.entity_id,
-        onFrame,
-        signal,
-      ),
-      createObjectUrl: (frame) => URL.createObjectURL(frame),
-      revokeObjectUrl: (url) => URL.revokeObjectURL(url),
-      onFrameUrl: setLiveFrameUrl,
-      onFallback: activateSnapshotFallback,
+    return whileVisible(() => {
+      const stop = startMapCameraStreamSession({
+        read: (onFrame, signal) => readMapCameraStream(
+          device.entity_id,
+          onFrame,
+          signal,
+        ),
+        createObjectUrl: (frame) => URL.createObjectURL(frame),
+        revokeObjectUrl: (url) => URL.revokeObjectURL(url),
+        onFrameUrl: setLiveFrameUrl,
+        onFallback: activateSnapshotFallback,
+      });
+      // Its last frame is revoked: a picture still naming it could fail as the page is shown, and end the live view.
+      return () => { stop(); setLiveFrameUrl(null); };
     });
   }, [activateSnapshotFallback, device.entity_id, device.state, usingSnapshot]);
 
   useEffect(() => {
     if (!usingSnapshot || device.state === 'unavailable') return;
-    return startMapCameraSnapshotRefresh({
-      schedule: (callback, delay) => window.setTimeout(callback, delay),
-      cancel: (handle) => window.clearTimeout(handle as number),
-      onRefresh: () => setSnapshotRevision((current) => current + 1),
-    });
+    // The fallback already asked for the first picture; this asks for the ones after it.
+    return createReadSchedule({
+      read: async () => { setSnapshotRevision((current) => current + 1); return true; },
+      backstopMs: MAP_CAMERA_SNAPSHOT_REFRESH_MS,
+      page: BROWSER,
+    }).start();
   }, [device.entity_id, device.state, usingSnapshot]);
 
   return (

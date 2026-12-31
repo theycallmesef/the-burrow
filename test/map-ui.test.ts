@@ -19,7 +19,6 @@ import {
   type MapState,
 } from '../client/src/api.ts';
 import {
-  MAP_CAMERA_SNAPSHOT_REFRESH_MS,
   MAP_POLL_MS,
   FloorPlan,
   MapCameraModalView,
@@ -30,7 +29,6 @@ import {
   mapPollDelay,
   optimisticMapToggle,
   patchMapDeviceState,
-  startMapCameraSnapshotRefresh,
   startMapCameraStreamSession,
 } from '../client/src/screens/Map.tsx';
 
@@ -468,27 +466,6 @@ describe("Marauder's Map Phase 7 live layer", () => {
     expect(fallback).toContain(
       mapCameraSnapshotUrl(camera.entity_id, 17).replace('&', '&amp;'),
     );
-
-    let scheduledDelay = 0;
-    let refresh: (() => void) | undefined;
-    let cancelled = false;
-    let revisions = 0;
-    const cleanup = startMapCameraSnapshotRefresh({
-      schedule: (callback, delay) => {
-        refresh = callback;
-        scheduledDelay = delay;
-        return 41;
-      },
-      cancel: (handle) => { cancelled = handle === 41; },
-      onRefresh: () => { revisions += 1; },
-    });
-    expect(MAP_CAMERA_SNAPSHOT_REFRESH_MS).toBe(2_000);
-    expect(scheduledDelay).toBe(MAP_CAMERA_SNAPSHOT_REFRESH_MS);
-    refresh?.();
-    refresh?.();
-    expect(revisions).toBe(2);
-    cleanup();
-    expect(cancelled).toBe(true);
   });
 
   test('the client reads MJPEG frames and clean close or failure activates fallback', async () => {
