@@ -1,6 +1,5 @@
 /**
- * THE DAY's Month page (run ISA burrow-wall-command-center, ISC-102 to ISC-106;
- * approved look design/wall-month-mockup.html): the whole month at once as a
+ * THE DAY's Month page (run ISA burrow-wall-command-center, ISC-102 to ISC-106): the whole month at once as a
  * Sunday-to-Saturday grid of day tiles, each carrying its events from the live
  * calendar, the month either side one tap each, and a tap on a day opening its
  * whole list large. `month.ts` decides everything about the month; this file
@@ -133,10 +132,9 @@ function cellLabel(cell: MonthCell, longName: string, unsure: boolean): string {
 }
 
 /**
- * An event's faces on its line or bar (run ISA wall-kit F1, ISC-12 to ISC-16;
- * approved mockup beats-10-month.html): the people its title names, or the whole family's mark,
- * a work event its person's face first. Nothing until a parent has chosen someone's face (facesChosen,
- * the Today block's rule), so until then the month is drawn exactly as it was before faces.
+ * An event's faces on its line or bar (run ISA wall-kit F1, ISC-12 to ISC-16): the people its title names, or
+ * the whole family's mark, a work event its person's face first. Nothing until a parent has chosen
+ * someone's face (facesChosen, the Today block's rule), so until then the month is drawn exactly as it was before faces.
  */
 function MonthFaces({ title, work, model, size }: { title: string; work: boolean; model: MonthModel; size: 'chip' | 'tiny' }) {
   const people = useWallPeople();

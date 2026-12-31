@@ -1,6 +1,6 @@
 /**
  * COUNTDOWNS: lane D4's file (run ISA wall-kit F4, ISC-34 to
- * ISC-39, ISC-106, ISC-107; approved mockups beats-1-home and beats-9-parents).
+ * ISC-39, ISC-106, ISC-107).
  *
  * Four kids, six birthdays and Christmas. What counts down:
  *

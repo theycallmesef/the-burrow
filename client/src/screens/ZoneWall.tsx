@@ -12,8 +12,7 @@ import { ZoneDoneButton, ZoneGlyph, ZoneTrack } from './ZoneMode.tsx';
 import { TaskPersonMark, TaskPictureMark } from './TaskMarks.tsx';
 
 /**
- * ZONE MODE on the kitchen wall (Phase 48, C27; mockup zone-mode-wall.html,
- * approved 2026-11-02).
+ * ZONE MODE on the kitchen wall (Phase 48, C27; approved 2026-11-02).
  *
  * While a session runs the wall is a scoreboard: the big clock, the call
  * banner for the minute after each call (otherwise "Next call"), every girl in

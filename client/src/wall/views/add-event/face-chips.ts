@@ -1,14 +1,13 @@
 /**
  * "Put a face on it" on the Add page's What step (run ISA
- * wall-kit F1 ISC-12, F7 ISC-61; approved mockup
- * beats-5-add-event ?state=title, its row of name chips over the keyboard).
+ * wall-kit F1 ISC-12, F7 ISC-61): a row of name chips over the keyboard.
  * Pure, with no DOM, so the tests drive it.
  *
  * Each family member is a chip. A tap writes their name into the title, so
  * the event wears their face everywhere the wall reads faces from a title
  * (people/match.ts, the one reader): the chip never stores anything of its
  * own, and what the title names is what the chips show as "in it". Two names
- * in a row are joined with "and" ("Cora and Delia"), as the mockup does.
+ * in a row are joined with "and" ("Cora and Delia"), as the design does.
  */
 import { peopleInTitle, type NamedPerson } from '../../people/match.ts';
 

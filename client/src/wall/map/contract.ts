@@ -28,7 +28,7 @@ export const WALL_MAP_MIN_NAME_PX = 15;
  * 'rest' holds them, 'out' wipes them over WALL_MAP_WIPE_MS.
  */
 export type WallMapInk = 'in' | 'rest' | 'out';
-// The approved mockup's last stroke ends at 2.34 s and its paint flood at 2.4 s (plan check).
+// The approved design's last stroke ends at 2.34 s and its paint flood at 2.4 s (plan check).
 export const WALL_MAP_DRAW_MS = 2400;
 export const WALL_MAP_WIPE_MS = 700;
 

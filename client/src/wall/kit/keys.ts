@@ -10,7 +10,7 @@
 
 export type KeyLayer = 'letters' | 'symbols';
 
-/** The three rows of each layer, as the approved mockup lays them (beats-5-add-event, the "What" step). */
+/** The three rows of each layer. */
 export const KEY_ROWS: Readonly<Record<KeyLayer, readonly (readonly string[])[]>> = {
   letters: [
     ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
@@ -34,7 +34,7 @@ export const KEY_NAMES: Readonly<Record<string, string>> = {
   '+': 'plus', '=': 'equals', '%': 'percent', '*': 'star',
 };
 
-/** The most an event's title may hold, in letters: the mockup's limit. */
+/** The most letters the keyboard takes when its page sets no limit of its own. */
 export const TYPE_MAX = 60;
 
 export type KeyPress =
@@ -109,7 +109,7 @@ export type PadRefusal = 'full' | 'over' | null;
 /** A family PIN is four digits (the Tasks PIN pad's rule). */
 export const PIN_LENGTH = 4;
 
-/** The pad's keys, in the mockup's order: three rows of digits, then Clear, 0, Back. */
+/** The pad's keys, in the design's order: three rows of digits, then Clear, 0, Back. */
 export const PAD_KEYS: readonly PadKey[] = [
   ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => ({ kind: 'digit', digit }) as const),
   { kind: 'clear' }, { kind: 'digit', digit: '0' }, { kind: 'back' },

@@ -1,6 +1,5 @@
 /* ═══════════════ THE DAY · WEEK ═══════════════
-   Run ISA wall-kit F2, ISC-20 to ISC-29, ISC-104; the approved
-   look is beats-2-week.html. Seven days as columns under the door's bar, the
+   Run ISA wall-kit F2, ISC-20 to ISC-29, ISC-104. Seven days as columns under the door's bar, the
    hours down the side, each event a block from its start to its end, all-day
    events in a band on top, a line at the current time. Nothing scrolls.
 
@@ -78,7 +77,7 @@
 }
 .wall-week-ico { display: block; flex: none; width: 30px; height: 30px; fill: none; stroke: var(--on-accent); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ── the body: a little more of the stage than a door's usual body, as the mockup draws it ── */
+/* ── the body: a little more of the stage than a door's usual body, as the design draws it ── */
 .wall-view-body:has(> .wall-week) { margin: 22px 44px 18px; }
 .wall-week { position: absolute; inset: 0; overflow: clip; overflow-clip-margin: 40px; color: var(--on-bg); }
 .wall-week-day { display: contents; }

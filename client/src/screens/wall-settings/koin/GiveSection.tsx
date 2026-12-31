@@ -3,7 +3,7 @@
  * lane G's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *
- * Approved mockup beats-9-parents.html, screen 3: pick a girl, Give or Take,
+ * The page: pick a girl, Give or Take,
  * how many, why; the page shows her balance before and after, and one tap
  * sends it. A take never puts her below zero. The entry carries its own key,
  * kept until the server answers, so a retry never gives twice.

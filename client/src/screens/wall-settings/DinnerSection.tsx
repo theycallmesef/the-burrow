@@ -3,7 +3,7 @@
  * lane D10's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *
- * The approved mockup (beats-9-parents.html, "11 · Dinner"): one row per day,
+ * The page: one row per day,
  * tonight's marked TONIGHT in words; a row with no dinner reads "Nothing
  * yet"; a line said to Pat says so. Tapping a row opens it: type the line, or
  * tap a dish had before, then Done. A set row also offers Clear.

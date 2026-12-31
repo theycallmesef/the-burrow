@@ -1652,7 +1652,7 @@ describe('seed', () => {
 
   test('birthdays come from the vault, and unknown ones stay empty', () => {
     const byName = Object.fromEntries(FAMILY.map((f) => [f.name, f]));
-    expect(byName['Nora']!.birthday).toBe('2018-01-19'); // not the spike's filler "30 July"
+    expect(byName['Nora']!.birthday).toBe('2018-01-19');
     expect(byName['Maya']!.birthday).toBe('2014-05-10');
     expect(byName['Eli']!.birthday).toBe('2021-06-15');
   });

@@ -1,6 +1,5 @@
 /* ═══════════════ THE HOUSE: the family's Map of the Burrow ═══════════════
-   Wall run ISA F6; run ISA burrow-wall-map, lane H (the view shell). The approved
-   mockup's sheet (mockups/previews/wall-map-v1.html) under the wall's own bar,
+   Wall run ISA F6; run ISA burrow-wall-map, lane H (the view shell). The approved sheet under the wall's own bar,
    made bigger by ISC-18 (Alex, 2026-11-23: "I want the map bigger and the side
    panel needs to be collabsable"): a slim one-row bar, then the sheet 1888x998 at
    16,76 on the 1920x1080 stage, panels 560 | 664 | 664; the side panel folds to a
@@ -528,7 +527,7 @@
 .wall-map-card-shot img { display: block; width: 100%; height: 100%; max-height: 240px; object-fit: contain; }
 .wall-map-card-shot p { margin: 0; font-size: 22px; font-style: italic; }
 
-/* ── the cast moment (the mockup's castSpell): a spell the house accepted, for WALL_MAP_CAST_MS ──
+/* ── the cast moment: a spell the house accepted, for WALL_MAP_CAST_MS ──
    Over the two floor headings, in the 70 px strip above the floors where no mark's button can reach
    (a mark's button starts at 70 px), and it takes no pointer: it moves nothing and covers no control. */
 .wall-map-cast {

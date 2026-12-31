@@ -1,6 +1,6 @@
 /**
  * The countdown on the home board (run ISA wall-kit F4,
- * ISC-37, ISC-38, ISC-106, ISC-133; approved mockup beats-1-home.html):
+ * ISC-37, ISC-38, ISC-106, ISC-133):
  * client/src/wall/countdowns/. The nearest countdown with its name and the
  * time left in words, turning through the others; none the day after its
  * date; none from a panel held from another house day; its content fits the
@@ -150,8 +150,8 @@ describe('the wall\'s rules, and the place it fits (ISC-102)', () => {
     expect(body).toMatch(/\.wall-countdown-name \{[^}]*overflow: clip; text-overflow: ellipsis/);
     expect(NAME_SIZES[0]).toBe(32);
     expect(Math.min(...NAME_SIZES)).toBeGreaterThanOrEqual(26);
-    // A name still too long at 26 px takes two lines, as the approved mockup wraps it (beats-1-home.html,
-    // fitTitle): never one line cut short. Two lines sit inside the place's 46.5 px, and no text is under 20 px.
+    // A name still too long at 26 px takes two lines: never one line cut short. Two lines sit inside the
+    // place's 46.5 px, and no text is under 20 px.
     const twoLines = body.match(/\.wall-countdown-name\[data-lines="2"\] \{([^}]*)\}/);
     expect(twoLines).not.toBeNull();
     expect(twoLines![1]).toMatch(/white-space: normal/);

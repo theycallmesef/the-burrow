@@ -1,6 +1,6 @@
 /**
  * THE DAY's Month page on the kitchen wall (run ISA burrow-wall-command-center,
- * ISC-102 to ISC-107, approved mockup design/wall-month-mockup.html).
+ * ISC-102 to ISC-107).
  *
  *   route  the calendar's one login-free wall read: LAN only, mirrored days only,
  *          nothing per event beyond what the wall's Today block already carries;

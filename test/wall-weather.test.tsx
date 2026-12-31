@@ -245,7 +245,7 @@ describe('the weather\'s files keep the wall\'s rules', () => {
   });
 });
 
-describe('the header\'s weather fits its place (ISC-102, by the mockup\'s numbers)', () => {
+describe('the header\'s weather fits its place (ISC-102, by the design\'s numbers)', () => {
   const css = source(`${DIR}/wall-weather.css`);
   const px = (selector: string, prop: string) => {
     const at = css.indexOf(`${selector} {`);

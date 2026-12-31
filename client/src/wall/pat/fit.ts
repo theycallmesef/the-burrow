@@ -1,5 +1,5 @@
 /**
- * Her answer on the card (ISC-54, ISC-55): the mockup's 48 px when it fits,
+ * Her answer on the card (ISC-54, ISC-55): the design's 48 px when it fits,
  * stepping down to a 30 px floor, and past that cut at a word with an
  * ellipsis (inside the first word when that alone is too long, ISC-166).
  * Only the words on the screen are cut; she speaks all of it.

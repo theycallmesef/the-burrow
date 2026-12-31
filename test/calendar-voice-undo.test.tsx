@@ -1,8 +1,7 @@
 /**
  * The wall's side of Pat's voice add, release H3 (run ISA
  * wall-kit F7 ISC-63, F13 ISC-124), and the Add page's
- * "Put a face on it" chips (F1 ISC-12, F7 ISC-61; approved mockup
- * beats-5-add-event). The rules are pure and driven here; the cards are
+ * "Put a face on it" chips (F1 ISC-12, F7 ISC-61). The rules are pure and driven here; the cards are
  * rendered as markup. Every name and title is made up.
  */
 

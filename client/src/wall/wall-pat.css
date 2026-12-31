@@ -2,8 +2,7 @@
    PAT ON THE WALL — the dimmed board, the light round the screen, her card,
    her door in the dock (run ISA burrow-wall-command-center, F4).
 
-   The approved look is design/wall-home-mockup.html. The mockup repainted a
-   blurred conic gradient on every frame; here every layer is painted once and
+   The first draft repainted a blurred conic gradient on every frame; here every layer is painted once and
    only transform and opacity move (ISC-94): the band is a conic square that
    turns behind a fixed ring mask, the halo the same square behind a soft edge
    mask, the warm wash a fixed inset shadow. Nothing transitions a colour or a
@@ -65,7 +64,7 @@
   -webkit-mask-composite: xor;
   mask: linear-gradient(var(--pat-glow-4) 0 0) content-box exclude, linear-gradient(var(--pat-glow-4) 0 0);
 }
-/* The soft light inside the ring, in place of the mockup's live blur. */
+/* The soft light inside the ring, in place of the first draft's live blur. */
 .wall-pat-halo {
   opacity: .9;
   -webkit-mask:
@@ -280,7 +279,7 @@
   animation: wall-pat-breathe 3.2s ease-in-out infinite;
   will-change: transform;
 }
-/* The mockup grew its shadow; a halo painted once fades instead. */
+/* The first draft grew its shadow; a halo painted once fades instead. */
 .wall-pat-orb-halo {
   position: absolute;
   inset: -12px;

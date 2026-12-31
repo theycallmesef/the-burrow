@@ -1,7 +1,6 @@
 /**
  * My Koin: a child's own Burrow Koin behind her PIN at the wall (run ISA
- * wall-kit F9, ISC-87, ISC-88, ISC-136; the approved mockup
- * beats-7-koin-shop ?state=history, and ?state=owes for the purse). Lane G's file.
+ * wall-kit F9, ISC-87, ISC-88, ISC-136). Lane G's file.
  *
  * Her purse (the number, or "You owe N" in words), what her newest take-back did
  * when it left her owing or gave a request back, this week in her own numbers, and

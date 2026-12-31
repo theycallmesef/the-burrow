@@ -10,8 +10,7 @@
  * `data-places`, and wall-places.css moves the blocks to make room only under
  * that attribute.
  *
- * The boxes are the approved mockup's (beats-1-home.html at ?state=fullest,
- * approved on 2026-11-22): the note, six balances, a countdown, the
+ * The boxes were approved on 2026-11-22 at the board's fullest: the note, six balances, a countdown, the
  * weather, the Timer control and the running timers all at their longest.
  * The blocks' own boxes live in blocks.ts; test/wall-block-geometry.test.ts
  * holds the blocks and the note to the stage and to each other.
@@ -145,9 +144,8 @@ export const TODAY_ROW_PX_WITH_PEOPLE: Readonly<Record<TodayRowKind, number>> = 
 };
 
 /**
- * A girl's column on the Tasks block with her balance under her name (the
- * mockup's): the ring a little smaller, the count on a ribbon over the ring's
- * foot, then her name and her balance. Two rows of three fit with the
+ * A girl's column on the Tasks block with her balance under her name: the ring a little smaller, the count on
+ * a ribbon over the ring's foot, then her name and her balance. Two rows of three fit with the
  * countdown at the foot; seven or more lists have no Koin place yet.
  */
 export const TASKS_WITH_KOIN = {

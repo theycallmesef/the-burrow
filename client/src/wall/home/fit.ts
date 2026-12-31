@@ -5,7 +5,7 @@ export const VERSE_SIZES = [26, 24, 22, 20] as const;
 
 /**
  * The verse's type when it has grown into the right column (Photo hidden, #117):
- * from the approved mockup's 48 px down, through the everyday sizes, to the same
+ * from the 48 px of design/mockups/wall-blocks.html down, through the everyday sizes, to the same
  * 20 px floor, so a short verse fills its tall box and a long one still fits.
  */
 export const VERSE_GROWN_SIZES = [48, 44, 40, 36, 32, 30, 28, ...VERSE_SIZES] as const;

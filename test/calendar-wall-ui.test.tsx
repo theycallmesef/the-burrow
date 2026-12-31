@@ -1,8 +1,7 @@
 /**
  * Adding an event at the wall, release H2: the Add page and the parents'
  * section (run ISA wall-kit F7: ISC-61, ISC-62, ISC-64,
- * ISC-68, ISC-117, ISC-119, ISC-141, ISC-144, ISC-146; approved mockup
- * beats-5-add-event). The rules are pure (flow.ts) and driven here; the
+ * ISC-68, ISC-117, ISC-119, ISC-141, ISC-144, ISC-146). The rules are pure (flow.ts) and driven here; the
  * screens are rendered as markup. Real-browser measures are the lead's.
  */
 
@@ -148,7 +147,7 @@ describe('the screens', () => {
     expect(html).toContain('<b>Time</b> next');
     expect(html).toContain('Change or remove one added here');
     // Restated for H3 (2026-11-22): the new event's card wears the faces its title names, and an empty title
-    // the whole family's mark, as the approved mockup's event card does (`evFaces`). That mark is the kit's own
+    // the whole family's mark, as the approved design's event card does. That mark is the kit's own
     // file, served by the Burrow; with no face chosen there is still no photo, and nothing from anywhere else.
     expect([...html.matchAll(/<img\b[^>]*\bsrc="([^"]*)"/g)].map((m) => m[1])).toEqual(['/wall/kit/family.svg']);
   });

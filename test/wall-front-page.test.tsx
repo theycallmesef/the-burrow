@@ -1,6 +1,6 @@
 /**
  * The Daily Burrow on the wall (run ISA wall-kit F5, lane F,
- * release Fa; approved mockup beats-3-daily-burrow.html): when the front page
+ * release Fa): when the front page
  * comes up and goes down (front.ts `frontStep`, on a fake clock), what it says
  * (FrontPageView drawn from made-up panels), and how the shell holds it (the
  * mount, the reload rule, the viewer). The test names match the run ISA's Test

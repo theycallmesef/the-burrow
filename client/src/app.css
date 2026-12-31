@@ -1,9 +1,9 @@
 /* ============================================================
    THE BURROW — application styles.
 
-   Direction 2 · Illuminated, ported from the Phase 0 spike with the direction
-   switching removed. Every colour comes from design/tokens.css; there is not a
-   single literal colour below this line.
+   Direction 2 · Illuminated, with no switching between directions. Every
+   colour comes from design/tokens.css; there is not a single literal colour
+   below this line.
 
    TWO INK SCALES. `--ink*` is text on a cream card. `--on-*` is text on the
    teal ground. Which applies depends on whether the element paints its own

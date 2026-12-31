@@ -1,6 +1,6 @@
 /**
  * THE DAY's Week page (run ISA wall-kit F2, ISC-20 to
- * ISC-29, ISC-104; approved mockup beats-2-week.html): lane C's file.
+ * ISC-29, ISC-104): lane C's file.
  * WallDayDoor gives it a page between Today and Month and puts `WallWeekNav`
  * (whose week, the week before, this week, the week after) in the bar while
  * it shows. It reads its own week (GET /api/panel/m/calendar/week?from=).
@@ -126,7 +126,7 @@ export function WallWeekNav() {
 
 // ── geometry ──
 
-/** The gutter for the hours, the gap between days, the day heads' top and height: the mockup's numbers. */
+/** The gutter for the hours, the gap between days, the day heads' top and height: the design's numbers. */
 const GUT = 86;
 const GAP = 6;
 const HEAD_T = 16;
@@ -191,7 +191,7 @@ function BlockWords({ part, half, mark, lines }: { part: WeekPart; half: boolean
 }
 
 /** The faces of the first two people a "+N more" tile holds, or the family's mark. */
-/** A line's words: the title up to a colon, as the mockup writes "Turkey in" for "Turkey in: Papa"; the faces say who. */
+/** A line's words: the title up to a colon, as the design writes "Turkey in" for "Turkey in: Papa"; the faces say who. */
 export function lineTitle(title: string): string {
   const cut = title.replace(/:\s.*$/, '').trim();
   return cut || title;

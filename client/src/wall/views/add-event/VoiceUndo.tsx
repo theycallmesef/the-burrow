@@ -1,7 +1,6 @@
 /**
  * The card that drops in when Pat adds an event by voice, with Undo (run ISA
- * wall-kit F7 ISC-63, F13 ISC-124; approved mockups
- * beats-1-home ?state=justset and beats-5-add-event ?state=saved): lane H's
+ * wall-kit F7 ISC-63, F13 ISC-124): lane H's
  * file, mounted once by the shell (WallPage.tsx) over every view.
  *
  * It reads the panel's `voice_add`, which the shell reads again the moment

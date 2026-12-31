@@ -1,8 +1,7 @@
 /**
  * The people row and the person filter (run ISA wall-kit F1,
- * ISC-17, ISC-18; approved mockup beats-2-week.html, its default and one-person states).
- * Every name, id and title is made up. The real touches on the built page are
- * walked in Chrome by evidence/beats-week.ts (week-person, week-after-home).
+ * ISC-17, ISC-18).
+ * Every name, id and title is made up. The real touches on the built page are not covered here.
  */
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';

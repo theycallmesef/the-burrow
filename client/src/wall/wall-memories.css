@@ -1,7 +1,6 @@
 /* ============================================================
    THE KITCHEN WALL — the memories viewer
-   (run ISA burrow-wall-memories; approved look:
-   design/wall-memories-mockup.html, "Yes, build it", 2026-11-22).
+   (run ISA burrow-wall-memories; look approved 2026-11-22).
 
    A layer over the 1920 by 1080 stage, under Pat (z-index 50) and the
    timers' cards (110, 120), above everything a view draws. Nothing in it

@@ -1,6 +1,6 @@
 /**
  * The parents' Countdowns page (run ISA wall-kit F4,
- * ISC-35; approved mockup beats-9-parents.html, screens 9 and 10): every
+ * ISC-35): every
  * countdown coming with where it came from in words, Remove, Hide and Show,
  * and the add screen. Mounted in the hook harness against a stubbed
  * `countdownsApi`. Every name, title and id is made up.

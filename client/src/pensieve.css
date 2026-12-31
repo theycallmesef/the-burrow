@@ -1,6 +1,6 @@
 /* ============================================================
    THE PENSIEVE — the home row, the kitchen wall and /pensieve
-   (run ISA burrow-pensieve, F5; mockups A of design/pensieve/gen.ts).
+   (run ISA burrow-pensieve, F5).
 
    Every colour is a token from design/tokens.css: no literal lives here.
    The photo scrims are mixed from the ground token, so a season changes them
@@ -24,7 +24,7 @@
   white-space: nowrap;
 }
 
-/* ---------------- the home: a row in The house (mockup A) ---------------- */
+/* ---------------- the home: a row in The house ---------------- */
 
 .pv-hrow .home-hv { gap: var(--sp-2); }
 .pv-hline { color: var(--ink); }
@@ -54,7 +54,7 @@
 }
 .pv-hmeta { color: var(--ink-2); font-size: 13px; }
 
-/* ---------------- the kitchen wall: one memory, turning (mockup A) ---------------- */
+/* ---------------- the kitchen wall: one memory, turning ---------------- */
 
 .panel .panel-column > .pv-panel {
   width: 100%;

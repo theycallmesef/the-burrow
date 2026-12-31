@@ -158,7 +158,7 @@ export function useWallMapInk(onHome: () => void): DrawLife {
 type Delay = CSSProperties & { '--d'?: string };
 const at = (seconds: number): Delay => ({ '--d': `${seconds.toFixed(3)}s` });
 
-/** Words written in one letter at a time, `step` seconds apart from `start` (the mockup's writeInto). */
+/** Words written in one letter at a time, `step` seconds apart from `start`. */
 function Written({ text, start, step }: { text: string; start: number; step: number }) {
   let i = 0;
   const words = text.split(' ');
@@ -331,7 +331,7 @@ export type WallMapProps = {
 };
 
 /**
- * The cast moment (the mockup's castSpell): the spell's name written in a banner over the two floor
+ * The cast moment: the spell's name written in a banner over the two floor
  * headings, inside the 70 px strip above the floors where no mark can sit (a mark's button starts at
  * 70 px), with a glow ring behind it and stars rising out of it. It takes no input and is laid over
  * the sheet, so it moves nothing and covers no control.

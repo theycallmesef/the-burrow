@@ -4,9 +4,9 @@
  * page, the Month page and the front page (lanes C and F import it). `on`
  * says whether it sits on a cream card (--ink*) or the jewel ground (--on-*).
  *
- * Three sizes, each the approved mockup's:
- * - `week` (the default, beats-2-week): the mark, the high over the low;
- * - `month` (beats-10-month): a small mark, the high then the low on one line;
+ * Three sizes:
+ * - `week` (the default, the Week page): the mark, the high over the low;
+ * - `month` (the Month page): a small mark, the high then the low on one line;
  * - `line` (the Month day sheet and the front page): the mark, the sky in a
  *   word, "high 54°, low 47°".
  * The high is always first and heavier; `line` says which is which in words.

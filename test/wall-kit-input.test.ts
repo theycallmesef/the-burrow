@@ -1,7 +1,7 @@
 /**
  * The wall beats Skylight, foundation A-R2b: the wall's own keyboard, number
  * pad, day picker and time picker (run ISA `wall-kit`
- * ISC-61, ISC-119; build plan section 2; approved mockup beats-5-add-event).
+ * ISC-61, ISC-119; build plan section 2).
  *
  * These read the pieces' rules, their markup and their stylesheet. What a
  * browser does with them (the fit at 1920x1080 on both faces, a real finger)
@@ -170,7 +170,7 @@ const pad = (value: string, rule: PadRule, more: Partial<Parameters<typeof Numbe
   renderToStaticMarkup(createElement(NumberPadView, { value, rule, refused: null, heading: 'Cora, your PIN', note: 'After 5 wrong PINs the pad rests.', onPress: noop, ...more }));
 
 describe('the number pad, as drawn', () => {
-  test('a PIN shows its dots filled and open, and the count in words; twelve keys in the mockup\'s order', () => {
+  test('a PIN shows its dots filled and open, and the count in words; twelve keys in the design\'s order', () => {
     const html = pad('12', PIN);
     expect(html).toContain('<h2 class="wall-kit-pad-head">Cora, your PIN</h2>');
     expect(html).toContain('aria-label="2 of 4 digits"');

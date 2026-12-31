@@ -3,7 +3,7 @@
  * ISC-16, ISC-103): lane C's file, in each Today row's people place
  * (home/places.ts, WALL_PLACES.people, 120 by 54, 48 tall on a struck row).
  * The family members named in the title, in the title's order, overlapped as
- * the approved mockup draws them, or the whole family's mark when it names
+ * the approved design draws them, or the whole family's mark when it names
  * none. A work event wears its person's face first (ISC-16). Each ring is the
  * person mark's (PersonMark.tsx), so a chosen face is drawn as its picture.
  *

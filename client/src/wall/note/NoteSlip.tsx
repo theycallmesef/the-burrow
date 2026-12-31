@@ -1,6 +1,6 @@
 /**
  * The family's note pinned beside the photo on the home board (run ISA
- * wall-kit F6, ISC-52, ISC-56; approved mockup beats-1-home):
+ * wall-kit F6, ISC-52, ISC-56):
  * lane E's file, in the note place (home/places.ts, WALL_PLACES.note).
  *
  * The note small, in its own ink, and a tap anywhere on the slip opens the

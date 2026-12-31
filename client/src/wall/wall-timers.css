@@ -1,8 +1,7 @@
 /* ==========================================================================
    TIMERS ON THE WALL — the pills in the header, the "Timer set" card, the
    list, the done card and the quiet notice (run ISA burrow-wall-command-center,
-   F8). The approved look is the timer mockup (wall-timers-v1.html, Alex's yes
-   2026-11-21), drawn here in the wall's own tokens and type.
+   F8). The look, approved by Alex 2026-11-21, is drawn here in the wall's own tokens and type.
 
    Ink: the pills paint the jewel ground, so their words take --on-*; the
    cards paint cream, so theirs take --ink*; Stop paints the accent, so its
@@ -71,7 +70,7 @@
 
 /* ---------- the list of every timer (ISC-117, ISC-118) ----------
    The card hugs its rows and sits centred on the stage, as the approved
-   mockup's does: three timers make a card of 30 + 80 + 3 x 118 + 20 + 80 + 34
+   design's does: three timers make a card of 30 + 80 + 3 x 118 + 20 + 80 + 34
    = 598 px, with the header's pills and clock showing above it. Rows are a
    fixed height and a page holds six, so a full page is 952 px, inside the
    card's 960 px cap and the stage. Nothing scrolls. */

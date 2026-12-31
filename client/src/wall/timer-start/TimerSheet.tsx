@@ -1,7 +1,6 @@
 /**
  * The Timer control's two looks (run ISA wall-kit F11,
- * ISC-95; approved mockups beats-1-home.html, the header's TIMER, and
- * beats-8-timer.html, the sheet it opens). Plain functions of their props with
+ * ISC-95). Plain functions of their props with
  * no hooks, so every piece and every tap can be checked directly.
  *
  * - The header button: the wide TIMER when no timer runs; a round 80 px
@@ -40,7 +39,7 @@ export function TimerButtonView({ beside, onOpen }: { beside: boolean; onOpen: (
   );
 }
 
-/** A small clock face filled to a length: a share of one hour, and a dashed rim past the hour (the mockup's dial). */
+/** A small clock face filled to a length: a share of one hour, and a dashed rim past the hour (the design's dial). */
 export function LengthDial({ minutes }: { minutes: number }) {
   const share = Math.min(minutes, 60) / 60;
   const angle = share * 2 * Math.PI;

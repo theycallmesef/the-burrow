@@ -1,7 +1,6 @@
 /**
  * Adding an event at the wall (run ISA wall-kit F7, ISC-61,
- * ISC-62, ISC-64, ISC-68, ISC-117, ISC-119, ISC-141, ISC-146; approved mockup
- * beats-5-add-event): lane H's file. `AddEventButton` sits in THE DAY's bar;
+ * ISC-62, ISC-64, ISC-68, ISC-117, ISC-119, ISC-141, ISC-146): lane H's file. `AddEventButton` sits in THE DAY's bar;
  * it opens THE DAY's add page, which draws `WallAddEvent` and calls `onDone`
  * to go back to the page it came from.
  *
@@ -90,7 +89,7 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
   }, []);
   // The PIN's session goes with the page. Closing it is a courtesy: it ends by itself a minute after its last use.
   useEffect(() => () => { const s = open.current; if (s) wallCalls.close(s.token).catch(() => undefined); }, []);
-  // Undo stands for ten seconds from when a saved add is shown (the mockup's bar).
+  // Undo stands for ten seconds from when a saved add is shown (the design's bar).
   const savedId = phase.kind === 'result' && phase.did === 'add' && phase.answer.state === 'saved' ? phase.answer.id : null;
   const [undoEnds, setUndoEnds] = useState(0);
   useEffect(() => { if (savedId) setUndoEnds(Date.now() + UNDO_SECONDS * 1000); }, [savedId]);

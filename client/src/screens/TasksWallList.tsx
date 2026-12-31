@@ -1,6 +1,6 @@
 /**
  * Her open list at the kitchen wall (run ISA wall-kit F8: ISC-70, ISC-73, ISC-74,
- * ISC-120; the approved mockup beats-6-tasks). Drawn inside OpenWallList when it is hosted on the wall
+ * ISC-120). Drawn inside OpenWallList when it is hosted on the wall
  * (`paged`); the phone and /panel/tasks keep the rows they had.
  *
  *   her card, left    her ring with every tick a notch, "6 of 12 done", and when she earns her Burrow
@@ -16,7 +16,7 @@
  * six to a page. Every state is said in words or drawn as a shape, never by colour alone. Touch
  * surfaces are HTML; the part pictures are presentation only.
  *
- *   the tick moment   (the mockup's state=tick) when her save answers with a task that pays done, its
+ *   the tick moment   when her save answers with a task that pays done, its
  *                     coins rise off the row and drop into her purse, and once they land the purse number
  *                     counts up to the balance the board's next read brings from the ledger. Nothing here
  *                     adds Koin: every number shown is one the server sent. A task that pays nothing just
@@ -290,11 +290,11 @@ function Tile({ item, saving, onMark, onHear, readAloud, picture, just }: { item
   );
 }
 
-/** How long "+N Koin" rises over a row she has just ticked (the mockup's 2.6 s). */
+/** How long "+N Koin" rises over a row she has just ticked (the design's 2.6 s). */
 const EARN_MS = 2600;
 
 /**
- * The coins' flight from the ticked row to her purse (the mockup's tick moment): five coins, each 750 ms,
+ * The coins' flight from the ticked row to her purse (the design's tick moment): five coins, each 750 ms,
  * leaving 70 ms apart after a 60 ms beat. The purse number counts up once the first has landed, over COUNT_MS.
  */
 export const TICK_FLIGHT = { coins: 5, ms: 750, apart: 70, lead: 60, size: 64, rise: 230 } as const;
@@ -321,7 +321,7 @@ function stillMotion(): boolean {
   return typeof window === 'undefined' || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** One coin of the flight: an outer box that moves across, an inner one that rises and drops (two animations, as the mockup). */
+/** One coin of the flight: an outer box that moves across, an inner one that rises and drops (two animations). */
 function FlyingCoin({ at }: { at: (el: HTMLSpanElement | null) => void }) {
   return <span className="twl-fly" ref={at} aria-hidden="true"><span className="twl-fly-coin"><KitPicture place="root" name="koin-small" on="card" size={TICK_FLIGHT.size} /></span></span>;
 }
@@ -372,7 +372,7 @@ export function TasksWallList({ person, today, koin, canGet, saving, onMark, onH
   const justTimers = useRef(new Map<number, number>());
   const [flightQueue, setFlightQueue] = useState<{ key: string; seq: number }[]>([]);
   const flight = flightQueue[0] ?? null;
-  // The all-done day is drawn once the last tick's coins are in her purse (the mockup holds it 1.4 s), at once when nothing flies.
+  // The all-done day is drawn once the last tick's coins are in her purse, at once when nothing flies.
   const all = allDone(today) && flightQueue.length === 0;
   const tilePages = shown && young ? youngPages(shown.items, all) : [];
   const pageCount = young ? Math.max(1, tilePages.length) : fit.pages;

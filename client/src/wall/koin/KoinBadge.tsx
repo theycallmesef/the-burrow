@@ -4,11 +4,11 @@
  * file, inside her koin place (home/places.ts, WALL_PLACES.koin, 160 by 52):
  * the Burrow Koin mark and the number; "owes N" in words when she is below zero,
  * never hidden or rounded; and when she earns, coins falling by motion and
- * "+N Koin" in words over her ring while the coins fall 60 px and rest on her balance (the approved
- * mockup, beats-1-home ?state=earn; the lead's calls of 2026-11-22 15:41 and 18:36).
+ * "+N Koin" in words over her ring while the coins fall 60 px and rest on her balance (the lead's calls of
+ * 2026-11-22 15:41 and 18:36).
  *
  * The board lists the girls in family order and this badge never reorders them.
- * The coin is the kit's painted `koin` (KitPicture), `koin-small` for the 22 px
+ * The coin is the kit's painted `koin` (KitPicture), `koin-small` for the 46 px
  * coins that fall; a kit without it leaves each box empty, never a glyph.
  */
 import { word } from '../../skin.ts';
@@ -23,13 +23,13 @@ export const READY: boolean = true;
 
 export type KoinBadgeProps = { koin: TasksKoinBoard | null | undefined; name: string };
 
-/** How long the coins and "+N" take to arrive (the mockup's 2.6 s). */
+/** How long the coins and "+N" take to arrive (the design's 2.6 s). */
 export const KOIN_ARRIVAL_MS = 2600;
 
 /** The newest earn this page has seen for each girl, by name: an earn newer than it arrives. Outlives a remount of the board. */
 const seen = new Map<string, number>();
 
-/** The mark's and a falling coin's size in CSS px (koin-wall.css): the falling coins are the kit's small one, at the mockup's 46 px. */
+/** The mark's and a falling coin's size in CSS px (koin-wall.css): the falling coins are the kit's small one, at the design's 46 px. */
 const MARK_PX = 38, DROP_PX = 46;
 
 /** The badge as drawn: pure, so a test renders every state. `arriving` is the earn arriving now, if any; `kit` is a test's own lists. */

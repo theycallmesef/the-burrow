@@ -1,6 +1,6 @@
 /**
  * The family's note board, full screen (run ISA wall-kit F6,
- * ISC-52 to ISC-58, ISC-115, ISC-116; approved mockup beats-4-note): lane E's.
+ * ISC-52 to ISC-58, ISC-115, ISC-116): lane E's.
  *
  * The shell's `note` view, opened from the note on the home board
  * (NoteSlip.tsx). A finger writes on the sheet in one of five inks, each named

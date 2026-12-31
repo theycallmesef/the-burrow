@@ -1,6 +1,5 @@
 /**
- * The wall's time picker (run ISA wall-kit ISC-61, ISC-119;
- * approved mockup beats-5-add-event, the "Time" step): a gold-ringed clock
+ * The wall's time picker (run ISA wall-kit ISC-61, ISC-119): a gold-ringed clock
  * face 620 px across whose twelve hours are buttons 100 px round, the quarter
  * hours and AM or PM as tiles 120 px tall, All day, and how long the event
  * lasts. Every control is an HTML button; the face and its hands are drawn
@@ -19,10 +18,10 @@ import {
 } from './pickers.ts';
 import './wall-kit.css';
 
-/** The room the picker takes on the stage, in px: the mockup's panel under the event card. */
+/** The room the picker takes on the stage, in px: the design's panel under the event card. */
 export const TIME_PICKER_BOX = { width: 1832, height: 668 } as const;
 
-/** How far each hour sits from the face's centre, in px: the mockup's ring of numbers. */
+/** How far each hour sits from the face's centre, in px: the design's ring of numbers. */
 export const HOUR_RADIUS = 222;
 
 const HALVES: readonly { half: DayHalf; words: string }[] = [

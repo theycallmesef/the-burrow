@@ -1,6 +1,5 @@
 /**
- * The wall's number pad (run ISA wall-kit ISC-61, ISC-119;
- * approved mockup beats-5-add-event, the "Who" step): a cream card with a
+ * The wall's number pad (run ISA wall-kit ISC-61, ISC-119): a cream card with a
  * heading, what has been typed, and twelve keys 200 by 92 px (1 to 9, Clear,
  * 0, Back). As a PIN pad it shows four dots, filled or open, and the count in
  * words, and calls `onComplete` the moment the fourth digit lands; as a number
@@ -17,7 +16,7 @@ import { KitIcon } from './KitIcon.tsx';
 import { PAD_KEYS, padComplete, padRefusalWords, pinWords, PIN_LENGTH, pressPad, type PadKey, type PadKind, type PadRefusal, type PadRule } from './keys.ts';
 import './wall-kit.css';
 
-/** The room the pad's card takes on the stage, in px: the mockup's PIN card. */
+/** The room the pad's card takes on the stage, in px: the design's PIN card. */
 export const NUMBER_PAD_BOX = { width: 842, height: 668 } as const;
 
 /**

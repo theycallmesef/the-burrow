@@ -1,7 +1,7 @@
 /**
  * The Daily Burrow's masthead (run ISA wall-kit F5, ISC-40):
  * lane F's file. The family's own title, painted in the kit (lane B's root
- * picture `masthead`, 1800 by 250), drawn 1400 wide as the approved mockup
+ * picture `masthead`, 1800 by 250), drawn 1400 wide as the approved design
  * shows it, so its smallest lettering stays over 20 px. It is no photograph:
  * test/wall-memories.test.tsx names this file among the wall's pictures that
  * are not memories. When the kit holds no masthead, or its file will not load,

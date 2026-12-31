@@ -57,8 +57,7 @@ function record(value: unknown): Raw | null {
 
 /**
  * Shown in Immich's own timeline: not archived, not trashed, and (on the
- * versions that carry it) `visibility` is `timeline`. The same test as
- * `design/pensieve/pull.ts`, which proved it against the house server.
+ * versions that carry it) `visibility` is `timeline`. Proved against the house server.
  */
 export function visible(value: unknown): boolean {
   const a = record(value);
@@ -163,8 +162,7 @@ export function rankImages(items: readonly StoredItem[]): StoredItem[] {
 }
 
 /**
- * One year's memories, as `design/pensieve/pull.ts` chose them for the
- * mockups Alex approved: photos with named people first, then landscape
+ * One year's memories, in the order Alex approved: photos with named people first, then landscape
  * ones, then the rest; and at most one video, the shortest that runs three
  * seconds or more (else the first). At most twelve in all.
  */

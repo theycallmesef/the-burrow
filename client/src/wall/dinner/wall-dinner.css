@@ -1,7 +1,6 @@
 /* ============================================================
    THE KITCHEN WALL — dinner, one line a day
-   (run ISA wall-kit F10, ISC-92, ISC-93; lane D10;
-   approved mockups beats-1-home.html, beats-2-week.html).
+   (run ISA wall-kit F10, ISC-92, ISC-93; lane D10).
 
    .wall-dinner fills the home board's dinner place (home/places.ts,
    WALL_PLACES.dinner: 636 by 66, its top 12 px the place's rule and
@@ -32,7 +31,7 @@
   flex: 1 1 auto; min-width: 0; font-size: 32px; line-height: 1.25; font-weight: 600;
   white-space: nowrap; overflow: clip; text-overflow: ellipsis;
 }
-/* Still too long at 24 px: two lines, as the approved mockup sets its longest dish. Two lines of 24 px at
+/* Still too long at 24 px: two lines, as the approved design sets its longest dish. Two lines of 24 px at
    1.08 are 51.84 px, inside the line's 54. The clamp is the backstop; 60 letters fit in two lines. */
 .wall-dinner-dish[data-lines="2"] {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;

@@ -20,7 +20,7 @@ export function dinnerOn(dinner: readonly GroceryDinner[] | null | undefined, da
 
 /**
  * The type sizes the home board's dinner steps through until the dish fits its
- * line, largest first (the approved mockup's 32 down to 24); a dish too long
- * even at 24 ends in an ellipsis.
+ * line, largest first (32 down to 24); a dish too long even at 24 takes two
+ * lines at 24 (DinnerLine.tsx).
  */
 export const DISH_SIZES = [32, 30, 28, 26, 24] as const;

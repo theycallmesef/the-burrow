@@ -1,6 +1,6 @@
 /**
  * THE FAMILY'S NOTE BOARD (run ISA wall-kit F6: ISC-52 to
- * ISC-58, ISC-115, ISC-116; mockup beats-4-note).
+ * ISC-58, ISC-115, ISC-116).
  *
  * One shared note, written with a finger on the kitchen wall and kept until
  * someone clears it. It is the Owlery's ink (D7, `ink.ts`): each line is a

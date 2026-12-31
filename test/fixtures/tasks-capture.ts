@@ -2,7 +2,6 @@
  * server, integrations or personal browser profile. bun test/fixtures/tasks-capture.ts <new-var-dir> */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const repo=resolve(import.meta.dir,'../..'),root=resolve(process.argv[2]??join(repo,'var/tasks-fix1-captures'));
 if(!relative(join(repo,'var'),root)||relative(join(repo,'var'),root).startsWith('..'))throw new Error('Use a new directory under this worktree’s var');
@@ -41,7 +40,6 @@ async function fulfill(session:string,params:Record<string,unknown>){
   else if(url.hostname==='tasks.fixture.invalid'&&url.pathname.endsWith('.css'))response=new Response(readFileSync(join(assets,url.pathname.slice(1))),{headers:{'content-type':'text/css'}});
   else if(url.hostname==='tasks.fixture.invalid'&&url.pathname.startsWith('/map/'))response=new Response(readFileSync(join(repo,'client/public',url.pathname)),{headers:{'content-type':'image/webp'}});
   else if(url.hostname==='tasks.fixture.invalid')response=new Response(html,{headers:{'content-type':'text/html'}});
-  else if(url.protocol==='file:')response=new Response(readFileSync(fileURLToPath(url)),{headers:{'content-type':'text/html'}});
   else {external.push(url.origin);response=new Response('Fixture refuses external requests',{status:403});}
   await rpc('Fetch.fulfillRequest',{requestId:id,responseCode:response.status,responseHeaders:[...response.headers].map(([name,value])=>({name,value})),body:Buffer.from(await response.arrayBuffer()).toString('base64')},session);
 }
@@ -49,7 +47,7 @@ ws.onmessage=event=>{const message=JSON.parse(String(event.data)) as Message;if(
 const sleep=(ms:number)=>new Promise(yes=>setTimeout(yes,ms));
 async function evaluate<T>(session:string,expression:string):Promise<T>{const value=await rpc('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},session);if(value.exceptionDetails)throw new Error(JSON.stringify(value.exceptionDetails));return (value.result as {value:T}).value;}
 async function until(session:string,expression:string){for(let i=0;i<100;i++){if(await evaluate(session,expression))return;await sleep(50);}const failure=await evaluate(session,'({text:document.body.innerText,url:location.href})'),shot=await rpc('Page.captureScreenshot',{format:'png'},session);writeFileSync(join(root,'failure.png'),Buffer.from(String(shot.data),'base64'));writeFileSync(join(root,'failure.json'),JSON.stringify({expression,failure,errors,requests},null,2));throw new Error(`Fixture did not become ready: ${expression}`);}
-type Capture={name:string;route:string;width:number;height:number;theme:string;viewer?:string;ready:string;action?:string;after?:string;reference?:string};
+type Capture={name:string;route:string;width:number;height:number;theme:string;viewer?:string;ready:string;action?:string;after?:string};
 const captures:Record<string,unknown>[]=[],interactions:string[]=[],metricsExpression=`(()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom};};return {width:innerWidth,height:innerHeight,scrollHeight:document.documentElement.scrollHeight,scrollWidth:document.documentElement.scrollWidth,cards:[...document.querySelectorAll('.tasks-board-card')].map(e=>({rect:rect(e),headings:[...e.querySelectorAll('.tasks-part')].map(h=>h.textContent),count:e.querySelector('.tasks-own-count')?.textContent,rows:[...e.querySelectorAll('.tasks-board-row')].map(r=>({done:r.dataset.done,name:r.querySelector('.tasks-name').textContent,rect:rect(r)})),listHeight:e.querySelector('.tasks-board-items').clientHeight,listScroll:e.querySelector('.tasks-board-items').scrollHeight})),summaries:[...document.querySelectorAll('.tasks-summary-person')].map(e=>({text:e.textContent,rect:rect(e),scroll:e.scrollHeight,height:e.clientHeight})),parentRows:[...document.querySelectorAll('.tasks-parent-entry')].map(e=>e.dataset.taskId),chips:[...document.querySelectorAll('.tasks-week .btn')].map(e=>({text:e.innerText,rect:rect(e),labels:[...e.children].map(c=>({text:c.textContent,rect:rect(c)}))})),zeroFlame:document.body.textContent.includes('🔥 0'),streaks:[...document.querySelectorAll('.tasks-streak')].map(e=>e.getAttribute('aria-label')),pinKeys:[...document.querySelectorAll('.tasks-keys button')].map(rect)};})()`;
 async function capture(item:Capture){const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});const {sessionId}=await rpc('Target.attachToTarget',{targetId,flatten:true});const session=String(sessionId);viewers.set(session,item.viewer??'Nora');
   await rpc('Page.enable',{},session);await rpc('Runtime.enable',{},session);await rpc('Fetch.enable',{patterns:[{urlPattern:'*'}]},session);
@@ -59,7 +57,7 @@ async function capture(item:Capture){const {targetId}=await rpc('Target.createTa
   const look=LOOKS.find(entry=>entry.theme===item.theme);
   app.db.query('INSERT OR REPLACE INTO christmas_setting(id,choice,set_on) VALUES(1,?,?)').run(item.theme==='halloween'?'halloween':look?'christmas':'off',new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'}));
   app.db.query('DELETE FROM christmas_looks').run();if(look)app.db.query('INSERT INTO christmas_looks(user_id,look) VALUES(?,?)').run(userId(item.viewer??'Nora'),look.id);
-  await rpc('Page.navigate',{url:item.reference??`http://tasks.fixture.invalid${item.route}`},session);await until(session,item.ready);
+  await rpc('Page.navigate',{url:`http://tasks.fixture.invalid${item.route}`},session);await until(session,item.ready);
   if(item.action){await evaluate(session,`(async()=>{${item.action}})()`);await sleep(100);const selector=item.after??(item.name.startsWith('open-')?'.tasks-open .tasks-entry':item.name.startsWith('pin-')?'.tasks-pin':item.name.startsWith('record-')?'.tasks-record table':item.name.startsWith('task-sheet-')?'.tasks-today-controls':'.tasks-form');await until(session,`!!document.querySelector(${JSON.stringify(selector)})`);}
   await evaluate(session,'document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))');
   const metrics=await evaluate<Record<string,unknown>>(session,metricsExpression),shot=await rpc('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},session);
@@ -91,7 +89,6 @@ try {
     await capture({name:`add-${theme}`,route:'/tasks/keeper',viewer:'Sam',width:390,height:844,theme,ready:'document.querySelectorAll(".tasks-parent-entry").length>0',action:click('+ Add a task')});
     await capture({name:`record-${theme}`,route:'/tasks/keeper',viewer:'Sam',width:390,height:844,theme,ready:'document.querySelectorAll(".tasks-parent-entry").length>0',action:click('See the last two weeks')});
     await capture({name:`task-sheet-${theme}`,route:'/tasks/keeper',viewer:'Sam',width:390,height:844,theme,ready:'document.querySelectorAll(".tasks-parent-entry").length>0',action:click('Living Room zone')});
-    for(const [state,width,height]of [['rest',1200,1920],['phone-girl',390,844],['phone-parent',390,844]] as const)await capture({name:`reference-${state}-${theme}`,route:state,width,height,theme,reference:`file://${join(repo,'design/tasks-wall-mockup.html')}?state=${state}&clean=1&theme=${theme}`,ready:'!!document.querySelector(".wall,.phone")'});
   }
   for(const day of ['2026-10-21','2026-10-22','2026-10-23']){at=DateBase.parse(`${day}T19:40:00Z`);await call('Nora','/api/m/tasks/marks','POST',{task_id:'task_seed_bed',part:'morning',done:true});}
   at=DateBase.parse('2026-10-24T19:40:00Z');
@@ -101,5 +98,5 @@ try {
   await capture({name:'parent-done-base',route:'/tasks/keeper',viewer:'Sam',width:390,height:844,theme:'base',ready:'document.querySelectorAll(".tasks-parent-entry").length>0',action:`document.querySelector('.tasks-faces button[aria-label="Nora"]').click()`,after:'.tasks-parent-entry.is-done'});
   writeFileSync(join(root,'metrics.json'),JSON.stringify({captures,interactions,errors,external,requests},null,2));
   if(errors.length||external.length)throw new Error(`Fixture errors: ${JSON.stringify({errors,external})}`);
-  console.log(`Captured ${captures.length} real App/reference states with an in-process API; metrics.json records geometry.`);
+  console.log(`Captured ${captures.length} real App states with an in-process API; metrics.json records geometry.`);
 } finally {await rpc('Browser.close').catch(()=>{});ws.close();await chrome.exited;app.db.close();globalThis.Date=DateBase;}

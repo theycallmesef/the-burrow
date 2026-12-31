@@ -1,9 +1,7 @@
 /**
  * The wall's Undo for an event Pat just added by voice (run ISA
- * wall-kit F7 ISC-63, F13 ISC-124; approved mockups
- * beats-1-home ?state=justset, the card that drops in with Undo, and
- * beats-5-add-event ?state=saved, its Undo with the seconds left and a bar
- * that drains). Pure, with no DOM and no request, so the tests drive it.
+ * wall-kit F7 ISC-63, F13 ISC-124): a card that drops in with Undo, the seconds left and a bar that drains.
+ * Pure, with no DOM and no request, so the tests drive it.
  *
  * The shell reads the panel the moment Pat's turn ends (WallPage.tsx), so
  * `voice_add` arrives within a read of her answer. The card opens on an offer

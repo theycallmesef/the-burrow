@@ -3,7 +3,7 @@
  * lane G's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *
- * Approved mockup beats-9-parents.html, screens 5 and 6: the price list the
+ * The page: the price list the
  * girls see at the wall, each thing with its picture, name and price; tap one to
  * change it, or add one. A picture is chosen from the painted set by its word;
  * its box draws the kit's `shop/<key>` (KitPicture, the file the wall draws too),

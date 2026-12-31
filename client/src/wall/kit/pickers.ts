@@ -14,7 +14,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 /** The column heads, Sunday first, as the wall's month does. */
 export const WEEK_HEADS = WEEKDAYS.map((name) => name.slice(0, 3).toUpperCase());
 
-/** A page of the day picker is two weeks: fourteen tiles, the mockup's grid. */
+/** A page of the day picker is two weeks: fourteen tiles, the design's grid. */
 export const DAY_PAGE_DAYS = 14;
 
 function noon(day: string): Date {
@@ -108,7 +108,7 @@ export const QUARTERS = [0, 15, 30, 45] as const;
 /** The lengths the picker offers, in minutes. */
 export const LENGTHS = [30, 60, 90, 120, 180] as const;
 
-/** The mockup's starting time: half past six in the evening, for an hour. */
+/** The design's starting time: half past six in the evening, for an hour. */
 export const DEFAULT_TIME: WallTime = { allDay: false, start: 18 * 60 + 30, length: 60 };
 
 const DAY_MINUTES = 24 * 60;

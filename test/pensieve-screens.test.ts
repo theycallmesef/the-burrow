@@ -141,7 +141,7 @@ describe('the shared words (pensieve.ts)', () => {
   });
 });
 
-describe('C29 the home: a Pensieve row inside The house card (mockup A)', () => {
+describe('C29 the home: a Pensieve row inside The house card', () => {
   const CALENDAR = {
     date: '2026-10-31',
     today: '2026-10-31',
@@ -216,7 +216,7 @@ describe('C29 the home: a Pensieve row inside The house card (mockup A)', () => 
   });
 });
 
-describe('C30 the wall: one memory at a time, turning every 30 s (mockup A)', () => {
+describe('C30 the wall: one memory at a time, turning every 30 s', () => {
   const block: PensievePanelBlock = {
     status: 'ok',
     asOf: AS_OF,

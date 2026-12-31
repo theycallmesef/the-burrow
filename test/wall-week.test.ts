@@ -1,6 +1,6 @@
 /**
  * THE DAY's Week page on the kitchen wall (run ISA wall-kit F2,
- * ISC-20 to ISC-29, ISC-104; approved mockup beats-2-week.html). Every name,
+ * ISC-20 to ISC-29, ISC-104). Every name,
  * place and title here is made up.
  *
  *   route   the calendar's login-free week read: LAN only, mirrored days only, places
@@ -17,8 +17,7 @@
  *   sheet   an event opened large, closed in one tap
  *   short   every block at least 64 px tall with its time on it
  *
- * The page's layout in the face the wall draws is measured in real Chrome
- * (evidence/beats-week.ts), not here.
+ * The page's layout in the face the wall draws is not covered here.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, setSystemTime, test } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';

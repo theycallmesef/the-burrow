@@ -1,6 +1,5 @@
 /**
- * Pieces the Burrow Koin phone pages share (run ISA wall-kit F9;
- * approved mockup beats-9-parents.html): the page head with its way back, the
+ * Pieces the Burrow Koin phone pages share (run ISA wall-kit F9): the page head with its way back, the
  * row of girls to pick from, and the read of the parents' Koin page. Lane G's file.
  * A girl's state is always said in words beside her name, never by colour alone.
  */

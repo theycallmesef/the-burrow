@@ -1,5 +1,5 @@
 // Burrow Koin's parents' phone pages (run ISA wall-kit F9: ISC-76,
-// ISC-85, ISC-88, ISC-139; approved mockup beats-9-parents.html screens 3 and 4).
+// ISC-85, ISC-88, ISC-139).
 // Every name of a task and every reason here is made up.
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';

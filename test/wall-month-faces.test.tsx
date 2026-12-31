@@ -1,9 +1,7 @@
 /**
  * Faces and the forecast on THE DAY's Month page (run ISA wall-kit
- * F1 and F3, ISC-12 to ISC-16 and ISC-31 on this page; approved mockup
- * beats-10-month.html). Every name, id and title is made up. The month's own
- * rules stay in test/wall-month.test.ts; the page drawn in real Chrome is
- * evidence/beats-week.ts (month, month-day, month-nofaces).
+ * F1 and F3, ISC-12 to ISC-16 and ISC-31 on this page). Every name, id and title is made up. The month's own
+ * rules stay in test/wall-month.test.ts; the page drawn in real Chrome is not covered here.
  */
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';

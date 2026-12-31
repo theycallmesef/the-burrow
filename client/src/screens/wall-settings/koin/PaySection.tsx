@@ -3,7 +3,7 @@
  * lane G's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *
- * Approved mockup beats-9-parents.html, screen 4: pick a girl, her switch, and
+ * The page: pick a girl, her switch, and
  * each of her tasks and zones with Less and More in whole Koin. A task pays the
  * same for every girl who does it; a change pays from the next tick on. One tap
  * sends it: there is no Save step.

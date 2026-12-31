@@ -58,7 +58,7 @@ function writeReloadedFor(attempt: string): void {
   try { window.sessionStorage.setItem(RELOADED_FOR, JSON.stringify(note)); } catch { /* storage refused: the reload still goes */ }
 }
 
-/** The stage's scale: the 1920 by 1080 board fitted to the window from its centre, as the mockup's #stage is. */
+/** The stage's scale: the 1920 by 1080 board fitted to the window from its centre. */
 function stageScale(): number {
   return Math.min(window.innerWidth / WALL_W, window.innerHeight / WALL_H) || 1;
 }

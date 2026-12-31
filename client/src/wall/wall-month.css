@@ -1,6 +1,5 @@
 /* ═══════════════ THE DAY · MONTH ═══════════════
-   Run ISA burrow-wall-command-center, ISC-102 to ISC-106; the approved look is
-   design/wall-month-mockup.html. The whole month on the 1920x1080 stage with
+   Run ISA burrow-wall-command-center, ISC-102 to ISC-106. The whole month on the 1920x1080 stage with
    nothing scrolling: a Sunday-to-Saturday grid of day tiles under the door's
    bar, a key and the calendar's state under the grid.
 
@@ -345,8 +344,8 @@
 .wall-month-row.is-next { background-image: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 85%); }
 .wall-month-none { margin: 0; padding-top: 40px; color: var(--ink-2); font-size: 40px; line-height: 1.3; }
 
-/* ── faces and the forecast (run ISA wall-kit F1 and F3, ISC-12, ISC-31; approved
-   mockup beats-10-month.html): each line and bar wears its event's faces at its right end, each
+/* ── faces and the forecast (run ISA wall-kit F1 and F3, ISC-12, ISC-31): each line
+   and bar wears its event's faces at its right end, each
    coming day's tile its forecast beside its date, and the open day its forecast under its words
    and each row's faces at its right. Rings and marks are pictures; the words stay the tile's. ── */
 /* a line's rings sit at its right end, level with its first line (the built page Alex approved); the auto

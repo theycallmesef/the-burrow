@@ -43,7 +43,7 @@ export type TodayView = {
 
 /**
  * Height in CSS px each kind of line takes inside the 700 by 400 block, from the
- * mockup's type (line-height 1.12, 15 px padding above and below, a 1.5 px
+ * design's type (line-height 1.12, 15 px padding above and below, a 1.5 px
  * rule), rounded up, so the Pi's face fits too: measured in Chrome with
  * the Pi's face on 2026-11-21.
  */
