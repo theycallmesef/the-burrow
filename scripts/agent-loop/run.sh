@@ -370,7 +370,7 @@ expect_result() { # <stage> <jsonl> <prefix> [number]
 # Facts every headless session needs: its own memory dir is not loaded in a worktree.
 env_note="Headless run in a git worktree of the-burrow: nobody answers questions; never ask one.
 Bun is NOT installed on this host. Run every bun/bunx command in a container from the worktree root:
-  podman run --rm -e KOIN_SEEDS=$koin_seeds -v \"\$PWD\":/app:Z -w /app docker.io/oven/bun:1 sh -c '<bun commands>'
+  podman run --rm --memory=4g --memory-swap=4g -e KOIN_SEEDS=$koin_seeds -v \"\$PWD\":/app:Z -w /app docker.io/oven/bun:1 sh -c '<bun commands>'
 Always pass -e KOIN_SEEDS=$koin_seeds: it cuts test/koin-property.test.ts from about 5 minutes to under a minute (CI runs the full count).
 (use it for bun test, bunx tsc --noEmit, bun run verify-custom, bun run build, and the seed/export gates).
 The image has no git, so test/export-not-ignored.test.ts always fails there; check its git check-ignore probes on the host instead.
