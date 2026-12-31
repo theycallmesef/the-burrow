@@ -838,7 +838,7 @@ describe('impersonation client', () => {
       '<div className="shell">',
     ];
     expect(needles.length, 'layout needle corpus is non-empty').toBeGreaterThan(0);
-    const finalReturnAt = source.lastIndexOf('  return (\n    <div className="app">');
+    const finalReturnAt = source.lastIndexOf('  return (\n    <PortalStampContext.Provider value={stamp}><div className="app">');
     expect(finalReturnAt, 'final App layout return exists').toBeGreaterThanOrEqual(0);
     const finalLayout = source.slice(finalReturnAt);
     expect(finalLayout.length, 'final App layout corpus is non-empty').toBeGreaterThan(0);
