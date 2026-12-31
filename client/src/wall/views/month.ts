@@ -17,6 +17,7 @@ import { oneAtATime } from '../../read-schedule.ts';
 import { houseDay } from '../home/header.ts';
 import { workOf } from '../people/match.ts';
 import { PANEL_READ_TIMEOUT_MS } from '../home/reader.ts';
+import { firstChange } from '../home/turns.ts';
 
 // ── days as YYYY-MM-DD, at noon UTC (the same arithmetic as screens/Calendar.tsx) ──
 
@@ -555,15 +556,7 @@ export const MONTH_CLOCK_MS = 30_000;
  * the house's own clock (`houseDay`), so a 23- or 25-hour day is measured as it is.
  */
 export function msToHouseDayTurn(now: number): number {
-  const day = wallToday(now);
-  let before = now;
-  let after = now + 26 * 3_600_000;
-  while (after - before > 1) {
-    const mid = before + Math.floor((after - before) / 2);
-    if (wallToday(mid) === day) before = mid;
-    else after = mid;
-  }
-  return after - now;
+  return firstChange(now, 26 * 3_600_000, wallToday) - now;
 }
 
 /**

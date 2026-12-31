@@ -340,6 +340,7 @@ describe('the wall page', () => {
   test('reads the panel on the stamp, at a 3 min backstop, and at each turn of the day and part of day', async () => {
     expect(source('client/src/wall/WallPage.tsx')).toContain(
       'useReadSchedule({ read: reader.read, backstopMs: PANEL_BACKSTOP_MS, stamp, at: nextHouseTurn })');
+    expect(source('client/src/wall/WallPage.tsx')).toContain('useEffect(() => { void reload(); }, [reload]);');
     expect(PANEL_BACKSTOP_MS).toBe(180_000);
     let now = Date.parse('2026-12-31T05:58:30Z'); // 11:58:30 PM in the house
     const reads: string[] = [];
