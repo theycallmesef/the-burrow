@@ -335,6 +335,14 @@ describe('a block that is not set up', () => {
     expect((await page(koinHouse())).notSetUp).not.toContain('today');
   });
 
+  test("the calendar: a house with no feed whose own events are on the wall has no hint", async () => {
+    const h = koinHouse();
+    h.db.query("INSERT INTO calendar_feeds (id, label, state, attempts, updated_at) VALUES ('family', 'Family', 'not_connected', 0, '2026-10-24')").run();
+    expect((await page(h)).notSetUp).toContain('today');
+    h.db.query("INSERT INTO calendar_events (id, feed_id, title, all_day, start_date, end_date, updated_at) VALUES ('family:made-up', 'family', 'A made-up picnic', 1, '2026-10-24', '2026-10-25', '2026-10-24')").run();
+    expect((await page(h)).notSetUp).not.toContain('today');
+  });
+
   test('the photo: a photo server that has never answered has no hint', async () => {
     const h = koinHouse();
     process.env.BURROW_IMMICH_URL = 'http://127.0.0.1:9';
