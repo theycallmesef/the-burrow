@@ -15,7 +15,10 @@ import { seedFeeds, STALE_AFTER_MS } from '../server/modules/calendar/feeds.ts';
 import { tick } from '../server/modules/calendar/sync.ts';
 import { syncPensieve } from '../server/modules/pensieve/sync.ts';
 import { seed } from '../server/seed.ts';
+import { createReadSchedule } from '../client/src/read-schedule.ts';
+import { createPanelReader, PANEL_BACKSTOP_MS } from '../client/src/wall/home/reader.ts';
 import { createStampWatch, STAMP_CHECK_MS } from '../client/src/wall/home/stamp.ts';
+import { nextHouseTurn } from '../client/src/wall/home/turns.ts';
 import { fakeImmich, library, localToday, PEOPLE } from './fixtures/pensieve-immich.ts';
 import { fakeClock, settle, source } from './wall-note-rig.ts';
 
@@ -320,17 +323,67 @@ describe('the stamp watch', () => {
 });
 
 describe('the wall page', () => {
-  test('starts the stamp watch on the stamp route, gated on visibility, and reads the panel through the shared reader', () => {
+  test('starts the stamp watch on the stamp route, gated on visibility, and moves the one signal every read on the stamp hears', () => {
     const page = source('client/src/wall/WallPage.tsx');
     const at = page.indexOf('useEffect(() => createStampWatch({');
     expect(at).toBeGreaterThan(-1);
-    const end = page.indexOf('}).start(), [reload]);', at);
+    const end = page.indexOf('}).start(), [stamp]);', at);
     expect(end).toBeGreaterThan(at);
     const wiring = page.slice(at, end);
     expect(wiring).toContain("'/api/panel/stamp', { signal: AbortSignal.timeout(STAMP_REQUEST_MS) }");
-    expect(wiring).toContain('read: () => { void reload(); }');
+    expect(wiring).toContain('read: stamp.moved');
     expect(wiring).toContain("visible: () => document.visibilityState === 'visible'");
-    // The 45-second read still runs beside it.
-    expect(page).toContain('return reader.start(');
+    expect(page).toContain('<WallStampContext.Provider value={stamp}>');
+  });
+
+  test('reads the panel on the stamp, at a 3 min backstop, and at each turn of the day and part of day', async () => {
+    expect(source('client/src/wall/WallPage.tsx')).toContain(
+      'useReadSchedule({ read: reader.read, backstopMs: PANEL_BACKSTOP_MS, stamp, at: nextHouseTurn })');
+    expect(PANEL_BACKSTOP_MS).toBe(180_000);
+    let now = Date.parse('2026-12-31T05:58:30Z'); // 11:58:30 PM in the house
+    const reads: string[] = [];
+    const timers = new Map<number, { when: number; run: () => void }>();
+    let id = 0;
+    const stop = createReadSchedule({
+      read: async () => { reads.push(new Date(now).toISOString().slice(11, 19)); return true; },
+      backstopMs: PANEL_BACKSTOP_MS,
+      at: nextHouseTurn,
+      page: {
+        now: () => now, visible: () => true, onVisibility: () => () => {},
+        schedule: (run, ms) => { timers.set(++id, { when: now + ms, run }); return id; },
+        cancel: (gone) => { timers.delete(gone); },
+      },
+    }).start();
+    for (let i = 0; i < 2; i++) {
+      const [key, due] = [...timers].sort((a, b) => a[1].when - b[1].when)[0]!;
+      timers.delete(key);
+      now = due.when;
+      due.run();
+      await settle();
+    }
+    stop();
+    // Midnight on the dot, then the backstop after it.
+    expect(reads).toEqual(['06:00:00', '06:03:00']);
+  });
+
+  test('the turns are midnight, noon and five in the house, on a day the clocks change too', () => {
+    const turns = (from: string, count: number) => {
+      const out: string[] = [];
+      for (let at = Date.parse(from); out.length < count;) { at = nextHouseTurn(at); out.push(new Date(at).toISOString()); }
+      return out;
+    };
+    expect(turns('2026-12-30T12:00:00Z', 4)).toEqual([
+      '2026-12-30T18:00:00.000Z', '2026-12-30T23:00:00.000Z', '2026-12-31T06:00:00.000Z', '2026-12-31T18:00:00.000Z']);
+    // Central time ends daylight saving on 1 November 2026: midnight at UTC-5, noon at UTC-6.
+    expect(turns('2026-11-01T04:00:00Z', 2)).toEqual(['2026-11-01T05:00:00.000Z', '2026-11-01T18:00:00.000Z']);
+  });
+
+  test('a panel built before the turn is shown, and asks for another read soon', async () => {
+    const midnight = Date.parse('2026-12-31T06:00:00Z');
+    const readAt = (today: number, now: number) => createPanelReader({
+      load: async () => ({ today: new Date(today).toISOString(), blocks: {} }) as never, apply: () => {}, now: () => now,
+    }).read();
+    expect(await readAt(midnight - 1_000, midnight)).toBe(false);
+    expect(await readAt(midnight, midnight)).toBe(true);
   });
 });

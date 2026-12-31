@@ -162,7 +162,7 @@ describe('the Undo card, counted by the wall (ISC-63)', () => {
   test('the shell mounts the card once and reads the panel the moment Pat\'s turn ends (ISC-124)', () => {
     const page = source('client/src/wall/WallPage.tsx');
     expect(page.match(/<VoiceUndoLayer panel=\{panel\} reload=\{reload\} \/>/g)).toHaveLength(1);
-    expect(page).toMatch(/if \(patWasActive\.current && !pat\.active\) void reader\.read\(\);/);
+    expect(page).toMatch(/if \(patWasActive\.current && !pat\.active\) void reload\(\);/);
   });
 
   test('the card\'s stylesheet: no text under 20 px, tokens only, no colour changes over time, and its place clear of the timers\' card', () => {

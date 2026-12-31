@@ -6,8 +6,8 @@ import { createAnswerOrder } from '../../answer-order.ts';
  * background sync that changed something and every server restart
  * (server/stamp.ts); the wall only asks whether it differs. While the page is
  * visible the wall asks for the stamp every STAMP_CHECK_MS; when it moves,
- * the wall reads the panel at once. The reader's own 45-second read
- * (PANEL_POLL_MS) stays as the backstop, so a stamp check that fails, hangs
+ * every read on the stamp goes out at once (read-schedule.ts, #267). Each
+ * read's own backstop (reader.ts) stays beside it, so a stamp check that fails, hangs
  * or answers nonsense changes nothing: the wall keeps its last stamp and
  * waits for the next check.
  */
@@ -22,7 +22,7 @@ export type StampWatch = { start: () => () => void };
 export function createStampWatch(deps: {
   /** One GET /api/panel/stamp: the stamp, or a rejection when it could not be read. */
   fetchStamp: () => Promise<string>;
-  /** Read the panel now. */
+  /** The stamp moved: read now. */
   read: () => void;
   /** True while the page is visible; a hidden page asks nothing. */
   visible: () => boolean;
@@ -52,7 +52,7 @@ export function createStampWatch(deps: {
             seen = stamp;
             if (before !== null && before !== stamp) deps.read();
           },
-          () => { /* the 45-second read is the backstop */ },
+          () => { /* each read has its backstop */ },
         );
       };
       check();

@@ -16,7 +16,8 @@ import { wallIdFor } from '../server/modules/calendar/write/ids.ts';
 import { instantOf } from '../server/modules/calendar/time.ts';
 import { settleOne } from '../server/modules/calendar/write/settle.ts';
 import { UNDO_ANSWERED_WITHIN_MS, UNDO_SHOWN_MS, VOICE_FRESH_MS, readVoiceBody } from '../server/modules/calendar/write/voice.ts';
-import { PANEL_POLL_MS, PANEL_READ_TIMEOUT_MS } from '../client/src/wall/home/reader.ts';
+import { PANEL_READ_TIMEOUT_MS } from '../client/src/wall/home/reader.ts';
+import { STAMP_CHECK_MS, STAMP_REQUEST_MS } from '../client/src/wall/home/stamp.ts';
 import { UNDO_SECONDS } from '../client/src/wall/views/add-event/flow.ts';
 import { UNDO_GUARD_MS, secondsLeft, type VoiceUndo } from '../client/src/wall/views/add-event/voice-undo.ts';
 import { userId } from '../server/seed.ts';
@@ -609,8 +610,8 @@ describe('Undo, the rest of the review (S1, S4, T3, T5, T6, T9, T10)', () => {
     expect(Object.keys(offer.event.added_by)).toEqual(['name']);
   });
 
-  test("Undo's never-shown window is longer than the wall's panel poll, so an add heard on another speaker still gets its Undo", () => {
-    expect(VOICE_FRESH_MS).toBeGreaterThan(PANEL_POLL_MS + PANEL_READ_TIMEOUT_MS);
+  test("Undo's never-shown window is longer than the wall takes to read on the stamp, so an add heard on another speaker still gets its Undo", () => {
+    expect(VOICE_FRESH_MS).toBeGreaterThan(STAMP_CHECK_MS + STAMP_REQUEST_MS + PANEL_READ_TIMEOUT_MS);
     // The server's shown window against the wall's own count (flow.ts), the count the card really runs, and its guard inside it.
     const drawn = { kind: 'open', offer: {} as never, drawnAt: 0 } as VoiceUndo;
     expect(secondsLeft(drawn, 0)).toBe(UNDO_SECONDS);

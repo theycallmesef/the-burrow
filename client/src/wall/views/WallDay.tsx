@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, type GroceryPanelState, type OwleryPanelBlock } from '../../api.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
+import { useReadSchedule } from '../../read-schedule.ts';
 import { word, Word } from '../../skin.ts';
 import { CalendarPanelSection } from '../../screens/CalendarToday.tsx';
 import { PensieveWallSection, usePensieveTurn, wallSlides } from '../../screens/PensieveWall.tsx';
@@ -16,7 +17,9 @@ import { BreadPanelSection, GroceryPanelSection, QuillPanelRows, runPanelGrocery
 import { LayeredLetter, owleryWords, postDay } from '../../screens/Owlery.tsx';
 import { FlyingMessenger } from '../../screens/OwleryMessenger.tsx';
 import { patFeedWanted, type WallPanel } from '../contract.ts';
+import { DAY_BACKSTOP_MS } from '../home/reader.ts';
 import { todayBlock, type TodayView } from '../home/today.ts';
+import { useWallStamp } from '../home/wall-stamp.ts';
 import { WallFit } from './WallFit.tsx';
 
 /**
@@ -105,7 +108,7 @@ export type WallGroceryListDeps = {
 };
 
 /**
- * THE DAY's grocery list: the minute's read and the add's own read after it,
+ * THE DAY's grocery list: the scheduled read and the add's own read after it,
  * through the old wall page's add (runPanelGroceryAdd), in one answer order
  * (answer-order.ts). A read's answer, good or failed, is shown only when it
  * was asked after what is on screen, and then it is what is on screen: an
@@ -123,12 +126,15 @@ export function createWallGroceryList(deps: WallGroceryListDeps) {
     deps.problem(() => '');
   };
   return {
-    async poll(): Promise<void> {
+    /** One read; false when it failed. */
+    async poll(): Promise<boolean> {
       const asked = order.ask();
       try {
         showRead(asked, await deps.read());
+        return true;
       } catch {
         if (order.show(asked)) deps.problem((current) => current || 'The grocery list lost the house.');
+        return false;
       }
     },
     async add(name: string): Promise<void> {
@@ -153,9 +159,10 @@ export function createWallGroceryList(deps: WallGroceryListDeps) {
 }
 
 /**
- * The grocery list's own login-free read, every minute while THE DAY is open,
- * and the old wall page's add (its add box shows only off the kiosk): the same
- * login-free add route through runPanelGroceryAdd, one add at a time.
+ * The grocery list's own login-free read, on the stamp with a backstop
+ * (read-schedule.ts) while THE DAY is open, and the old wall page's add (its
+ * add box shows only off the kiosk): the same login-free add route through
+ * runPanelGroceryAdd, one add at a time.
  */
 function useWallGroceries() {
   const [state, setState] = useState<GroceryPanelState | null>(null);
@@ -173,12 +180,12 @@ function useWallGroceries() {
     clear: () => setDraft(''),
     focus: () => inputRef.current?.focus(),
   }));
+  const read = useReadSchedule({ read: list.poll, backstopMs: DAY_BACKSTOP_MS, stamp: useWallStamp() });
   useEffect(() => {
     live.current = true;
-    void list.poll();
-    const timer = window.setInterval(() => void list.poll(), 60_000);
-    return () => { live.current = false; window.clearInterval(timer); };
-  }, [list]);
+    void read();
+    return () => { live.current = false; };
+  }, [read]);
   const add = async (name: string) => {
     if (busyRef.current) return;
     busyRef.current = true;

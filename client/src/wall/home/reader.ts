@@ -1,13 +1,17 @@
 import { createAnswerOrder } from '../../answer-order.ts';
 import type { WallPanel } from '../contract.ts';
 import { houseDay } from './header.ts';
+import { nextHouseTurn } from './turns.ts';
 
 /**
- * The wall reads GET /api/panel this often. ISC-20 says a tick made elsewhere
- * shows within 60 seconds, so the gap between reads leaves room for the answer
- * itself: Bun drops a request after 10 s, so 45 + 10 stays under 60.
+ * The backstops of the wall's reads (read-schedule.ts, #267). Every save and
+ * every sync that brings something moves the stamp, and the wall reads at once
+ * (stamp.ts); these are for what the stamp cannot see. The panel's is the
+ * shorter: its weather and smart-home parts come from live sources.
  */
-export const PANEL_POLL_MS = 45_000;
+export const PANEL_BACKSTOP_MS = 3 * 60_000;
+/** THE DAY's month, week and groceries. */
+export const DAY_BACKSTOP_MS = 10 * 60_000;
 /** A read with no answer by now is a failed read (Bun itself drops a quiet request at 10 s). */
 export const PANEL_READ_TIMEOUT_MS = 10_000;
 
@@ -18,8 +22,13 @@ export const PANEL_READ_TIMEOUT_MS = 10_000;
  * the last good answer on screen.
  */
 export type PanelReader = {
-  /** Read once now; resolves after a good answer has been applied, or after a failure is recorded. */
-  read: () => Promise<void>;
+  /**
+   * Read once now; resolves after a good answer has been applied, or after a
+   * failure is recorded. False when the wall should soon read again: the read
+   * failed, or its answer was built before the latest turn of the house day or
+   * part of day (the house's clock a little behind the wall's).
+   */
+  read: () => Promise<boolean>;
   /** When the house last answered; null until it first has. */
   heardAt: () => number | null;
   /**
@@ -28,8 +37,6 @@ export type PanelReader = {
    * before it, so none of them is applied. Reads asked after this are.
    */
   mark: () => void;
-  /** Read again every PANEL_POLL_MS until the returned stop is called. */
-  start: (schedule: (run: () => void, ms: number) => number, cancel: (id: number) => void) => () => void;
 };
 
 /**
@@ -98,11 +105,11 @@ export function createPanelReader(deps: {
   let heard: number | null = null;
   // Every read is numbered as it goes out (answer-order.ts) and goes out at
   // once, even with another read in flight, so the read after a save never
-  // waits behind a poll (ISC-19). Whatever order the answers land in, one
+  // waits behind another (ISC-19). Whatever order the answers land in, one
   // asked before what is on screen is never shown; a command the house
   // accepted (mark) is the other newer state a read already out can predate.
   const order = createAnswerOrder();
-  const read = async (): Promise<void> => {
+  const read = async (): Promise<boolean> => {
     // A read that never answers counts as a failure after PANEL_READ_TIMEOUT_MS,
     // so one hung request cannot hold every later read behind it. Its signal
     // aborts then too: a loader that hands it to fetch closes the request, so
@@ -130,8 +137,10 @@ export function createPanelReader(deps: {
       if (order.show(asked)) deps.apply(panel, asked);
       heard = deps.now();
       deps.onHeard?.(heard);
+      return nextHouseTurn(Date.parse(panel.today)) > heard;
     } catch {
       // Recorded by not moving `heard`; the header says so after five minutes.
+      return false;
     } finally {
       clearTimeout(timer);
     }
@@ -140,18 +149,5 @@ export function createPanelReader(deps: {
     read,
     heardAt: () => heard,
     mark: order.mark,
-    start(schedule, cancel) {
-      let live = true;
-      let id = 0;
-      // The next read is scheduled as this one starts, so a slow answer never
-      // stretches the gap between reads past PANEL_POLL_MS (ISC-20).
-      const tick = () => {
-        if (!live) return;
-        id = schedule(tick, PANEL_POLL_MS);
-        void read();
-      };
-      id = schedule(tick, PANEL_POLL_MS);
-      return () => { live = false; cancel(id); };
-    },
   };
 }

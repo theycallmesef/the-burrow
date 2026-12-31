@@ -662,10 +662,10 @@ describe('what it says', () => {
     } finally {
       refusedClips.delete('/api/panel/m/pensieve/motion/one');
     }
-    // The page reads the shell's panel prop, which the board's reader refreshes every 45 s; LeadClip handles reduced-motion suppression.
+    // The page reads the shell's panel prop, which the board's reader refreshes on the stamp, every 3 min at the latest; LeadClip handles reduced-motion suppression.
     const page = source(`${FRONT_DIR}/FrontPage.tsx`);
     expect(page).toContain('leadOrder(wallSlides(panel?.blocks.pensieve), panel?.blocks.pensieve?.front)');
-    expect(source('client/src/wall/home/reader.ts')).toMatch(/PANEL_POLL_MS = 45_000/);
+    expect(source('client/src/wall/home/reader.ts')).toMatch(/PANEL_BACKSTOP_MS = 3 \* 60_000/);
     // Mid-turn, both prints are drawn and the old one is the control until it has turned.
     const turning = draw({ lead: { shown: { slide: SLIDES[0]!, motion: null }, coming: { slide: SLIDES[1]!, motion: null } } });
     expect(turning).toContain('data-turning="true"');

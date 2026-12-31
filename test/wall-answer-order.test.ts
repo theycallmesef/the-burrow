@@ -61,7 +61,7 @@ function media(rig: ReturnType<typeof heldReader>, answer: () => Promise<unknown
     },
     setBusy: () => {},
     setProblem: (message) => { problems.push(message); },
-    reload: () => rig.reader.read(),
+    reload: async () => { await rig.reader.read(); },
   });
   return { done, problems };
 }

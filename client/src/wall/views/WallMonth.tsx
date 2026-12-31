@@ -14,6 +14,9 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { MapWeather } from '../../api.ts';
+import { useReadSchedule } from '../../read-schedule.ts';
+import { DAY_BACKSTOP_MS } from '../home/reader.ts';
+import { useWallStamp } from '../home/wall-stamp.ts';
 import { EventPeople } from '../people/EventPeople.tsx';
 import { EventRings } from '../people/EventRings.tsx';
 import { facesChosen, useWallPeople } from '../people/faces.tsx';
@@ -55,8 +58,8 @@ export type WallMonthRead = { data: WallCalendarMonth | null; failed: boolean; k
 
 /**
  * The month on screen and every month read so far. Reads the shown month on
- * arrival, whenever the cursor moves, and again every PANEL_POLL_MS (the
- * wall's own cadence), so an event added on a phone appears with nobody
+ * arrival, whenever the cursor moves, and again on the stamp with a backstop
+ * (read-schedule.ts), so an event added on a phone appears with nobody
  * touching the wall. A failed read keeps what was on screen and says so.
  */
 export function useWallMonth(cursor: MonthCursor): WallMonthRead {
@@ -72,8 +75,8 @@ export function useWallMonth(cursor: MonthCursor): WallMonthRead {
     keep: (kept) => setStore((s) => ({ ...s, kept })),
     fail: (month) => setStore((s) => ({ ...s, failed: { ...s.failed, [month]: true } })),
   }), []);
-  useEffect(() => reader.start(() => current.current, (run, ms) => window.setTimeout(run, ms), (id) => window.clearTimeout(id)), [reader]);
-  useEffect(() => { void reader.read(key); }, [reader, key]);
+  const read = useReadSchedule({ read: () => reader.read(current.current), backstopMs: DAY_BACKSTOP_MS, stamp: useWallStamp() });
+  useEffect(() => { void read(); }, [read, key]);
   return { data: store.answers[key] ?? null, failed: store.failed[key] === true, kept: store.kept };
 }
 
