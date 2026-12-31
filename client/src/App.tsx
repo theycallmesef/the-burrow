@@ -460,12 +460,12 @@ export function App() {
       <Admin remembrall={me.remembrall} />
     ) : null);
 
-  const screen = <PortalStampContext.Provider value={stamp}>{routed ?? unknown}</PortalStampContext.Provider>;
+  const screen = routed ?? unknown;
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
   const houseName = branding?.houseName ?? word('houseName');
 
   return (
-    <div className="app">
+    <PortalStampContext.Provider value={stamp}><div className="app">
       <div data-ground />
       {impersonating ? (
         <ImpersonationBanner as={impersonating.as} onExit={exitImpersonation} />
@@ -525,7 +525,7 @@ export function App() {
       />
       <EarlierCopyLine />
       {signOutFailed ? <p className="signout-failed" role="alert">{`${word('houseName')} couldn't sign you out. You're still signed in.`}</p> : null}
-    </div>
+    </div></PortalStampContext.Provider>
   );
 }
 
