@@ -313,6 +313,10 @@ export const DEFAULT_SKIN = {
   /** The back link at the top of every setting page. */
   wallBack: 'Wall settings',
   wallSettingsUnreachable: '{house} could not be reached. Try again.',
+  /** On a setting's page after a save (#137): no wall has it yet, a wall has it, and no wall has read lately (the save stands). */
+  wallSeenWaiting: 'Waiting for the wall…',
+  wallSeenOn: 'On the wall now',
+  wallSeenAsleep: 'No wall is awake right now',
   wallGroupHeader: 'Header',
   wallGroupToday: 'Today',
   wallGroupMusic: 'Music',
@@ -369,7 +373,6 @@ export const DEFAULT_SKIN = {
   wallBlocksGrown: 'On the wall · fills its column',
   wallBlocksLockTasks: 'Tasks fills its own column',
   wallBlocksLockColumn: 'One block in each column stays',
-  wallBlocksSaved: 'Saved. The wall changes on its next refresh.',
   wallBlocksSaveFailed: 'Not saved. Try again.',
   wallReadingBlocks: 'Reading the blocks…',
   // ── What a hidden block means (#118): the preview on the setting page, the greyed hub drawing, the warning status. ──

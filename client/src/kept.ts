@@ -80,6 +80,7 @@ const NEVER_KEPT: readonly AddressRule[] = [
   { prefix: '/api/m/tasks/tasks/', suffix: '/audio' }, { prefix: '/api/m/school/narrations/', suffix: '/audio' },
   { prefix: '/assets/' },
   { path: '/api/wall-settings' },                                              // the Wall settings hub's live status lines (#49)
+  { path: '/api/wall-settings/seen' },                                         // whether a wall has the save yet (#137)
   { path: '/api/m/calendar/today' },                                           // the day view: the free or busy line (ruling iii)
 ];
 

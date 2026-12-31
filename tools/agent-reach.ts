@@ -143,6 +143,7 @@ export const CORE_ROUTES: RouteProbe[] = [
   // A person's own profile (#199): their cookie only, so both tokens are refused.
   { group: 'core', method: 'PATCH', path: '/api/me/profile', admin: false, scope: 'core:write', klass: 'token' },
   { group: 'core', method: 'GET', path: '/api/wall-settings', admin: false, scope: 'core:read', klass: 'token' },
+  { group: 'core', method: 'GET', path: '/api/wall-settings/seen', admin: false, scope: 'core:read', klass: 'token' },
   // Blocks on the wall (#116): the house's own wall setting, parents only, never a keeper scope.
   { group: 'core', method: 'GET', path: '/api/wall-settings/blocks', admin: true, scope: 'core:read', klass: 'token' },
   { group: 'core', method: 'PUT', path: '/api/wall-settings/blocks', admin: true, scope: 'core:write', klass: 'token' },

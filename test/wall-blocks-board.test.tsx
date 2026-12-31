@@ -215,8 +215,8 @@ describe('a grown Verse fits its box (#117)', () => {
 });
 
 describe('the setting page', () => {
-  const page = (hidden: ContentBlock[] | null, saved: 'saved' | 'failed' | null = null) =>
-    renderToStaticMarkup(createElement(BlocksView, { hidden, busy: false, saved, problem: '', onToggle: () => {} }));
+  const page = (hidden: ContentBlock[] | null, failed = false) =>
+    renderToStaticMarkup(createElement(BlocksView, { hidden, busy: false, failed, problem: '', onToggle: () => {} }));
   // The switches' card: the preview drawing above it names its blocks too.
   const card = (html: string) => html.slice(html.indexOf('ws-blocks-card'));
   const sw = (html: string, id: string) => card(html).split(`data-block="${id}"`)[1]!.split('</button>')[0]!;
@@ -280,9 +280,9 @@ describe('the setting page', () => {
     expect(toggled([], 'today')).toEqual(['today']);
   });
 
-  test('saving says so, and so does a failed save', () => {
-    expect(page([], 'saved')).toContain(DEFAULT_SKIN.wallBlocksSaved);
-    expect(page([], 'failed')).toContain(DEFAULT_SKIN.wallBlocksSaveFailed);
+  test('a failed save says so; a good one leaves the words to the shell (#137)', () => {
+    expect(page([])).not.toContain(DEFAULT_SKIN.wallBlocksSaveFailed);
+    expect(page([], true)).toContain(DEFAULT_SKIN.wallBlocksSaveFailed);
     expect(page(null)).toContain(DEFAULT_SKIN.wallReadingBlocks);
   });
 
@@ -341,7 +341,7 @@ describe('the setting page\'s preview', () => {
   });
 
   test('the page draws it beside the switches, and each switch is named by its block alone', () => {
-    const html = renderToStaticMarkup(createElement(BlocksView, { hidden: ['music'], busy: false, saved: null, problem: '', onToggle: () => {} }));
+    const html = renderToStaticMarkup(createElement(BlocksView, { hidden: ['music'], busy: false, failed: false, problem: '', onToggle: () => {} }));
     expect(html.indexOf('ws-blocks-preview')).toBeLessThan(html.indexOf('ws-blocks-card'));
     expect(html).toContain('Music hidden.');
     for (const [id, name] of [['today', 'Today'], ['music', 'Music'], ['tasks', DEFAULT_SKIN.tasks]]) {

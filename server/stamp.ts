@@ -31,3 +31,15 @@ export function syncChanged(db: DB): void {
 export function houseStamp(db: DB): string {
   return `${newestAuditId(db)}.${counterOf(db)}`;
 }
+
+const STAMP = /^(\d{1,15})\.(\d{1,15})$/;
+
+/** Is this a stamp `houseStamp` could have made? */
+export const isStamp = (value: string): boolean => STAMP.test(value);
+
+/** Is `stamp` at or after `mark`? Both halves only grow, so it is when neither half is behind. Only the server compares stamps for order. */
+export function stampReached(stamp: string, mark: string): boolean {
+  const [, audits, count] = STAMP.exec(stamp) ?? [];
+  const [, markAudits, markCount] = STAMP.exec(mark) ?? [];
+  return Number(audits) >= Number(markAudits) && Number(count) >= Number(markCount);
+}

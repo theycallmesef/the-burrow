@@ -15,6 +15,7 @@ import { word } from '../../skin.ts';
 import { Masthead, Row, Wordmark, type RowItem } from '../../ui.tsx';
 import { WALL_SETTINGS_PATH, WALL_SETTINGS_SECTIONS, wallSettingsPage } from './sections.ts';
 import { SettingShell } from './SettingShell.tsx';
+import { useWallSeen } from './wall-seen.ts';
 import { GROUP_KEYS, WallDrawing, jumpTo, lightedBy } from './WallDrawing.tsx';
 import { readWallSettings } from './wall-settings-api.ts';
 import { BLOCK_NAME_KEYS, type ContentBlock } from '../../../../shared/wall-blocks.ts';
@@ -116,7 +117,8 @@ export function SettingPage({ id, settings, me, go, path }: { id: string; settin
   // A save that answers its status (Blocks on the wall) moves the shell's line at once.
   const [status, setStatus] = useState<WallStatus | null>(null);
   const setting = status ? { ...read, status } : read;
-  return <SettingShell setting={setting} go={go}><open.Section me={me} go={go} path={path} onStatus={setStatus} /></SettingShell>;
+  const seen = useWallSeen(open.saves);
+  return <SettingShell setting={setting} seen={seen} go={go}><open.Section me={me} go={go} path={path} onStatus={setStatus} /></SettingShell>;
 }
 
 /**

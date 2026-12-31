@@ -116,6 +116,7 @@ into "something went wrong", and never retry the same request.
 | `GET /api/me/activity` | `core:read` | the bound person's own activity — there is no `?user=` |
 | `PATCH /api/me/profile` | a person's cookie | a person's edit of their own profile; a bearer token gets `403` |
 | `GET /api/wall-settings` | `core:read` | the wall settings this token may see, with live status lines: all of them for a Keeper-bound token, a module's own for its `<id>:keeper` scope; `404` when none |
+| `GET /api/wall-settings/seen?stamp=` | `core:read` | whether a wall has read the panel at or after `stamp` (unset: now): `{ seen, stamp }`, `seen` one of `on`, `waiting`, `asleep` (no wall read in 2 minutes); same `404` rule |
 
 Nobody, Keeper included, reads another person's home screen or perch, so the
 agent lane gets no wider reach there either. A media id is the sha256 of the

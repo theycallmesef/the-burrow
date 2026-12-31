@@ -87,7 +87,7 @@ export function NoteSection({ go }: WallSettingsSectionProps) {
     try {
       const answer = await call<NoteRead>(`${ROUTE}/restore`, { method: 'POST', body: JSON.stringify({ sheet }) });
       if (order.show(asked)) setRead(answer);
-      setDone('The note is back on the wall.');
+      setDone('The note is back.');
     } catch (error) {
       if (order.current(asked)) {
         setProblem('It could not be brought back. It may be more than a day since it was cleared.');
