@@ -59,17 +59,17 @@ body.wall-view { width: 1920px; height: 1080px; }
 .wall-view .app.panel.wall { left: 0; top: 0; }
 /* Tonight's dinner runs the width of its Today. */
 .wall-view .wall-home > .wall-place[data-place="dinner"] { width: calc(var(--wall-today-width) - 64px); }
-/* Tasks beside the note: a card with a step cut out of its top edge. The svg paints the card, since a
+/* Tasks beside the note: a surface with a step cut out of its top edge. The svg paints it, since a
    box-shadow and a border only follow a rectangle. */
 .wall-view .wall-tasks[data-stepped] { overflow: visible; background: none; box-shadow: none; }
 .wall-view .wall-tasks[data-stepped]::before { display: none; }
 .wall-view .wall-tasks[data-stepped]::after { background: linear-gradient(90deg, var(--block-accent, transparent) 0 var(--step-left), transparent 0 var(--step-right), var(--block-accent, transparent) 0); }
-.wall-view .wall-tasks[data-stepped] > :not(.step-card) { position: relative; }
-.step-card { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 18px 20px var(--wall-shade-2)); }
-.step-card path { fill: none; }
-.step-card .ring { stroke: var(--wall-shade-1); stroke-width: 16; }
-.step-card .edge { fill: var(--surface); stroke: var(--line); stroke-width: 4; paint-order: stroke; }
-.step-card .key { stroke: var(--line-soft); stroke-width: 1.5; }
+.wall-view .wall-tasks[data-stepped] > :not(.step-shape) { position: relative; }
+.step-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 18px 20px var(--wall-shade-2)); }
+.step-shape path { fill: none; }
+.step-shape .ring { stroke: var(--wall-shade-1); stroke-width: 16; }
+.step-shape .edge { fill: var(--surface); stroke: var(--line); stroke-width: 4; paint-order: stroke; }
+.step-shape .key { stroke: var(--line-soft); stroke-width: 1.5; }
 /* A widened Tasks: as many across as --cols says. */
 .wall-view .wall-tasks[data-wide] .wall-girls { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
 /* Two rows with balances and titles: the title goes under the name, and the ring gives it its room. */
@@ -333,7 +333,7 @@ function kidGrid(count, box, koin) {
   for (let cols = 4; cols <= Math.floor(inner / KID_MIN_SMALL); cols++) { const g = lay(cols, 3, 179, 216); if (g) return { ...g, small: true }; }
   return null;
 }
-/** The stepped card's outline in the box's own px, `inset` px inside its edge, its corners rounded by `r`. */
+/** The stepped block's outline in the box's own px, `inset` px inside its edge, its corners rounded by `r`. */
 function stepPath(box, inset, r) {
   const l = box.step.left - box.left, rt = l + box.step.width, b = box.step.top + box.step.height - box.top, w = box.width, h = box.height, d = inset;
   const at = [[d, d], [l - d, d], [l - d, b + d], [rt + d, b + d], [rt + d, d], [w - d, d], [w - d, h - d], [d, h - d]];
@@ -347,12 +347,12 @@ const WALL_CSS = ['app.css', 'wall/wall.css', 'wall/wall-places.css', 'wall/wall
 const kit = (name, px) => `<img class="wall-kit-picture" alt="" width="${px}" height="${px}" src="${APP}public/wall/kit/${name}.svg">`;
 const FACES = ['maya', 'leo', 'nora', 'eli'];
 const face = (i) => `<img class="wall-person-face" alt="" src="${APP}public/demo/face-${FACES[i % 4]}.jpg" style="position:relative;width:100%;height:100%;object-fit:cover;border-radius:50%">`;
-const place = (name, inner, style = '') => `<div class="wall-place" data-place="${name}" style="${style}">${inner}</div>`;
+const place = (name, inner) => `<div class="wall-place" data-place="${name}">${inner}</div>`;
 const vars = (b) => Object.entries(b).map(([id, x]) => `--wall-${id}-left:${x.left}px;--wall-${id}-top:${x.top}px;--wall-${id}-width:${x.width}px;--wall-${id}-height:${x.height}px;--wall-${id}-rotate:${x.rotate ?? 0}deg`).join(';');
 const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
 function headerOf(d) {
-  return `<header class="wall-header"><div class="wall-word"><span class="wall-word-name" data-lines="2" style="font-size:30px">${HOUSE.toUpperCase()}</span><small>FAMILY PORTAL</small></div>
+  return `<header class="wall-header"><div class="wall-word"><span class="wall-word-name">${HOUSE.toUpperCase()}</span><small>FAMILY PORTAL</small></div>
     ${place('timer', `<button type="button" class="wall-ts-button">${kit('mark/timer.ground', 52)}<b>TIMER</b></button>`)}
     ${d.weather ? place('weather', `<div class="wall-wx" data-wx="current"><span class="wall-wx-mark">${kit('wx/partly-cloudy.ground', 64)}</span><b class="wall-wx-temp">-199°</b><span class="wall-wx-words"><span>Partly cloudy</span></span></div>`) : ''}
     <div class="wall-when"><div class="wall-date">Thursday 31 December</div><div class="wall-clock">10:41<span>AM</span></div></div></header>`;
@@ -378,9 +378,9 @@ function musicOf(box, d) {
 }
 function tasksOf(box, d) {
   const earns = d.lists.some((l) => l.koin !== null);
-  const twoRows = kidGrid(d.lists.length, box, earns);
+  const asEarning = kidGrid(d.lists.length, box, earns);
   const wide = box.width > BASE.tasks.width;
-  const rows = twoRows ? (twoRows.small ? 3 : twoRows.rows) : d.lists.length > 9 ? 4 : Math.max(1, Math.ceil(d.lists.length / 3));
+  const rows = asEarning ? (asEarning.small ? 3 : asEarning.rows) : d.lists.length > 9 ? 4 : Math.max(1, Math.ceil(d.lists.length / 3));
   const koin = earns && rows <= 2;
   const grid = wide ? kidGrid(d.lists.length, box, koin) : null;
   const kids = d.lists.map((l, i) => {
@@ -393,7 +393,7 @@ function tasksOf(box, d) {
   const foot = d.countdown
     ? place('countdown', `<p class="wall-countdown"><span class="wall-countdown-mark">${kit('mark/countdown', 46)}</span><b class="wall-countdown-name">${d.countdown} ·</b><strong class="wall-countdown-left">Today!</strong><span class="wall-countdown-of">1 of 12</span></p>`)
     : '<p class="wall-tasks-foot">Tap your name to tick your tasks</p>';
-  const card = box.step ? `<svg class="step-card" aria-hidden="true"><path class="ring" d="${stepPath(box, 0, 8)}"/><path class="edge" d="${stepPath(box, 0, 8)}"/><path class="key" d="${stepPath(box, 9, 4)}"/></svg>` : '';
+  const card = box.step ? `<svg class="step-shape" aria-hidden="true"><path class="ring" d="${stepPath(box, 0, 8)}"/><path class="edge" d="${stepPath(box, 0, 8)}"/><path class="key" d="${stepPath(box, 9, 4)}"/></svg>` : '';
   const step = box.step ? `--step-left:${box.step.left - box.left}px;--step-right:${box.step.left + box.step.width - box.left}px;` : '';
   return `<section class="wall-block wall-tasks" data-block="tasks" data-rows="${rows}" ${koin ? 'data-koin="true"' : ''} ${grid ? 'data-wide' : ''} ${box.step ? 'data-stepped' : ''} style="${step}${grid ? `--cols:${grid.cols}` : ''}">${card}<h2 class="wall-label">Tasks <em>today · morning now</em></h2><div class="wall-girls">${kids}</div>${foot}</section>`;
 }
@@ -407,10 +407,10 @@ const verseOf = (box, d) => `<section class="wall-block wall-verse" data-block="
 const noteOf = (d) => place('note', `<button type="button" class="wall-note-slip" data-note="${d.written ? 'written' : 'none'}"><span class="wall-note-slip-pin"></span><span class="wall-note-slip-label">THE NOTE</span>${d.written
   ? '<span class="wall-note-slip-sheet"><svg viewBox="0 0 205 128" width="205" height="128" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M103 80L86 67 74 54 78 42 92 40 103 47 113 40 127 42 131 54 119 67z"/></svg></span>'
   : `<span class="wall-note-slip-none"><span class="wall-note-slip-mark">${kit('mark/note', 52)}</span><b>No note yet</b></span>`}<span class="wall-note-slip-foot">${d.written ? '→ Tap to read' : '+ Leave a note'}</span></button>`);
-const DOORS = [['day', 'THE DAY', 'calendar · photos'], ['family', 'FAMILY', 'tasks · verses'], ['pat', 'PAT', 'lives on the kitchen wall'], ['house', 'THE HOUSE', 'the Map · lights · spells']];
-const dockOf = () => `<nav class="wall-dock">${DOORS.map(([id, name, words]) => id === 'pat'
+const DOORS = [['day', 'THE DAY', 'calendar · photos', '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/>'], ['family', 'FAMILY', 'tasks · verses', '<path d="M12 20S3.5 15 3.5 9a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2c0 6-8.5 11-8.5 11z"/><path d="M8.5 11l2.5 2.5 4.5-5"/>'], ['pat', 'PAT', 'lives on the kitchen wall'], ['house', 'THE HOUSE', 'the Map · lights · spells', '<path d="M3 11.5L12 4l9 7.5M5.5 10v10h13V10M10 20v-5.5h4V20"/><path d="M16.5 6V4"/>']];
+const dockOf = () => `<nav class="wall-dock">${DOORS.map(([id, name, words, art]) => id === 'pat'
   ? `<div class="wall-door-slot wall-door-slot-pat"><button type="button" class="wall-pat-button" data-pat="button" data-pat-status="away"><span class="wall-pat-orb"><i class="wall-pat-orb-halo"></i><i class="wall-pat-orb-mark"></i></span><span class="wall-pat-door-words"><b>${name}</b><span>${words}</span></span></button></div>`
-  : `<div class="wall-door-slot"><button type="button" class="wall-door" data-wall-door="${id}"><span class="wall-door-words"><b>${name}</b><span>${words}</span></span></button></div>`).join('')}</nav>`;
+  : `<div class="wall-door-slot"><button type="button" class="wall-door" data-wall-door="${id}"><svg class="wall-door-icon" viewBox="0 0 24 24" aria-hidden="true">${art}</svg><span class="wall-door-words"><b>${name}</b><span>${words}</span></span></button></div>`).join('')}</nav>`;
 
 function wall(hidden, note, d) {
   const b = boxes(hidden, note);
@@ -423,11 +423,13 @@ function fitWall() {
   const step = (el, sizes, fits) => sizes.find((px) => { el.style.fontSize = `${px}px`; return fits(el); });
   const oneLine = (el) => el.scrollWidth <= el.clientWidth + 1;
   const every = (sel) => document.querySelectorAll(sel);
+  // The house name: one line from 46 px, then two tighter ones (HOUSE_NAME_STEPS).
+  for (const t of every('.wall-word-name')) if (!step(t, [46, 44, 42, 40, 38, 36, 34], oneLine)) { t.dataset.lines = 2; step(t, [30, 28, 26, 24, 22], (el) => el.scrollHeight <= el.clientHeight + 1 && oneLine(el)); }
   let cap = Infinity;
   for (const t of every('.wall-ev-next [data-today-title]')) cap = step(t, [46, 42, 38, 34], oneLine) ?? 34;
   for (const t of every('.wall-ev-later [data-today-title], .wall-ev-allday [data-today-title]')) step(t, [46, 42, 38, 34, 30, 28].filter((px) => px <= cap), oneLine);
   for (const t of every('.wall-ev-past [data-today-title]')) step(t, [33, 30, 28, 26, 24], oneLine);
-  for (const t of every('.wall-dinner-dish')) if (!step(t, [32, 28, 26, 24], oneLine)) t.dataset.lines = 2;
+  for (const t of every('.wall-dinner-dish')) if (!step(t, [32, 30, 28, 26, 24], oneLine)) t.dataset.lines = 2;
   for (const t of every('.wall-countdown-name')) if (!step(t, [32, 30, 28, 26], oneLine)) { t.style.fontSize = '22px'; t.dataset.lines = 2; }
   for (const t of every('.wall-v')) {
     const sizes = [...(t.closest('[data-grown="true"]') ? [48, 44, 40, 36, 32, 30, 28] : []), 26, 24, 22, 20];
@@ -536,7 +538,7 @@ function covers(b) {
   const x = b.left + b.width / 2, y = b.top + b.height / 2;
   return { left: x - hw, top: y - hh, right: x + hw, bottom: y + hh };
 }
-const NOTE_GAP = 28;
+const BLOCK_GAP = 28;
 /** The boxes a block paints: itself, or a stepped Tasks' two arms and the band under the note. */
 function pieces(b) {
   if (!b.step) return [b];
@@ -554,11 +556,12 @@ function check(hidden, note) {
   for (const [id, box] of list) { const c = covers(box); if (c.left < 0 || c.top < 0 || c.right > 1920 || c.bottom > 1080) bad.push(`${id} off the stage`); }
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (overlap(list[i][1], list[j][1])) bad.push(`${list[i][0]} over ${list[j][0]}`);
   if (note) for (const [id, box] of list) if (overlap(NOTE, box)) bad.push(`note over ${id}`);
-  // The row is filled edge to edge: no gap across wider than the blocks' own 28 px, the pinned note counted.
+  // The row runs edge to edge: no gap across wider than the blocks' own 28 px, the pinned note counted as
+  // its whole column (the space under it is bareUnderNote's to say).
   const across = list.filter(([id]) => COLUMN_OF[id]).map(([, x]) => [x.left, x.left + x.width]);
   if (note) across.push([NOTE.left, NOTE.left + NOTE.width]);
-  let reach = 44 - NOTE_GAP;
-  for (const [from, to] of across.sort((x, y) => x[0] - y[0])) { if (from - reach > NOTE_GAP + 2) bad.push(`a gap at ${reach}`); reach = Math.max(reach, to); }
+  let reach = 44 - BLOCK_GAP;
+  for (const [from, to] of across.sort((x, y) => x[0] - y[0])) { if (from - reach > BLOCK_GAP + 2) bad.push(`a gap at ${reach}`); reach = Math.max(reach, to); }
   if (reach !== 1876) bad.push(`the row ends at ${reach}`);
   // Heights are the ones each block has with its column's own choice and nothing else hidden.
   for (const [id, box] of list) {
@@ -567,6 +570,8 @@ function check(hidden, note) {
   }
   return bad;
 }
+/** Whether the space under the pinned note is bare: nothing but a grown Photo or Verse beside it (#115's approved shape). */
+const bareUnderNote = (hidden, note) => note && !Object.values(boxes(hidden, note)).some((b) => overlap(b, { left: NOTE.left, top: 560, width: NOTE.width, height: 280 }));
 /** What the drawn wall itself shows: a page that scrolls, words or a control out of their block, under the note, or too small. */
 function drawnProblems() {
   const bad = [], de = document.documentElement;
@@ -607,7 +612,7 @@ function gallery(note, data) {
     const href = q({ view: 'wall', hidden: h.join(','), note: note ? 1 : 0, data });
     const bad = check(h, note);
     return `<div class="g-cell"><h3>${titleOf(h)}<a href="${href}" target="_blank">open at 1920 × 1080</a></h3><div class="g-wall"><iframe src="${href}" title="${titleOf(h)}" loading="lazy" data-fit></iframe></div>
-      <p class="fit">${bad.length ? `<b>✗ ${bad.join(', ')}</b>` : '✓ boxes: inside the stage, none over another, note clear, row filled, heights kept'} · <span>measuring…</span></p></div>`;
+      <p class="fit">${bad.length ? `<b>✗ ${bad.join(', ')}</b>` : '✓ boxes: inside the stage, none over another, note clear, row reaches both edges, heights kept'}${bareUnderNote(h, note) ? ' · bare under the note, as approved on #115' : ''} · <span>measuring…</span></p></div>`;
   };
   const page = (w, h, hidden) => `<div class="g-cell"><h3>${w} × ${h} · ${status(hidden)}</h3><iframe class="g-frame" width="${w}" height="${h}" loading="lazy" src="${q({ view: 'page', hidden: hidden.join(','), note: 1 })}" title="Setting page ${w}"></iframe></div>`;
   const hubf = (w, h, hidden) => `<div class="g-cell"><h3>${w} × ${h} · ${status(hidden)}</h3><iframe class="g-frame" width="${w}" height="${h}" loading="lazy" src="${q({ view: 'hub', hidden: hidden.join(','), note: 1 })}" title="Hub ${w}"></iframe></div>`;
@@ -640,16 +645,17 @@ function columnNotes() {
     <li><b>Right column hidden:</b> left column 832, Tasks 972, the same with the note on or off. With the note on, Tasks is cut to step around it: <code>${NOTE_STEP.left}, ${NOTE_STEP.top}, ${NOTE_STEP.width} × ${NOTE_STEP.height}</code> comes out of its top edge, 16 px clear of the note.</li>
     <li><b>A widened photo</b> tilts ${WIDE_TILT}° at either height.</li>
   </ul>
-  <h2>Two things to decide</h2>
+  <h2>Three things to decide</h2>
   <ul>
-    <li><b>The right column does not widen while the note is pinned.</b> #283 says it should. The note ends at 1576 and the wall's blocks end at 1876, so a photo or a verse beside it has 292 px and no more; widening to the left would leave a hole over or under the note. Say yes to this, or the note has to move.</li>
-    <li><b>The stepped Tasks card is a new shape.</b> The plain alternative is Tasks as a 292 px strip right of the note, narrower than today's 540, with the left column at 1268.</li>
+    <li><b>The right column does not widen while the note is pinned.</b> #283 says it should. Beside the note there are 292 px, so a Photo cannot widen there. A Verse could, two ways: under the Photo it can run left below the note, but then Today comes down to 8 px from it; alone, it can be stepped around the note as Tasks is. The mockup keeps the shapes approved on #115 instead.</li>
+    <li><b>With the note on and only Photo or only Verse in the right column, the space under the note is bare</b> (about 272 × 383 px), as approved on #115. That is eight of these fifteen layouts. A stepped Verse would fill it for the Verse ones; a Photo leaves it bare unless the note moves.</li>
+    <li><b>The stepped Tasks block is a new shape.</b> The plain alternative is Tasks as a 292 px strip right of the note, narrower than today's 540, with the left column at 1268.</li>
   </ul>
   <h2>Boxes for every new layout</h2>
   <table>${row(['Layout', 'Today', 'Music', 'Tasks', 'Photo', 'Verse'], true)}${rows.join('')}</table>
   <h2>What moves inside a wider block</h2>
   <ul>
-    <li><b>Tasks</b> puts more children across, at least ${KID_MIN} px each, so the stress family's seven lists take two rows and keep their balances (today seven lists take three rows and lose them). Beside the note the first row is three children, two left and one right. Twelve lists, the most the wall takes, still fit in three small rows: <a href="${q({ view: 'wall', hidden: 'photo,verse', note: 1, lists: 12 })}" target="_blank">twelve beside the note</a>.</li>
+    <li><b>Tasks</b> puts more children across, at least ${KID_MIN} px each, so the stress family's seven lists take two rows and keep their balances (today seven lists take three rows and lose them). Beside the note the first row is three children, two left and one right. Twelve lists, the most the wall takes, fit beside the note in three small rows about 151 px a child, with no balances: <a href="${q({ view: 'wall', hidden: 'photo,verse', note: 1, lists: 12 })}" target="_blank">twelve beside the note</a>.</li>
     <li><b>Two rows with titles:</b> the title sits under the name and the ring is 108 px, not 132. At 132 the two rows and the countdown are taller than the block.</li>
     <li><b>Today</b> keeps its rows and shows more of each title. The dinner line runs Today's width less 64.</li>
     <li><b>Music</b> keeps its chips at 260 px at most, so a wide Music has room to spare on that row.</li>
@@ -657,7 +663,7 @@ function columnNotes() {
   <h2>For the tickets that build it</h2>
   <ul>
     <li>A stepped box is <code>{ left, top, width, height, step }</code>. The overlap test must use its three pieces (<code>pieces()</code> here), not its rectangle.</li>
-    <li>A box-shadow only follows a rectangle, so an svg paints the stepped card. A look's accent bar and the highlight ring on Tasks must break at the step too; the bar does here, the ring is not drawn.</li>
+    <li>A box-shadow only follows a rectangle, so an svg paints the stepped block. A look's accent bar and the highlight ring on Tasks must break at the step too; the bar does here, the ring is not drawn.</li>
   </ul>`;
 }
 function row(cells, th) { return `<tr>${cells.map((c) => `<${th ? 'th' : 'td'}>${c}</${th ? 'th' : 'td'}>`).join('')}</tr>`; }
@@ -671,13 +677,13 @@ function notes() {
   const t = (h, dinner) => { const bud = todayBudget(h, dinner); const r = todayRows(bud); return `${bud} px → ${r.rows.length} rows${r.more ? ` + “+ ${r.more} more”` : ''}`; };
   const words = Object.entries(W).map(([k, v]) => row([`<code>${k}</code>`, v]));
   return `<h2>Approved on #115: no column hidden</h2>
-  <p>The wall in each layout #45 allows (one block hidden per side column at most), the Blocks on the wall setting page at phone and desktop size, and the Wall settings hub with a block hidden. In these nine, Header (<code>44, 26, 1832 × 104</code>), Tasks (<code>772, 152, 540 × 688</code>), Dock (<code>44, 868, 1832 × 172</code>) and the Note (<code>1342, 182, 228 × 270, −2.4°</code>) never move. The setting page and the hub are drawn with #115's rules; #119's own tickets change them.</p>
+  <p>The wall in each layout #45 allows (one block hidden per side column at most), the Blocks on the wall setting page at phone and desktop size, and the Wall settings hub with a block hidden. In these nine, Header (<code>44, 26, 1832 × 104</code>), Tasks (<code>772, 152, 540 × 688</code>), Dock (<code>44, 868, 1832 × 172</code>) and the Note (<code>1342, 182, 228 × 270, −2.4°</code>) never move. The setting page and the hub are drawn with #115's rules; #119's own tickets change them. With the note off and no photo, today's wall cuts the longest house name at the photo's edge; the check under those walls says so, and #283 does not change it.</p>
   <h2>Box numbers for every layout</h2>
   <table>${row(['Layout', 'Today', 'Music', 'Photo', 'Verse'], true)}${boxRows.join('')}</table>
   <ul>
     <li><b>The column boxes:</b> left column <code>44, 152, 700 × 688</code> (Today’s top to Music’s foot, the 28 px gap included); right column <code>1340, 152, 536 × 688</code>.</li>
     <li><b>Photo grown</b> (Verse hidden): the right column, its tilt eased from 1.1° to 0.8° so the tall frame stays 23 px clear of Tasks and 24 px clear of the Dock. With the note on, the beside-note photo runs to the column’s foot: <code>1584, 156, 292 × 684, 0.8°</code> (1.6° at that height would touch the note’s corner).</li>
-    <li><b>Verse grown</b> (Photo hidden): the right column; with the note on, Verse mirrors the beside-note photo, <code>1584, 152, 292 × 688</code>, untilted. Verse fits its own size, from 48 px down (the gallery’s walls show the size picked); it never goes under 22 px.</li>
+    <li><b>Verse grown</b> (Photo hidden): the right column; with the note on, Verse mirrors the beside-note photo, <code>1584, 152, 292 × 688</code>, untilted. Verse fits its own size, from 48 px down (the gallery’s walls show the size picked); it never goes under 20 px.</li>
     <li><b>Today grown</b> (Music hidden): budget = height − 78 (padding and label), less 66 with tonight’s dinner. Today now ${t(400, true)} with the dinner, ${t(400, false)} without; grown ${t(688, true)} with the dinner, ${t(688, false)} without. The dinner place keeps its offset from Today’s foot: <code>76, top + height − 92, 636 × 66</code>, so <code>76, 748</code> when grown. Rows are counted as <code>todayBlock</code> counts them (next always kept, then later, all-day, past; a row that does not fit is skipped), at the heights with faces (<code>TODAY_ROW_PX_WITH_PEOPLE</code>: past 78, all-day and later 84, next 114). Fullest data: the stress family's fifteen events at 10:41 AM (three all-day, three past, one next, eight on now or later); calendars healthy, so no notice lines.</li>
     <li><b>Music grown</b> (Today hidden): ${musicChips(688)} hearted lists in ${musicChips(688) / 2} chip rows of two (wallMusicChipCount(688)), against ${musicChips(260)} today; More and Rooms stay on the first row. The now-playing row and its controls do not grow.</li>
     <li><b>Places in a hidden block go with it:</b> Today hidden takes the faces and the dinner off the wall; the note stays pinned when the Photo is hidden; nothing moves into another block.</li>
