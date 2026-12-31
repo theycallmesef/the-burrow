@@ -8,7 +8,7 @@
  * or (when there is nothing to see) the unknown address.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { fillWords, WHOLE_WALL, type WallSettingView, type WallStatus } from '../../../../shared/wall-settings.ts';
+import { fillWords, statusWords, WHOLE_WALL, type WallSettingView, type WallStatus } from '../../../../shared/wall-settings.ts';
 import type { SkinKey } from '../../../../shared/skin.ts';
 import type { Person } from '../../api.ts';
 import { word } from '../../skin.ts';
@@ -33,7 +33,7 @@ export function rowOf(setting: WallSettingView): RowItem {
     key: setting.id,
     icon: setting.icon,
     title: word(setting.label),
-    meta: fillWords(word(setting.status.key), setting.status.values),
+    meta: statusWords(setting.status, word),
     href: `${WALL_SETTINGS_PATH}/${setting.id}`,
     ...(setting.status.tone === 'warning' ? { tone: 'warning' as const } : {}),
   };

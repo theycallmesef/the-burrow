@@ -344,6 +344,14 @@ export function viewFeeds(db: DB, at: number): CalendarFeed[] {
 }
 
 /**
+ * Whether any feed was ever set up: one holding its credentials (it reads `not_connected` until its
+ * first sync answers), or one in any state but `not_connected`. A broken, paused or stale feed is set up.
+ */
+export function anyFeedSetUp(db: DB, at: number): boolean {
+  return FEED_IDS.some((id) => feedConfig(id).configured) || viewFeeds(db, at).some((feed) => feed.state !== 'not_connected');
+}
+
+/**
  * The family's copy of the feeds — a NAME, a state, and nothing to identify with.
  *
  * Three things come off here, and all three are the Keeper's business rather

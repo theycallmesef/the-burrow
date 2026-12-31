@@ -10,6 +10,7 @@
  * empties, so one block in each side column may be hidden at once.
  */
 import type { SkinKey } from './skin.ts';
+import type { WallStatus } from './wall-settings.ts';
 
 /** The content blocks, in the order the setting page lists them. */
 export const CONTENT_BLOCKS = ['today', 'music', 'tasks', 'photo', 'verse'] as const;
@@ -27,6 +28,14 @@ export const BLOCK_PARTNER: Readonly<Partial<Record<ContentBlock, ContentBlock>>
 export const BLOCK_NAME_KEYS: Readonly<Record<ContentBlock, SkinKey>> = {
   today: 'wallGroupToday', music: 'wallGroupMusic', tasks: 'tasks', photo: 'wallBlockPhoto', verse: 'wallGroupVerse',
 };
+
+/** Under its switch, why a block that is not set up has nothing to show, and the two ways out (#120). Tasks never hints. */
+export const BLOCK_SETUP_KEYS: Readonly<Partial<Record<ContentBlock, SkinKey>>> = {
+  today: 'wallBlocksSetUpToday', music: 'wallBlocksSetUpMusic', photo: 'wallBlocksSetUpPhoto', verse: 'wallBlocksSetUpVerse',
+};
+
+/** What the parents' route answers, reading or saving: the hidden set, the showing blocks that are not set up (#120), and the status line. */
+export type WallBlocksAnswer = { hidden: ContentBlock[]; notSetUp: ContentBlock[]; status: WallStatus };
 
 /** Why a switch cannot move, as a skin key, or null when it can. */
 export function blockLock(id: ContentBlock, hidden: readonly ContentBlock[]): SkinKey | null {
