@@ -76,6 +76,24 @@ for (const [name, path, screen] of [
   });
 }
 
+test("today's list: read as the part of day turns, at noon and at five", async () => {
+  for (const [from, before, after] of [
+    ['2026-12-30T17:59:00Z', 'morning', 'afternoon'],
+    ['2026-12-30T22:59:00Z', 'afternoon', 'evening'],
+  ] as const) {
+    let part: string = before;
+    await mountedReads({ path: '/api/m/tasks/today', answer: () => ({ ...LISTS, current_part: part }), screen: createElement(Today), within, from }, async (page) => {
+      await page.advance(59_999);
+      expect(page.reads).toHaveLength(1);
+      part = after;
+      await page.advance(1);
+      expect(page.reads).toHaveLength(2);
+      await page.advance(TASKS_BACKSTOP_MS - 1);
+      expect(page.reads).toHaveLength(2);
+    });
+  }
+});
+
 test('the backstops: the perch 10 minutes, the task lists 5', () => {
   expect([PERCH_BACKSTOP_MS, TASKS_BACKSTOP_MS]).toEqual([600_000, 300_000]);
 });
@@ -127,6 +145,27 @@ test('the perch is read on each page opened, never for nobody, and a failed read
     await page.moved();
     await page.advance(PERCH_BACKSTOP_MS);
     expect(page.reads).toHaveLength(4);
+  });
+});
+
+test("another person signs in: the one before's late answer is never theirs, and neither is that letter's landing", async () => {
+  const answers: ((perch: unknown) => void)[] = [];
+  const soon = () => new Date(Date.now() + 60_000).toISOString();
+  await perchPage(() => new Promise((resolve) => { answers.push(resolve); }), async (page) => {
+    answers[0]!({ letters: 1, next_landing: soon() });
+    await page.advance(0);
+    expect(page.text()).toBe('letters 1');
+    await page.moved();
+    await page.draw(createElement(Perch, { user: 'u2' }));
+    expect(page.reads).toHaveLength(3);
+    answers[1]!({ letters: 9, next_landing: soon() });
+    await page.advance(0);
+    expect(page.text()).toBe('nobody');
+    answers[2]!({ letters: 5, next_landing: null });
+    await page.advance(0);
+    expect(page.text()).toBe('letters 5');
+    await page.advance(PERCH_BACKSTOP_MS - 1);
+    expect(page.reads).toHaveLength(3);
   });
 });
 

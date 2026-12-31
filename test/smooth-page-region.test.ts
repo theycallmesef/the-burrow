@@ -238,7 +238,7 @@ describe('App wiring (§1.8)', () => {
     expect(app).toContain('useEffect(() => onRefusedCopy(() => flushSync(() => setScreenGen((n) => n + 1))), []);');
     expect(app).toContain('useEffect(() => install({ go }), []);');
     // The new states come after every existing useState, in the base's order (test/cycle-client.test.ts mocks
-    // useState by order): the base's nine left (#252 took perchOpen, #250 perch), then the shell's screenGen, then the merge's signOutFailed, then #200's justAdded #201's justArchived and #250's stamp.
+    // useState by order): the base's nine left (#252 took perchOpen, #250 perch), then the shell's screenGen, then the merge's signOutFailed, then #200's justAdded, #201's justArchived and #250's stamp.
     const fromApp = app.slice(app.indexOf('export function App()'));
     const inApp = fromApp.slice(0, fromApp.indexOf('\n}\n'));
     const order = [...inApp.matchAll(/const \[(\w+)(?:, \w+)?\] = useState[<(]/g)].map((m) => m[1]);
