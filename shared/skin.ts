@@ -373,6 +373,11 @@ export const DEFAULT_SKIN = {
   wallBlocksGrown: 'On the wall · fills its column',
   wallBlocksLockTasks: 'Tasks fills its own column',
   wallBlocksLockColumn: 'One block in each column stays',
+  /** Under the switch of a block whose source is not set up (#120): why, then the two ways out. */
+  wallBlocksSetUpToday: 'No calendar yet: hide it, or connect one',
+  wallBlocksSetUpMusic: 'No speakers yet: hide it, or connect Home Assistant',
+  wallBlocksSetUpPhoto: 'No photo library yet: hide it, or connect one',
+  wallBlocksSetUpVerse: 'No verses yet: hide it, or add verses',
   wallBlocksSaveFailed: 'Not saved. Try again.',
   wallReadingBlocks: 'Reading the blocks…',
   // ── What a hidden block means (#118): the preview on the setting page, the greyed hub drawing, the warning status. ──
@@ -409,6 +414,8 @@ export const DEFAULT_SKIN = {
   wallStatusBlocksAll: 'All showing',
   wallStatusBlocksOne: '{a} hidden',
   wallStatusBlocksTwo: '{a} and {b} hidden',
+  /** Follows the line above, once per showing block whose source is not set up (#120). */
+  wallStatusBlocksNotSetUp: '{block} has nothing to show',
 
   // ── people ──
   /** The accessible name of the neutral mark a person wears when their badge is not in the look. */

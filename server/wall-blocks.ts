@@ -11,10 +11,10 @@
  * (`wall.md`) and restore.
  */
 import type { DB } from './db.ts';
-import type { ExportFile } from './module.ts';
+import type { BurrowModule, ExportFile } from './module.ts';
 import { readSkin } from './seed.ts';
 import { say, WHOLE_WALL, type WallStatus } from '../shared/wall-settings.ts';
-import { BLOCK_NAME_KEYS, checkHidden, CONTENT_BLOCKS, type ContentBlock } from '../shared/wall-blocks.ts';
+import { BLOCK_NAME_KEYS, checkHidden, CONTENT_BLOCKS, type ContentBlock, type WallBlocksAnswer } from '../shared/wall-blocks.ts';
 import type { SkinKey } from '../shared/skin.ts';
 import type { IconRole } from '../shared/icon-roles.ts';
 
@@ -32,8 +32,26 @@ export function setHiddenBlocks(db: DB, hidden: readonly ContentBlock[]): void {
   })();
 }
 
-/** The status line: "All showing", "Music hidden", "Music and Verse hidden", in the look's words. */
-export function blocksStatus(hidden: readonly ContentBlock[]): WallStatus {
+/** The showing blocks whose own module says their source is not set up (#120), in the page's order. Asked fresh each time; nothing is stored. */
+export function blocksNotSetUp(db: DB, mods: readonly BurrowModule[], hidden: readonly ContentBlock[], now: Date): ContentBlock[] {
+  const showing = CONTENT_BLOCKS.filter((id) => !hidden.includes(id));
+  const checks = mods.flatMap(({ wallBlockSetUp }) => wallBlockSetUp ?? []);
+  return showing.filter((id) => checks.some(({ block, check }) => block === id && !check({ db, now })));
+}
+
+/** What the parents' route answers: one reading of the house, so the page's hints and the status line agree. */
+export function blocksAnswer(db: DB, mods: readonly BurrowModule[], now: Date): WallBlocksAnswer {
+  const hidden = hiddenBlocks(db);
+  const notSetUp = blocksNotSetUp(db, mods, hidden, now);
+  const status = hiddenStatus(hidden);
+  const skin = readSkin();
+  const clauses = notSetUp.map((id) => ({ key: 'wallStatusBlocksNotSetUp' as const, values: { block: skin[BLOCK_NAME_KEYS[id]] } }));
+  // Calm, whatever is not set up: Home's keeper row keeps to what matters.
+  return { hidden, notSetUp, status: clauses.length ? { ...status, clauses } : status };
+}
+
+/** The status line's first words: "All showing", "Music hidden", "Music and Verse hidden", in the look's words. */
+function hiddenStatus(hidden: readonly ContentBlock[]): WallStatus {
   const skin = readSkin();
   const name = (id: ContentBlock) => skin[BLOCK_NAME_KEYS[id]];
   if (hidden.length === 0) return say('wallStatusBlocksAll');
@@ -55,11 +73,12 @@ export type CoreWallSetting = {
   parentsOnly: true;
   /** The audit actions that save it, as a module setting's `saves` (module.ts); each is one server/app.ts audits. */
   saves?: readonly string[];
-  summary: (ctx: { db: DB; now: Date }) => WallStatus;
+  /** As a module setting's, and handed the registered modules: a core setting may ask them. */
+  summary: (ctx: { db: DB; now: Date; mods: readonly BurrowModule[] }) => WallStatus;
 };
 
 export const CORE_WALL_SETTINGS: readonly CoreWallSetting[] = [
-  { id: 'blocks', label: 'wallLabelBlocks', icon: 'menu', block: WHOLE_WALL, parentsOnly: true, saves: ['wall.blocks'], summary: ({ db }) => blocksStatus(hiddenBlocks(db)) },
+  { id: 'blocks', label: 'wallLabelBlocks', icon: 'menu', block: WHOLE_WALL, parentsOnly: true, saves: ['wall.blocks'], summary: ({ db, now, mods }) => blocksAnswer(db, mods, now).status },
 ];
 
 /** The export's `wall.md`: the hidden blocks, one bullet, in plain words. */

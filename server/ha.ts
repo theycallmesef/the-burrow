@@ -1052,6 +1052,23 @@ export function currentHomeAssistant(): HomeAssistantClient | undefined {
   return configuredHomeAssistant ?? environmentHomeAssistant;
 }
 
+/**
+ * Whether the house has a Home Assistant to talk to at all: a client, or the address and key one is
+ * made from. True while it is starting, or not answering; asks nothing of the network.
+ */
+export function homeAssistantConfigured(): boolean {
+  const { baseUrl, token } = homeAssistantEnv();
+  return Boolean(currentHomeAssistant() || (baseUrl && token));
+}
+
+/** The address and key the environment names, under either spelling. */
+function homeAssistantEnv(): { baseUrl: string | undefined; token: string | undefined } {
+  return {
+    baseUrl: process.env.BURROW_HASS_URL || process.env.BURROW_HA_URL,
+    token: process.env.BURROW_HASS_TOKEN || process.env.BURROW_HA_TOKEN,
+  };
+}
+
 /** Stop and clear the environment Home Assistant singleton (tests). */
 export function resetSharedHomeAssistant(): void {
   environmentHomeAssistant?.stop();
@@ -1068,8 +1085,7 @@ export async function sharedHomeAssistant(signal?: AbortSignal): Promise<HomeAss
   signal?.throwIfAborted();
   if (configuredHomeAssistant) return configuredHomeAssistant;
 
-  const baseUrl = process.env.BURROW_HASS_URL || process.env.BURROW_HA_URL;
-  const token = process.env.BURROW_HASS_TOKEN || process.env.BURROW_HA_TOKEN;
+  const { baseUrl, token } = homeAssistantEnv();
   if (!baseUrl && !token) return undefined;
   if (!baseUrl || !token) throw new Error('Home Assistant configuration is incomplete');
 

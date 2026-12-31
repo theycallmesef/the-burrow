@@ -16,7 +16,7 @@ import type {
 } from './api.ts';
 import type { IconRole } from '../../shared/icon-roles.ts';
 import { word, Word } from './skin.ts';
-import { fillWords, mostUrgentWallStatus, WALL_HUB, type WallSettingView } from '../../shared/wall-settings.ts';
+import { mostUrgentWallStatus, statusWords, WALL_HUB, type WallSettingView } from '../../shared/wall-settings.ts';
 
 /**
  * THE DAY PLAN — what the home page says, worked out with no React in sight.
@@ -358,7 +358,7 @@ function keeperLines(
       key: 'keeper-wall',
       icon: 'wall-status',
       title: word('navWall'),
-      meta: fillWords(word(status.key), status.values),
+      meta: statusWords(status, word),
       href: WALL_HUB,
       slot: 'any',
       cta: 'Open the wall settings',

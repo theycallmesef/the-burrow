@@ -24,14 +24,14 @@ import { readSkin } from './seed.ts';
 import { BLOCK_NAME_KEYS, hiddenHome, type ContentBlock } from '../shared/wall-blocks.ts';
 
 /** What the hub shows of one setting, module or core: its words, its place on the drawing, and its live status. */
-function viewOf(setting: Pick<CoreWallSetting, 'id' | 'label' | 'icon' | 'block' | 'place' | 'summary'>, db: DB, now: Date, status?: WallStatus): WallSettingView {
+function viewOf(setting: Pick<CoreWallSetting, 'id' | 'label' | 'icon' | 'block' | 'place'>, status: WallStatus): WallSettingView {
   return {
     id: setting.id,
     label: setting.label,
     icon: setting.icon,
     block: setting.block,
     ...(setting.place ? { place: setting.place } : {}),
-    status: status ?? setting.summary({ db, now }),
+    status,
   };
 }
 
@@ -47,10 +47,10 @@ export function wallSettingsFor(db: DB, actor: Actor, mods: readonly BurrowModul
     if (!isAdmin(actor) && !keeperByProxy(db, actor, module.id)) continue;
     for (const setting of module.wallSettings ?? []) {
       const home = hiddenHome(setting, hidden);
-      views.push(viewOf(setting, db, now, home ? notOnWall(home) : undefined));
+      views.push(viewOf(setting, home ? notOnWall(home) : setting.summary({ db, now })));
     }
   }
-  if (isAdmin(actor)) for (const setting of core) views.push(viewOf(setting, db, now));
+  if (isAdmin(actor)) for (const setting of core) views.push(viewOf(setting, setting.summary({ db, now, mods })));
   return views;
 }
 

@@ -12,13 +12,16 @@
  * Beside the switches, a preview drawing (#118) shows the layout they make, from the wall's own
  * geometry function. A tap moves the switch and the preview at once, before the save answers;
  * a save the house refuses puts both back.
+ *
+ * A showing block whose source is not set up (#120) says why under its switch, with the two ways out.
+ * The route answers which; the hint goes when the block is hidden or its source is set up.
  */
 import { useEffect, useState } from 'react';
 import { call } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
 import { word } from '../../skin.ts';
-import { fillWords, type WallStatus } from '../../../../shared/wall-settings.ts';
-import { BLOCK_NAME_KEYS, BLOCK_PARTNER, blockLock, CONTENT_BLOCKS, SWITCHED_BLOCKS, type ContentBlock } from '../../../../shared/wall-blocks.ts';
+import { fillWords } from '../../../../shared/wall-settings.ts';
+import { BLOCK_NAME_KEYS, BLOCK_PARTNER, BLOCK_SETUP_KEYS, blockLock, CONTENT_BLOCKS, SWITCHED_BLOCKS, type ContentBlock, type WallBlocksAnswer } from '../../../../shared/wall-blocks.ts';
 // Types only from sections.ts: it imports this file, so a value from it would be read before it exists.
 import type { WallSettingsSectionProps } from './sections.ts';
 import { BlocksPreview } from './WallDrawing.tsx';
@@ -37,6 +40,8 @@ export function toggled(hidden: readonly ContentBlock[], id: ContentBlock): Cont
 
 export type BlocksViewProps = {
   hidden: readonly ContentBlock[] | null;
+  /** The blocks the route says are not set up (#120); one switched off shows no hint. */
+  notSetUp?: readonly ContentBlock[];
   busy: boolean;
   /** The last save was one the house did not take. */
   failed: boolean;
@@ -45,7 +50,7 @@ export type BlocksViewProps = {
 };
 
 /** The page as drawn from its state; BlocksSection below holds the state and talks to the Burrow. */
-export function BlocksView({ hidden, busy, failed, problem, onToggle }: BlocksViewProps) {
+export function BlocksView({ hidden, notSetUp = [], busy, failed, problem, onToggle }: BlocksViewProps) {
   return (
     <section className="ws-blocks" aria-label={word('wallLabelBlocks')}>
       {problem ? <p className="ws-blocks-words" role="alert">{problem}</p> : null}
@@ -59,6 +64,7 @@ export function BlocksView({ hidden, busy, failed, problem, onToggle }: BlocksVi
               const on = !hidden.includes(id);
               const partner = BLOCK_PARTNER[id];
               const sub = lock ? word(lock) : on ? word(partner && hidden.includes(partner) ? 'wallBlocksGrown' : 'wallBlocksOn') : word('wallBlocksOff');
+              const hint = on && notSetUp.includes(id) ? BLOCK_SETUP_KEYS[id] : undefined;
               return (
                 <button
                   key={id}
@@ -69,12 +75,13 @@ export function BlocksView({ hidden, busy, failed, problem, onToggle }: BlocksVi
                   aria-label={word(BLOCK_NAME_KEYS[id])}
                   aria-checked={on}
                   aria-disabled={lock || busy ? true : undefined}
-                  aria-describedby={`ws-blocks-why-${id}`}
+                  aria-describedby={`ws-blocks-why-${id}${hint ? ` ws-blocks-hint-${id}` : ''}`}
                   onClick={() => { if (!lock && !busy) onToggle(id); }}
                 >
                   <span className="ws-blocks-words-col">
                     <span className="ws-blocks-name">{word(BLOCK_NAME_KEYS[id])}</span>
                     <span className={`ws-blocks-sub${lock ? ' ws-blocks-locked' : ''}`} id={`ws-blocks-why-${id}`}>{sub}</span>
+                    {hint ? <span className="ws-blocks-sub" id={`ws-blocks-hint-${id}`}>{word(hint)}</span> : null}
                   </span>
                   <span className="ws-blocks-knob" aria-hidden="true" />
                 </button>
@@ -95,6 +102,7 @@ export function BlocksView({ hidden, busy, failed, problem, onToggle }: BlocksVi
 export function BlocksSection({ onStatus }: WallSettingsSectionProps) {
   const [order] = useState<AnswerOrder>(() => createAnswerOrder());
   const [hidden, setHidden] = useState<ContentBlock[] | null>(null);
+  const [notSetUp, setNotSetUp] = useState<readonly ContentBlock[]>([]);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -102,8 +110,8 @@ export function BlocksSection({ onStatus }: WallSettingsSectionProps) {
   useEffect(() => {
     let live = true;
     const asked = order.ask();
-    call<{ hidden: ContentBlock[] }>(BLOCKS_PATH)
-      .then((answer) => { if (live && order.show(asked)) setHidden(answer.hidden); })
+    call<WallBlocksAnswer>(BLOCKS_PATH)
+      .then((answer) => { if (live && order.show(asked)) { setHidden(answer.hidden); setNotSetUp(answer.notSetUp); } })
       .catch(() => { if (live && order.current(asked)) setProblem(fillWords(word('wallSettingsUnreachable'), { house: word('houseName') })); });
     return () => { live = false; };
   }, [order]);
@@ -117,8 +125,8 @@ export function BlocksSection({ onStatus }: WallSettingsSectionProps) {
     setFailed(false);
     const asked = order.ask();
     try {
-      const answer = await call<{ hidden: ContentBlock[]; status: WallStatus }>(BLOCKS_PATH, { method: 'PUT', body: JSON.stringify({ hidden: sent }) });
-      if (order.show(asked)) { setHidden(answer.hidden); onStatus?.(answer.status); }
+      const answer = await call<WallBlocksAnswer>(BLOCKS_PATH, { method: 'PUT', body: JSON.stringify({ hidden: sent }) });
+      if (order.show(asked)) { setHidden(answer.hidden); setNotSetUp(answer.notSetUp); onStatus?.(answer.status); }
     } catch {
       if (order.current(asked)) { setHidden(before); setFailed(true); }
     } finally {
@@ -126,5 +134,5 @@ export function BlocksSection({ onStatus }: WallSettingsSectionProps) {
     }
   }
 
-  return <BlocksView hidden={hidden} busy={busy} failed={failed} problem={problem} onToggle={(id) => void toggle(id)} />;
+  return <BlocksView hidden={hidden} notSetUp={notSetUp} busy={busy} failed={failed} problem={problem} onToggle={(id) => void toggle(id)} />;
 }

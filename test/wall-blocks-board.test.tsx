@@ -272,6 +272,17 @@ describe('the setting page', () => {
     for (const id of ['music', 'photo']) expect(tag(html, id)).toContain('aria-checked="false"');
   });
 
+  test('a block that is not set up says why under its switch, with the two ways out; a hidden one does not (#120)', () => {
+    const draw = (hidden: ContentBlock[], notSetUp: ContentBlock[]) =>
+      renderToStaticMarkup(createElement(BlocksView, { hidden, notSetUp, busy: false, failed: false, problem: '', onToggle: () => {} }));
+    const html = draw([], ['verse']);
+    expect(sw(html, 'verse')).toContain('No verses yet: hide it, or add verses');
+    expect(tag(html, 'verse')).toContain('aria-describedby="ws-blocks-why-verse ws-blocks-hint-verse"');
+    for (const id of ['today', 'music', 'tasks', 'photo']) expect(sw(html, id)).not.toContain('ws-blocks-hint');
+    // Switched off, before the save answers: the hint is gone at once.
+    expect(card(draw(['verse'], ['verse']))).not.toContain('ws-blocks-hint');
+  });
+
   test('each tap sends the whole set, in the page\'s order', () => {
     expect(toggled(['verse'], 'music')).toEqual(['music', 'verse']);
     expect(toggled(['photo', 'today'], 'photo')).toEqual(['today']);
@@ -361,7 +372,7 @@ describe('the preview moves with the switches, before the save answers', () => {
     freshDocument();
     openAs(STAMP.parent);
     globalThis.fetch = (async (_input: RequestInfo | URL, init: RequestInit = {}) => {
-      if ((init.method ?? 'GET').toUpperCase() === 'GET') return json({ hidden: [], status: { key: 'wallStatusBlocksAll', values: {}, tone: 'normal' } });
+      if ((init.method ?? 'GET').toUpperCase() === 'GET') return json({ hidden: [], notSetUp: [], status: { key: 'wallStatusBlocksAll', values: {}, tone: 'normal' } });
       puts.push(JSON.parse(String(init.body)));
       return new Promise<Response>((resolve, reject) => { held.push({ resolve, reject }); });
     }) as typeof fetch;
@@ -394,7 +405,7 @@ describe('the preview moves with the switches, before the save answers', () => {
     expect(page.label()).toBe('Drawing of the kitchen wall as it will look. Music hidden.');
     expect(page.drawn()).not.toContain('music');
     expect(page.checked('music')).toBe('false');
-    held.shift()!.resolve(json({ hidden: ['music'], status: { key: 'wallStatusBlocksOne', values: { a: 'Music' }, tone: 'normal' } }));
+    held.shift()!.resolve(json({ hidden: ['music'], notSetUp: [], status: { key: 'wallStatusBlocksOne', values: { a: 'Music' }, tone: 'normal' } }));
     await page.settle();
     expect(page.drawn()).not.toContain('music');
     await page.done();

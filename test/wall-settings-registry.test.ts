@@ -9,6 +9,7 @@ import { WHOLE_WALL } from '../shared/wall-settings.ts';
 import { ICON_ROLE_NAMES } from '../shared/icon-roles.ts';
 import { WALL_BLOCKS, WALL_PLACES } from '../client/src/wall/home/places.ts';
 import { WALL_SETTINGS_SECTIONS } from '../client/src/screens/wall-settings/sections.ts';
+import { BLOCK_SETUP_KEYS, type ContentBlock } from '../shared/wall-blocks.ts';
 import { CORE_WALL_SETTINGS, type CoreWallSetting } from '../server/wall-blocks.ts';
 
 // Seam 3 (#49): the registry sweep. Every wall setting a registered module declares is whole: its label
@@ -75,7 +76,7 @@ const STATUS_KEYS: Record<string, string[]> = {
   countdowns: ['wallStatusCountdowns', 'wallStatusCountdownsTomorrow', 'wallStatusCountdownsToday', 'wallStatusCountdownsNone'],
   calendar: ['wallStatusEventsReady', 'wallStatusEventsCheck', 'wallStatusEventsOff'],
   dinner: ['wallStatusDinner', 'wallStatusDinnerNone'],
-  blocks: ['wallStatusBlocksAll', 'wallStatusBlocksOne', 'wallStatusBlocksTwo'],
+  blocks: ['wallStatusBlocksAll', 'wallStatusBlocksOne', 'wallStatusBlocksTwo', 'wallStatusBlocksNotSetUp'],
   note: ['wallStatusNoteBlank', 'wallStatusNoteJust', 'wallStatusNoteMinutes', 'wallStatusNoteHours', 'wallStatusNoteDay', 'wallStatusNoteDays'],
   // Not one setting's (#118): the summary answers it for any setting whose place sits in a hidden block.
   'in a hidden block': ['wallStatusNotOnWall'],
@@ -128,6 +129,11 @@ describe('the registry of wall settings', () => {
   test('no two settings declare the same action', () => {
     const actions = declared.flatMap(({ setting }) => setting.saves ?? []);
     expect(actions.filter((action, at) => actions.indexOf(action) !== at)).toEqual([]);
+  });
+
+  test('every block a module says is set up or not has its hint words, and one module answers for it (#120)', () => {
+    const blocks = MODULES.flatMap(({ wallBlockSetUp }) => wallBlockSetUp?.block ?? []);
+    expect([...blocks].sort()).toEqual((Object.keys(BLOCK_SETUP_KEYS) as ContentBlock[]).sort());
   });
 
   test('an audited action is read from the call, never from a comment', () => {

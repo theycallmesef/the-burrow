@@ -5,6 +5,7 @@ import type { JsonBodyOptions } from './lib/request-body.ts';
 import type { SkinKey } from '../shared/skin.ts';
 import type { WallStatus } from '../shared/wall-settings.ts';
 import type { IconRole } from '../shared/icon-roles.ts';
+import type { ContentBlock } from '../shared/wall-blocks.ts';
 
 /**
  * THE MODULE CONTRACT.
@@ -78,7 +79,20 @@ type ModuleParts = {
    * one to a skin key, a known icon, a real block and a client page.
    */
   wallSettings?: WallSetting[];
+  /**
+   * Optional: whether the source of this module's block on the home board was
+   * ever set up (#120): a calendar connected, a verse in a deck. False only
+   * when it never was, never for a block that is empty today or a source that
+   * is not answering. Demo mode on counts as set up for a block that has demo
+   * data (the calendar, the photo, the music), whatever keys are set.
+   * Blocks on the wall hints at a showing block that is not. A module whose
+   * empty block is a reason to use it, not to hide it (Tasks), omits it.
+   */
+  wallBlockSetUp?: WallBlockSetUp;
 };
+
+/** The block a module fills, and whether its source is set up. Reads only: it never writes or calls out. */
+export type WallBlockSetUp = { block: ContentBlock; check: (ctx: WallSettingCtx) => boolean };
 
 /** One wall setting a module declares. The id is also the page's address: /wall-settings/<id>. */
 export type WallSetting = {

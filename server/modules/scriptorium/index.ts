@@ -2642,6 +2642,9 @@ export const scriptorium: BurrowModule = {
     return panelProgress(ctx.db, ctx.today).then(people => ({ people, verse }));
   },
 
+  // The wall's own pick: null only when no deck holds a verse.
+  wallBlockSetUp: { block: 'verse', check: ({ db, now: at }) => verseOfTheWeek(db, at) !== null },
+
   // One snapshot spans notes, guided before-images and the review ordinals.
   // The nightly backup reads a live WAL database while answers keep arriving.
   exportContent: (db, text) => db.transaction(() => exportScriptorium(db, text))(),

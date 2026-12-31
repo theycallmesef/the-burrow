@@ -43,7 +43,7 @@ import type { BurrowModule, Ctx, ExportFile, RestorePeople, ViewCtx } from '../.
 import * as countdowns from './countdowns.ts';
 import * as wallEvents from './wall-events.ts';
 import * as wallWrite from './write/index.ts';
-import { ensureFeeds, feedRow, viewFeed } from './feeds.ts';
+import { calendarSetUp, ensureFeeds, feedRow, viewFeed } from './feeds.ts';
 import { startCalendar, syncFeed } from './sync.ts';
 import { dayOf, daySpan, tz } from './time.ts';
 import { FEED_IDS, type CalendarFeed, type CalendarFeedId } from './types.ts';
@@ -58,7 +58,7 @@ import {
   validDay,
 } from './view.ts';
 import { calendarPanelApi } from './wall.ts';
-import { demoCalendarEventRecords, isCalendarDemo } from '../../demo/index.ts';
+import { demoCalendarEventRecords, isCalendarDemo, isDemoMode } from '../../demo/index.ts';
 import type { CalendarEvent } from './types.ts';
 
 export { STALE_AFTER_MS } from './feeds.ts';
@@ -218,6 +218,7 @@ function restoreCalendar(db: DB, files: readonly ExportFile[], people: RestorePe
 
 export const calendar: BurrowModule = {
   wallSettings: calendarWallSettings,
+  wallBlockSetUp: { block: 'today', check: ({ db, now }) => isDemoMode() || calendarSetUp(db, now.getTime()) },
   id: 'calendar',
   title: 'The Calendar',
   nav: { label: 'The Calendar', glyph: '🗓', href: '/calendar', order: 18 },

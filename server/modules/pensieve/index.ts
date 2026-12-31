@@ -33,11 +33,12 @@ import { assetImageResponse, faceResponse, videoResponse } from './bytes.ts';
 import { uuid } from './items.ts';
 import { exportMapping, familyPerson, mappingRows, requireParent, restoreMapping, setMapping } from './mapping.ts';
 import { startPensieve } from './sync.ts';
+import { immichConfig } from './immich.ts';
 import {
   dayView, libraryView, mappingView, memoriesView, panelView, peopleList, peopleView, personView, searchView, slidesView, todayView, wallDayHolds,
   wallDayView, wallImageIds, widgetView, yearView,
 } from './view.ts';
-import { demoFacePath, demoImageResponse, demoPhotoPath, isPensieveDemo } from '../../demo/index.ts';
+import { demoFacePath, demoImageResponse, demoPhotoPath, isDemoMode, isPensieveDemo } from '../../demo/index.ts';
 
 /**
  * Pensieve is for the family (C2). The router already refuses a guest, who
@@ -115,6 +116,8 @@ function restorePensieve(db: DB, files: readonly ExportFile[], people: RestorePe
 
 export const pensieve: BurrowModule = {
   wallSettings: pensieveWallSettings,
+  // The block's `not_connected` is no photo server named at all; one that is not answering is set up.
+  wallBlockSetUp: { block: 'photo', check: () => isDemoMode() || immichConfig() !== null },
   id: 'pensieve',
   title: 'Pensieve',
   nav: { label: 'Pensieve', glyph: '🌀', href: '/pensieve', order: 77 },

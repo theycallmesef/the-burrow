@@ -344,6 +344,18 @@ export function viewFeeds(db: DB, at: number): CalendarFeed[] {
 }
 
 /**
+ * Whether the house has a calendar at all: a feed holding its credentials (it reads `not_connected`
+ * until its first sync answers), one in any state but `not_connected`, or any event held: with no
+ * feed those are the house's own, added at the wall with no Google behind them, and the block shows
+ * them. A broken, paused or stale feed is set up.
+ */
+export function calendarSetUp(db: DB, at: number): boolean {
+  return anyConfigured()
+    || viewFeeds(db, at).some((feed) => feed.state !== 'not_connected')
+    || db.query('SELECT 1 FROM calendar_events LIMIT 1').get() !== null;
+}
+
+/**
  * The family's copy of the feeds — a NAME, a state, and nothing to identify with.
  *
  * Three things come off here, and all three are the Keeper's business rather

@@ -4,7 +4,7 @@
  * every other, each save is audited, /api/panel carries `hidden` beside every block's data, and the
  * export, the restore and the restore drill carry the core table.
  */
-import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,7 +17,8 @@ import { allMigrations } from '../server/modules/index.ts';
 import { contentDifferences, countOf, restore } from '../server/restore-drill.ts';
 import { seedContent, seedUsers } from '../server/seed.ts';
 import { hiddenBlocks, restoreWall, setHiddenBlocks, WALL_EXPORT_PATH } from '../server/wall-blocks.ts';
-import type { WallSettingView } from '../shared/wall-settings.ts';
+import { configureHomeAssistant, HomeAssistantClient } from '../server/ha.ts';
+import { CALM, mostUrgentWallStatus, statusWords, type WallSettingView } from '../shared/wall-settings.ts';
 import { DEFAULT_SKIN } from '../shared/skin.ts';
 
 afterEach(cleanupTasks);
@@ -40,7 +41,7 @@ describe('who sees Blocks on the wall', () => {
   test('a parent sees it in the whole-wall group, all showing', async () => {
     const h = koinHouse();
     const got = await summary(await h.call('Sam', '/api/wall-settings'));
-    expect(got.blocks).toEqual({ id: 'blocks', label: 'wallLabelBlocks', icon: 'menu', block: 'wall', status: { key: 'wallStatusBlocksAll', values: {}, tone: 'normal' } });
+    expect(got.blocks).toMatchObject({ id: 'blocks', label: 'wallLabelBlocks', icon: 'menu', block: 'wall', status: { key: 'wallStatusBlocksAll', values: {}, tone: 'normal' } });
   });
 
   test('a keeper of every module who is no parent does not, and the route refuses them', async () => {
@@ -71,14 +72,14 @@ describe('saving the hidden set', () => {
       expect(res.status).toBe(200);
       return res.json() as Promise<{ hidden: string[]; status: { key: string; values: Record<string, string> } }>;
     };
-    expect(await save(['music'])).toEqual({ hidden: ['music'], status: { key: 'wallStatusBlocksOne', values: { a: 'Music' }, tone: 'normal' } as never });
+    expect(await save(['music'])).toMatchObject({ hidden: ['music'], status: { key: 'wallStatusBlocksOne', values: { a: 'Music' }, tone: 'normal' } as never });
     expect((await panelOf(h)).hidden).toEqual(['music']);
-    expect((await summary(await h.call('Sam', '/api/wall-settings'))).blocks!.status).toEqual({ key: 'wallStatusBlocksOne', values: { a: 'Music' }, tone: 'normal' });
+    expect((await summary(await h.call('Sam', '/api/wall-settings'))).blocks!.status).toMatchObject({ key: 'wallStatusBlocksOne', values: { a: 'Music' }, tone: 'normal' });
     expect((await save(['today'])).hidden).toEqual(['today']);
     expect((await panelOf(h)).hidden).toEqual(['today']);
     expect((await save([])).status.key).toBe('wallStatusBlocksAll');
     expect((await panelOf(h)).hidden).toEqual([]);
-    expect(await (await h.call('Sam', PATH)).json()).toEqual({ hidden: [], status: { key: 'wallStatusBlocksAll', values: {}, tone: 'normal' } });
+    expect(await (await h.call('Sam', PATH)).json()).toMatchObject({ hidden: [], status: { key: 'wallStatusBlocksAll', values: {}, tone: 'normal' } });
   });
 
   test('the right column (#117): {verse}, {photo}, and one block of each side column at once', async () => {
@@ -97,7 +98,7 @@ describe('saving the hidden set', () => {
       expect((await panelOf(h)).hidden).toEqual([...saved]);
     }
     const res = await h.call('Sam', PATH, 'PUT', { hidden: ['music', 'verse'] });
-    expect(((await res.json()) as { status: unknown }).status).toEqual({ key: 'wallStatusBlocksTwo', values: { a: 'Music', b: DEFAULT_SKIN.wallGroupVerse }, tone: 'normal' });
+    expect(((await res.json()) as { status: unknown }).status).toMatchObject({ key: 'wallStatusBlocksTwo', values: { a: 'Music', b: DEFAULT_SKIN.wallGroupVerse }, tone: 'normal' });
   });
 
   test('every save is audited with the set it saved, a repeat save too', async () => {
@@ -213,7 +214,7 @@ describe('settings in a hidden block', () => {
     expect(got.faces!.status).toEqual(warn('Today'));
     expect(got.dinner!.status).toEqual(warn('Today'));
     for (const id of ['calendar', 'coin', 'countdowns', 'note', 'night']) expect(got[id]!.status.key).not.toBe('wallStatusNotOnWall');
-    expect(got.blocks!.status).toEqual({ key: 'wallStatusBlocksOne', values: { a: 'Today' }, tone: 'normal' });
+    expect(got.blocks!.status).toMatchObject({ key: 'wallStatusBlocksOne', values: { a: 'Today' }, tone: 'normal' });
     expect((await res.json() as { hidden: string[] }).hidden).toEqual(['today']);
   });
 
@@ -245,5 +246,121 @@ describe('settings in a hidden block', () => {
     expect((await summary(await h.call('Sam', '/api/wall-settings'))).dinner!.status).toEqual(warn('Today'));
     setHiddenBlocks(h.db, []);
     expect((await summary(await h.call('Sam', '/api/wall-settings'))).dinner!.status).toEqual({ key: 'wallStatusDinner', values: { dish: 'Made-up stew' }, tone: 'normal' });
+  });
+});
+
+// #120: a showing block whose source was never set up says so, calmly; the check is each module's own.
+describe('a block that is not set up', () => {
+  const CAL = ['BURROW_CAL_FAMILY_REFRESH_TOKEN', 'BURROW_CAL_FAMILY_CALENDAR_ID', 'BURROW_CAL_WORK_REFRESH_TOKEN'];
+  const ENV = [...CAL, 'BURROW_DEMO_MODE', 'BURROW_IMMICH_URL', 'BURROW_IMMICH_KEY', 'BURROW_HASS_URL', 'BURROW_HASS_TOKEN', 'BURROW_HA_URL', 'BURROW_HA_TOKEN'];
+  let kept: Record<string, string | undefined> = {};
+  beforeEach(() => {
+    kept = Object.fromEntries(ENV.map((name) => [name, process.env[name]]));
+    for (const name of ENV) delete process.env[name];
+    configureHomeAssistant(null);
+  });
+  afterEach(() => {
+    for (const name of ENV) { if (kept[name] === undefined) delete process.env[name]; else process.env[name] = kept[name]; }
+    configureHomeAssistant(null);
+  });
+
+  type House = ReturnType<typeof koinHouse>;
+  const page = async (h: House) => (await h.call('Sam', PATH)).json() as Promise<{ hidden: string[]; notSetUp: string[] }>;
+  const row = async (h: House) => (await summary(await h.call('Sam', '/api/wall-settings'))).blocks!.status;
+  const rowWords = async (h: House) => statusWords(await row(h), (key) => DEFAULT_SKIN[key]);
+  const addVerse = async (h: House) => {
+    const deck = await h.call('Sam', '/api/m/scriptorium/decks', 'POST', { name: 'Made-up verses' });
+    expect(deck.status).toBe(200);
+    const { slug } = await deck.json() as { slug: string };
+    const note = await h.call('Sam', `/api/m/scriptorium/decks/${slug}/notes`, 'POST', { kind: 'verse', reference: 'Made-up 1:1', text: 'A made-up verse of a few plain words' });
+    expect(note.status).toBe(200);
+  };
+
+  test('an empty verse deck: the row and the Verse switch say so, in the calm tone; adding a verse removes it', async () => {
+    const h = koinHouse();
+    setHiddenBlocks(h.db, ['music', 'photo']);
+    h.db.query("INSERT INTO calendar_feeds (id, label, state, attempts, updated_at) VALUES ('family', 'Family', 'connected', 0, '2026-10-24')").run();
+    expect(await rowWords(h)).toBe('Music and Photo hidden · Verse has nothing to show');
+    expect((await row(h)).tone).toBe('normal');
+    expect((await page(h)).notSetUp).toEqual(['verse']);
+    await addVerse(h);
+    expect(await rowWords(h)).toBe('Music and Photo hidden');
+    expect((await page(h)).notSetUp).toEqual([]);
+  });
+
+  test('nothing set up: a clause per showing block, in the page\'s order, and never one for Tasks', async () => {
+    const h = koinHouse();
+    expect((await page(h)).notSetUp).toEqual(['today', 'music', 'photo', 'verse']);
+    expect(await rowWords(h)).toBe('All showing · Today has nothing to show · Music has nothing to show · Photo has nothing to show · Verse has nothing to show');
+  });
+
+  test('a hidden block has no hint; the save that hides it answers without it, and with it once back', async () => {
+    const h = koinHouse();
+    const save = async (hidden: string[]) => (await h.call('Sam', PATH, 'PUT', { hidden })).json() as Promise<{ notSetUp: string[]; status: WallSettingView['status'] }>;
+    const without = await save(['verse']);
+    expect(without.notSetUp).toEqual(['today', 'music', 'photo']);
+    expect(statusWords(without.status, (key) => DEFAULT_SKIN[key])).not.toContain('Verse has');
+    expect((await save([])).notSetUp).toContain('verse');
+  });
+
+  test('demo mode on: the calendar, the photo and the music count as set up', async () => {
+    process.env.BURROW_DEMO_MODE = 'on';
+    expect((await page(koinHouse())).notSetUp).toEqual(['verse']);
+  });
+
+  test('Music: no Home Assistant client hints; a client that is not answering, or not started yet, does not', async () => {
+    const h = koinHouse();
+    expect((await page(h)).notSetUp).toContain('music');
+    configureHomeAssistant(new HomeAssistantClient('http://127.0.0.1:9', 'made-up'));
+    expect((await page(h)).notSetUp).not.toContain('music');
+    configureHomeAssistant(null);
+    process.env.BURROW_HASS_URL = 'http://127.0.0.1:9';
+    process.env.BURROW_HASS_TOKEN = 'made-up';
+    expect((await page(h)).notSetUp).not.toContain('music');
+  });
+
+  test('the calendar: a feed connected with no events, broken or paused has no hint', async () => {
+    const h = koinHouse();
+    h.db.query("INSERT INTO calendar_feeds (id, label, state, attempts, updated_at) VALUES ('family', 'Family', 'not_connected', 0, '2026-10-24')").run();
+    expect((await page(h)).notSetUp).toContain('today');
+    for (const state of ['connected', 'disconnected', 'paused']) {
+      h.db.query('UPDATE calendar_feeds SET state = ?').run(state);
+      expect({ state, hint: (await page(h)).notSetUp.includes('today') }).toEqual({ state, hint: false });
+    }
+  });
+
+  test('the calendar: a feed with its keys, before its first sync answers, has no hint', async () => {
+    process.env.BURROW_CAL_FAMILY_REFRESH_TOKEN = 'made-up';
+    process.env.BURROW_CAL_FAMILY_CALENDAR_ID = 'made-up';
+    expect((await page(koinHouse())).notSetUp).not.toContain('today');
+  });
+
+  test("the calendar: a house with no feed whose own events are on the wall has no hint", async () => {
+    const h = koinHouse();
+    h.db.query("INSERT INTO calendar_feeds (id, label, state, attempts, updated_at) VALUES ('family', 'Family', 'not_connected', 0, '2026-10-24')").run();
+    expect((await page(h)).notSetUp).toContain('today');
+    h.db.query("INSERT INTO calendar_events (id, feed_id, title, all_day, start_date, end_date, updated_at) VALUES ('family:made-up', 'family', 'A made-up picnic', 1, '2026-10-24', '2026-10-25', '2026-10-24')").run();
+    expect((await page(h)).notSetUp).not.toContain('today');
+  });
+
+  test('the photo: a photo server that has never answered has no hint', async () => {
+    const h = koinHouse();
+    process.env.BURROW_IMMICH_URL = 'http://127.0.0.1:9';
+    process.env.BURROW_IMMICH_KEY = 'made-up';
+    expect((await page(h)).notSetUp).not.toContain('photo');
+  });
+
+  test("Home's keeper row does not change for a hint", async () => {
+    const h = koinHouse();
+    const blocks = (await summary(await h.call('Sam', '/api/wall-settings'))).blocks!;
+    expect(blocks.status.clauses).toHaveLength(4);
+    expect(mostUrgentWallStatus([blocks])).toEqual(CALM);
+  });
+
+  test('a keeper without parent rights is told nothing of it', async () => {
+    const h = koinHouse();
+    const token = h.token('A made-up helper', ['core:read', 'calendar:keeper', 'pensieve:keeper'], 'Sam');
+    const res = await h.bearer(token, '/api/wall-settings');
+    expect(await res.text()).not.toMatch(/wallStatusBlocks|notSetUp/);
   });
 });

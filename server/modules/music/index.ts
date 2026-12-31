@@ -6,8 +6,8 @@ import { migrations, musicItem, personalItems, roomId, ROOM_NAMES } from './stor
 import { musicWidget, roomView } from './state.ts';
 import { exportMusic, restoreMusic } from './export.ts';
 import { playMusic, controlMusic, groupMusic, readQueue } from './commands.ts';
-import { boundedHABytes } from '../../ha.ts';
-import { sharedMusicHomeAssistant as sharedHomeAssistant } from '../../demo/index.ts';
+import { boundedHABytes, homeAssistantConfigured } from '../../ha.ts';
+import { isDemoMode, sharedMusicHomeAssistant as sharedHomeAssistant } from '../../demo/index.ts';
 import { savedPlaylists, searchCatalogue, collectionTracks } from './catalogue.ts';
 import { musicPanelApi } from './wall.ts';
 
@@ -79,6 +79,8 @@ export const music: BurrowModule = {
       return { favorites: personalItems(ctx.db, 'music_hearts', user) };
     } },
   ],
+  // Speakers that are not answering are set up; only a house with no Home Assistant at all is not.
+  wallBlockSetUp: { block: 'music', check: () => isDemoMode() || homeAssistantConfigured() },
   widget: ctx => musicWidget(ctx.db, ctx.userId),
   panelApi: musicPanelApi,
   exportContent: exportMusic,

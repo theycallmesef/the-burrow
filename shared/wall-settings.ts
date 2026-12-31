@@ -19,7 +19,15 @@ export type WallTone = 'normal' | 'warning';
 export type WallNeed = 'asks' | 'unset';
 
 /** A live status line: a skin key, the values its `{placeholders}` take, its tone, and what it needs, if anything. */
-export type WallStatus = { key: SkinKey; values: Record<string, string | number>; tone: WallTone; need?: WallNeed };
+export type WallStatus = WallWords & {
+  tone: WallTone;
+  need?: WallNeed;
+  /** More to say after the line, each its own words (#120): "All showing · Verse has nothing to show". */
+  clauses?: WallWords[];
+};
+
+/** A skin key and the values its `{placeholders}` take. */
+export type WallWords = { key: SkinKey; values: Record<string, string | number> };
 
 /** A normal-tone status; the common case, so a summary reads as one line. */
 export const say = (key: SkinKey, values: Record<string, string | number> = {}, tone: WallTone = 'normal'): WallStatus => ({ key, values, tone });
@@ -69,6 +77,11 @@ export type RecentSave = { setting: string; id: number; child?: string };
 /** A skin word with its `{placeholders}` filled. */
 export function fillWords(template: string, values: Readonly<Record<string, string | number>>): string {
   return template.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
+}
+
+/** A status in full: its line, then each clause, in the words `word` gives. */
+export function statusWords(status: WallStatus, word: (key: SkinKey) => string): string {
+  return [status, ...(status.clauses ?? [])].map(({ key, values }) => fillWords(word(key), values)).join(' · ');
 }
 
 /** "9 PM" from "21:00", "9:30 PM" from "21:30". */

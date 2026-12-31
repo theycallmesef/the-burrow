@@ -6,7 +6,7 @@
  * A page draws only its body; it keeps no bar and no back button of its own.
  */
 import type { ReactNode } from 'react';
-import { fillWords, type WallSettingView } from '../../../../shared/wall-settings.ts';
+import { statusWords, type WallSettingView } from '../../../../shared/wall-settings.ts';
 import type { SkinKey } from '../../../../shared/skin.ts';
 import type { WallSeen } from '../../../../shared/wall-seen.ts';
 import { word } from '../../skin.ts';
@@ -35,7 +35,7 @@ export function SettingShell({ setting, seen = null, go, children }: {
           {word('wallBack')}
         </a>
         <h1 className="wall-shell-title" id="wall-setting-title" data-long={longestWord(title) > TITLE_WORD_MAX ? '' : undefined}>{title}</h1>
-        <p className={`wall-shell-status${warn ? ' wall-shell-warn' : ''}`} role="status">{fillWords(word(setting.status.key), setting.status.values)}</p>
+        <p className={`wall-shell-status${warn ? ' wall-shell-warn' : ''}`} role="status">{statusWords(setting.status, word)}</p>
         {/* Always drawn, so a screen reader hears the words when they come. */}
         <p className="wall-shell-seen" role="status">{seen ? word(SEEN_KEYS[seen]) : ''}</p>
       </div>

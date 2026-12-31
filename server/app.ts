@@ -8,7 +8,7 @@ import { openDb, defaultDbPath } from './db.ts';
 import { allMigrations, MODULES, navigation } from './modules/index.ts';
 import { audit, recentAudit } from './audit.ts';
 import { recentSaves, wallSettingsFor } from './wall-settings.ts';
-import { blocksStatus, hiddenBlocks, setHiddenBlocks } from './wall-blocks.ts';
+import { blocksAnswer, hiddenBlocks, setHiddenBlocks } from './wall-blocks.ts';
 import type { IconRole } from '../shared/icon-roles.ts';
 import { checkHidden } from '../shared/wall-blocks.ts';
 import { activityForUser, personEditMeta, handleAdmin } from './admin.ts';
@@ -583,8 +583,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
       setHiddenBlocks(db, checked.hidden);
       audit(db, actor, 'wall.blocks', null, { hidden: checked.hidden });
     }
-    const hidden = hiddenBlocks(db);
-    return json({ hidden, status: blocksStatus(hidden) });
+    return json(blocksAnswer(db, MODULES, new Date()));
   }
 
   if (path === '/api/perch' && req.method === 'GET') {
