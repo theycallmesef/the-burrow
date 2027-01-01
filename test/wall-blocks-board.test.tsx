@@ -148,6 +148,8 @@ describe('the home board with a block hidden', () => {
     expect(board(['photo', 'verse'])).not.toContain('data-stepped');
     const css = readFileSync(join(ROOT, 'client/src/wall/wall.css'), 'utf8');
     expect(css).toContain('.wall-block[data-stepped] button { pointer-events: auto; }');
+    // With no lists its words start below the step, not under the note.
+    expect(css).toContain('.wall-tasks[data-stepped] .wall-tasks-none { padding-top: calc(var(--step-foot) - 26px); }');
   });
 
   test('the dock and its doors are the same with a block hidden', () => {

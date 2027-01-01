@@ -19,7 +19,7 @@ import { CountdownLine } from '../countdowns/CountdownLine.tsx';
  * No hooks here, so the block renders the same on the server and in a test.
  *
  * Two places wait on it (places.ts): each child's Burrow Koin under her name
- * (lane G, laid out for up to two rows of three), and the nearest countdown in
+ * (lane G, laid out for up to two rows), and the nearest countdown in
  * place of the foot's "Tap your name" line (lane D4). While their lanes are
  * off neither is drawn and the block is as it was. With lane G on, the balances
  * take their room only while some girl on the board earns (her list carries

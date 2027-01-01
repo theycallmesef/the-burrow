@@ -1,7 +1,7 @@
 /**
  * The nearest countdown on the home board (run ISA wall-kit
  * F4, ISC-37, ISC-38, ISC-106): lane D4's file, at the foot of the Tasks block
- * in its countdown place (home/places.ts, WALL_PLACES.countdown, 496 by 62),
+ * in its countdown place (home/places.ts, WALL_PLACES.countdown, 496 by 62 in the everyday block),
  * turning through the others when there are several.
  *
  * The line: the countdown mark, the name with a dot after it, fitted from

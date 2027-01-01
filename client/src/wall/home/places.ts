@@ -156,11 +156,11 @@ export const TODAY_ROW_PX_WITH_PEOPLE: Readonly<Record<TodayRowKind, number>> = 
 /**
  * A girl's column on the Tasks block with her balance under her name: the ring a little smaller, the count on
  * a ribbon over the ring's foot, then her name and her balance. Two rows of three fit with the
- * countdown at the foot; seven or more lists have no Koin place yet.
+ * countdown at the foot; lists that need a third row have no Koin place.
  */
 export const TASKS_WITH_KOIN = {
   padTop: 24, padBottom: 20, label: 27.5, girlsTop: 16, rowGap: 16,
   ring: 132, ribbon: 34, ribbonOverlap: 22, nameGap: 6, name: 37.4, koinGap: 6,
-  /** The most rows of three the Koin place is laid out for. */
+  /** The most rows the Koin place is laid out for. */
   rows: 2,
 } as const;

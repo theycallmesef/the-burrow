@@ -477,7 +477,7 @@ async function driveHouse(cdp: CdpSession, baseUrl: string, house: House, { allV
       throw new Error(`Missing home board block [data-wall-block="${requiredBlock}"]. Found: ${homeCheck.blocks.join(', ')}`);
     }
   }
-  // Seven or more lists have no koin place (TASKS_WITH_KOIN, client/src/wall/home/places.ts).
+  // Lists in three rows or more have no koin place (TASKS_WITH_KOIN, client/src/wall/home/places.ts).
   const koinPlace = homeCheck.taskRows <= TASKS_WITH_KOIN.rows ? ['koin'] : [];
   for (const requiredPlace of ['dinner', 'note', ...koinPlace, 'countdown', 'weather', 'timer']) {
     if (!homeCheck.places.includes(requiredPlace)) {

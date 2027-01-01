@@ -344,7 +344,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
   margin-top: 26px; padding-top: 18px; border-top: 1.5px solid var(--surface-3);
   font-size: 27px; color: var(--ink-2); text-align: center; white-space: nowrap;
 }
-/* Seven to twelve lists (data-rows 3 and 4, TasksBlock's lists over three):
+/* Seven to twelve lists in the everyday box (data-rows 3 and 4; a widened one places its own, home/tasks-grid.ts):
    three rows of smaller rings, four across from ten, names still 32 px
    (ISC-3) and nothing scrolls. Every line height is set here, so the rows
    add up the same in any face: 27.5 label + 12 + 3 x 163.6 rings + 2 x 10
@@ -365,8 +365,10 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]):has(.wall-person-title) .wall-ring i { font-size: 40px; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]):has(.wall-person-title) .wall-tasks-foot { margin-top: 12px; }
 /* Stepped around the note, the first row runs down to the step's foot, so a second row may pass under it
-   (at the least: 27.5 label + 16 over the rings with balances, 24 without). */
-.wall-tasks[data-stepped]:not([data-rows="3"]) .wall-girls { grid-template-rows: minmax(238px, auto); }
+   (83 px at the least are its own: 24 padding, 27.5 label, and 16 over the rings and again under them). With no
+   lists, the words and the foot go below the step. */
+.wall-tasks[data-stepped]:not([data-rows="3"]) .wall-girls { grid-template-rows: minmax(calc(var(--step-foot) - 83px), auto); }
+.wall-tasks[data-stepped] .wall-tasks-none { padding-top: calc(var(--step-foot) - 26px); }
 
 /* ---------- photo ---------- */
 .wall-photo { left: var(--wall-photo-left); top: var(--wall-photo-top); width: var(--wall-photo-width); height: var(--wall-photo-height); --block-accent: var(--wall-accent-photo); padding: 14px; transform: rotate(var(--wall-photo-rotate)); }

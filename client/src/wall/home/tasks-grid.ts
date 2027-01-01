@@ -12,8 +12,8 @@ import { TASKS_WITH_KOIN, WALL_PLACES } from './places.ts';
 const SIDE_PX = { koin: 22, plain: 32 } as const;
 /** The narrowest a child's column may be: her balance's place; in three small rows, the everyday block's four across. */
 const COLUMN_PX = { usual: WALL_PLACES.koin.width, small: 119 } as const;
-/** Where the first row starts under the block's top, and each row's height with the gap under it, at their fullest. */
-const ROW_PX = { usual: { top: 68, each: 262 }, small: { top: 64, each: 179 } } as const;
+/** Where the first row starts under the block's top, and the pitch of the rows (a row and the gap under it), at their fullest: the CSS sizes, as TASKS_WITH_KOIN adds them up. */
+const ROW_PX = { usual: { top: 68, pitch: 262 }, small: { top: 64, pitch: 179 } } as const;
 
 /** Each list's row and column, from 1, in the lists' order. */
 export type TasksGrid = { cols: number; cells: readonly (readonly [row: number, col: number])[] };
@@ -27,12 +27,12 @@ export type TasksLayout = {
 };
 
 /** `count` lists over `cols` columns in at most `rows` rows, passing over the step; null when they do not fit. */
-function lay(count: number, box: WallBox, side: number, cols: number, rows: number, { top, each }: { top: number; each: number }): TasksGrid | null {
+function lay(count: number, box: WallBox, side: number, cols: number, rows: number, { top, pitch }: { top: number; pitch: number }): TasksGrid | null {
   const { step } = box, width = (box.width - 2 * side) / cols;
   const cells: [number, number][] = [];
   for (let row = 0; row < rows; row += 1) for (let col = 0; col < cols && cells.length < count; col += 1) {
     const left = box.left + side + col * width;
-    const cut = step && box.top + top + row * each < step.top + step.height && left < step.left + step.width && left + width > step.left;
+    const cut = step && box.top + top + row * pitch < step.top + step.height && left < step.left + step.width && left + width > step.left;
     if (!cut) cells.push([row + 1, col + 1]);
   }
   return cells.length === count ? { cols, cells } : null;
