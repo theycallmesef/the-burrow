@@ -177,7 +177,9 @@ describe('the drawing', () => {
 
   test('the note narrows the photo, as on the wall', () => {
     expect(drawingOf([NOTE]).blocks.find((b) => b.id === 'photo')!.box).toEqual(wallBlockBoxes([], ['note']).photo!);
-    expect(drawingOf([FACES]).blocks.find((b) => b.id === 'photo')!.box).toEqual(WALL_BLOCKS.photo);
+    // The wall's own places say so, not whether this viewer may see the note's setting (#284).
+    expect(drawingOf([FACES]).blocks.find((b) => b.id === 'photo')!.box).toEqual(wallBlockBoxes([], ['note']).photo!);
+    expect(drawingOf([FACES], [], []).blocks.find((b) => b.id === 'photo')!.box).toEqual(WALL_BLOCKS.photo);
     expect(wallBlockBoxes([], ['note']).photo).not.toEqual(WALL_BLOCKS.photo);
   });
 

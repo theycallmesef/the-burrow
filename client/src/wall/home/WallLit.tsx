@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { WallPanel } from '../contract.ts';
-import type { WallBlockId, WallBox } from './blocks.ts';
+import { stepPath, type WallBlockId, type WallBox } from './blocks.ts';
 import type { WallPlaceId } from './places.ts';
 import { createSaveLights, grownBlocks, litRings, litTargets, type LitTarget } from './lit.ts';
 import '../wall-lit.css';
@@ -61,7 +61,7 @@ export function WallLit({ board, panel, showing, places, boxes, hidden }: {
   useEffect(() => {
     const root = board.current;
     if (!panel || !root) return;
-    const grew = grownBlocks(hiddenBefore.current, hidden);
+    const grew = grownBlocks(hiddenBefore.current, hidden, places);
     hiddenBefore.current = hidden;
     const shown = { places, boxes, grew, koin: balances(root).map(({ child }) => child), people: placesDrawn(root, 'people').length > 0 };
     lights.take(panel.recentSaves ?? [], (save) => (showing ? litTargets(save, shown) : []));
@@ -74,8 +74,16 @@ export function WallLit({ board, panel, showing, places, boxes, hidden }: {
     setDrawn((before) => (JSON.stringify([...before]) === JSON.stringify([...next]) ? before : next));
   });
   if (!showing) return null;
-  return [...lit].flatMap(([target, id]) => litRings(target, { places, boxes }, (one) => drawn.get(one) ?? []).map(({ on, lights: what, rotate, ...box }, at) => (
+  return [...lit].flatMap(([target, id]) => litRings(target, { places, boxes }, (one) => drawn.get(one) ?? []).map(({ on, lights: what, rotate, step, ...box }, at) => {
     // Keyed by the save, so a repeat save starts the pulse again with its 15 seconds.
-    <i key={`${target}:${id}:${at}`} className={`wall-lit wall-lit-${on}`} data-lit={what} aria-hidden="true" style={{ ...box, ...(rotate ? { transform: `rotate(${rotate}deg)` } : {}) }} />
-  )));
+    const key = `${target}:${id}:${at}`;
+    // A shadow only follows a rectangle, so a stepped block's ring is its outline, drawn: 5 px outside its edge and 5 inside.
+    if (step) return (
+      <svg key={key} className="wall-lit wall-lit-step" data-lit={what} aria-hidden="true" style={box}>
+        <path className="wall-lit-out" d={stepPath({ ...box, step }, -2.5, 10)} />
+        <path className="wall-lit-in" d={stepPath({ ...box, step }, 2.5, 6)} />
+      </svg>
+    );
+    return <i key={key} className={`wall-lit wall-lit-${on}`} data-lit={what} aria-hidden="true" style={{ ...box, ...(rotate ? { transform: `rotate(${rotate}deg)` } : {}) }} />;
+  }));
 }

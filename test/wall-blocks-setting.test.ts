@@ -101,6 +101,27 @@ describe('saving the hidden set', () => {
     expect(((await res.json()) as { status: unknown }).status).toMatchObject({ key: 'wallStatusBlocksTwo', values: { a: 'Music', b: DEFAULT_SKIN.wallGroupVerse }, tone: 'normal' });
   });
 
+  test('Tasks (#284): alone, with one block of each side column, and back; the status names one, two and three blocks', async () => {
+    const h = koinHouse();
+    const { tasks, wallGroupVerse } = DEFAULT_SKIN;
+    const sent: [string[], WallSettingView['status']['key'], Record<string, string>][] = [
+      [['tasks'], 'wallStatusBlocksOne', { a: tasks }],
+      [['tasks', 'music'], 'wallStatusBlocksTwo', { a: 'Music', b: tasks }],
+      [['tasks', 'verse'], 'wallStatusBlocksTwo', { a: tasks, b: wallGroupVerse }],
+      [['verse', 'tasks', 'music'], 'wallStatusBlocksThree', { a: 'Music', b: tasks, c: wallGroupVerse }],
+      [[], 'wallStatusBlocksAll', {}],
+    ];
+    for (const [hidden, key, values] of sent) {
+      expect((await h.call('Sam', PATH, 'PUT', { hidden })).status).toBe(200);
+      expect((await summary(await h.call('Sam', '/api/wall-settings'))).blocks!.status).toMatchObject({ key, values, tone: 'normal' });
+      const panel = await panelOf(h);
+      expect([...panel.hidden].sort()).toEqual([...hidden].sort());
+      expect(panel.blocks.tasks, 'the doors still have Tasks\' data').toBeDefined();
+    }
+    const rows = h.db.query<{ meta: string }, []>("SELECT meta FROM audit_log WHERE action = 'wall.blocks' ORDER BY id").all();
+    expect(rows.map((row) => JSON.parse(row.meta).hidden)).toEqual([['tasks'], ['music', 'tasks'], ['tasks', 'verse'], ['music', 'tasks', 'verse'], []]);
+  });
+
   test('every save is audited with the set it saved, a repeat save too', async () => {
     const h = koinHouse();
     for (const hidden of [['music'], ['music'], []]) expect((await h.call('Sam', PATH, 'PUT', { hidden })).status).toBe(200);
@@ -111,7 +132,8 @@ describe('saving the hidden set', () => {
   const REFUSED: [string, unknown][] = [
     ['the header', ['header']],
     ['the dock', ['dock']],
-    ['Tasks', ['tasks']],
+    ['Tasks and the whole left column', ['tasks', 'today', 'music']],
+    ['Tasks and the whole right column', ['tasks', 'photo', 'verse']],
     ['an unknown id', ['garage']],
     ['both blocks of the left column', ['today', 'music']],
     ['both blocks of the right column', ['photo', 'verse']],
@@ -167,7 +189,7 @@ describe('export and restore', () => {
   });
 
   test('a restore brings the set back, the drill counts and compares it, and the export after it is byte-identical', () => {
-    const live = house(['today']);
+    const live = house(['tasks']);
     const dir = join(tmp, rid('wall-export'));
     writeExport(live, dir);
     const target = join(tmp, `${rid('wall-restored')}.sqlite`);
@@ -175,7 +197,7 @@ describe('export and restore', () => {
     expect(counts.wall_hidden_blocks).toBe(1);
     expect(countOf(live).wall_hidden_blocks).toBe(1);
     const restored = openDb(target, allMigrations());
-    expect(hiddenBlocks(restored)).toEqual(['today']);
+    expect(hiddenBlocks(restored)).toEqual(['tasks']);
     expect(contentDifferences(live, restored)).toEqual([]);
     expect(collectExport(restored).find(({ path }) => path === WALL_EXPORT_PATH)!.content).toBe(readFileSync(join(dir, WALL_EXPORT_PATH), 'utf8'));
     // A changed row is named by the drill.
@@ -216,6 +238,20 @@ describe('settings in a hidden block', () => {
     for (const id of ['calendar', 'coin', 'countdowns', 'note', 'night']) expect(got[id]!.status.key).not.toBe('wallStatusNotOnWall');
     expect(got.blocks!.status).toMatchObject({ key: 'wallStatusBlocksOne', values: { a: 'Today' }, tone: 'normal' });
     expect((await res.json() as { hidden: string[] }).hidden).toEqual(['today']);
+  });
+
+  test('Tasks hidden (#284): the coin and the countdowns warn, the rest keep their own, and a save of either is still taken', async () => {
+    const h = koinHouse();
+    setHiddenBlocks(h.db, ['tasks']);
+    const got = await summary(await h.call('Sam', '/api/wall-settings'));
+    for (const id of ['coin', 'countdowns']) expect(got[id]!.status).toEqual(warn(DEFAULT_SKIN.tasks));
+    for (const id of ['faces', 'dinner', 'calendar', 'note', 'night']) expect(got[id]!.status.key).not.toBe('wallStatusNotOnWall');
+    const nora = h.db.query<{ id: string }, []>("SELECT id FROM users WHERE name = 'Nora'").get()!.id;
+    expect((await h.call('Sam', `/api/m/tasks/koin/people/${nora}`, 'PUT', { earns: true })).status).toBe(200);
+    const given = await h.call('Sam', '/api/m/tasks/koin/hand', 'POST', { user_id: nora, amount: 4, reason: 'For a made-up kindness', request_key: rid('made-up') });
+    expect(await given.json()).toMatchObject({ state: 'done' });
+    const day = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
+    expect((await h.call('Sam', '/api/m/calendar/countdowns', 'POST', { name: 'Made-up trip', day })).status).toBe(200);
   });
 
   test('Music hidden: no setting lives in Music, so nothing warns', async () => {

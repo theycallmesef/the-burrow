@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { WallPlaceId } from './places.ts';
-import { BLOCK_PARTNER, type ContentBlock } from '../../../../shared/wall-blocks.ts';
+import { BLOCK_PARTNER, hiddenColumns, type ContentBlock } from '../../../../shared/wall-blocks.ts';
 
 /**
  * The home board's block boxes, from one source (#114 for #45): every number
@@ -16,8 +16,9 @@ import { BLOCK_PARTNER, type ContentBlock } from '../../../../shared/wall-blocks
  * A leaf: it imports only types and the shared block rules (shared/wall-blocks.ts), so today.ts and music-live.ts may read it.
  */
 
-/** A box on the 1920 by 1080 stage, in CSS px; `rotate` in degrees about its centre. */
-export type WallBox = { left: number; top: number; width: number; height: number; rotate?: number };
+/** A box on the 1920 by 1080 stage, in CSS px; `rotate` in degrees about its centre; `step` the part cut out of its top edge, on the stage too. */
+export type WallBox = { left: number; top: number; width: number; height: number; rotate?: number; step?: WallStep };
+export type WallStep = { left: number; top: number; width: number; height: number };
 
 export const WALL_BLOCK_IDS = ['header', 'today', 'music', 'tasks', 'photo', 'verse', 'dock'] as const;
 export type WallBlockId = (typeof WALL_BLOCK_IDS)[number];
@@ -73,6 +74,31 @@ export const RIGHT_GROWN: Readonly<{ photo: WallBox; photoBesideNote: WallBox; v
   verseBesideNote: { left: PHOTO_BESIDE_NOTE.left, top: RIGHT_COLUMN.top, width: PHOTO_BESIDE_NOTE.width, height: RIGHT_COLUMN.height },
 };
 
+/**
+ * Tasks hidden (#284; approved mockup design/mockups/wall-blocks.html, #283): how far each side
+ * column runs across. Tops and heights never change. Beside the pinned note a Photo has no room to
+ * widen, so the right column stays as it is and the left one takes all the width Tasks had.
+ */
+type Across = Pick<WallBox, 'left' | 'width'>;
+export const TASKS_HIDDEN: Readonly<{ left: Across; right: Across; leftBesidePhotoAndNote: Across }> = {
+  left: { left: 44, width: 1020 },
+  right: { left: 1092, width: 784 },
+  leftBesidePhotoAndNote: { left: 44, width: 1268 },
+};
+/** A widened photo's tilt, at either height: a wide frame at 1.1 degrees would touch the header's rule and Verse. */
+const WIDE_TILT = 0.8;
+/** What a block that widens under the pinned note leaves clear for it: 16 px round the tilted note. */
+export const NOTE_STEP: Readonly<WallStep> = { left: 1320, top: 152, width: 272, height: 321 };
+
+/** A side column's block across the row with Tasks hidden. `photo` is whether the Photo shows. */
+function besideNoTasks(id: WallBlockId, box: WallBox, note: boolean, photo: boolean): WallBox {
+  if (id === 'today' || id === 'music') return { ...box, ...(note && photo ? TASKS_HIDDEN.leftBesidePhotoAndNote : TASKS_HIDDEN.left) };
+  if ((id !== 'photo' && id !== 'verse') || (note && photo)) return box;
+  const wide = { ...box, ...TASKS_HIDDEN.right };
+  if (id === 'photo') return { ...wide, rotate: WIDE_TILT };
+  return note ? { ...wide, step: NOTE_STEP } : wide;
+}
+
 /** One shown block's box, given whether its column partner is hidden and whether the note is pinned. */
 function boxOf(id: WallBlockId, partnerHidden: boolean, note: boolean): WallBox {
   if (id === 'today' || id === 'music') return partnerHidden ? LEFT_COLUMN : BASE[id];
@@ -90,6 +116,8 @@ function boxOf(id: WallBlockId, partnerHidden: boolean, note: boolean): WallBox 
  * partner grows into the whole column (Music hidden: Today takes the left column;
  * Today hidden: Music does; Verse hidden: the photo takes the right column; Photo
  * hidden: Verse does). The note narrows the photo, and a grown Verse beside it.
+ * With Tasks hidden (#284) the side columns widen to fill the row, and a Verse alone
+ * in its column steps around the note.
  */
 export function wallBlockBoxes(
   hidden: readonly WallBlockId[] = [],
@@ -97,10 +125,12 @@ export function wallBlockBoxes(
 ): Partial<Record<WallBlockId, WallBox>> {
   const boxes: Partial<Record<WallBlockId, WallBox>> = {};
   const note = placesOn.includes('note');
+  const noTasks = hiddenColumns(hidden).includes('middle');
   for (const id of WALL_BLOCK_IDS) {
     if (hidden.includes(id)) continue;
     const partner = BLOCK_PARTNER[id as ContentBlock];
-    boxes[id] = { ...boxOf(id, partner !== undefined && hidden.includes(partner), note) };
+    const box = boxOf(id, partner !== undefined && hidden.includes(partner), note);
+    boxes[id] = { ...(noTasks ? besideNoTasks(id, box, note, !hidden.includes('photo')) : box) };
   }
   return boxes;
 }
@@ -122,4 +152,22 @@ export function wallBlockStyle(boxes: Partial<Record<WallBlockId, WallBox>>): CS
     style[`--wall-${id}-rotate`] = `${box.rotate ?? 0}deg`;
   }
   return style as CSSProperties;
+}
+
+/** Whether a box runs further across or down than it did. */
+export const boxGrew = (before: WallBox, now: WallBox): boolean => now.width > before.width || now.height > before.height;
+
+/** A stepped box's outline as an svg path in the box's own px, `inset` px inside its edge (outside when negative), its corners rounded by `radius`. */
+export function stepPath(box: WallBox & { step: WallStep }, inset: number, radius: number): string {
+  const { step, width, height } = box;
+  const left = step.left - box.left, right = left + step.width, foot = step.top + step.height - box.top, d = inset;
+  const corners: [number, number][] = [
+    [d, d], [left - d, d], [left - d, foot + d], [right + d, foot + d], [right + d, d], [width - d, d], [width - d, height - d], [d, height - d],
+  ];
+  /** The point `radius` px from a corner toward its neighbour. */
+  const toward = ([x, y]: [number, number], [u, v]: [number, number]) => {
+    const far = Math.hypot(u - x, v - y);
+    return `${x + ((u - x) * radius) / far} ${y + ((v - y) * radius) / far}`;
+  };
+  return `${corners.map((at, i) => `${i ? 'L' : 'M'}${toward(at, corners.at(i - 1)!)}Q${at.join(' ')} ${toward(at, corners[(i + 1) % corners.length]!)}`).join('')}Z`;
 }

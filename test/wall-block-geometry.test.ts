@@ -249,3 +249,67 @@ describe('every hidden set the wall can draw, with the note on and off', () => {
     expect(overlap(NOTE, wallBlockBoxes(['photo']).verse!)).toBe(true);
   });
 });
+
+// Tasks hidden (#284 for #119): the side columns widen to fill the row, to the approved mockup
+// (design/mockups/wall-blocks.html, #283), and keep their own one-block choice.
+describe('every hidden set with Tasks in it, with the note on and off', () => {
+  const SIDES: readonly (readonly WallBlockId[])[] = [[], ['music'], ['today']].flatMap((left) => [[], ['verse'], ['photo']].map((right) => [...left, ...right] as WallBlockId[]));
+
+  /** The rectangles a box paints: itself, or a stepped one's two arms and the band under the step. */
+  function pieces(box: WallBox): WallBox[] {
+    if (!box.step) return [box];
+    const { step } = box, foot = step.top + step.height, right = step.left + step.width;
+    return [
+      { left: box.left, top: box.top, width: step.left - box.left, height: box.height },
+      { left: right, top: box.top, width: box.left + box.width - right, height: box.height },
+      { left: step.left, top: foot, width: step.width, height: box.top + box.height - foot },
+    ];
+  }
+  const over = (a: WallBox, b: WallBox) => pieces(a).some((x) => pieces(b).some((y) => overlap(x, y)));
+
+  test('the boxes are the approved mockup\'s', () => {
+    expect(wallBlockBoxes(['tasks'])).toMatchObject({
+      today: { left: 44, top: 152, width: 1020, height: 400 }, music: { left: 44, top: 580, width: 1020, height: 260 },
+      photo: { left: 1092, top: 152, width: 784, height: 380, rotate: 0.8 }, verse: { left: 1092, top: 560, width: 784, height: 280 },
+    });
+    // Beside the note a photo has no room to widen: the left column takes all of Tasks' width.
+    const beside = wallBlockBoxes(['tasks'], ['note']);
+    expect(beside.today).toEqual({ left: 44, top: 152, width: 1268, height: 400 });
+    for (const id of ['photo', 'verse'] as const) expect(beside[id]).toEqual(wallBlockBoxes([], ['note'])[id]!);
+    expect(wallBlockBoxes(['tasks', 'photo'], ['note'])).toMatchObject({
+      today: { left: 44, width: 1020 }, verse: { left: 1092, top: 152, width: 784, height: 688, step: { left: 1320, top: 152, width: 272, height: 321 } },
+    });
+    expect(wallBlockBoxes(['tasks', 'photo']).verse).toEqual({ left: 1092, top: 152, width: 784, height: 688 });
+  });
+
+  for (const side of SIDES) {
+    for (const places of CASES) {
+      const hidden: WallBlockId[] = ['tasks', ...side], note = places.includes('note');
+      test(`hidden [${hidden.join(' ')}], places [${places.join(' ')}]: on the stage, nothing over anything, the row filled, heights kept`, () => {
+        expect('hidden' in checkHidden(hidden)).toBe(true);
+        const boxes = wallBlockBoxes(hidden, places);
+        const entries = Object.entries(boxes) as [WallBlockId, WallBox][];
+        expect(entries.map(([id]) => id)).toEqual(WALL_BLOCK_IDS.filter((id) => !hidden.includes(id)));
+        for (const [i, [id, box]] of entries.entries()) {
+          const c = covers(box);
+          expect({ id, inside: c.left >= 0 && c.top >= 0 && c.right <= WALL_W && c.bottom <= WALL_H }).toEqual({ id, inside: true });
+          if (note) expect({ id, note: over(NOTE, box) }).toEqual({ id, note: false });
+          for (const [other, box2] of entries.slice(i + 1)) expect({ id, other, over: over(box, box2) }).toEqual({ id, other, over: false });
+        }
+        // Edge to edge as the header is, no gap wider than the blocks' own; the pinned note counts as its column.
+        const across = entries.filter(([id]) => id !== 'header' && id !== 'dock').map(([, { left, width }]) => [left, left + width] as const);
+        if (note) across.push([NOTE.left, NOTE.left + NOTE.width]);
+        const { left, width } = boxes.header!;
+        let reach = left;
+        for (const [from, to] of across.sort((a, b) => a[0] - b[0])) {
+          expect(from - reach).toBeLessThanOrEqual(30);
+          reach = Math.max(reach, to);
+        }
+        expect([Math.min(...across.map(([from]) => from)), reach]).toEqual([left, left + width]);
+        // Only widths change: each block is as tall, and starts as high, as with Tasks showing.
+        const shown = wallBlockBoxes(side, places);
+        for (const [id, box] of entries) expect({ id, top: box.top, height: box.height }).toEqual({ id, top: shown[id]!.top, height: shown[id]!.height });
+      });
+    }
+  }
+});

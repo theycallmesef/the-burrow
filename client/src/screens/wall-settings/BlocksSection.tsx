@@ -1,13 +1,11 @@
 /**
  * Blocks on the wall (#116 for #45; approved mockup design/mockups/wall-blocks.html, `switches`):
  * the house's own wall setting, one page of /wall-settings. A parent switches a content block off
- * the kitchen wall and the block in its column grows into the space; the page's shell says when the
+ * the kitchen wall and the blocks left grow into the space; the page's shell says when the
  * wall has it (#137). The header and the doors are never offered.
  *
- * One switch per block the wall can hide, and Tasks locked with its reason. A hidden block's
- * column partner is locked too: a column never empties. The rules are the route's own
- * (shared/wall-blocks.ts), so the page never offers a switch the route refuses. Each switch
- * saves the whole set at once.
+ * One switch per content block, Tasks too (#284). A switch the route would refuse is locked with its
+ * reason: the rules are the route's own (shared/wall-blocks.ts). Each switch saves the whole set at once.
  *
  * Beside the switches, a preview drawing (#118) shows the layout they make, from the wall's own
  * geometry function. A tap moves the switch and the preview at once, before the save answers;
@@ -21,10 +19,10 @@ import { call } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
 import { word } from '../../skin.ts';
 import { fillWords } from '../../../../shared/wall-settings.ts';
-import { BLOCK_NAME_KEYS, BLOCK_PARTNER, BLOCK_SETUP_KEYS, blockLock, CONTENT_BLOCKS, SWITCHED_BLOCKS, type ContentBlock, type WallBlocksAnswer } from '../../../../shared/wall-blocks.ts';
+import { BLOCK_NAME_KEYS, BLOCK_SETUP_KEYS, blockLock, CONTENT_BLOCKS, type ContentBlock, type WallBlocksAnswer } from '../../../../shared/wall-blocks.ts';
 // Types only from sections.ts: it imports this file, so a value from it would be read before it exists.
 import type { WallSettingsSectionProps } from './sections.ts';
-import { BlocksPreview } from './WallDrawing.tsx';
+import { BlocksPreview, previewOf } from './WallDrawing.tsx';
 import './blocks-section.css';
 
 export const READY: boolean = true;
@@ -51,6 +49,7 @@ export type BlocksViewProps = {
 
 /** The page as drawn from its state; BlocksSection below holds the state and talks to the Burrow. */
 export function BlocksView({ hidden, notSetUp = [], busy, failed, problem, onToggle }: BlocksViewProps) {
+  const grown = previewOf(hidden ?? []).blocks.filter((block) => block.grown).map((block) => block.id);
   return (
     <section className="ws-blocks" aria-label={word('wallLabelBlocks')}>
       {problem ? <p className="ws-blocks-words" role="alert">{problem}</p> : null}
@@ -59,11 +58,10 @@ export function BlocksView({ hidden, notSetUp = [], busy, failed, problem, onTog
           <BlocksPreview hidden={hidden} />
           <div className="card ws-blocks-card">
             <p className="ws-blocks-lead">{word('wallBlocksLead')}</p>
-            {SWITCHED_BLOCKS.map((id) => {
+            {CONTENT_BLOCKS.map((id) => {
               const lock = blockLock(id, hidden);
               const on = !hidden.includes(id);
-              const partner = BLOCK_PARTNER[id];
-              const sub = lock ? word(lock) : on ? word(partner && hidden.includes(partner) ? 'wallBlocksGrown' : 'wallBlocksOn') : word('wallBlocksOff');
+              const sub = lock ? word(lock) : on ? word(grown.includes(id) ? 'wallBlocksGrown' : 'wallBlocksOn') : word('wallBlocksOff');
               const hint = on && notSetUp.includes(id) ? BLOCK_SETUP_KEYS[id] : undefined;
               return (
                 <button

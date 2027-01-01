@@ -324,7 +324,7 @@ export const DEFAULT_SKIN = {
   wallGroupVerse: 'Verse',
   wallGroupDock: 'Dock',
   wallGroupWall: 'Whole wall',
-  wallWhereToday: 'left column',
+  wallWhereToday: 'on the left',
   wallWhereTasks: 'middle',
   wallWherePhoto: 'the note',
   wallWhereWall: 'outer edge',
@@ -367,12 +367,12 @@ export const DEFAULT_SKIN = {
   wallNoteCleared: 'The last note cleared',
   // ── Blocks on the wall (#116 for #45): the core setting that hides a whole block. Block names are the group keys. ──
   wallLabelBlocks: 'Blocks on the wall',
-  wallBlocksLead: 'Hide a block your family does not use. The block above or below it grows into its space. The header and the doors always show.',
+  wallBlocksLead: 'Hide a block your family does not use. The blocks left grow into its space. The header and the doors always show.',
   wallBlocksOn: 'On the wall',
   wallBlocksOff: 'Hidden',
-  wallBlocksGrown: 'On the wall · fills its column',
-  wallBlocksLockTasks: 'Tasks fills its own column',
-  wallBlocksLockColumn: 'One block in each column stays',
+  wallBlocksGrown: 'On the wall · grown',
+  wallBlocksLockPartner: 'The block above or below it is hidden, so this one stays',
+  wallBlocksLockSecond: 'This one stays: enough is hidden already',
   /** Under the switch of a block whose source is not set up (#120): why, then the two ways out. */
   wallBlocksSetUpToday: 'No calendar yet: hide it, or connect one',
   wallBlocksSetUpMusic: 'No speakers yet: hide it, or connect Home Assistant',
@@ -414,6 +414,7 @@ export const DEFAULT_SKIN = {
   wallStatusBlocksAll: 'All showing',
   wallStatusBlocksOne: '{a} hidden',
   wallStatusBlocksTwo: '{a} and {b} hidden',
+  wallStatusBlocksThree: '{a}, {b} and {c} hidden',
   /** Follows the line above, once per showing block whose source is not set up (#120). */
   wallStatusBlocksNotSetUp: '{block} has nothing to show',
 

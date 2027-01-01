@@ -11,15 +11,17 @@
  *
  * A block a parent hid (Blocks on the wall, #118; approved mockup design/mockups/wall-blocks.html)
  * stays drawn where it would sit, greyed with its places, so the drawing matches the real wall;
- * a tap on it still jumps to its rows and never toggles it. `BlocksPreview` is the same picture
+ * a tap on it still jumps to its rows and never toggles it. With a whole column hidden (#284) the
+ * others are drawn as they widen, and the hidden block is an outline over them. `BlocksPreview` is the same picture
  * for the setting page: the layout a set of switches makes, from the same geometry function.
  */
-import { WHOLE_WALL, fillWords, type WallSettingView } from '../../../../shared/wall-settings.ts';
+import { WHOLE_WALL, fillWords, hiddenStatus, type WallSettingView } from '../../../../shared/wall-settings.ts';
 import type { SkinKey } from '../../../../shared/skin.ts';
 import { word } from '../../skin.ts';
-import { WALL_PLACES, wallPlacesBesideHidden, wallPlacesOn, type WallBox, type WallPlaceId } from '../../wall/home/places.ts';
-import { BLOCK_NAME_KEYS, BLOCK_PARTNER, type ContentBlock } from '../../../../shared/wall-blocks.ts';
-import { wallBlockBoxes } from '../../wall/home/blocks.ts';
+import { dinnerBox, WALL_PLACES, wallPlacesBesideHidden, wallPlacesOn, type WallBox, type WallPlaceId } from '../../wall/home/places.ts';
+import { BLOCK_NAME_KEYS, hiddenColumns, type ContentBlock } from '../../../../shared/wall-blocks.ts';
+import { stepPath, WALL_BLOCK_IDS, wallBlockBoxes } from '../../wall/home/blocks.ts';
+import { grownBlocks } from '../../wall/home/lit.ts';
 import { WALL_H, WALL_W } from '../../wall/contract.ts';
 
 /** The word each block wears as a group heading on the hub; the Tasks block wears the `tasks` word itself. */
@@ -38,30 +40,36 @@ const hasBox = (id: string): id is keyof typeof WALL_PLACES => id in WALL_PLACES
 
 /** What the drawing draws for these settings: every block, which are lit and which hidden, the exact boxes and the stage's edge. */
 export type Drawing = {
-  blocks: { id: string; box: WallBox; lit: boolean; hidden: boolean }[];
+  /** `over`: a hidden block outlined over the blocks that took its space. */
+  blocks: { id: string; box: WallBox; lit: boolean; hidden: boolean; over: boolean }[];
   places: { id: string; box: WallBox; hidden: boolean }[];
   stageLit: boolean;
   hidden: readonly ContentBlock[];
 };
 
-/** The hidden set in words: "All showing", "Music hidden", "Music and Verse hidden", in the look's words (the route's own status line). */
+/** The hidden set in the look's words: the route's own status line. */
 export function hiddenWords(hidden: readonly ContentBlock[]): string {
-  const name = (id: ContentBlock) => word(BLOCK_NAME_KEYS[id]);
-  if (hidden.length === 0) return word('wallStatusBlocksAll');
-  if (hidden.length === 1) return fillWords(word('wallStatusBlocksOne'), { a: name(hidden[0]!) });
-  return fillWords(word('wallStatusBlocksTwo'), { a: name(hidden[0]!), b: name(hidden[1]!) });
+  const status = hiddenStatus(hidden, (id) => word(BLOCK_NAME_KEYS[id]));
+  return fillWords(word(status.key), status.values);
 }
 
-export function drawingOf(settings: readonly WallSettingView[], hidden: readonly ContentBlock[] = []): Drawing {
+/** `placesOn` is the wall's own places, not the viewer's settings: a keeper who may not see the note's setting still gets the blocks as the note shapes them. */
+export function drawingOf(settings: readonly WallSettingView[], hidden: readonly ContentBlock[] = [], placesOn: readonly WallPlaceId[] = wallPlacesOn()): Drawing {
   const litBlocks = new Set(settings.map((setting) => setting.block));
   const placeIds = new Set(settings.map((setting) => setting.place).filter((id): id is string => id !== undefined && hasBox(id)));
   const off = (block: string) => (hidden as readonly string[]).includes(block);
   // A place greys exactly when the board leaves it out (the board's own `wallPlacesBesideHidden`), so the drawing tells the wall's truth.
   const shown = new Set(wallPlacesBesideHidden([...placeIds] as WallPlaceId[], hidden));
+  // The full wall's boxes for the places that are on, a hidden block where it would sit: the note narrows the photo, as it does on the wall.
+  const full = wallBlockBoxes([], placesOn);
+  // With a whole column hidden (#284) the shown blocks are drawn as the wall widens them, and the hidden ones over them.
+  const over = hiddenColumns(hidden).length > 0;
+  const now = over ? wallBlockBoxes(hidden, placesOn) : full;
+  const ids = over ? [...WALL_BLOCK_IDS.filter((id) => !off(id)), ...WALL_BLOCK_IDS.filter(off)] : WALL_BLOCK_IDS;
+  const placeBox = (id: string) => (id === 'dinner' ? dinnerBox(now.today ?? full.today!) : WALL_PLACES[id as keyof typeof WALL_PLACES] as WallBox);
   return {
-    // The full wall's boxes for these places, a hidden block where it would sit: the note narrows the photo, as it does on the wall.
-    blocks: Object.entries(wallBlockBoxes([], [...placeIds] as WallPlaceId[])).map(([id, box]) => ({ id, box: box!, lit: litBlocks.has(id), hidden: off(id) })),
-    places: [...placeIds].map((id) => ({ id, box: WALL_PLACES[id as keyof typeof WALL_PLACES] as WallBox, hidden: !shown.has(id as WallPlaceId) })),
+    blocks: ids.map((id) => ({ id, box: now[id] ?? full[id]!, lit: litBlocks.has(id), hidden: off(id), over: over && off(id) })),
+    places: [...placeIds].map((id) => ({ id, box: placeBox(id), hidden: !shown.has(id as WallPlaceId) })),
     stageLit: litBlocks.has(WHOLE_WALL),
     hidden,
   };
@@ -92,12 +100,20 @@ export function jumpTo(rows: ParentNode | null | undefined, block: string): HTML
 const rotation = (box: WallBox) => (box.rotate ? `rotate(${box.rotate} ${box.left + box.width / 2} ${box.top + box.height / 2})` : undefined);
 const percent = (n: number, of: number) => `${(n / of) * 100}%`;
 
+/** Where a block's name goes: the box's top line; under the step of a stepped box; for a box over others a line lower, or, too narrow for its words, ending at its right edge by its foot. */
+function nameSpot({ left, top, width, height, step }: WallBox, over: boolean): { x: number; y: number; textAnchor?: 'end' } {
+  if (over && width < 400) return { x: left + width - 16, y: top + height - 36, textAnchor: 'end' };
+  return { x: left + 28, y: (step ? step.top + step.height : top) + (over ? 130 : 62) };
+}
+
 /** One block on a drawing: its box and its name. */
-function BlockShape({ id, box, className, name }: { id: string; box: WallBox; className: string; name: string }) {
+function BlockShape({ id, box, className, name, over = false }: { id: string; box: WallBox; className: string; name: string; over?: boolean }) {
   return (
     <g data-block={id} className={className}>
-      <rect className="wd-box" x={box.left} y={box.top} width={box.width} height={box.height} rx={14} transform={rotation(box)} />
-      <text className="wd-name" x={box.left + 28} y={box.top + 62}>{name}</text>
+      {box.step
+        ? <path className="wd-box" d={stepPath({ ...box, step: box.step }, 0, 14)} transform={`translate(${box.left} ${box.top})`} />
+        : <rect className="wd-box" x={box.left} y={box.top} width={box.width} height={box.height} rx={14} transform={rotation(box)} />}
+      <text className="wd-name" {...nameSpot(box, over)}>{name}</text>
     </g>
   );
 }
@@ -135,12 +151,13 @@ export function WallDrawing({ settings, hidden = [], keeper, hovered, onJump }: 
       <div className="wall-drawing-box">
         <svg viewBox={`0 0 ${WALL_W} ${WALL_H}`} role="img" aria-label={label}>
           <rect className={`wd-stage${drawing.stageLit ? ' wd-lit' : ''}${hovered === STAGE ? ' wd-hover' : ''}`} x={0} y={0} width={WALL_W} height={WALL_H} rx={18} />
-          {drawing.blocks.map(({ id, box, lit, hidden: greyed }) => (
+          {drawing.blocks.map(({ id, box, lit, hidden: greyed, over }) => (
             <BlockShape
               key={id}
               id={id}
               box={box}
-              className={`wd-block${greyed ? ' wd-hidden' : lit ? ' wd-lit' : ''}${hovered === id ? ' wd-hover' : ''}`}
+              over={over}
+              className={`wd-block${greyed ? ` wd-hidden${over ? ' wd-over' : ''}` : lit ? ' wd-lit' : ''}${hovered === id ? ' wd-hover' : ''}`}
               name={greyed ? fillWords(word('wallDrawingHiddenBlock'), { block: word(BLOCK_NAME[id]!) }) : word(BLOCK_NAME[id]!)}
             />
           ))}
@@ -169,12 +186,10 @@ export function WallDrawing({ settings, hidden = [], keeper, hovered, onJump }: 
 /** What the setting page's preview draws: each shown block's box for this set (the wall's own function), the grown ones lit, and the note while it is on. */
 export function previewOf(hidden: readonly ContentBlock[], placesOn: readonly WallPlaceId[] = wallPlacesOn()) {
   const note = placesOn.includes('note');
-  const boxes = wallBlockBoxes(hidden, note ? ['note'] : []);
+  const places: WallPlaceId[] = note ? ['note'] : [];
+  const grown: readonly string[] = grownBlocks([], hidden, places);
   return {
-    blocks: Object.entries(boxes).map(([id, box]) => {
-      const partner = BLOCK_PARTNER[id as ContentBlock];
-      return { id, box: box!, grown: partner !== undefined && hidden.includes(partner) };
-    }),
+    blocks: Object.entries(wallBlockBoxes(hidden, places)).map(([id, box]) => ({ id, box: box!, grown: grown.includes(id) })),
     places: note ? [{ id: 'note', box: WALL_PLACES.note as WallBox }] : [],
   };
 }
