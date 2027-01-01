@@ -49,7 +49,8 @@ function useNameFit(name: React.RefObject<HTMLElement | null>, text: string) {
       element.style.fontSize = `${NAME_TWO_LINES_PX}px`;
       element.setAttribute('data-lines', '2');
     };
-    return refitOnWidth(element, fit);
+    // The name is only as wide as its words: the line around it says when there is more room.
+    return refitOnWidth(element.parentElement ?? element, fit);
   }, [name, text]);
 }
 

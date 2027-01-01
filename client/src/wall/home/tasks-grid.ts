@@ -12,8 +12,12 @@ import { TASKS_WITH_KOIN, WALL_PLACES } from './places.ts';
 const SIDE_PX = { koin: 22, plain: 32 } as const;
 /** The narrowest a child's column may be: her balance's place; in three small rows, the everyday block's four across. */
 const COLUMN_PX = { usual: WALL_PLACES.koin.width, small: 119 } as const;
-/** Where the first row starts under the block's top, and the pitch of the rows (a row and the gap under it), at their fullest: the CSS sizes, as TASKS_WITH_KOIN adds them up. */
-const ROW_PX = { usual: { top: 68, pitch: 262 }, small: { top: 64, pitch: 179 } } as const;
+/** Where the first row starts under the block's top, and the pitch of the rows (a row and the gap under it), at their fullest: the rows with the balances (TASKS_WITH_KOIN), and wall.css's small ones. */
+const { padTop, label, girlsTop, rowGap, ring, ribbon, ribbonOverlap, nameGap, name, koinGap } = TASKS_WITH_KOIN;
+const ROW_PX = {
+  usual: { top: Math.ceil(padTop + label + girlsTop), pitch: Math.ceil(ring + ribbon - ribbonOverlap + nameGap + name + koinGap + WALL_PLACES.koin.height + rowGap) },
+  small: { top: 64, pitch: 179 },
+} as const;
 
 /** Each list's row and column, from 1, in the lists' order. */
 export type TasksGrid = { cols: number; cells: readonly (readonly [row: number, col: number])[] };

@@ -103,7 +103,7 @@ export const WALL_PLACES = {
   note: { lane: 'E', in: 'stage', left: 1342, top: 182, width: 228, height: 270, rotate: -2.4 },
   /** Over the everyday Today's foot, inside its padding (`dinnerBox` for any other): the dinner mark, DINNER and tonight's dish (ISC-92). */
   dinner: { lane: 'D10', in: 'today', left: 76, top: 460, width: 636, height: 66 },
-  /** The Tasks block's foot, in place of "Tap your name": the nearest countdown (ISC-37). */
+  /** The everyday Tasks block's foot, in place of "Tap your name": the nearest countdown (ISC-37). As wide as a widened Tasks. */
   countdown: { lane: 'D4', in: 'tasks', width: 496, height: 62 },
   /** Under each girl's name: her balance (ISC-79). */
   koin: { lane: 'G', in: 'tasks', width: 160, height: 52 },
