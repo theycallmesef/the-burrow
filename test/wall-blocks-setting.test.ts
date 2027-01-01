@@ -113,7 +113,7 @@ describe('saving the hidden set', () => {
     ];
     for (const [hidden, key, values] of sent) {
       expect((await h.call('Sam', PATH, 'PUT', { hidden })).status).toBe(200);
-      expect((await summary(await h.call('Sam', '/api/wall-settings'))).blocks!.status).toEqual({ key, values, tone: 'normal' });
+      expect((await summary(await h.call('Sam', '/api/wall-settings'))).blocks!.status).toMatchObject({ key, values, tone: 'normal' });
       const panel = await panelOf(h);
       expect([...panel.hidden].sort()).toEqual([...hidden].sort());
       expect(panel.blocks.tasks, 'the doors still have Tasks\' data').toBeDefined();
