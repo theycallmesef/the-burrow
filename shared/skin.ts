@@ -371,7 +371,6 @@ export const DEFAULT_SKIN = {
   wallBlocksOn: 'On the wall',
   wallBlocksOff: 'Hidden',
   wallBlocksGrown: 'On the wall · grown',
-  wallBlocksLockPartner: 'The block above or below it is hidden, so this one stays',
   wallBlocksLockSecond: 'This one stays: enough is hidden already',
   /** Under the switch of a block whose source is not set up (#120): why, then the two ways out. */
   wallBlocksSetUpToday: 'No calendar yet: hide it, or connect one',

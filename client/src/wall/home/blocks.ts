@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { WallPlaceId } from './places.ts';
-import { BLOCK_PARTNER, hiddenColumns, type ContentBlock } from '../../../../shared/wall-blocks.ts';
+import { BLOCK_PARTNER, columnOf, hiddenColumns, type ContentBlock, type WallColumn } from '../../../../shared/wall-blocks.ts';
 
 /**
  * The home board's block boxes, from one source (#114 for #45): every number
@@ -75,28 +75,34 @@ export const RIGHT_GROWN: Readonly<{ photo: WallBox; photoBesideNote: WallBox; v
 };
 
 /**
- * Tasks hidden (#284; approved mockup design/mockups/wall-blocks.html, #283): how far each side
- * column runs across. Tops and heights never change. Beside the pinned note a Photo has no room to
- * widen, so the right column stays as it is and the left one takes all the width Tasks had.
+ * A whole column hidden (#284, #285; approved mockup design/mockups/wall-blocks.html, #283): how far each column
+ * left runs across, by the column hidden. Tops and heights never change. Beside the pinned note a Photo has no room
+ * to widen, so then the right column stays as it is and the one beside it takes all the freed width.
  */
 type Across = Pick<WallBox, 'left' | 'width'>;
-export const TASKS_HIDDEN: Readonly<{ left: Across; right: Across; leftBesidePhotoAndNote: Across }> = {
-  left: { left: 44, width: 1020 },
-  right: { left: 1092, width: 784 },
-  leftBesidePhotoAndNote: { left: 44, width: 1268 },
-};
+type Widened = Partial<Record<WallColumn, Across>>;
+export const COLUMN_HIDDEN = {
+  left: { wide: { middle: { left: 44, width: 902 }, right: { left: 974, width: 902 } }, besidePhotoAndNote: { middle: { left: 44, width: 1268 } } },
+  middle: { wide: { left: { left: 44, width: 1020 }, right: { left: 1092, width: 784 } }, besidePhotoAndNote: { left: { left: 44, width: 1268 } } },
+  // With the right column hidden there is no Photo to stand beside.
+  right: { wide: { left: { left: 44, width: 832 }, middle: { left: 904, width: 972 } }, besidePhotoAndNote: {} },
+} as const satisfies Record<WallColumn, { wide: Widened; besidePhotoAndNote: Widened }>;
 /** A widened photo's tilt, at either height: a wide frame at 1.1 degrees would touch the header's rule and Verse. */
 const WIDE_TILT = 0.8;
 /** What a block that widens under the pinned note leaves clear for it: 16 px round the tilted note. */
 export const NOTE_STEP: Readonly<WallStep> = { left: 1320, top: 152, width: 272, height: 321 };
 
-/** A side column's block across the row with Tasks hidden. `photo` is whether the Photo shows. */
-function besideNoTasks(id: WallBlockId, box: WallBox, note: boolean, photo: boolean): WallBox {
-  if (id === 'today' || id === 'music') return { ...box, ...(note && photo ? TASKS_HIDDEN.leftBesidePhotoAndNote : TASKS_HIDDEN.left) };
-  if ((id !== 'photo' && id !== 'verse') || (note && photo)) return box;
-  const wide = { ...box, ...TASKS_HIDDEN.right };
+/** A shown block's box across the row with the column `gone` hidden. `photo` is whether the Photo shows. */
+function besideHidden(gone: WallColumn, id: WallBlockId, box: WallBox, note: boolean, photo: boolean): WallBox {
+  const column = columnOf(id);
+  const widened: Widened = COLUMN_HIDDEN[gone][note && photo ? 'besidePhotoAndNote' : 'wide'];
+  const across = column && widened[column];
+  if (!across) return box;
+  const wide = { ...box, ...across };
   if (id === 'photo') return { ...wide, rotate: WIDE_TILT };
-  return note ? { ...wide, step: NOTE_STEP } : wide;
+  // The block that now runs under the pinned note: Tasks, or a Verse alone in its column.
+  const underNote = wide.left < NOTE_STEP.left + NOTE_STEP.width && wide.left + wide.width > NOTE_STEP.left;
+  return note && underNote ? { ...wide, step: NOTE_STEP } : wide;
 }
 
 /** One shown block's box, given whether its column partner is hidden and whether the note is pinned. */
@@ -116,8 +122,9 @@ function boxOf(id: WallBlockId, partnerHidden: boolean, note: boolean): WallBox 
  * partner grows into the whole column (Music hidden: Today takes the left column;
  * Today hidden: Music does; Verse hidden: the photo takes the right column; Photo
  * hidden: Verse does). The note narrows the photo, and a grown Verse beside it.
- * With Tasks hidden (#284) the side columns widen to fill the row, and a Verse alone
- * in its column steps around the note.
+ * With a whole column hidden (Tasks #284, a side column #285) the columns left widen to
+ * fill the row, and the block that runs under the note steps around it: a Verse alone in
+ * its column, or Tasks with the right column hidden.
  */
 export function wallBlockBoxes(
   hidden: readonly WallBlockId[] = [],
@@ -125,12 +132,12 @@ export function wallBlockBoxes(
 ): Partial<Record<WallBlockId, WallBox>> {
   const boxes: Partial<Record<WallBlockId, WallBox>> = {};
   const note = placesOn.includes('note');
-  const noTasks = hiddenColumns(hidden).includes('middle');
+  const [gone] = hiddenColumns(hidden);
   for (const id of WALL_BLOCK_IDS) {
     if (hidden.includes(id)) continue;
     const partner = BLOCK_PARTNER[id as ContentBlock];
     const box = boxOf(id, partner !== undefined && hidden.includes(partner), note);
-    boxes[id] = { ...(noTasks ? besideNoTasks(id, box, note, !hidden.includes('photo')) : box) };
+    boxes[id] = { ...(gone ? besideHidden(gone, id, box, note, !hidden.includes('photo')) : box) };
   }
   return boxes;
 }

@@ -20,6 +20,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CalendarCountdown } from '../../api.ts';
+import { refitOnWidth } from '../home/fit.ts';
 import { houseDay } from '../home/header.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
 import type { KitLists } from '../kit/kit.ts';
@@ -32,7 +33,7 @@ export const READY: boolean = true;
 export type CountdownLineProps = { countdowns: CalendarCountdown[] | undefined; now: Date; kit?: KitLists };
 
 /**
- * Steps the name's type down until it fits its line, measured after layout and again once the fonts are in.
+ * Steps the name's type down until it fits its line, measured after layout, again once the fonts are in, and when Tasks widens.
  * A name too long for one line at the smallest step goes on two lines (`data-lines="2"`, wall-countdowns.css).
  */
 function useNameFit(name: React.RefObject<HTMLElement | null>, text: string) {
@@ -48,10 +49,7 @@ function useNameFit(name: React.RefObject<HTMLElement | null>, text: string) {
       element.style.fontSize = `${NAME_TWO_LINES_PX}px`;
       element.setAttribute('data-lines', '2');
     };
-    fit();
-    let live = true;
-    void document.fonts?.ready.then(() => { if (live) fit(); });
-    return () => { live = false; };
+    return refitOnWidth(element, fit);
   }, [name, text]);
 }
 

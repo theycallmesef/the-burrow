@@ -132,11 +132,12 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-header::before, .wall-dock::before { top: -14px; border-radius: var(--radius-pill); }
 /* A block that steps around the pinned note (home/StepShape.tsx): its svg paints the surface, so the rectangle's own
    surface, shadow and keyline go, and a look's bar breaks at the step. The element is still the whole rectangle and
-   drawn over the note, so it takes no taps: a stepped block with controls must hand them back their own. */
+   stands over the step, so it takes no taps itself; its buttons keep their own. */
 .wall-block[data-stepped] { overflow: visible; background: none; box-shadow: none; pointer-events: none; }
 .wall-block[data-stepped]::before { display: none; }
 .wall-block[data-stepped]::after { background: linear-gradient(90deg, var(--block-accent, transparent) 0 var(--step-left), transparent 0 var(--step-right), var(--block-accent, transparent) 0); }
 .wall-block[data-stepped] > :not(.wall-step-shape) { position: relative; }
+.wall-block[data-stepped] button { pointer-events: auto; }
 .wall-step-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 18px 20px var(--wall-shade-2)); }
 .wall-step-shape path { fill: none; }
 .wall-step-shape .wall-step-shade { stroke: var(--wall-shade-1); stroke-width: 16; }
@@ -363,6 +364,9 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]):has(.wall-person-title) .wall-ring { width: 76px; height: 76px; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]):has(.wall-person-title) .wall-ring i { font-size: 40px; }
 .wall-tasks:is([data-rows="3"], [data-rows="4"]):has(.wall-person-title) .wall-tasks-foot { margin-top: 12px; }
+/* Stepped around the note, the first row runs down to the step's foot, so a second row may pass under it
+   (at the least: 27.5 label + 16 over the rings with balances, 24 without). */
+.wall-tasks[data-stepped]:not([data-rows="3"]) .wall-girls { grid-template-rows: minmax(238px, auto); }
 
 /* ---------- photo ---------- */
 .wall-photo { left: var(--wall-photo-left); top: var(--wall-photo-top); width: var(--wall-photo-width); height: var(--wall-photo-height); --block-accent: var(--wall-accent-photo); padding: 14px; transform: rotate(var(--wall-photo-rotate)); }

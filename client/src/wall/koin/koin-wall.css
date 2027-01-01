@@ -15,6 +15,9 @@
 /* The kit's coin, a task's picture and a prize fill their boxes (KitPicture draws each at its box's size). */
 :is(.wall-koin-mark, .wall-koin-drop, .tasks-pays-mark, .koin-purse-coin, .koin-row-pic, .koin-item-pic) > .wall-kit-picture { display: block; }
 .wall-koin > b { font-size: 34px; font-weight: 700; line-height: 1; }
+/* Five digits in a look with a wide face: a little smaller and closer, so the number is never cut. */
+.wall-koin[data-long="true"] { gap: 5px; padding-right: 12px; }
+.wall-koin[data-long="true"] > b { font-size: 30px; }
 /* A debt is said in words, "owes 5", never by colour alone. */
 .wall-koin[data-owes="true"] { padding: 0 18px; background: var(--surface); box-shadow: 0 0 0 2px var(--ink-2); color: var(--ink); }
 .wall-koin-owes { display: inline-flex; align-items: baseline; gap: 8px; }

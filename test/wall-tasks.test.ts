@@ -57,6 +57,8 @@ describe('wall Tasks · rings', () => {
   test('the small label says the count is the whole day, and which part of it is now', () => {
     expect(tasksPartLine(FAMILY)).toBe('today · afternoon now');
     expect(tasksPartLine({ ...FAMILY, current_part: 'anytime' })).toBe('today');
+    // Beside the note there is room for the part alone.
+    expect(tasksPartLine(FAMILY, true)).toBe('afternoon now');
   });
 
   test('no task lists: the block says so in words', () => {

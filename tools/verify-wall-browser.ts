@@ -338,11 +338,13 @@ const FRONT_CUT = `(() => {
   return grown.concat(cut);
 })()`;
 
-/** What is wrong inside the home board's blocks: words or a control out of their block or under the note, or text under 20px. A tilted photo is left out: its box is not its edge. */
+/** What is wrong inside the home board's blocks: words or a control out of their block or under the note, words over the step a block makes round it, a child over the foot of Tasks, a balance cut short, or text under 20px. A tilted photo is left out: its box is not its edge. */
 const BLOCKS_WRONG = `(() => {
   const note = document.querySelector('.wall-home > [data-place="note"]').getBoundingClientRect();
   return Array.from(document.querySelectorAll('.wall-block:not(.wall-photo)')).flatMap((block) => {
     const box = block.getBoundingClientRect();
+    const foot = block.querySelector('[data-place="countdown"], .wall-tasks-foot')?.getBoundingClientRect().top ?? Infinity;
+    const step = (side) => parseFloat(block.style.getPropertyValue('--step-' + side));
     return Array.from(block.querySelectorAll('b, em, time, p, button, span')).flatMap((el) => {
       const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
       if (!width || !height || el.closest('.wall-hidden')) return [];
@@ -350,6 +352,9 @@ const BLOCKS_WRONG = `(() => {
       return [
         left < box.left - 1 || right > box.right + 1 || top < box.top - 1 || bottom > box.bottom + 1 ? says + ' is outside its block' : '',
         left < note.right && right > note.left && top < note.bottom && bottom > note.top ? says + ' is under the note' : '',
+        block.dataset.stepped && left < box.left + step('right') && right > box.left + step('left') && top < box.top + step('foot') ? says + ' is over the step' : '',
+        el.matches('.wall-koin b') && el.scrollWidth > el.clientWidth + 1 ? says + ' is a balance cut short' : '',
+        el.matches('.wall-girl') && bottom > foot + 1 ? says + ' is over the foot' : '',
         el.childElementCount === 0 && el.textContent.trim() && parseFloat(getComputedStyle(el).fontSize) < 20 ? says + ' is under 20px' : '',
       ].filter(Boolean);
     });
@@ -788,8 +793,8 @@ async function drivePortalCoins(cdp: CdpSession, baseUrl: string, { child, paren
   console.log('✓ The coin beside every portal balance and price verified at 390×844 and 1280×800');
 }
 
-/** The hidden sets whose home board is opened and pictured (#284): Tasks, and with it the Photo, whose Verse steps around the note. */
-const HIDDEN_SETS = [['tasks'], ['tasks', 'photo']] as const;
+/** The hidden sets whose home board is opened and pictured: Tasks, and with it the Photo, whose Verse steps around the note (#284); the left column; the right one, whose Tasks steps around it (#285). */
+const HIDDEN_SETS = [['tasks'], ['tasks', 'photo'], ['today', 'music'], ['photo', 'verse']] as const;
 
 /** The home board with blocks hidden: signed in as a parent, saves each set, opens the wall and takes its picture, then shows every block again. */
 async function driveHiddenBlocks(cdp: CdpSession, baseUrl: string, parent: Login, evidenceDir: string): Promise<void> {
@@ -803,7 +808,8 @@ async function driveHiddenBlocks(cdp: CdpSession, baseUrl: string, parent: Login
     const context = `wall-home-no-${hidden.join('-')}`;
     await hide(hidden);
     await cdp.navigate(`${baseUrl}/panel`, 1100);
-    await cdp.waitFor(`document.querySelector('[data-place="dinner"]') !== null`, 10_000);
+    // The panel's answer is drawn: the dinner goes with Today, the countdown with Tasks.
+    await cdp.waitFor(`document.querySelector('[data-place="${(hidden as readonly string[]).includes('today') ? 'countdown' : 'dinner'}"]') !== null`, 10_000);
     await cdp.screenshot(join(evidenceDir, `${context}.png`));
     await assertWall(cdp, context);
     const still = await cdp.eval<string[]>(`${JSON.stringify(hidden)}.filter((id) => document.querySelector('[data-wall-block="' + id + '"]') !== null)`);
@@ -812,7 +818,7 @@ async function driveHiddenBlocks(cdp: CdpSession, baseUrl: string, parent: Login
     if (wrong.length > 0) throw new Error(`[${context}] The blocks:\n  ${wrong.join('\n  ')}`);
   }
   await hide([]);
-  console.log('✓ /panel home board verified with Tasks hidden, and with Tasks and the photo hidden');
+  console.log('✓ /panel home board verified with Tasks hidden, with Tasks and the photo hidden, and with each side column hidden');
 }
 
 /** The perch's trigger that this width shows: the page holds one for the phone and one for the desk. */

@@ -2,7 +2,7 @@
  * Blocks on the wall (#116 for #45), at the client's seams: the home board leaves a hidden block
  * unmounted and gives its partner the variant box (Today's rows and Music's chips follow it), the
  * places inside a hidden block go with it, the dock is unchanged; and the setting page offers a
- * switch per block, one the route would refuse locked with its reason. Tasks hidden (#284) widens both side columns.
+ * switch per block, one the route would refuse locked with its reason. A whole column hidden (#284, #285) widens the others.
  */
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ import { HomeBoard, wallBoardPlaces, wallHidden } from '../client/src/wall/home/
 import { houseDay } from '../client/src/wall/home/header.ts';
 import { TodayBlock } from '../client/src/wall/home/TodayBlock.tsx';
 import { MusicBlock } from '../client/src/wall/home/MusicBlock.tsx';
-import { LEFT_COLUMN, RIGHT_COLUMN, RIGHT_GROWN, TASKS_HIDDEN, wallBlockBox } from '../client/src/wall/home/blocks.ts';
+import { LEFT_COLUMN, RIGHT_COLUMN, RIGHT_GROWN, COLUMN_HIDDEN, wallBlockBox } from '../client/src/wall/home/blocks.ts';
 import { verseFit } from '../client/src/wall/home/VerseBlock.tsx';
 import { VERSE_GROWN_SIZES, VERSE_SIZES } from '../client/src/wall/home/fit.ts';
 import { wallPlacesBesideHidden, type WallPlaceId } from '../client/src/wall/home/places.ts';
@@ -118,8 +118,8 @@ describe('the home board with a block hidden', () => {
     expect(mounted(html)).not.toContain('tasks');
     expect(mounted(html)).toEqual(expect.arrayContaining(['today', 'music', 'photo', 'verse']));
     expect(style(html)).not.toContain('--wall-tasks-');
-    expect(style(html)).toContain(`--wall-today-width:${TASKS_HIDDEN.left.width}px`);
-    expect(style(html)).toContain(`--wall-verse-left:${TASKS_HIDDEN.right.left}px`);
+    expect(style(html)).toContain(`--wall-today-width:${COLUMN_HIDDEN.middle.wide.left.width}px`);
+    expect(style(html)).toContain(`--wall-verse-left:${COLUMN_HIDDEN.middle.wide.right.left}px`);
     expect(html).not.toContain('data-place="countdown"');
     expect(html).not.toContain('data-place="koin"');
   });
@@ -132,6 +132,24 @@ describe('the home board with a block hidden', () => {
     for (const other of [board(['tasks', 'photo']), board(['tasks'], ['note']), board(['photo'], ['note'])]) expect(other).not.toContain('data-stepped');
   });
 
+  test('the left column hidden (#285): Tasks and the right column widen, the dinner goes with Today', () => {
+    const html = board(['today', 'music'], ['dinner']);
+    expect(mounted(html).filter((id) => id !== 'header' && id !== 'dock')).toEqual(['tasks', 'photo', 'verse']);
+    expect(style(html)).toContain(`--wall-tasks-width:${COLUMN_HIDDEN.left.wide.middle.width}px`);
+    expect(style(html)).toContain(`--wall-photo-left:${COLUMN_HIDDEN.left.wide.right.left}px`);
+    expect(html).not.toContain('data-place="dinner"');
+  });
+
+  test('the right column hidden (#285): the note stays pinned and Tasks steps around it, its rings still taking taps', () => {
+    const html = board(['photo', 'verse'], ['note']);
+    expect(mounted(html).filter((id) => id !== 'header' && id !== 'dock')).toEqual(['today', 'music', 'tasks']);
+    expect(html).toContain('data-place="note"');
+    expect(html).toMatch(/data-wall-block="tasks"[^>]*data-stepped="true"[^>]*style="--step-left:416px;--step-right:688px;--step-foot:321px"/);
+    expect(board(['photo', 'verse'])).not.toContain('data-stepped');
+    const css = readFileSync(join(ROOT, 'client/src/wall/wall.css'), 'utf8');
+    expect(css).toContain('.wall-block[data-stepped] button { pointer-events: auto; }');
+  });
+
   test('the dock and its doors are the same with a block hidden', () => {
     const dock = (html: string) => html.slice(html.indexOf('<nav class="wall-dock"'));
     expect(dock(board(['music']))).toBe(dock(board(undefined)));
@@ -139,19 +157,19 @@ describe('the home board with a block hidden', () => {
     expect(dock(board(['photo']))).toBe(dock(board(undefined)));
     expect(dock(board(['music', 'verse']))).toBe(dock(board(undefined)));
     expect(dock(board(['tasks']))).toBe(dock(board(undefined)));
+    expect(dock(board(['today', 'music']))).toBe(dock(board(undefined)));
   });
 
   test('a set the wall cannot draw shows every block rather than a gap', () => {
-    expect(wallHidden(['today', 'music'])).toEqual([]);
+    expect(wallHidden(['today', 'music', 'photo', 'verse'])).toEqual([]);
     expect(wallHidden(['tasks', 'today', 'music'])).toEqual([]);
     expect(wallHidden(['tasks'])).toEqual(['tasks']);
     expect(wallHidden(['garage'])).toEqual([]);
     expect(wallHidden(undefined)).toEqual([]);
-    expect(wallHidden(['photo', 'verse'])).toEqual([]);
+    expect(wallHidden(['photo', 'verse'])).toEqual(['photo', 'verse']);
     expect(wallHidden(['music'])).toEqual(['music']);
     expect(wallHidden(['verse', 'today'])).toEqual(['today', 'verse']);
-    expect(mounted(board(['today', 'music']))).toEqual(expect.arrayContaining(['today', 'music']));
-    expect(mounted(board(['photo', 'verse']))).toEqual(expect.arrayContaining(['photo', 'verse']));
+    expect(mounted(board(['today', 'music', 'tasks']))).toEqual(expect.arrayContaining(['today', 'music', 'tasks']));
   });
 
   test('a place goes with the block it sits in and moves nowhere else', () => {
@@ -263,31 +281,25 @@ describe('the setting page', () => {
     expect(html).toContain(DEFAULT_SKIN.wallBlocksLead);
   });
 
-  test('Music hidden: Music is off, Today is locked with its reason', () => {
+  test('Music hidden: Music is off, and Today may go too (#285)', () => {
     const html = page(['music']);
     expect(tag(html, 'music')).toContain('aria-checked="false"');
     expect(sw(html, 'music')).toContain(DEFAULT_SKIN.wallBlocksOff);
     expect(tag(html, 'music')).not.toContain('aria-disabled');
-    expect(tag(html, 'today')).toContain('aria-disabled="true"');
-    expect(sw(html, 'today')).toContain(DEFAULT_SKIN.wallBlocksLockPartner);
+    for (const id of ['today', 'tasks', 'photo', 'verse']) expect(tag(html, id)).not.toContain('aria-disabled');
+    expect(sw(html, 'today')).toContain(DEFAULT_SKIN.wallBlocksGrown);
   });
 
-  test('Verse hidden: Verse is off, the photo locked with its reason; the left column stays free', () => {
-    const html = page(['verse']);
-    expect(tag(html, 'verse')).toContain('aria-checked="false"');
-    expect(tag(html, 'verse')).not.toContain('aria-disabled');
-    expect(tag(html, 'photo')).toContain('aria-disabled="true"');
-    expect(sw(html, 'photo')).toContain(DEFAULT_SKIN.wallBlocksLockPartner);
-    for (const id of ['today', 'music']) expect(tag(html, id)).not.toContain('aria-disabled');
-  });
-
-  test('one hidden in each column: both partners locked with their reason', () => {
-    const html = page(['music', 'photo']);
-    for (const id of ['today', 'verse']) {
-      expect(tag(html, id)).toContain('aria-disabled="true"');
-      expect(sw(html, id)).toContain(DEFAULT_SKIN.wallBlocksLockPartner);
+  test('a side column hidden: Tasks locked with its reason; each block of the other side may go until one has (#285)', () => {
+    for (const [column, others] of [[['today', 'music'], ['photo', 'verse']], [['photo', 'verse'], ['today', 'music']]] as ContentBlock[][][]) {
+      const html = page(column!);
+      for (const id of column!) expect(tag(html, id)).toContain('aria-checked="false"');
+      for (const id of [...column!, ...others!]) expect(tag(html, id)).not.toContain('aria-disabled');
+      expect(tag(html, 'tasks')).toContain('aria-disabled="true"');
+      expect(sw(html, 'tasks')).toContain(DEFAULT_SKIN.wallBlocksLockSecond);
+      const [gone, stays] = others!;
+      expect(sw(page([...column!, gone!]), stays!)).toContain(DEFAULT_SKIN.wallBlocksLockSecond);
     }
-    for (const id of ['music', 'photo']) expect(tag(html, id)).toContain('aria-checked="false"');
   });
 
   test('a block that is not set up says why under its switch, with the two ways out; a hidden one does not (#120)', () => {
@@ -324,8 +336,8 @@ describe('the setting page', () => {
     const ids: ContentBlock[] = ['today', 'music', 'tasks', 'photo', 'verse'];
     const sets = Array.from({ length: 32 }, (_, bits) => ids.filter((_id, i) => bits & (1 << i)));
     const accepted = sets.filter((set) => 'hidden' in checkHidden(set));
-    // Nine with Tasks showing, nine without.
-    expect(accepted).toHaveLength(18);
+    // Nine with no column hidden, nine without Tasks, three without each side column.
+    expect(accepted).toHaveLength(24);
     for (const set of accepted) for (const id of ids) {
       expect({ set, id, locked: blockLock(id, set) !== null }).toEqual({ set, id, locked: 'problem' in checkHidden(toggled(set, id)) });
     }
@@ -556,7 +568,7 @@ describe('a setting in a hidden block', () => {
 
   test('the drawing has the wall\'s own boxes for a keeper who may not see the note\'s setting (#284)', () => {
     const coinOnly: WallSettingView[] = [{ id: 'coin', label: 'coinName', icon: 'coin', block: 'tasks', place: 'koin', status: { key: 'wallStatusAsksNone', values: {}, tone: 'normal' } }];
-    for (const hidden of [['tasks'], ['tasks', 'photo']] as ContentBlock[][]) for (const places of [['note'], []] as WallPlaceId[][]) {
+    for (const hidden of [['tasks'], ['tasks', 'photo'], ['today', 'music'], ['photo', 'verse']] as ContentBlock[][]) for (const places of [['note'], []] as WallPlaceId[][]) {
       const shown = drawingOf(coinOnly, hidden, places).blocks.filter((block) => !block.hidden);
       expect(Object.fromEntries(shown.map(({ id, box }) => [id, box]))).toEqual(wallBlockBoxes(hidden, places));
     }
@@ -569,7 +581,7 @@ describe('a setting in a hidden block', () => {
       { id: place, label: 'wallLabelDinner', icon: 'dinner', block: place === 'note' ? 'photo' : WALL_PLACES[place].in, place, status: { key: 'wallStatusAsksNone', values: {}, tone: 'normal' } }
     ));
     const all = settings.map((setting) => setting.place as WallPlaceId);
-    for (const hidden of [[], ['today'], ['music'], ['photo']] as ContentBlock[][]) {
+    for (const hidden of [[], ['today'], ['music'], ['photo'], ['today', 'music']] as ContentBlock[][]) {
       // The drawing draws the places with a fixed box (the note, the dinner); each greys as the board drops it.
       const places = drawingOf(settings, hidden).places;
       const shown = wallPlacesBesideHidden(all, hidden);

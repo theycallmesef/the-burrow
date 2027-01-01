@@ -55,7 +55,8 @@ export function wallBoardPlaces(places: readonly WallPlaceId[], panel: WallPanel
  * the front page and Memories read the same blocks' data and are unchanged. Either
  * column may hide one block (#117): a grown Verse fits its type to its box, and the
  * photo scales to its own. The note stays pinned on the stage when the Photo is hidden.
- * With Tasks hidden (#284) both side columns widen, and a Verse alone in its column steps around the note.
+ * With a whole column hidden (#284, #285) the columns left widen: Tasks puts more children across, and the block that
+ * runs under the note (a Verse alone in its column, or Tasks) steps around it.
  *
  * A wall setting saved away from the wall lights its place or block for 15 seconds
  * (#134, #135, WallLit.tsx), only while the board itself shows.
@@ -106,7 +107,7 @@ export function HomeBoard({
       {boxes.today ? <TodayBlock calendar={blocks?.calendar} now={now} height={boxes.today.height} /> : null}
       {shown.includes('dinner') ? <div className="wall-place" data-place="dinner"><DinnerLine dinner={blocks?.grocery?.dinner} day={day} /></div> : null}
       {boxes.music ? <MusicBlock map={blocks?.map} busy={music.busy} problem={music.problem} onMedia={music.onMedia} height={boxes.music.height} /> : null}
-      {boxes.tasks ? <TasksBlock board={blocks?.tasks} onRing={onRing} countdowns={blocks?.calendar?.countdowns} now={now} places={shown} /> : null}
+      {boxes.tasks ? <TasksBlock board={blocks?.tasks} onRing={onRing} countdowns={blocks?.calendar?.countdowns} now={now} places={shown} box={boxes.tasks} /> : null}
       {shown.includes('note') ? <div className="wall-place" data-place="note"><NoteSlip note={blocks?.owlery?.note} onOpen={() => onNote?.()} /></div> : null}
       {boxes.photo ? <PhotoBlock pensieve={blocks?.pensieve} index={turn} onOpen={onMemories} /> : null}
       {boxes.verse ? <VerseBlock verse={blocks?.scriptorium?.verse} bread={blocks?.devotions} box={boxes.verse} /> : null}

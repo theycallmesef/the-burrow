@@ -32,13 +32,16 @@ const seen = new Map<string, number>();
 /** The mark's and a falling coin's size in CSS px (koin-wall.css): the falling coins are the kit's small one, at the design's 46 px. */
 const MARK_PX = 38, DROP_PX = 46;
 
+/** A balance this long is set tighter, so a look with a wide face still shows it whole (koin-wall.css `data-long`). */
+const LONG = 10_000;
+
 /** The badge as drawn: pure, so a test renders every state. `arriving` is the earn arriving now, if any; `kit` is a test's own lists. */
 export function KoinBadgeView({ koin, name, arriving = null, kit = KIT }: KoinBadgeProps & { arriving?: { seq: number; amount: number } | null; kit?: KitLists }) {
   if (!koin) return null;
   const owes = koin.balance < 0;
   const drop = <span className="wall-koin-drop" data-picture="koin-small"><KitPicture place="root" name="koin-small" on="card" size={DROP_PX} kit={kit} /></span>;
   return (
-    <span className="wall-koin" data-owes={owes ? 'true' : undefined} role="img" aria-label={`${koinSaid(name, koin.balance)}${arriving ? `, ${arriving.amount} just earned` : ''}`}>
+    <span className="wall-koin" data-owes={owes ? 'true' : undefined} data-long={koin.balance >= LONG ? 'true' : undefined} role="img" aria-label={`${koinSaid(name, koin.balance)}${arriving ? `, ${arriving.amount} just earned` : ''}`}>
       {owes
         ? <span className="wall-koin-owes"><small>owes</small><b>{-koin.balance}</b></span>
         : <><span className="wall-koin-mark" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={MARK_PX} kit={kit} /></span><b>{koin.balance}</b></>}

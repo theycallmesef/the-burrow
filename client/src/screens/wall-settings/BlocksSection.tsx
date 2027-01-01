@@ -4,7 +4,7 @@
  * the kitchen wall and the blocks left grow into the space; the page's shell says when the
  * wall has it (#137). The header and the doors are never offered.
  *
- * One switch per content block, Tasks too (#284). A switch the route would refuse is locked with its
+ * One switch per content block, Tasks too (#284), and both of a side column (#285). A switch the route would refuse is locked with its
  * reason: the rules are the route's own (shared/wall-blocks.ts). Each switch saves the whole set at once.
  *
  * Beside the switches, a preview drawing (#118) shows the layout they make, from the wall's own
