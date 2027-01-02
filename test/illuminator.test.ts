@@ -636,6 +636,13 @@ describe('Illuminator draft sets', () => {
     });
     expect(tooLong.status).toBe(400);
     expect(((await tooLong.json()) as { message: string }).message).toBe('paint_prompt must be at most 300 characters');
+    const atLimit = await call(app, alex, `/draft/${draft.id}`, 'PATCH', {
+      action: 'illustrate',
+      model: 'nano-banana-2',
+      prompt: 'x'.repeat(LIMITS.paint_prompt),
+    });
+    expect(atLimit.status).toBe(200);
+    expect(((await atLimit.json()) as DraftResponse).payload.custom_prompt).toBe('x'.repeat(LIMITS.paint_prompt));
     response = await call(
       app,
       alex,

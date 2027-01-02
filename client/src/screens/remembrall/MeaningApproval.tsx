@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { api, type StudyDeckRef, type StudyMeaningDraft } from '../../api.ts';
 import { LIMITS } from '../../../../shared/limits.ts';
 import { kept } from '../../kept.ts';
-import { leftHint } from '../../limits.ts';
+import { Left } from '../../Left.tsx';
 import { word, wordInSentence } from '../../skin.ts';
-import { Left } from './Left.tsx';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
 import { problemOf } from './pile-edit.ts';
 
@@ -82,11 +81,11 @@ function DraftItem(p: MeaningViewProps & { d: StudyMeaningDraft; n: number; of: 
           }}
         >
           <div>
-            <label htmlFor={`ma-q-${d.id}`}>Front<Left hint={leftHint('question', editing.question)} field="question" /></label>
+            <label htmlFor={`ma-q-${d.id}`}>Front<Left field="question" value={editing.question} /></label>
             <textarea className="ak-input" id={`ma-q-${d.id}`} rows={rowsFor(editing.question, 2)} required maxLength={LIMITS.question} value={editing.question} onChange={(e) => p.onEditing({ ...editing, question: e.target.value })} />
           </div>
           <div>
-            <label htmlFor={`ma-a-${d.id}`}>Back<Left hint={leftHint('answer', editing.answer)} field="answer" /></label>
+            <label htmlFor={`ma-a-${d.id}`}>Back<Left field="answer" value={editing.answer} /></label>
             <textarea className="ak-input" id={`ma-a-${d.id}`} rows={rowsFor(editing.answer, 4)} required maxLength={LIMITS.answer} value={editing.answer} onChange={(e) => p.onEditing({ ...editing, answer: e.target.value })} />
           </div>
           {problem && <p className="pe-warn" role="alert">{problem}</p>}

@@ -1,6 +1,6 @@
 import type { DB } from '../../../db.ts';
 import { badRequest, HttpError, notFound } from '../../../lib/http.ts';
-import { refuseTooLong } from '../../../lib/text.ts';
+import { withinLimit } from '../../../lib/text.ts';
 import { requireSwitched } from './gate.ts';
 import type { StoredFields } from './import.ts';
 import { buildPile, pileNotes, readPile, verseText, type Pile } from './pile.ts';
@@ -81,7 +81,7 @@ function fieldNodes(db: DB, value: unknown, name: string, kind: NoteKind, before
     throw badRequest(`${name} is text or a card's own field`);
   }
   if (before === undefined || JSON.stringify(nodes) !== JSON.stringify(before)) {
-    refuseTooLong('card_field', typeof value === 'string' ? value : nodesText(nodes));
+    withinLimit('card_field', typeof value === 'string' ? value : nodesText(nodes));
   }
   if (kind !== 'cloze' && clozeNumbers(nodes).length > 0) throw badRequest(`${name}: a {{c1::...}} blank belongs on a Cloze card`);
   const media = new Set<string>();
@@ -164,9 +164,9 @@ export function saveVerse(
   const reference = input.reference.trim().replace(/\s+/g, ' ');
   const text = verseText(input.text);
   if (!reference) throw badRequest('a reference is required');
-  refuseTooLong('reference', reference);
+  withinLimit('reference', reference);
   if (!referenceKey(reference)) throw badRequest('a reference is required');
-  refuseTooLong('verse', text);
+  withinLimit('verse', text);
   let pile: Pile;
   try {
     pile = readPile(input.pile, text);

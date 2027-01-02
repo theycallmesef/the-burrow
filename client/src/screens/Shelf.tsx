@@ -12,7 +12,7 @@ import {
 } from '../api.ts';
 import { LIMITS } from '../../../shared/limits.ts';
 import { kept, keptPage } from '../kept.ts';
-import { leftHint } from '../limits.ts';
+import { Left } from '../Left.tsx';
 import { TickGuard, tapPoint, type TapPoint } from '../tick.ts';
 import { Masthead, plural } from '../ui.tsx';
 import { Word } from '../skin.ts';
@@ -33,7 +33,6 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
   const [ladder, setLadder] = useState<LadderPassage[]>(() => kept(() => api.ladder(me.id))?.ladder ?? []);
   const [making, setMaking] = useState(false);
   const [name, setName] = useState('');
-  const nameLeft = leftHint('deck_name', name);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [orderError, setOrderError] = useState('');
@@ -199,7 +198,7 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
 
         {making ? (
           <form className="card" onSubmit={create}>
-            <p className="label">A new deck{nameLeft ? <small data-left="deck_name"> {nameLeft}</small> : null}</p>
+            <p className="label">A new deck<Left field="deck_name" value={name} /></p>
             <input
               className="field"
               autoFocus

@@ -1,6 +1,6 @@
 import type { DB } from '../../../db.ts';
 import { badRequest, notFound } from '../../../lib/http.ts';
-import { refuseTooLong } from '../../../lib/text.ts';
+import { withinLimit } from '../../../lib/text.ts';
 import { daySpan, shiftDay } from '../../calendar/time.ts';
 import { cardContext, type Presser } from './answer.ts';
 import { requireSwitched } from './gate.ts';
@@ -184,7 +184,7 @@ const isSteps = (x: unknown) =>
 export function checkOptions(o: DeckOptions, before?: DeckOptions): void {
   const bad = (what: string) => badRequest(`deck options: ${what}`);
   if (typeof o.presetName !== 'string' || o.presetName.trim() === '') throw bad('a preset name');
-  if (o.presetName !== before?.presetName) refuseTooLong('preset_name', o.presetName);
+  if (o.presetName !== before?.presetName) withinLimit('preset_name', o.presetName);
   if (!isWholeIn(o.newPerDay, 0, 9999)) throw bad('new cards a day is 0 to 9999');
   if (!isWholeIn(o.reviewsPerDay, 0, 9999)) throw bad('reviews a day is 0 to 9999');
   if (!isSteps(o.learningSteps)) throw bad('learning steps are minutes');

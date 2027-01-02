@@ -10,7 +10,7 @@ import {
   type IlluminatorPassage,
 } from '../api.ts';
 import { LIMITS } from '../../../shared/limits.ts';
-import { leftHint } from '../limits.ts';
+import { Left } from '../Left.tsx';
 import { Masthead, PersonGlyph, plural } from '../ui.tsx';
 import { Word } from '../skin.ts';
 
@@ -319,7 +319,7 @@ export function IlluminatorView({
     <label className="il-paint-prompt">
       <span className="il-paint-prompt-label">
         Paint it your way — your words go to the painter exactly as written
-        {leftHint('paint_prompt', paintPrompt) ? <small data-left="paint_prompt"> {leftHint('paint_prompt', paintPrompt)}</small> : null}
+        <Left field="paint_prompt" value={paintPrompt} />
       </span>
       <input
         type="text"
@@ -345,7 +345,7 @@ export function IlluminatorView({
       <form className="card il-reference" onSubmit={onGenerate}>
         <label className="il-cap" htmlFor="illuminator-reference">
           The passage
-          {leftHint('esv_reference', reference) ? <small data-left="esv_reference"> {leftHint('esv_reference', reference)}</small> : null}
+          <Left field="esv_reference" value={reference} />
         </label>
         <div className="il-reference-row">
           <input
@@ -659,7 +659,7 @@ function IlluminatorCard({
       {editing ? (
         <>
           <label className="il-edit-label">
-            Question{leftHint('question', editPrompt) ? <small data-left="question"> {leftHint('question', editPrompt)}</small> : null}
+            Question<Left field="question" value={editPrompt} />
             <textarea
               className="il-editbox"
               name="question-prompt"
@@ -670,7 +670,7 @@ function IlluminatorCard({
             />
           </label>
           <label className="il-edit-label">
-            Answer{leftHint('answer', editAnswer) ? <small data-left="answer"> {leftHint('answer', editAnswer)}</small> : null}
+            Answer<Left field="answer" value={editAnswer} />
             <textarea
               className="il-editbox"
               name="question-answer"

@@ -12,11 +12,10 @@ import {
 } from '../../api.ts';
 import { LIMITS } from '../../../../shared/limits.ts';
 import { kept } from '../../kept.ts';
-import { leftHint } from '../../limits.ts';
+import { Left } from '../../Left.tsx';
 import { word, wordInSentence } from '../../skin.ts';
 import { AddCard } from './AddCard.tsx';
 import { mediaPath } from './CardFace.tsx';
-import { Left } from './Left.tsx';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
 import {
   addCard,
@@ -301,11 +300,11 @@ export function PileEditorView(p: PileEditorViewProps) {
           <span className="pe-deck">{p.deck.name}</span>
         </div>
         <div>
-          <label className="pe-label" htmlFor="pe-ref">Reference<Left hint={leftHint('reference', p.reference)} field="reference" /></label>
+          <label className="pe-label" htmlFor="pe-ref">Reference<Left field="reference" value={p.reference} /></label>
           <input className="ak-input wide" id="pe-ref" autoComplete="off" maxLength={LIMITS.reference} value={p.reference} onChange={(e) => p.onReference(e.target.value)} />
         </div>
         <div>
-          <label className="pe-label" htmlFor="pe-text">Text<Left hint={leftHint('verse', p.text)} field="verse" /></label>
+          <label className="pe-label" htmlFor="pe-text">Text<Left field="verse" value={p.text} /></label>
           <textarea className="ak-input" id="pe-text" rows={4} maxLength={LIMITS.verse} value={p.text} onChange={(e) => p.onText(e.target.value)} />
         </div>
         {p.confirmRebuild ? (
@@ -439,7 +438,7 @@ export function PileEditorView(p: PileEditorViewProps) {
             </p>
           )}
           {meaning.left_out.length > 0 && (
-            <ul className="meta pe-left-out" aria-label="Left out">
+            <ul className="meta" aria-label="Left out">
               {meaning.left_out.map((l) => (
                 <li key={l.row}>Question {l.row} was left out: {l.reason}.</li>
               ))}

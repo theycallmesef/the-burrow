@@ -4,7 +4,7 @@ import { requestQuestions, type Question } from '../../../ai.ts';
 import { badRequest, HttpError, notFound } from '../../../lib/http.ts';
 import { rid } from '../../../lib/ids.ts';
 import { tooLong } from '../../../../shared/limits.ts';
-import { hasLineBreak, refuseTooLong } from '../../../lib/text.ts';
+import { hasLineBreak, withinLimit } from '../../../lib/text.ts';
 import { requireSwitched } from './gate.ts';
 import type { CardNode } from './sanitize.ts';
 import {
@@ -210,7 +210,7 @@ export function questionText(value: unknown, before?: string): string {
   if (hasLineBreak(value.trim())) throw badRequest('a question is one line');
   const q = oneLine(value);
   if (!q) throw badRequest('a question is required');
-  if (q !== before) refuseTooLong('question', q);
+  if (q !== before) withinLimit('question', q);
   return q;
 }
 
@@ -219,7 +219,7 @@ export function answerText(value: unknown, before?: string): string {
   if (typeof value !== 'string') throw badRequest('an answer is text');
   const a = value.normalize('NFC').replace(/\r\n?/g, '\n').trim();
   if (!a) throw badRequest('an answer is required');
-  if (a !== before) refuseTooLong('answer', a);
+  if (a !== before) withinLimit('answer', a);
   return a;
 }
 

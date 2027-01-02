@@ -3,7 +3,7 @@ import { anyoneInAnki, isAnkiOwner, deleteAnkiVerse } from './anki-delete.ts';
 import { studyRoutes } from './study/routes.ts';
 import { ANKI_REFUSAL, ankiDeletionRefusal, ankiMark, requireOldScheduler, usesOldScheduler, oldSchedulerSql, installAnkiFreeze } from './anki-state.ts';
 import { escapeExportText, FAMILY, parseSections, readExportText, userId } from '../../seed.ts';
-import { hasLineBreak, normalizeLine, refuseTooLong, singleLine, TextNormalization } from '../../lib/text.ts';
+import { hasLineBreak, normalizeLine, withinLimit, singleLine, TextNormalization } from '../../lib/text.ts';
 import { join } from 'node:path';
 import {
   aiImageUsage,
@@ -1437,7 +1437,7 @@ export const scriptorium: BurrowModule = {
               throw badRequest('prompt must be text');
             }
             const trimmed = body.prompt.trim();
-            refuseTooLong('paint_prompt', trimmed);
+            withinLimit('paint_prompt', trimmed);
             customSubject = trimmed.length ? trimmed : undefined;
           }
           const painted = await illustrationForDraft(
@@ -1516,8 +1516,8 @@ export const scriptorium: BurrowModule = {
               throw badRequest('the question answer cannot be empty');
             }
             // Held to the meaning card's limits; a longer one from before stays until changed (#297).
-            if (prompt.trim() !== component.prompt.trim()) refuseTooLong('question', prompt);
-            if (answer.trim() !== component.answer.trim()) refuseTooLong('answer', answer);
+            if (prompt.trim() !== component.prompt.trim()) withinLimit('question', prompt);
+            if (answer.trim() !== component.answer.trim()) withinLimit('answer', answer);
             changed = {
               ...changed,
               prompt: prompt.trim(),
@@ -2247,7 +2247,7 @@ export const scriptorium: BurrowModule = {
       handler: async (ctx) => {
         const b = await ctx.body<{ name: string; description?: string }>();
         if (!b?.name?.trim()) throw badRequest('a deck needs a name');
-        refuseTooLong('deck_name', b.name);
+        withinLimit('deck_name', b.name);
         // 2026-09-06: an agent makes the deck AS its bound person, so the deck
         // has an owner and that person is studying it — the person lane's promise.
         const me = actorPerson(ctx.actor);

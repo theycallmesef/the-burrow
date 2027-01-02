@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import { api, type StudyDeckRef, type StudyNoteKind, type StudyNoteType } from '../../api.ts';
 import { LIMITS } from '../../../../shared/limits.ts';
-import { leftHint } from '../../limits.ts';
-import { Left } from './Left.tsx';
+import { Left } from '../../Left.tsx';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
 import { problemOf } from './pile-edit.ts';
 
@@ -72,7 +71,7 @@ export function AddCardView(p: AddCardViewProps) {
               const id = `ak-add-${key}`;
               return (
                 <div key={key}>
-                  <label className="pe-label" htmlFor={id}>{label}<Left hint={leftHint('card_field', p.values[key] ?? '')} field="card_field" /></label>
+                  <label className="pe-label" htmlFor={id}>{label}<Left field="card_field" value={p.values[key] ?? ''} /></label>
                   <textarea className="ak-input" id={id} maxLength={LIMITS.card_field} value={p.values[key] ?? ''} onChange={(e) => p.onField(key, e.target.value)} />
                 </div>
               );

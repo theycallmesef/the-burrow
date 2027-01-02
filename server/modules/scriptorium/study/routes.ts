@@ -5,7 +5,7 @@ import { actorPerson, boundKeeper, getUser, keeperPerson } from '../../../actor.
 import { audit } from '../../../audit.ts';
 import { badRequest, forbidden, HttpError, notFound } from '../../../lib/http.ts';
 import { maskGuest } from '../../../lib/guests.ts';
-import { hasLineBreak, refuseTooLong } from '../../../lib/text.ts';
+import { hasLineBreak, withinLimit } from '../../../lib/text.ts';
 import { shiftDay, tz } from '../../calendar/time.ts';
 import { userId as seededId } from '../../../seed.ts';
 import { cardAction, changeDeckOptions, CARD_ACTIONS, type CardActionId, type OptionsChange } from './actions.ts';
@@ -473,7 +473,7 @@ export const studyRoutes: Route[] = [
       const b = await bodyOf(ctx);
       const name = text(b.name, 'a deck name').trim();
       if (hasLineBreak(name)) throw badRequest('a deck name is one line');
-      refuseTooLong('deck_name', name);
+      withinLimit('deck_name', name);
       const { slug } = studyDeckIdentity(name);
       if (!slug) throw badRequest('a deck name needs a letter or a number');
       const person = actorPerson(ctx.actor);
@@ -808,8 +808,8 @@ export const studyRoutes: Route[] = [
       const reference = text(b.reference, 'a reference').trim();
       const verse = text(b.text, 'the verse');
       if (hasLineBreak(reference)) throw badRequest('a reference is one line');
-      refuseTooLong('reference', reference);
-      refuseTooLong('verse', verse);
+      withinLimit('reference', reference);
+      withinLimit('verse', verse);
       let built;
       let edited: Pile | null = null;
       try {
