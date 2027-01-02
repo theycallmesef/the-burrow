@@ -1,4 +1,4 @@
-import { CURRENCY_KEYS, DEFAULT_SKIN, NAV_KEYS, placeholdersOf, offeredPlaceholders, ROLE_KEYS, TITLE_KEYS, type SkinKey } from './skin.ts';
+import { addablePlaceholders, CURRENCY_KEYS, DEFAULT_SKIN, mayDropPlaceholder, NAV_KEYS, PLACEHOLDER, placeholdersOf, ROLE_KEYS, skinWordOf, TITLE_KEYS, type SkinKey } from './skin.ts';
 import { STRESS_BALANCES } from './stress.ts';
 
 /** The most characters a person's profile fields and the house words may have: one list for server, client and tools. */
@@ -59,22 +59,25 @@ export function skinWordKind(key: SkinKey): SkinWordKind {
 
 const count = (text: string) => [...text.trim()].length;
 
+/** The placeholders that hold a count or a number: measured as the stress wall's biggest (99,999). */
+const NUMBER_PLACEHOLDERS = ['n', 'm', 'days', 'minutes', 'reviews', 'number'];
+
 /**
- * What a placeholder is measured as: the stress family's longest value (the stress family sits at every limit,
- * test/limits.test.ts), the stress wall's biggest number, or, for a placeholder that is a skin word, the longest
- * that word may be. Any other placeholder counts as written.
+ * What a placeholder is measured as, at its longest: a person's or a messenger's name (`{carrier}`) at the name limit,
+ * where the stress family sits (test/limits.test.ts), the house name at its limit, a number at the stress wall's biggest,
+ * and a placeholder that is a skin word with none of its own at that word's limit. Any other counts as written.
  */
 function longestFill(name: string): string | null {
   if (name === 'name' || name === 'carrier') return 'W'.repeat(LIMITS.name);
   if (name === 'house' || name === 'houseName') return 'W'.repeat(LIMITS.houseName);
-  if (['n', 'm', 'days', 'minutes', 'reviews', 'number'].includes(name)) return STRESS_BALANCES[0].toLocaleString('en-US');
-  const key = (name.charAt(0).toLowerCase() + name.slice(1)) as SkinKey;
-  return key in DEFAULT_SKIN && placeholdersOf(DEFAULT_SKIN[key]).length === 0 ? 'W'.repeat(skinWordLimit(key)) : null;
+  if (NUMBER_PLACEHOLDERS.includes(name)) return STRESS_BALANCES[0].toLocaleString('en-US');
+  const key = skinWordOf(name);
+  return key && placeholdersOf(DEFAULT_SKIN[key]).length === 0 ? 'W'.repeat(skinWordLimit(key)) : null;
 }
 
 /** A skin word as long as it can show: each placeholder filled with its longest value. */
 export function filledAtLongest(text: string): string {
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) => longestFill(name) ?? whole);
+  return text.replace(PLACEHOLDER, (whole, name: string) => longestFill(name) ?? whole);
 }
 
 /**
@@ -100,7 +103,7 @@ const KIND_WORDS: Record<Exclude<SkinWordKind, 'house'>, string> = {
 
 /**
  * What is wrong with a look's words: a word over its limit, or one that drops a placeholder its default carries or
- * invents one nothing fills (`offeredPlaceholders` names the ones a look may add or leave out). House words' length is
+ * invents one nothing fills (`mayDropPlaceholder`, `addablePlaceholders`). House words' length is
  * the family check's (`houseWordProblems`); unknown keys are the pack check's.
  */
 export function skinWordProblems(words: Readonly<Partial<Record<string, string>>>): string[] {
@@ -109,10 +112,9 @@ export function skinWordProblems(words: Readonly<Partial<Record<string, string>>
     if (!(name in DEFAULT_SKIN) || typeof value !== 'string') continue;
     const key = name as SkinKey;
     const own = placeholdersOf(DEFAULT_SKIN[key]);
-    const offered = offeredPlaceholders(key);
     const carried = placeholdersOf(value);
-    const dropped = own.filter((p) => !offered.includes(p) && !carried.includes(p));
-    const invented = carried.filter((p) => !own.includes(p) && !offered.includes(p));
+    const dropped = own.filter((p) => !carried.includes(p) && !mayDropPlaceholder(key, p));
+    const invented = carried.filter((p) => !own.includes(p) && !addablePlaceholders(key).includes(p));
     const braces = (list: string[]) => list.map((p) => `{${p}}`).join(', ');
     if (dropped.length) problems.push(`${key} drops ${braces(dropped)}, which its default carries`);
     if (invented.length) problems.push(`${key} invents ${braces(invented)}, which nothing fills`);

@@ -684,38 +684,63 @@ export const TITLE_KEYS: Record<string, SkinKey> = {
   map: 'theMap',
 };
 
-/** The role words: what a look calls the parent who keeps the house (#212 holds each to 24 characters). */
+/** The role words: what a look calls the parent who keeps the house (their limit: `SKIN_KIND_LIMITS` in shared/limits.ts). */
 export const ROLE_KEYS: readonly SkinKey[] = ['keeper', 'keepers', 'theKeeper', 'theKeepersPossessive', 'theKeepersDesk', 'keepersDesk'];
 
-/** The currency words beside the house's coin name: its short form and where it is spent (#212 holds each to 16 characters). */
+/** The currency words beside the house's coin name: its short form and where it is spent (their limit: `SKIN_KIND_LIMITS`). */
 export const CURRENCY_KEYS: readonly SkinKey[] = ['coin', 'theShop'];
+
+/** A `{placeholder}` in a skin word; the name is its first group. */
+export const PLACEHOLDER = /\{(\w+)\}/g;
 
 /** The `{placeholders}` a word carries, each once, in order. */
 export function placeholdersOf(text: string): string[] {
-  return [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]!))];
+  return [...new Set([...text.matchAll(PLACEHOLDER)].map((match) => match[1]!))];
+}
+
+/** The skin word a placeholder stands for (`{letter}`, `{Letter}`, `{theOwlery}`), or null for a value (`{name}`, `{n}`). */
+export function skinWordOf(placeholder: string): SkinKey | null {
+  const key = placeholder.charAt(0).toLowerCase() + placeholder.slice(1);
+  return key in DEFAULT_SKIN ? (key as SkinKey) : null;
+}
+
+/** The Owlery lines shown through `owleryWords` (client/src/screens/Owlery.tsx), which fills the look's letter and messenger words in each. */
+export const OWLERY_LINES: readonly SkinKey[] = [
+  'owleryAwayBack', 'owleryAwayFlightLabel', 'owleryAwayLine', 'owleryCareAnyway', 'owleryCareContent', 'owleryCareFlights',
+  'owleryCareHungry', 'owleryCareHungryRuffled', 'owleryCareLabel', 'owleryCareResting', 'owleryCareRuffled', 'owleryChestDoor',
+  'owleryChestFailed', 'owleryChestFilter', 'owleryChestGrows', 'owleryChestLabel', 'owleryChestOpening', 'owleryChestTitle',
+  'owleryComposeFull', 'owleryComposeHouseRule', 'owleryComposeSentNotOpen', 'owleryComposeSurface', 'owleryComposeTakes',
+  'owleryComposeWhoReads', 'owleryEveryoneHeading', 'owleryEveryoneSeal', 'owleryFamilyAway', 'owleryFamilyFlown', 'owleryFeedFailed',
+  'owleryFeedLabel', 'owleryFirstTrinket', 'owleryHomeLine', 'owleryIncoming', 'owleryIncomingSub', 'owleryOpenSeal', 'owleryPreenFailed',
+  'owleryPreenLabel', 'owleryReadBreakSeal', 'owleryReadKept', 'owleryReadReply', 'owleryReadSealFailed', 'owleryReadSealedLabel',
+  'owleryReadWaited', 'owlerySealedHeading', 'owlerySealedRow', 'owlerySend', 'owlerySentEmpty', 'owlerySentEveryone', 'owlerySentFlying',
+  'owlerySentFlyingEveryone', 'owlerySentLanded', 'owleryShelfLabel', 'owleryStatusLabel', 'owleryTrinketAt', 'owleryTrinketNext',
+  'owleryWallFlight', 'owleryWallQuiet',
+];
+
+const OWLERY_WORDS = ['letter', 'Letter', 'letters', 'owl', 'owls', 'Owl', 'anOwl', 'AnOwl'];
+const PERCH_WORDS = ['n', 'letter', 'letters', 'thePerch', 'ThePerch', 'theOwlery', 'TheOwlery'];
+
+/**
+ * The placeholders a look may add to `key` although its default does not carry them: those the code that shows it
+ * always fills. `{surname}` is filled in every word of a look as the server reads it.
+ */
+export function addablePlaceholders(key: SkinKey): readonly string[] {
+  // client/src/App.tsx perchWords fills these in every perch line.
+  if (key.startsWith('perch')) return ['surname', ...PERCH_WORDS];
+  // server/modules/owlery/words.ts refusalWords fills the letter word in every refusal.
+  if (key.startsWith('owleryRefuse')) return ['surname', 'letter'];
+  if (OWLERY_LINES.includes(key)) return ['surname', ...OWLERY_WORDS];
+  return ['surname'];
 }
 
 /**
- * Placeholders a look may use or leave out in a word its default does not carry them in: the code that
- * shows every key starting with the prefix always fills these (the longest prefix wins). Most are the
- * look's own words (`{letter}`), which a look may as well write out. `{surname}` is filled in every word
- * of a look as the server reads it.
+ * Whether a look may leave `placeholder` out of `key`: a look's own word it may as well write out ("your droid" for
+ * "your {owl}"), and the dateline's volume (client/src/wall/front/front.ts fillIssue, the year as a roman numeral).
+ * Every value (`{name}`, `{n}`, `{when}`) stays.
  */
-const OFFERED_PLACEHOLDERS: readonly (readonly [prefix: string, names: readonly string[]])[] = [
-  // client/src/App.tsx perchWords
-  ['perch', ['n', 'letter', 'letters', 'thePerch', 'ThePerch', 'theOwlery', 'TheOwlery']],
-  // client/src/screens/Owlery.tsx owleryWords
-  ['owlery', ['letter', 'Letter', 'letters', 'owl', 'owls', 'Owl', 'anOwl', 'AnOwl']],
-  // server/modules/owlery/words.ts refusalWords
-  ['owleryRefuse', ['letter']],
-  // client/src/wall/front/front.ts fillIssue: a dateline may leave the volume (the year as a roman numeral) out
-  ['frontIssue', ['volume', 'number']],
-];
-
-/** The placeholders a look may add to or drop from `key`, beyond its default's own. */
-export function offeredPlaceholders(key: SkinKey): readonly string[] {
-  const match = OFFERED_PLACEHOLDERS.filter(([prefix]) => key.startsWith(prefix)).sort(([a], [b]) => b.length - a.length)[0];
-  return ['surname', ...(match?.[1] ?? [])];
+export function mayDropPlaceholder(key: SkinKey, placeholder: string): boolean {
+  return skinWordOf(placeholder) !== null || (key === 'frontIssue' && placeholder === 'volume');
 }
 
 /** A module's title in a skin ("The Owlery"); a module the skin has no key for keeps its own. */

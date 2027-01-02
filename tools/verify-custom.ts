@@ -679,8 +679,8 @@ export function guideIssues(guide: string): string[] {
  */
 export const KNOWN_GROUND_ISSUES: readonly string[] = [];
 
-/** Every look's house words, with the surname from `familyPath` filled in. A file that cannot be read is the family check's to report. */
-function lookHouseWordIssues(dir: string, familyPath: string): string[] {
+/** Every look's words held to their limits and placeholders, with the surname from `familyPath` filled in. A family file that cannot be read is the family check's to report. */
+function lookWordIssues(dir: string, familyPath: string): string[] {
   const looks = [...loadLooks(dir).values()];
   try {
     return looks.flatMap((look) => [...lookHouseWordProblems(look, familyPath), ...lookWordProblems(look, familyPath)]);
@@ -693,7 +693,7 @@ export function verifyLooks(dir: string = LOOKS_DIR, known: readonly string[] = 
   const guide = guideIssues(readFileSync(join(import.meta.dir, '..', 'docs', 'ADD-A-LOOK.md'), 'utf8'));
   const found = lookIssues(dir);
   const fixed = (dir === LOOKS_DIR ? known : []).filter((issue) => !found.includes(issue)).map((issue) => `no longer happens, remove it from KNOWN_GROUND_ISSUES: ${issue}`);
-  return [...found.filter((issue) => !known.includes(issue)), ...fixed, ...guide, ...lookHouseWordIssues(dir, familyPath)].map((message) => ({ check: 'looks' as const, message }));
+  return [...found.filter((issue) => !known.includes(issue)), ...fixed, ...guide, ...lookWordIssues(dir, familyPath)].map((message) => ({ check: 'looks' as const, message }));
 }
 
 /**

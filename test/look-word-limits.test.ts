@@ -1,10 +1,11 @@
 // A look's words held to their limits and placeholders (#212): what verify-custom refuses, and a running server that only warns.
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createApp } from '../server/app.ts';
 import { LOOKS_DIR, setLooksDir } from '../server/looks.ts';
+import { OWLERY_LINES } from '../shared/skin.ts';
 import { verifyLooks } from '../tools/verify-custom.ts';
 import { setEnv } from './fixtures/stress-house.ts';
 
@@ -66,12 +67,21 @@ describe("verify-custom holds a look's words", () => {
       navHome: 'x'.repeat(18),
       tasksEmpty: 'x'.repeat(41),
       mapInDrawer: '{name} is in the drawer.',
-      // The perch always fills {n} and {letters}; the Owlery's screens its own words, which a look may write out.
+      // The perch always fills {n} and {letters}; a look may write out its own word ({owl}).
       perchWaiting: 'Open {thePerch}; {n} {letters} incoming',
       owleryFeedFailed: 'the charge did not reach your droid',
       houseName: 'Clan {surname}',
     });
     expect(verifyLooks(dir)).toEqual([]);
+  });
+
+  test('a look may not add a word its screen does not fill, nor drop a count or a number', () => {
+    familyFile();
+    expect(messages(verifyLooks(looksDir({ owleryVisit: 'You can visit your {owl} whenever you like.', perchLetters: '{letters} incoming', frontIssue: 'Bulletin {volume}' })))).toEqual([
+      'looks/clan/skin.json: frontIssue drops {number}, which its default carries',
+      'looks/clan/skin.json: owleryVisit invents {owl}, which nothing fills',
+      'looks/clan/skin.json: perchLetters drops {n}, which its default carries',
+    ]);
   });
 
   test('a role word past 24 and a currency word past 16 fail too', () => {
@@ -104,4 +114,20 @@ describe('a server whose look breaks its words', () => {
     const said = warn.mock.calls.map((call) => String(call[0]));
     for (const key of Object.keys(BROKEN)) expect(said.some((line) => line.includes('looks/clan/skin.json') && line.includes(key)), key).toBe(true);
   });
+});
+
+/** Every client source file's text. */
+function clientSources(dir = join(import.meta.dir, '..', 'client', 'src')): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return clientSources(path);
+    return /\.tsx?$/.test(name) && !/\.test\./.test(name) ? [readFileSync(path, 'utf8')] : [];
+  });
+}
+
+test("OWLERY_LINES are exactly the lines owleryWords shows, so a look adds the Owlery's words only where they are filled", () => {
+  const shown = new Set(clientSources().flatMap((text) => [...text.matchAll(/owleryWords\(\s*'(owlery\w+)'/g)].map((m) => m[1]!)));
+  // The care status lines come through careStatusKey (shared/owlery-words.ts).
+  for (const key of readFileSync(join(import.meta.dir, '..', 'shared', 'owlery-words.ts'), 'utf8').matchAll(/'(owleryCare\w+)'/g)) shown.add(key[1]!);
+  expect([...OWLERY_LINES as readonly string[]].sort()).toEqual([...shown].sort());
 });
