@@ -70,6 +70,9 @@ describe("verify-custom holds a look's words", () => {
       // The perch always fills {n} and {letters}; a look may write out its own word ({owl}).
       perchWaiting: 'Open {thePerch}; {n} {letters} incoming',
       owleryFeedFailed: 'the charge did not reach your droid',
+      // owleryWords fills the messenger's words in an Owlery line, refusalWords the letter word in a refusal.
+      owleryCareContent: '{name}, your {owl}, is content',
+      owleryRefuseNoCargo: 'say what the {letter} holds',
       houseName: 'Clan {surname}',
     });
     expect(verifyLooks(dir)).toEqual([]);
@@ -77,8 +80,9 @@ describe("verify-custom holds a look's words", () => {
 
   test('a look may not add a word its screen does not fill, nor drop a count or a number', () => {
     familyFile();
-    expect(messages(verifyLooks(looksDir({ owleryVisit: 'You can visit your {owl} whenever you like.', perchLetters: '{letters} incoming', frontIssue: 'Bulletin {volume}' })))).toEqual([
+    expect(messages(verifyLooks(looksDir({ owleryVisit: 'You can visit your {owl} whenever you like.', perchLetters: '{letters} incoming', frontIssue: 'Bulletin {volume}', owleryRefuseNoCargo: 'say what the {owl} should carry' })))).toEqual([
       'looks/clan/skin.json: frontIssue drops {number}, which its default carries',
+      'looks/clan/skin.json: owleryRefuseNoCargo invents {owl}, which nothing fills',
       'looks/clan/skin.json: owleryVisit invents {owl}, which nothing fills',
       'looks/clan/skin.json: perchLetters drops {n}, which its default carries',
     ]);

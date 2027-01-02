@@ -107,24 +107,33 @@ const KIND_WORDS: Record<Exclude<SkinWordKind, 'house'>, string> = {
  * the family check's (`houseWordProblems`); unknown keys are the pack check's.
  */
 export function skinWordProblems(words: Readonly<Partial<Record<string, string>>>): string[] {
-  const problems: string[] = [];
-  for (const [name, value] of Object.entries(words)) {
-    if (!(name in DEFAULT_SKIN) || typeof value !== 'string') continue;
+  return Object.entries(words).flatMap(([name, value]) => {
+    if (!(name in DEFAULT_SKIN) || typeof value !== 'string') return [];
     const key = name as SkinKey;
-    const own = placeholdersOf(DEFAULT_SKIN[key]);
-    const carried = placeholdersOf(value);
-    const dropped = own.filter((p) => !carried.includes(p) && !mayDropPlaceholder(key, p));
-    const invented = carried.filter((p) => !own.includes(p) && !addablePlaceholders(key).includes(p));
-    const braces = (list: string[]) => list.map((p) => `{${p}}`).join(', ');
-    if (dropped.length) problems.push(`${key} drops ${braces(dropped)}, which its default carries`);
-    if (invented.length) problems.push(`${key} invents ${braces(invented)}, which nothing fills`);
-    const kind = skinWordKind(key);
-    if (kind === 'house') continue;
-    const limit = skinWordLimit(key);
-    if (count(filledAtLongest(value)) > limit) {
-      const filled = carried.length ? ', with its placeholders filled at their longest' : '';
-      problems.push(`${key} must be at most ${limit} characters (${KIND_WORDS[kind]}${filled})`);
-    }
-  }
-  return problems;
+    return [...placeholderProblems(key, value), ...lengthProblem(key, value)];
+  });
+}
+
+const braces = (list: string[]) => list.map((p) => `{${p}}`).join(', ');
+
+/** A placeholder the look's word drops although its default carries it, or adds although nothing fills it. */
+function placeholderProblems(key: SkinKey, value: string): string[] {
+  const own = placeholdersOf(DEFAULT_SKIN[key]);
+  const carried = placeholdersOf(value);
+  const dropped = own.filter((p) => !carried.includes(p) && !mayDropPlaceholder(key, p));
+  const invented = carried.filter((p) => !own.includes(p) && !addablePlaceholders(key).includes(p));
+  return [
+    ...(dropped.length ? [`${key} drops ${braces(dropped)}, which its default carries`] : []),
+    ...(invented.length ? [`${key} invents ${braces(invented)}, which nothing fills`] : []),
+  ];
+}
+
+/** The look's word past its limit, filled at its longest; a house word's length is the family check's. */
+function lengthProblem(key: SkinKey, value: string): string[] {
+  const kind = skinWordKind(key);
+  if (kind === 'house') return [];
+  const limit = skinWordLimit(key);
+  if (count(filledAtLongest(value)) <= limit) return [];
+  const filled = placeholdersOf(value).length ? ', with its placeholders filled at their longest' : '';
+  return [`${key} must be at most ${limit} characters (${KIND_WORDS[kind]}${filled})`];
 }
