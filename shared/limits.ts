@@ -36,6 +36,11 @@ export function tooLong(field: LimitedField, value: string): string | null {
   return [...value.trim()].length > most ? `${field} must be at most ${most} characters` : null;
 }
 
+/** `tooLong`, except that `was`, the value a field already holds, stays however long: an edit checks only what it changes (#294). */
+export function tooLongUnlessKept(field: LimitedField, value: string, was: string | null | undefined): string | null {
+  return was != null && value.trim() === was.trim() ? null : tooLong(field, value);
+}
+
 /** A person's fields that may be over their limit from before it (#148). */
 const OVER_LIMIT_FIELDS = ['name', 'blurb'] as const;
 export type OverLimitField = (typeof OVER_LIMIT_FIELDS)[number];

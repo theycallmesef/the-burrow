@@ -1,6 +1,6 @@
 import type { DB } from '../../db.ts';
 import { badRequest, notFound } from '../../lib/http.ts';
-import { LIMITS, tooLong } from '../../../shared/limits.ts';
+import { LIMITS, tooLongUnlessKept } from '../../../shared/limits.ts';
 import { getUser } from '../../actor.ts';
 import { rid } from '../../lib/ids.ts';
 import { dayOf, shiftDay, instantOf } from '../calendar/time.ts';
@@ -127,7 +127,7 @@ function text(value: unknown, field: 'task' | 'step', was?: string): string {
   if (typeof value !== 'string' || !value.trim())
     throw badRequest(`${field === 'task' ? 'name' : field} is required (up to ${LIMITS[field]} characters)`);
   const name = value.trim();
-  const problem = name === was ? null : tooLong(field, name);
+  const problem = tooLongUnlessKept(field, name, was);
   if (problem) throw badRequest(problem);
   return name;
 }

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { calledValue } from '../server/lib/person-words.ts';
 import { titleProblem } from '../shared/glyph.ts';
 import { STRESS_GROCERIES } from '../server/demo/stress.ts';
-import { charsLeftOf, hintWithin, LIMITS, tooLong, type LimitedField } from '../shared/limits.ts';
+import { charsLeftOf, hintWithin, LIMITS, tooLong, tooLongUnlessKept, type LimitedField } from '../shared/limits.ts';
 import { STRESS } from './fixtures/stress-family.ts';
 
 const says: Record<LimitedField, string> = {
@@ -124,4 +124,11 @@ test("the coin ledger's table checks hold the list's limits for a shop thing and
   const most = (pattern: RegExp) => [...sql.matchAll(pattern)].map((m) => Number(m[1]));
   expect(most(/koin_item_name(?:_kept)? CHECK\([^)]*length\((?:trim\()?(?:item_)?name\)?\) BETWEEN 1 AND (\d+)/g)).toEqual([LIMITS.shop_item, LIMITS.shop_item]);
   expect(most(/length\(trim\(reason\)\) BETWEEN 1 AND (\d+)/g)).toEqual([LIMITS.reason, LIMITS.reason]);
+});
+
+test('tooLongUnlessKept: the value a field already holds passes however long, any other is checked (#294)', () => {
+  expect(tooLongUnlessKept('task', ` ${'x'.repeat(150)} `, 'x'.repeat(150))).toBeNull();
+  expect(tooLongUnlessKept('task', 'x'.repeat(121), 'x'.repeat(150))).toBe('task must be at most 120 characters');
+  expect(tooLongUnlessKept('task', 'x'.repeat(121), undefined)).toBe('task must be at most 120 characters');
+  expect(tooLongUnlessKept('task', 'x'.repeat(120), null)).toBeNull();
 });

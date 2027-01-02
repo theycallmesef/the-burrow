@@ -12,7 +12,7 @@
 import { word, Word } from '../../../skin.ts';
 import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
-import { LIMITS, tooLong } from '../../../../../shared/limits.ts';
+import { LIMITS, tooLongUnlessKept } from '../../../../../shared/limits.ts';
 import { leftHint } from '../../../limits.ts';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { SHOP_PICTURES, shopPictureKey } from '../../../../../shared/koin-shop.ts';
@@ -35,7 +35,10 @@ const PICTURE_PX = 64;
 
 export function ShopView({ shop, draft, saving, message, actions, kit = KIT }: { shop: KoinItem[]; draft: ShopDraft | null; saving: boolean; message: string; actions: ShopActions; kit?: KitLists }) {
   if (draft) {
-    const price = priceCheck(draft.price), was = shop.find((item) => item.id === draft.id)?.name, named = draft.name.trim().length > 0 && (draft.name.trim() === was || !tooLong('shop_item', draft.name)), nameLeft = leftHint('shop_item', draft.name), pictured = SHOP_PICTURES.some((p) => p.key === draft.picture);
+    const was = shop.find((item) => item.id === draft.id)?.name;
+    const named = draft.name.trim().length > 0 && !tooLongUnlessKept('shop_item', draft.name, was);
+    const nameLeft = leftHint('shop_item', draft.name);
+    const price = priceCheck(draft.price), pictured = SHOP_PICTURES.some((p) => p.key === draft.picture);
     const set = (change: Partial<ShopDraft>) => actions.onDraft({ ...draft, ...change });
     return (
       <section className="card koin-card" aria-label={draft.id ? `Change ${draft.name}` : `A new thing for ${word('theShop')}`}>

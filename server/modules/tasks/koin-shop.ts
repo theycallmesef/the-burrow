@@ -19,7 +19,7 @@
  */
 import type { DB } from '../../db.ts';
 import { badRequest, HttpError, notFound } from '../../lib/http.ts';
-import { LIMITS, tooLong } from '../../../shared/limits.ts';
+import { LIMITS, tooLongUnlessKept } from '../../../shared/limits.ts';
 import { rid, now } from '../../lib/ids.ts';
 import { nameFor, namePeople } from '../../lib/guests.ts';
 import { dayOf } from '../calendar/time.ts';
@@ -53,7 +53,7 @@ export function itemFields(b: Record<string, unknown>, partial: boolean, was?: s
   if ('name' in b) {
     if (typeof b.name !== 'string' || !b.name.trim()) throw badRequest(`a name of up to ${LIMITS.shop_item} letters`);
     const name = b.name.trim();
-    const problem = name === was ? null : tooLong('shop_item', name);
+    const problem = tooLongUnlessKept('shop_item', name, was);
     if (problem) throw badRequest(problem);
     out.name = name;
   }

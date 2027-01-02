@@ -18,7 +18,7 @@ import type { Actor } from '../../auth.ts';
 import { actorPerson } from '../../actor.ts';
 import { audit } from '../../audit.ts';
 import { badRequest } from '../../lib/http.ts';
-import { LIMITS, tooLong } from '../../../shared/limits.ts';
+import { LIMITS, tooLongUnlessKept } from '../../../shared/limits.ts';
 import { rid } from '../../lib/ids.ts';
 import { sharedHomeAssistant, type HomeAssistantClient } from '../../ha.ts';
 import { dayOf } from '../calendar/time.ts';
@@ -339,7 +339,7 @@ export function saveZoneSettings(db: DB, body: Record<string, unknown>, at: numb
       throw badRequest('music is a playlist name or link, or empty');
     const music = typeof body.music === 'string' && body.music.trim() ? body.music.trim() : null;
     // Refused, never cut (#294); the music it already has stays, however long.
-    const problem = music !== null && music !== next.music ? tooLong('zone_music', music) : null;
+    const problem = music === null ? null : tooLongUnlessKept('zone_music', music, next.music);
     if (problem) throw badRequest(problem);
     next.music = music;
   }
@@ -351,7 +351,7 @@ export function saveZoneSettings(db: DB, body: Record<string, unknown>, at: numb
       if (!(ZONE_CUES as readonly string[]).includes(key)) throw badRequest(`there is no ${key} line`);
       if (!validLine(value)) throw badRequest(`the ${key} line needs words (up to ${LIMITS.zone_line} characters) and only {name}, {minutes} or {open}`);
       const line = value.trim();
-      const problem = line === next.lines[key as ZoneCue] ? null : tooLong('zone_line', line);
+      const problem = tooLongUnlessKept('zone_line', line, next.lines[key as ZoneCue]);
       if (problem) throw badRequest(problem);
       next.lines[key as ZoneCue] = line;
     }

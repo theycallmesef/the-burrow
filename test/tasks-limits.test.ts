@@ -62,7 +62,7 @@ test('a send-back note at the limit saves, one more is refused', async () => {
   await h.tick('Nora', id);
   const back = (note: string) => h.call('Sam', '/api/m/tasks/send-backs', 'POST', { task_id: id, user_id: userId('Nora'), part: 'anytime', note });
   expect(await answer(await back(x(LIMITS.note + 1, '🌿')))).toEqual([400, 'note must be at most 240 characters']);
-  expect(await answer(await back(x(LIMITS.note, '🌿')))).toEqual([200, 'ok']);
+  expect(await answer(await back(`  ${x(LIMITS.note, '🌿')}  `))).toEqual([200, 'ok']);
   expect(h.db.query<{ note: string }, []>("SELECT note FROM tasks_events WHERE kind = 'send_back'").get()!.note).toBe(x(LIMITS.note, '🌿'));
 });
 
