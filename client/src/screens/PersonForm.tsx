@@ -1,14 +1,15 @@
 /**
  * What the forms about a person share (approved mockup design/mockups/family-profiles.html, #196): the profile fields,
  * when a mistake is said, and the Save button. Used by ProfileEdit.tsx (#198) and AddPerson.tsx (#200);
- * the Keeper's Desk (Admin.tsx) takes its "n left" hint and the warning for a value over its limit.
+ * the Keeper's Desk (Admin.tsx) takes the warning for a value over its limit.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { titleProblem } from '../../../shared/glyph.ts';
-import { charsLeft, LIMITS, tooLong, type LimitedField, type OverLimitField } from '../../../shared/limits.ts';
+import { LIMITS, tooLong, type LimitedField, type OverLimitField } from '../../../shared/limits.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { ApiError, type ProfileFields } from '../api.ts';
 import { AvatarPicker } from '../AvatarPicker.tsx';
+import { leftHint } from '../limits.ts';
 import { word, type SkinKey } from '../skin.ts';
 import { refitOnWidth } from '../wall/home/fit.ts';
 
@@ -26,12 +27,6 @@ export const fieldsOf = (form: ProfileForm): ProfileFields => ({
   birthday: form.birthday || null,
   blurb: form.blurb.trim() || null,
 });
-
-/** "3 left", once an input is close to its limit. */
-export function leftHint(field: LimitedField, value: string): string | undefined {
-  const left = charsLeft(field, value);
-  return left === null ? undefined : fillWords(word('profileCharsLeft'), { n: left });
-}
 
 /** "Name is longer than 40: shorten it", for a value kept from before the limits. */
 export const overWarning = (field: OverLimitField) =>
@@ -189,7 +184,7 @@ export function ProfileFieldset({ id, form, error, afterName, childOnly = false,
     });
   }, [form.name]);
   const titleField = (
-    <Field id={`${id}-title`} label={word('profileTitle')} hint={fillWords(word('profileTitleHint'), { n: LIMITS.title })} error={error('title')}>
+    <Field id={`${id}-title`} label={word('profileTitle')} hint={[fillWords(word('profileTitleHint'), { n: LIMITS.title }), leftHint('title', form.title)].filter(Boolean).join(' ')} error={error('title')}>
       {(aria) => (
         <input
           {...aria}

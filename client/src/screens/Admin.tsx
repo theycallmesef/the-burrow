@@ -37,7 +37,8 @@ import { GuidedSettings } from '../GuidedSettings.tsx';
 import { KeeperMapArea } from './KeeperMap.tsx';
 import { TasksKeeperArea } from './TasksKeeper.tsx';
 import { MusicKeeperArea } from './Music.tsx';
-import { leftHint, overWarning } from './PersonForm.tsx';
+import { overWarning } from './PersonForm.tsx';
+import { leftHint } from '../limits.ts';
 
 type AdminView = 'people' | 'memory' | 'map' | 'tasks' | 'stats' | 'history' | 'keys' | 'music';
 type PersonForm = {
@@ -1130,7 +1131,7 @@ export function PersonFields({
               onChange={(event) => onChange('called', event.currentTarget.value)}
             />
           </Field>
-          <Field label="Title under their name">
+          <Field label="Title under their name" hint={leftHint('title', value.title)}>
             <input
               value={value.title}
               maxLength={LIMITS.title}

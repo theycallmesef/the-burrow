@@ -6,6 +6,8 @@ import {
   type GroceryPanelBlock,
   type GroceryPanelState,
 } from '../api.ts';
+import { LIMITS } from '../../../shared/limits.ts';
+import { leftHint } from '../limits.ts';
 import { plural } from '../ui.tsx';
 import { word } from '../skin.ts';
 import { WallPage } from '../wall/WallPage.tsx';
@@ -119,6 +121,7 @@ export function GroceryPanelSection({
   onSubmit: () => void;
 }) {
   const needs = state?.needs ?? block?.needs ?? 0;
+  const left = leftHint('item', draft);
   return (
     <section className={className ? `panel-groceries ${className}` : 'panel-groceries'} aria-label={word('groceries')}>
       <p className="label">{`${word('groceries')} · `}{needs} needed</p>
@@ -152,6 +155,7 @@ export function GroceryPanelSection({
           autoComplete="off"
           placeholder="Add an item and press Enter"
           required
+          maxLength={LIMITS.item}
           readOnly={busy}
           value={draft}
           style={{
@@ -169,6 +173,7 @@ export function GroceryPanelSection({
           }}
         />
       </form>
+      {left ? <p className="meta" data-left="item">{left}</p> : null}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { LIMITS } from '../shared/limits.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -226,6 +227,18 @@ describe('grocery kitchen panel lane', () => {
     expect(actorBlock).toContain('scopes: []');
   });
 
+  test('the wall refuses an item over 60 characters or a note over 40, and saves one at each (#293)', async () => {
+    const app = freshApp();
+    const post = (b: unknown) => request(app, `${PANEL}/items`, { method: 'POST', body: b });
+    expect((await post({ name: 'w'.repeat(LIMITS.item), qty_note: 'q'.repeat(LIMITS.qty_note) })).status).toBe(200);
+    const long = await post({ name: 'v'.repeat(LIMITS.item + 1) });
+    expect(long.status).toBe(400);
+    expect((await body<{ message: string }>(long)).message).toBe('item must be at most 60 characters');
+    const note = await post({ name: 'Tea', qty_note: 'q'.repeat(LIMITS.qty_note + 1) });
+    expect((await body<{ message: string }>(note)).message).toBe('qty_note must be at most 40 characters');
+    expect(app.db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM grocery_items').get()!.n).toBe(1);
+  });
+
   test('the anonymous display block is an exact count and carries no person names', async () => {
     const app = freshApp();
     const add = await request(app, `${PANEL}/items`, {
@@ -331,6 +344,22 @@ describe('grocery kitchen panel lane', () => {
       onSubmit: () => undefined,
     }));
     expect(empty).toContain('Nothing is needed right now.');
+  });
+
+  test('the wall\'s add box stops at the item limit and says how many are left near it (#293)', () => {
+    const draw = (draft: string) => renderToStaticMarkup(createElement(GroceryPanelSection, {
+      block: { needs: 0 },
+      state: { needs: 0, items: [] },
+      draft,
+      busy: false,
+      problem: '',
+      inputRef: { current: null },
+      onDraftChange: () => undefined,
+      onSubmit: () => undefined,
+    }));
+    expect(draw('')).toMatch(new RegExp(`<input[^>]*maxLength="${LIMITS.item}"`));
+    expect(draw('x'.repeat(LIMITS.item - 11))).not.toContain('data-left');
+    expect(draw('x'.repeat(LIMITS.item - 4))).toContain('<p class="meta" data-left="item">4 left</p>');
   });
 
   test('an initial grocery load failure replaces the pending copy with one truthful error', () => {

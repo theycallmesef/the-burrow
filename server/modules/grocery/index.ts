@@ -7,6 +7,7 @@ import type { DB } from '../../db.ts';
 import { maskGuest, guestVisible } from '../../lib/guests.ts';
 import { isDemoMode, isStressDemo } from '../../demo/index.ts';
 import { STRESS_GROCERIES } from '../../demo/stress.ts';
+import { tooLong } from '../../../shared/limits.ts';
 import { badRequest, json, notFound } from '../../lib/http.ts';
 import { now, rid } from '../../lib/ids.ts';
 import { encodeMarker } from '../../lib/marker.ts';
@@ -82,12 +83,17 @@ function itemName(value: unknown): string {
   if (typeof value !== 'string') throw badRequest('name is required');
   const name = value.trim().replace(/\s+/g, ' ');
   if (!name) throw badRequest('name is required');
+  // Refused, never cut (#293). Only a new item is checked: a row already longer stays as it is.
+  const problem = tooLong('item', name);
+  if (problem) throw badRequest(problem);
   return name;
 }
 
 function qtyNote(value: unknown): string | null {
   if (value === undefined || value === null || value === '') return null;
   if (typeof value !== 'string') throw badRequest('qty_note must be text');
+  const problem = tooLong('qty_note', value);
+  if (problem) throw badRequest(problem);
   return value.trim() || null;
 }
 

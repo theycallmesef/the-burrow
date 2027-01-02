@@ -153,8 +153,8 @@ test('ISC-28 desk: the Keeper desk edits a person\'s pronoun and called word; a 
 });
 
 test('the Keeper desk\'s name and few words stop at their limits, and say how many are left near it (#213)', () => {
-  const draw = (name: string, blurb: string, guest = false) => {
-    const value = { name, blurb, username: 'x', glyph: '⭐', role: 'member' as const, birthday: '', sort: '1', pronoun: 'her' as const, called: '', title: '', secret: '' };
+  const draw = (name: string, blurb: string, guest = false, title = '') => {
+    const value = { name, blurb, username: 'x', glyph: '⭐', role: 'member' as const, birthday: '', sort: '1', pronoun: 'her' as const, called: '', title, secret: '' };
     return renderToStaticMarkup(createElement(PersonFields, { value, onChange: () => {}, includeSecret: false, guest }));
   };
   const near = draw('n'.repeat(37), 'b'.repeat(35));
@@ -162,6 +162,9 @@ test('the Keeper desk\'s name and few words stop at their limits, and say how ma
   expect(near).toMatch(new RegExp(`<textarea[^>]*maxLength="${LIMITS.blurb}"[^>]*>b+</textarea><small>5 left</small>`));
   expect(draw('n'.repeat(29), 'b'.repeat(29))).not.toContain(' left</small>');
   expect(draw('n'.repeat(37), '', true)).toContain('<small>3 left</small>');
+  // The title takes the same rule (#293).
+  expect(draw('n', '', false, 't'.repeat(LIMITS.title - 2))).toMatch(new RegExp(`<input[^>]*maxLength="${LIMITS.title}"[^>]*value="t+"/><small>2 left</small>`));
+  expect(draw('n', '', false, 't'.repeat(LIMITS.title - 11))).not.toContain(' left</small>');
   cleanups.push(() => setSkin(DEFAULT_SKIN));
   setSkin({ ...DEFAULT_SKIN, profileCharsLeft: 'room for {n}' });
   expect(draw('n'.repeat(37), '')).toContain('<small>room for 3</small>');
