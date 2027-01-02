@@ -85,8 +85,9 @@ export function restoreTasks(db: DB, files: readonly ExportFile[], people: Resto
   const user = (value: unknown, path: string): string => { const id = people.byName(value); if (!id)
     fail(path); return id!; };
   const str = (x: unknown, max = 1000): x is string => typeof x === 'string' && x.length > 0 && x.length <= max;
+  // A task's or a step's name, and a note, are restored however long: a limit is only for typing a new one (#294).
   function decodeTask(row: Record<string, unknown>, file: string): Task {
-    if (!exactKeys(row, TASK_KEYS) || !str(row.id) || !str(row.name, 120) || !str(row.picture, 16) || !Number.isInteger(row.parts) || Number(row.parts) < 0 || Number(row.parts) > 7 || !validTaskDay(row.anchor) || !validTaskDay(row.turn_anchor) || !Number.isInteger(row.turn_offset) || Number(row.turn_offset) < 0 || !['each', 'turns'].includes(String(row.mode)) || typeof row.habit !== 'boolean' || !(row.worth === null || (typeof row.worth === 'number' && Number.isFinite(row.worth) && row.worth >= 0)) || !(row.archived_at === null || validIso(row.archived_at)) || !validIso(row.created_at) || !Array.isArray(row.who) || new Set(row.who).size !== row.who.length || !Array.isArray(row.steps) || row.steps.length > 30)
+    if (!exactKeys(row, TASK_KEYS) || !str(row.id) || !str(row.name, Infinity) || !str(row.picture, 16) || !Number.isInteger(row.parts) || Number(row.parts) < 0 || Number(row.parts) > 7 || !validTaskDay(row.anchor) || !validTaskDay(row.turn_anchor) || !Number.isInteger(row.turn_offset) || Number(row.turn_offset) < 0 || !['each', 'turns'].includes(String(row.mode)) || typeof row.habit !== 'boolean' || !(row.worth === null || (typeof row.worth === 'number' && Number.isFinite(row.worth) && row.worth >= 0)) || !(row.archived_at === null || validIso(row.archived_at)) || !validIso(row.created_at) || !Array.isArray(row.who) || new Set(row.who).size !== row.who.length || !Array.isArray(row.steps) || row.steps.length > 30)
       fail(file);
     try {
       validateRule(row.rule);
@@ -96,7 +97,7 @@ export function restoreTasks(db: DB, files: readonly ExportFile[], people: Resto
     }
     if ((row.rule as Task['rule']).freq === 'once' && row.habit)
       fail(file);
-    const steps = (row.steps as unknown[]).map(s => { if (!s || typeof s !== 'object' || Array.isArray(s) || !exactKeys(s as Record<string, unknown>, ['id', 'name']) || !str((s as any).id) || !str((s as any).name, 120))
+    const steps = (row.steps as unknown[]).map(s => { if (!s || typeof s !== 'object' || Array.isArray(s) || !exactKeys(s as Record<string, unknown>, ['id', 'name']) || !str((s as any).id) || !str((s as any).name, Infinity))
       fail(file); return s as Task['steps'][number]; });
     if (new Set(steps.map(s => s.id)).size !== steps.length)
       fail(file);
@@ -136,7 +137,7 @@ export function restoreTasks(db: DB, files: readonly ExportFile[], people: Resto
         fail('versions');
     for (const r of read('ledger')) {
       seq(r, 'ledger');
-      if (!exactKeys(r, ['seq', 'task_id', 'version_seq', 'user_id', 'day', 'part', 'kind', 'step_id', 'done', 'note', 'by_person', 'actor', 'at']) || !Number.isSafeInteger(r.version_seq) || !db.query('SELECT 1 FROM tasks_versions WHERE seq=? AND task_id=?').get(Number(r.version_seq),String(r.task_id)) || !validTaskDay(r.day) || !['anytime', 'morning', 'afternoon', 'evening'].includes(String(r.part)) || !['mark', 'step', 'send_back'].includes(String(r.kind)) || ![0, 1].includes(Number(r.done)) || typeof r.done !== 'number' || !(r.step_id === null || str(r.step_id)) || !(r.note === null || typeof r.note === 'string' && r.note.length <= 240) || !validIso(r.at) || !str(r.actor))
+      if (!exactKeys(r, ['seq', 'task_id', 'version_seq', 'user_id', 'day', 'part', 'kind', 'step_id', 'done', 'note', 'by_person', 'actor', 'at']) || !Number.isSafeInteger(r.version_seq) || !db.query('SELECT 1 FROM tasks_versions WHERE seq=? AND task_id=?').get(Number(r.version_seq),String(r.task_id)) || !validTaskDay(r.day) || !['anytime', 'morning', 'afternoon', 'evening'].includes(String(r.part)) || !['mark', 'step', 'send_back'].includes(String(r.kind)) || ![0, 1].includes(Number(r.done)) || typeof r.done !== 'number' || !(r.step_id === null || str(r.step_id)) || !(r.note === null || typeof r.note === 'string') || !validIso(r.at) || !str(r.actor))
         fail('ledger');
       if (r.kind === 'step' && r.step_id === null)
         fail('ledger');

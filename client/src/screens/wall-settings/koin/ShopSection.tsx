@@ -12,6 +12,8 @@
 import { word, Word } from '../../../skin.ts';
 import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
+import { LIMITS, tooLongUnlessKept } from '../../../../../shared/limits.ts';
+import { leftHint } from '../../../limits.ts';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { SHOP_PICTURES, shopPictureKey } from '../../../../../shared/koin-shop.ts';
 import { CoinAmount } from '../../../Coin.tsx';
@@ -33,12 +35,15 @@ const PICTURE_PX = 64;
 
 export function ShopView({ shop, draft, saving, message, actions, kit = KIT }: { shop: KoinItem[]; draft: ShopDraft | null; saving: boolean; message: string; actions: ShopActions; kit?: KitLists }) {
   if (draft) {
-    const price = priceCheck(draft.price), named = draft.name.trim().length > 0 && draft.name.trim().length <= 60, pictured = SHOP_PICTURES.some((p) => p.key === draft.picture);
+    const was = shop.find((item) => item.id === draft.id)?.name;
+    const named = draft.name.trim().length > 0 && !tooLongUnlessKept('shop_item', draft.name, was);
+    const nameLeft = leftHint('shop_item', draft.name);
+    const price = priceCheck(draft.price), pictured = SHOP_PICTURES.some((p) => p.key === draft.picture);
     const set = (change: Partial<ShopDraft>) => actions.onDraft({ ...draft, ...change });
     return (
       <section className="card koin-card" aria-label={draft.id ? `Change ${draft.name}` : `A new thing for ${word('theShop')}`}>
-        <label className="tasks-field">Name
-          <input type="text" maxLength={60} value={draft.name} disabled={saving} onChange={(e) => { const name = e.currentTarget.value; set({ name }); }} />
+        <label className="tasks-field">Name{nameLeft ? <small data-left="shop_item">{nameLeft}</small> : null}
+          <input type="text" name="shop_item" maxLength={LIMITS.shop_item} value={draft.name} disabled={saving} onChange={(e) => { const name = e.currentTarget.value; set({ name }); }} />
         </label>
         <p className="koin-label">Picture <span>Chosen: {pictured ? pictureWords(draft.picture) : 'none yet'}</span></p>
         <div className="koin-pictures" role="group" aria-label="Choose a picture">

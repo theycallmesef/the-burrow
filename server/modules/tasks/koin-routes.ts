@@ -20,12 +20,13 @@ import type { DB } from '../../db.ts';
 import { audit } from '../../audit.ts';
 import { actorRef, getUser, keeperPerson } from '../../actor.ts';
 import { badRequest, forbidden, HttpError } from '../../lib/http.ts';
+import { LIMITS, tooLong } from '../../../shared/limits.ts';
 import { isProvidedHabit } from '../../daily-habits.ts';
 import { ruleSignature } from '../../../shared/tasks-words.ts';
 import { family, objectBody, person, saveTask, taskById, taskParts, tasksIn, type Task } from './model.ts';
 import { addKoinRow, balanceOf, historyOf, koinVia, phoneParent } from './koin.ts';
 import { earnsKoin, KOIN_MOST_BY_HAND, payOf, validPay } from './koin-pay.ts';
-import { addItem, answerRequest, changeItem, itemFields, parentAsks, shopItems, takeOutItem, type ShopItem } from './koin-shop.ts';
+import { addItem, answerRequest, changeItem, itemFields, parentAsks, shopItemName, shopItems, takeOutItem, type ShopItem } from './koin-shop.ts';
 
 /** The parents' read: a signed-in parent, or a parent's agent holding tasks:keeper. Never the wall. */
 function koinReader(ctx: Ctx): string {
@@ -92,7 +93,9 @@ function handOf(b: Record<string, unknown>): Omit<Hand, 'user'> & { user_id: unk
   const { amount, reason, request_key } = b;
   if (typeof amount !== 'number' || !Number.isInteger(amount) || amount === 0 || Math.abs(amount) > KOIN_MOST_BY_HAND)
     throw badRequest(`give or take a whole number of Koin, 1 to ${KOIN_MOST_BY_HAND}`);
-  if (typeof reason !== 'string' || !reason.trim() || reason.trim().length > 140) throw badRequest('say why, in up to 140 characters');
+  if (typeof reason !== 'string' || !reason.trim()) throw badRequest(`say why, in up to ${LIMITS.reason} characters`);
+  const problem = tooLong('reason', reason);
+  if (problem) throw badRequest(problem);
   if (typeof request_key !== 'string' || !/^[A-Za-z0-9_-]{8,80}$/.test(request_key)) throw badRequest('a hand entry carries its own key');
   return { user_id: b.user_id, amount, reason: reason.trim(), key: request_key };
 }
@@ -175,9 +178,10 @@ export const koinRoutes: BurrowModule['routes'] = [
   } },
   { method: 'PATCH', path: '/koin/items/:id', scope: 'tasks:write', admin: true, handler: async (ctx) => {
     phoneParent(ctx);
-    const fields = itemFields(objectBody(await ctx.body()), true);
+    const b = objectBody(await ctx.body());
     return ctx.db.transaction(() => {
       phoneParent(ctx);
+      const fields = itemFields(b, true, shopItemName(ctx.db, ctx.params.id!));
       const item = changeItem(ctx.db, ctx.params.id!, fields);
       audit(ctx.db, ctx.actor, 'tasks.koin.item.edit', item.id, { fields: Object.keys(fields).sort(), price: item.price });
       return item;

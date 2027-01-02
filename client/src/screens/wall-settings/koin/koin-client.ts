@@ -5,6 +5,7 @@
  */
 import { word } from '../../../skin.ts';
 import { call } from '../../../api.ts';
+import { LIMITS, tooLong } from '../../../../../shared/limits.ts';
 import { houseTimeZone } from '../../../wall/home/header.ts';
 import { randomKoinKey } from '../../../wall/koin/koin-wall.ts';
 
@@ -93,7 +94,7 @@ export function tasksOf(family: KoinFamily, girl: string): KoinTask[] {
 export function handCheck(girl: KoinGirl, give: boolean, amount: number, reason: string): { ok: true; label: string; after: number } | { ok: false; why: string } {
   if (!Number.isInteger(amount) || amount < 1 || amount > KOIN_MOST_BY_HAND) return { ok: false, why: `Choose a whole number from 1 to ${KOIN_MOST_BY_HAND}.` };
   if (!reason.trim()) return { ok: false, why: 'Say why. They read the reason at the wall.' };
-  if (reason.trim().length > 140) return { ok: false, why: 'Keep the reason under 140 letters.' };
+  if (tooLong('reason', reason)) return { ok: false, why: `Keep the reason to ${LIMITS.reason} letters.` };
   if (give && !girl.earns) return { ok: false, why: `${girl.name} is not earning ${word('coin')}. Switch them on first.` };
   if (!give && amount > girl.balance) return { ok: false, why: girl.balance > 0 ? `${girl.name} has ${girl.balance}. Taking can't put her below zero.` : `${girl.name} has none to take.` };
   return { ok: true, label: give ? `Give ${girl.name} ${amount}` : `Take ${amount} from ${girl.name}`, after: girl.balance + (give ? amount : -amount) };

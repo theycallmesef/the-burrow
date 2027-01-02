@@ -11,6 +11,8 @@
 import { word } from '../../../skin.ts';
 import { fillWords } from '../../../../../shared/wall-settings.ts';
 import { useRef, useState } from 'react';
+import { LIMITS } from '../../../../../shared/limits.ts';
+import { leftHint } from '../../../limits.ts';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { Coin, CoinAmount } from '../../../Coin.tsx';
 import { GirlPicker, KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
@@ -32,6 +34,7 @@ function EntryLine({ entry }: { entry: KoinEntry }) {
 export function GiveView({ family, draft, saving, message, actions }: { family: KoinFamily; draft: GiveDraft; saving: boolean; message: string; actions: GiveActions }) {
   const girl = family.people.find((p) => p.id === draft.girl) ?? null;
   const check = girl ? handCheck(girl, draft.give, draft.amount, draft.reason) : null;
+  const reasonLeft = leftHint('reason', draft.reason);
   const set = (change: Partial<GiveDraft>) => { if (!saving) actions.onDraft({ ...draft, ...change }); };
   return (
     <>
@@ -49,8 +52,8 @@ export function GiveView({ family, draft, saving, message, actions }: { family: 
             <input type="number" inputMode="numeric" min={1} max={1000} step={1} value={draft.amount || ''} disabled={saving}
               onChange={(e) => { const amount = Number(e.currentTarget.value); set({ amount }); }} />
           </label>
-          <label className="tasks-field">Why (they read this at the wall)
-            <input type="text" maxLength={140} value={draft.reason} disabled={saving} onChange={(e) => { const reason = e.currentTarget.value; set({ reason }); }} />
+          <label className="tasks-field">Why (they read this at the wall){reasonLeft ? <small data-left="reason">{reasonLeft}</small> : null}
+            <input type="text" name="reason" maxLength={LIMITS.reason} value={draft.reason} disabled={saving} onChange={(e) => { const reason = e.currentTarget.value; set({ reason }); }} />
           </label>
           {check?.ok ? <p className="koin-after">{girl.name}: <CoinAmount amount={girl.balance} />, then <CoinAmount amount={check.after} /></p> : null}
           {check && !check.ok ? <p className="koin-why">{check.why}</p> : null}

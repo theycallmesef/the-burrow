@@ -12,6 +12,20 @@ export const LIMITS = {
   item: 60,
   /** A grocery item's quantity or note (#293). */
   qty_note: 40,
+  /** A thing in the coin shop (#294). */
+  shop_item: 60,
+  /** Why a parent gave or took coin by hand (#294). */
+  reason: 140,
+  /** A task's name (#294). */
+  task: 120,
+  /** A task step's name (#294). */
+  step: 120,
+  /** A parent's note when sending a task back (#294). */
+  note: 240,
+  /** One of Zone Mode's spoken lines (#294). */
+  zone_line: 400,
+  /** Zone Mode's music: a playlist name or link (#294). */
+  zone_music: 500,
 } as const;
 
 export type LimitedField = keyof typeof LIMITS;
@@ -20,6 +34,11 @@ export type LimitedField = keyof typeof LIMITS;
 export function tooLong(field: LimitedField, value: string): string | null {
   const most = LIMITS[field];
   return [...value.trim()].length > most ? `${field} must be at most ${most} characters` : null;
+}
+
+/** `tooLong`, except that `was`, the value a field already holds, stays however long: an edit checks only what it changes (#294). */
+export function tooLongUnlessKept(field: LimitedField, value: string, was: string | null | undefined): string | null {
+  return was != null && value.trim() === was.trim() ? null : tooLong(field, value);
 }
 
 /** A person's fields that may be over their limit from before it (#148). */

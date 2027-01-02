@@ -2,7 +2,7 @@
 // file and shared/stress.ts (no server code), so a component test can use it as cheaply as a literal.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { STRESS_BALANCES, STRESS_LETTERS } from '../../shared/stress.ts';
+import { STRESS_BALANCES, STRESS_GIVE_REASON, STRESS_LETTERS } from '../../shared/stress.ts';
 
 export const STRESS_FAMILY_FILE = join(import.meta.dir, '..', '..', 'data', 'family.stress.json');
 
@@ -13,6 +13,7 @@ export type StressMember = {
 
 const file = JSON.parse(readFileSync(STRESS_FAMILY_FILE, 'utf8')) as {
   houseName: string; dailyTitle: string; coinName: string; versesFile: string; members: StressMember[];
+  zones: [string, string[]][]; habits: [string, number, number][]; shop: [string, number][];
 };
 /** Every verse in the family's verses file: `## Reference`, then its words. */
 const verses = readFileSync(join(import.meta.dir, '..', '..', 'data', file.versesFile), 'utf8').split(/^## /m).slice(1).map((part) => {
@@ -45,5 +46,11 @@ export const STRESS = {
   /** The one verse, as long as the wall's Verse block should fit. */
   verse: verses[0]!,
   verses,
+  /** Every seeded task's name: each habit, and each zone as the seed names it. */
+  taskNames: [...file.habits.map(([name]) => name), ...file.zones.map(([room]) => `${room} zone`)],
+  /** Every thing in the coin shop. */
+  shopItems: file.shop.map(([name]) => name),
+  /** Why the stress family's coin was given by hand. */
+  giveReason: STRESS_GIVE_REASON,
   counts: { members: file.members.length, parents: parents.length, earners: earners.length },
 };

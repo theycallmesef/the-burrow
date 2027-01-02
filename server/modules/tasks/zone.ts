@@ -18,6 +18,7 @@ import type { Actor } from '../../auth.ts';
 import { actorPerson } from '../../actor.ts';
 import { audit } from '../../audit.ts';
 import { badRequest } from '../../lib/http.ts';
+import { tooLongUnlessKept } from '../../../shared/limits.ts';
 import { rid } from '../../lib/ids.ts';
 import { sharedHomeAssistant, type HomeAssistantClient } from '../../ha.ts';
 import { dayOf } from '../calendar/time.ts';
@@ -319,7 +320,7 @@ export function zoneSettings(db: DB): ZoneSettings {
 
 const PLACEHOLDER = /\{([^}]*)\}/g;
 function validLine(value: unknown): value is string {
-  if (typeof value !== 'string' || !value.trim() || value.length > 400) return false;
+  if (typeof value !== 'string' || !value.trim()) return false;
   return [...value.matchAll(PLACEHOLDER)].every(m => ['name', 'minutes', 'open'].includes(m[1]!));
 }
 
@@ -334,9 +335,13 @@ export function saveZoneSettings(db: DB, body: Record<string, unknown>, at: numb
     next.minutes = Number(body.minutes);
   }
   if (body.music !== undefined) {
-    if (body.music !== null && (typeof body.music !== 'string' || body.music.length > 500))
+    if (body.music !== null && typeof body.music !== 'string')
       throw badRequest('music is a playlist name or link, or empty');
-    next.music = typeof body.music === 'string' && body.music.trim() ? body.music.trim() : null;
+    const music = typeof body.music === 'string' && body.music.trim() ? body.music.trim() : null;
+    // Refused, never cut (#294); the music it already has stays, however long.
+    const problem = music === null ? null : tooLongUnlessKept('zone_music', music, next.music);
+    if (problem) throw badRequest(problem);
+    next.music = music;
   }
   if (body.lines !== undefined) {
     const lines = body.lines;
@@ -344,8 +349,11 @@ export function saveZoneSettings(db: DB, body: Record<string, unknown>, at: numb
       throw badRequest('lines are the ten spoken lines');
     for (const [key, value] of Object.entries(lines)) {
       if (!(ZONE_CUES as readonly string[]).includes(key)) throw badRequest(`there is no ${key} line`);
-      if (!validLine(value)) throw badRequest(`the ${key} line needs words (up to 400 characters) and only {name}, {minutes} or {open}`);
-      next.lines[key as ZoneCue] = value.trim();
+      if (!validLine(value)) throw badRequest(`the ${key} line needs words and only {name}, {minutes} or {open}`);
+      const line = value.trim();
+      const problem = tooLongUnlessKept('zone_line', line, next.lines[key as ZoneCue]);
+      if (problem) throw badRequest(problem);
+      next.lines[key as ZoneCue] = line;
     }
   }
   db.query(`INSERT INTO tasks_zone_settings(id,minutes,music,lines,updated_at) VALUES (1,?,?,?,?)
@@ -968,7 +976,7 @@ export function restoreZone(db: DB, content: string, person: (value: unknown) =>
   if (root.settings !== null) {
     const st = root.settings;
     if (!obj(st) || !keys(st, ['minutes', 'music', 'lines', 'updated_at']) || !Number.isInteger(st.minutes) || Number(st.minutes) < 5 || Number(st.minutes) > 120
-      || !(st.music === null || str(st.music, 500)) || !isoish(st.updated_at) || !obj(st.lines)
+      || !(st.music === null || str(st.music, Infinity)) || !isoish(st.updated_at) || !obj(st.lines)
       || Object.entries(st.lines).some(([k, v]) => !(ZONE_CUES as readonly string[]).includes(k) || !validLine(v))) fail();
     const s = st as { minutes: number; music: string | null; lines: Record<string, string>; updated_at: string };
     db.query('INSERT INTO tasks_zone_settings(id,minutes,music,lines,updated_at) VALUES (1,?,?,?,?)').run(s.minutes, s.music, JSON.stringify(s.lines), s.updated_at);
@@ -977,7 +985,7 @@ export function restoreZone(db: DB, content: string, person: (value: unknown) =>
   for (const raw of root.sessions) {
     if (!obj(raw) || !(keys(raw, SESSION_KEYS) || keys(raw, [...SESSION_KEYS, 'lock'])) || !str(raw.id, 100) || typeof raw.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.day)
       || !one(raw.part, ['morning', 'evening', 'anytime'] as const) || !Number.isInteger(raw.minutes) || Number(raw.minutes) < 5 || Number(raw.minutes) > 120
-      || !(raw.music === null || str(raw.music, 500)) || !Number.isInteger(raw.round) || Number(raw.round) < 0
+      || !(raw.music === null || str(raw.music, Infinity)) || !Number.isInteger(raw.round) || Number(raw.round) < 0
       || !isoish(raw.started_at) || !isoish(raw.ends_at) || !str(raw.started_label, 200) || !one(raw.via, ['home', 'wall', 'voice', 'agent'] as const)
       || !(raw.ended_at === null || isoish(raw.ended_at)) || !(raw.outcome === null || one(raw.outcome, ['swept', 'buzzer', 'stopped'] as const))
       || (raw.ended_at === null) !== (raw.outcome === null)

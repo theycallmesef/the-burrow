@@ -48,7 +48,7 @@ Items sort unfinished first, then the current part first. All today's parts rema
 
 `{ name, picture?, parts?, rule?, who?, mode?, steps?, habit?, worth?, start_person? }`.
 
-- `name`: 1–120 characters; picture defaults by keyword with an emoji fallback.
+- `name`: 1 to `LIMITS.task` characters (`shared/limits.ts`), counted after trimming, an emoji as one; over it is refused, never cut, and an edit that leaves a longer name from before as it is keeps it. Step names, the send-back `note`, coin reasons, shop things and Zone Mode's lines and music take their limits from the same list. Picture defaults by keyword with an emoji fallback.
 - `parts`: bitmask morning=1, afternoon=2, evening=4; zero means `anytime`.
 - `rule`: plain words or a validated `TaskRule` from `shared/tasks-words.ts`. Default `every day`. Daily interval, weekly weekdays/interval, monthly day or ordinal weekday/interval, optional end date, and once with an optional date are supported. Weekly intervals use Monday-based weeks. Monthly day 31 falls to the last day of short months.
 - `who`: ordered unique family person IDs; empty stays on the parent page only.
