@@ -16,7 +16,7 @@
 
   "tasks": "Missions",
   "tasksDone": "Missions done!",
-  "tasksDoneCheer": "All missions done. This is the way.",
+  "tasksDoneCheer": "All missions done, {name}. This is the way.",
   "tasksNone": "No missions",
   "tasksEmpty": "No missions. Nap time.",
   "tasksEarnedToday": "bounty today",

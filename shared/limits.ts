@@ -1,3 +1,6 @@
+import { CURRENCY_KEYS, DEFAULT_SKIN, NAV_KEYS, placeholdersOf, offeredPlaceholders, ROLE_KEYS, TITLE_KEYS, type SkinKey } from './skin.ts';
+import { STRESS_BALANCES } from './stress.ts';
+
 /** The most characters a person's profile fields and the house words may have: one list for server, client and tools. */
 export const LIMITS = {
   name: 40,
@@ -31,4 +34,95 @@ export function overLimit(person: Record<OverLimitField, string | null>): OverLi
 export function charsLeft(field: LimitedField, value: string): number | null {
   const left = Math.max(0, LIMITS[field] - value.length);
   return left <= 10 ? left : null;
+}
+
+// ── a look's skin words (#212) ──
+
+/** The most characters for each kind of skin word with a fixed limit. Every other word: see `skinWordLimit`. */
+export const SKIN_KIND_LIMITS = { nav: 18, title: 24, role: 24, currency: 16 } as const;
+
+/** Which limit a skin word takes: a house word keeps its own (#148), a fixed kind its number, any other word the 1.5 rule. */
+export type SkinWordKind = 'house' | keyof typeof SKIN_KIND_LIMITS | 'sentence';
+
+const HOUSE_WORDS: readonly SkinKey[] = ['houseName', 'dailyTitle', 'coinName'];
+const NAV_WORDS = new Set<SkinKey>(Object.values(NAV_KEYS));
+const TITLE_WORDS = new Set<SkinKey>(Object.values(TITLE_KEYS));
+
+export function skinWordKind(key: SkinKey): SkinWordKind {
+  if (HOUSE_WORDS.includes(key)) return 'house';
+  if (NAV_WORDS.has(key)) return 'nav';
+  if (TITLE_WORDS.has(key)) return 'title';
+  if (ROLE_KEYS.includes(key)) return 'role';
+  if (CURRENCY_KEYS.includes(key)) return 'currency';
+  return 'sentence';
+}
+
+const count = (text: string) => [...text.trim()].length;
+
+/**
+ * What a placeholder is measured as: the stress family's longest value (the stress family sits at every limit,
+ * test/limits.test.ts), the stress wall's biggest number, or, for a placeholder that is a skin word, the longest
+ * that word may be. Any other placeholder counts as written.
+ */
+function longestFill(name: string): string | null {
+  if (name === 'name' || name === 'carrier') return 'W'.repeat(LIMITS.name);
+  if (name === 'house' || name === 'houseName') return 'W'.repeat(LIMITS.houseName);
+  if (['n', 'm', 'days', 'minutes', 'reviews', 'number'].includes(name)) return STRESS_BALANCES[0].toLocaleString('en-US');
+  const key = (name.charAt(0).toLowerCase() + name.slice(1)) as SkinKey;
+  return key in DEFAULT_SKIN && placeholdersOf(DEFAULT_SKIN[key]).length === 0 ? 'W'.repeat(skinWordLimit(key)) : null;
+}
+
+/** A skin word as long as it can show: each placeholder filled with its longest value. */
+export function filledAtLongest(text: string): string {
+  return text.replace(/\{(\w+)\}/g, (whole, name: string) => longestFill(name) ?? whole);
+}
+
+/**
+ * The most characters a look's word for `key` may have, with its placeholders filled at their longest: a house word
+ * its #148 limit, a nav label 18, a screen title or role word 24, a currency word 16, and every other word 1.5 times
+ * its default's length (rounded up), and at least the default plus 8. A new key takes the rule with nothing to declare.
+ */
+export function skinWordLimit(key: SkinKey): number {
+  const kind = skinWordKind(key);
+  if (kind === 'house') return LIMITS[key as 'houseName' | 'dailyTitle' | 'coinName'];
+  if (kind !== 'sentence') return SKIN_KIND_LIMITS[kind];
+  const length = count(filledAtLongest(DEFAULT_SKIN[key]));
+  return Math.max(Math.ceil(length * 1.5), length + 8);
+}
+
+const KIND_WORDS: Record<Exclude<SkinWordKind, 'house'>, string> = {
+  nav: 'a nav label',
+  title: 'a screen title',
+  role: 'a role word',
+  currency: 'a currency word',
+  sentence: '1.5 times its default',
+};
+
+/**
+ * What is wrong with a look's words: a word over its limit, or one that drops a placeholder its default carries or
+ * invents one nothing fills (`offeredPlaceholders` names the ones a look may add or leave out). House words' length is
+ * the family check's (`houseWordProblems`); unknown keys are the pack check's.
+ */
+export function skinWordProblems(words: Readonly<Partial<Record<string, string>>>): string[] {
+  const problems: string[] = [];
+  for (const [name, value] of Object.entries(words)) {
+    if (!(name in DEFAULT_SKIN) || typeof value !== 'string') continue;
+    const key = name as SkinKey;
+    const own = placeholdersOf(DEFAULT_SKIN[key]);
+    const offered = offeredPlaceholders(key);
+    const carried = placeholdersOf(value);
+    const dropped = own.filter((p) => !offered.includes(p) && !carried.includes(p));
+    const invented = carried.filter((p) => !own.includes(p) && !offered.includes(p));
+    const braces = (list: string[]) => list.map((p) => `{${p}}`).join(', ');
+    if (dropped.length) problems.push(`${key} drops ${braces(dropped)}, which its default carries`);
+    if (invented.length) problems.push(`${key} invents ${braces(invented)}, which nothing fills`);
+    const kind = skinWordKind(key);
+    if (kind === 'house') continue;
+    const limit = skinWordLimit(key);
+    if (count(filledAtLongest(value)) > limit) {
+      const filled = carried.length ? ', with its placeholders filled at their longest' : '';
+      problems.push(`${key} must be at most ${limit} characters (${KIND_WORDS[kind]}${filled})`);
+    }
+  }
+  return problems;
 }

@@ -24,7 +24,8 @@
  *   6. Every look pack (design/looks/<id>/): manifest, skin keys, token block
  *      parity with the base theme, art that replaces a real file, safe badge
  *      and icon pictures (an icon named for its role), house words within
- *      their limits once `{surname}` is filled in. The lists in
+ *      their limits once `{surname}` is filled in, every other word within its
+ *      limit and carrying its default's placeholders (shared/limits.ts). The lists in
  *      docs/ADD-A-LOOK.md (look settings, icon roles) match their typed source.
  *      Also prints, per look, the words and the art it borrows from the default
  *      look (tools/look-borrows.ts): information, never a failure.
@@ -52,6 +53,7 @@ import {
   envHouseWordProblems,
   houseWordProblems,
   lookHouseWordProblems,
+  lookWordProblems,
   normalizeFamilyRole,
   personTextProblems,
   readVerses,
@@ -681,7 +683,7 @@ export const KNOWN_GROUND_ISSUES: readonly string[] = [];
 function lookHouseWordIssues(dir: string, familyPath: string): string[] {
   const looks = [...loadLooks(dir).values()];
   try {
-    return looks.flatMap((look) => lookHouseWordProblems(look, familyPath));
+    return looks.flatMap((look) => [...lookHouseWordProblems(look, familyPath), ...lookWordProblems(look, familyPath)]);
   } catch {
     return [];
   }

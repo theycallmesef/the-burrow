@@ -684,6 +684,40 @@ export const TITLE_KEYS: Record<string, SkinKey> = {
   map: 'theMap',
 };
 
+/** The role words: what a look calls the parent who keeps the house (#212 holds each to 24 characters). */
+export const ROLE_KEYS: readonly SkinKey[] = ['keeper', 'keepers', 'theKeeper', 'theKeepersPossessive', 'theKeepersDesk', 'keepersDesk'];
+
+/** The currency words beside the house's coin name: its short form and where it is spent (#212 holds each to 16 characters). */
+export const CURRENCY_KEYS: readonly SkinKey[] = ['coin', 'theShop'];
+
+/** The `{placeholders}` a word carries, each once, in order. */
+export function placeholdersOf(text: string): string[] {
+  return [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]!))];
+}
+
+/**
+ * Placeholders a look may use or leave out in a word its default does not carry them in: the code that
+ * shows every key starting with the prefix always fills these (the longest prefix wins). Most are the
+ * look's own words (`{letter}`), which a look may as well write out. `{surname}` is filled in every word
+ * of a look as the server reads it.
+ */
+const OFFERED_PLACEHOLDERS: readonly (readonly [prefix: string, names: readonly string[]])[] = [
+  // client/src/App.tsx perchWords
+  ['perch', ['n', 'letter', 'letters', 'thePerch', 'ThePerch', 'theOwlery', 'TheOwlery']],
+  // client/src/screens/Owlery.tsx owleryWords
+  ['owlery', ['letter', 'Letter', 'letters', 'owl', 'owls', 'Owl', 'anOwl', 'AnOwl']],
+  // server/modules/owlery/words.ts refusalWords
+  ['owleryRefuse', ['letter']],
+  // client/src/wall/front/front.ts fillIssue: a dateline may leave the volume (the year as a roman numeral) out
+  ['frontIssue', ['volume', 'number']],
+];
+
+/** The placeholders a look may add to or drop from `key`, beyond its default's own. */
+export function offeredPlaceholders(key: SkinKey): readonly string[] {
+  const match = OFFERED_PLACEHOLDERS.filter(([prefix]) => key.startsWith(prefix)).sort(([a], [b]) => b.length - a.length)[0];
+  return ['surname', ...(match?.[1] ?? [])];
+}
+
 /** A module's title in a skin ("The Owlery"); a module the skin has no key for keeps its own. */
 export function moduleTitle(id: string, fallback: string, skin: Skin): string {
   const key = TITLE_KEYS[id];
