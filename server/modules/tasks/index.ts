@@ -7,6 +7,7 @@ import { actorPerson, actorRef, boundKeeper, getUser, keeperPerson } from '../..
 import { audit } from '../../audit.ts';
 import { namePeople } from '../../lib/guests.ts';
 import { badRequest, forbidden, HttpError, json, notFound, matchPath } from '../../lib/http.ts';
+import { tooLong } from '../../../shared/limits.ts';
 import { isProvidedHabit } from '../../daily-habits.ts';
 import { now, sha256 } from '../../lib/ids.ts';
 import { dayOf, shiftDay } from '../calendar/time.ts';
@@ -171,8 +172,10 @@ function mark(ctx: Ctx, b: Record<string, unknown>, kind: 'mark' | 'step' | 'sen
     throw badRequest('choose a task step');
   if (kind !== 'send_back' && typeof b.done !== 'boolean')
     throw badRequest('done must be true or false');
-  if (b.note !== undefined && (typeof b.note !== 'string' || b.note.length > 240))
-    throw badRequest('keep the note under 240 characters');
+  if (b.note !== undefined && typeof b.note !== 'string')
+    throw badRequest('the note is words');
+  const noteProblem = typeof b.note === 'string' ? tooLong('note', b.note) : null;
+  if (noteProblem) throw badRequest(noteProblem);
   const event = Number(ctx.db.query('INSERT INTO tasks_events(task_id,version_seq,user_id,day,part,kind,step_id,done,note,by_person,actor,at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(task.id,version_seq, user, day, part, kind, typeof b.step_id === 'string' ? b.step_id : null, kind === 'send_back' ? 0 : Number(b.done), kind === 'send_back' && typeof b.note === 'string' ? b.note : null, by, actorRef(ctx.actor), now()).lastInsertRowid);
   // Burrow Koin rides the tick, in the same transaction (ISC-77): earned once, taken back exactly.
   settleKoin(ctx.db, { task, user, day, part, eventSeq: event, by, actor: actorRef(ctx.actor), via: koinVia(ctx) });

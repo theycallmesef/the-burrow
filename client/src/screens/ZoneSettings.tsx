@@ -2,6 +2,8 @@ import { word } from '../skin.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { ZoneSettings } from '../api.ts';
 import type { TaskTransport } from '../tasks-client.ts';
+import { LIMITS } from '../../../shared/limits.ts';
+import { leftHint } from '../limits.ts';
 
 /**
  * ZONE MODE settings in the Tasks Keeper's desk (Phase 48, C25): how long a
@@ -55,6 +57,7 @@ export function ZoneSettingsSection({ request }: { request: TaskTransport }) {
     return () => { mounted.current = false; };
   }, [request]);
   if (!saved || !draft) return null;
+  const musicLeft = leftHint('zone_music', draft.music);
   const save = async () => {
     const patch = zoneSettingsPatch(saved, draft);
     if (typeof patch === 'string') { setMessage(patch); return; }
@@ -78,20 +81,21 @@ export function ZoneSettingsSection({ request }: { request: TaskTransport }) {
           <input type="number" inputMode="numeric" min={5} max={120} step={1} required value={draft.minutes} disabled={busy}
             onChange={e => { const minutes = e.currentTarget.value; setDraft(d => d && { ...d, minutes }); }} />
         </label>
-        <label className="tasks-field">Music (a playlist name or link)
-          <input type="text" maxLength={500} value={draft.music} disabled={busy} placeholder="None yet"
+        <label className="tasks-field">Music (a playlist name or link){musicLeft ? <small data-left="zone_music">{musicLeft}</small> : null}
+          <input type="text" name="zone_music" maxLength={LIMITS.zone_music} value={draft.music} disabled={busy} placeholder="None yet"
             onChange={e => { const music = e.currentTarget.value; setDraft(d => d && { ...d, music }); }} />
           <span className="tasks-meta">Empty means voice and lights only.</span>
         </label>
         <fieldset className="tasks-field">
           <legend className="label">What Pat says</legend>
           <p className="tasks-meta">{'{name}'} is the kid who finished, {'{minutes}'} the minutes, {'{open}'} who still has which zones.</p>
-          {ZONE_LINE_LABELS.map(([key, label]) => (
-            <label className="tasks-field" key={key}>{label}
-              <input type="text" maxLength={400} required value={draft.lines[key]} disabled={busy}
+          {ZONE_LINE_LABELS.map(([key, label]) => {
+            const lineLeft = leftHint('zone_line', draft.lines[key]);
+            return <label className="tasks-field" key={key}>{label}{lineLeft ? <small data-left={`zone_line_${key}`}>{lineLeft}</small> : null}
+              <input type="text" name={`zone_line_${key}`} maxLength={LIMITS.zone_line} required value={draft.lines[key]} disabled={busy}
                 onChange={e => { const value = e.currentTarget.value; setDraft(d => d && { ...d, lines: { ...d.lines, [key]: value } }); }} />
-            </label>
-          ))}
+            </label>;
+          })}
         </fieldset>
         <button className="btn tasks-main" type="submit" disabled={busy}>{busy ? 'Saving…' : `Save ${word('zoneModeInline')}`}</button>
         <p className="tasks-meta" role="status">{message}</p>

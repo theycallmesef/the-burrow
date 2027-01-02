@@ -19,6 +19,7 @@
  */
 import type { DB } from '../../db.ts';
 import { badRequest, HttpError, notFound } from '../../lib/http.ts';
+import { LIMITS, tooLong } from '../../../shared/limits.ts';
 import { rid, now } from '../../lib/ids.ts';
 import { nameFor, namePeople } from '../../lib/guests.ts';
 import { dayOf } from '../calendar/time.ts';
@@ -38,15 +39,23 @@ function itemRow(db: DB, id: string): ItemRow | null {
   return db.query<ItemRow, [string]>('SELECT id, name, picture, price, archived_at FROM tasks_koin_items WHERE id = ?').get(id) ?? null;
 }
 
-/** A parent's item, checked: a name of 1 to 60 letters, a picture from the painted set, a whole price 1 to 10,000. */
-export function itemFields(b: Record<string, unknown>, partial: boolean): Partial<Omit<ShopItem, 'id'>> {
+/** The name a thing in the shop has now, or undefined. */
+export function shopItemName(db: DB, id: string): string | undefined {
+  return itemRow(db, id)?.name;
+}
+
+/** A parent's item, checked: a name within its limit, a picture from the painted set, a whole price 1 to 10,000. `was`: the name it has now, which stays however long (#294). */
+export function itemFields(b: Record<string, unknown>, partial: boolean, was?: string): Partial<Omit<ShopItem, 'id'>> {
   const allowed = ['name', 'picture', 'price'];
   if (Object.keys(b).some((k) => !allowed.includes(k)) || (!partial && allowed.some((k) => !(k in b))) || (partial && !Object.keys(b).length))
     throw badRequest(partial ? 'change the name, the picture or the price' : 'send a name, a picture and a price');
   const out: Partial<Omit<ShopItem, 'id'>> = {};
   if ('name' in b) {
-    if (typeof b.name !== 'string' || !b.name.trim() || b.name.trim().length > 60) throw badRequest('a name of up to 60 letters');
-    out.name = b.name.trim();
+    if (typeof b.name !== 'string' || !b.name.trim()) throw badRequest(`a name of up to ${LIMITS.shop_item} letters`);
+    const name = b.name.trim();
+    const problem = name === was ? null : tooLong('shop_item', name);
+    if (problem) throw badRequest(problem);
+    out.name = name;
   }
   if ('picture' in b) {
     if (!isShopPicture(b.picture)) throw badRequest('choose a picture from the painted set');

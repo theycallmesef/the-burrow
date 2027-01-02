@@ -1,5 +1,7 @@
 // The one list of length limits and its check (#209), and the stress family held to sit exactly at each.
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { calledValue } from '../server/lib/person-words.ts';
 import { titleProblem } from '../shared/glyph.ts';
 import { STRESS_GROCERIES } from '../server/demo/stress.ts';
@@ -16,6 +18,13 @@ const says: Record<LimitedField, string> = {
   coinName: 'coinName must be at most 40 characters',
   item: 'item must be at most 60 characters',
   qty_note: 'qty_note must be at most 40 characters',
+  shop_item: 'shop_item must be at most 60 characters',
+  reason: 'reason must be at most 140 characters',
+  task: 'task must be at most 120 characters',
+  step: 'step must be at most 120 characters',
+  note: 'note must be at most 240 characters',
+  zone_line: 'zone_line must be at most 400 characters',
+  zone_music: 'zone_music must be at most 500 characters',
 };
 
 describe('tooLong', () => {
@@ -80,8 +89,16 @@ describe('the stress family sits exactly at every limit', () => {
     for (const item of STRESS_GROCERIES) expect([length(item.name), length(item.qty_note)], item.name).toEqual([LIMITS.item, LIMITS.qty_note]);
   });
 
-  test('every limit in the list has a stress value that fills it', () => {
-    const filled: Record<LimitedField, string[]> = {
+  test('the tasks: every task name, shop thing and hand reason at its limit (#294)', () => {
+    for (const name of STRESS.taskNames) expect(length(name), name).toBe(LIMITS.task);
+    for (const name of STRESS.shopItems) expect(length(name), name).toBe(LIMITS.shop_item);
+    expect(length(STRESS.giveReason)).toBe(LIMITS.reason);
+  });
+
+  test('every limit in the list has a stress value that fills it, or says why it has none', () => {
+    // Typed only when it is used, so the stress family holds none: a step, a send-back note and Zone Mode's words.
+    const typedOnly: LimitedField[] = ['step', 'note', 'zone_line', 'zone_music'];
+    const filled: Partial<Record<LimitedField, string[]>> = {
       name: STRESS.members.map((m) => m.name),
       blurb: STRESS.members.map((m) => m.blurb),
       title: STRESS.members.map((m) => m.title),
@@ -91,9 +108,20 @@ describe('the stress family sits exactly at every limit', () => {
       coinName: [STRESS.coinName],
       item: STRESS_GROCERIES.map((i) => i.name),
       qty_note: STRESS_GROCERIES.map((i) => i.qty_note),
+      shop_item: STRESS.shopItems,
+      reason: [STRESS.giveReason],
+      task: STRESS.taskNames,
     };
+    expect(Object.keys(LIMITS).filter((field) => !(field in filled)).sort()).toEqual([...typedOnly].sort());
     for (const [field, values] of Object.entries(filled) as [LimitedField, string[]][]) {
       expect(values.some((value) => length(value) === LIMITS[field]), field).toBe(true);
     }
   });
+});
+
+test("the coin ledger's table checks hold the list's limits for a shop thing and a hand reason (#294)", () => {
+  const sql = readFileSync(join(import.meta.dir, '..', 'server', 'modules', 'tasks', 'koin-schema.sql'), 'utf8');
+  const most = (pattern: RegExp) => [...sql.matchAll(pattern)].map((m) => Number(m[1]));
+  expect(most(/koin_item_name(?:_kept)? CHECK\([^)]*length\((?:trim\()?(?:item_)?name\)?\) BETWEEN 1 AND (\d+)/g)).toEqual([LIMITS.shop_item, LIMITS.shop_item]);
+  expect(most(/length\(trim\(reason\)\) BETWEEN 1 AND (\d+)/g)).toEqual([LIMITS.reason, LIMITS.reason]);
 });

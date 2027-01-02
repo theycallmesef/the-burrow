@@ -1,5 +1,6 @@
 import type { DB } from '../../db.ts';
 import { badRequest, notFound } from '../../lib/http.ts';
+import { LIMITS, tooLong } from '../../../shared/limits.ts';
 import { getUser } from '../../actor.ts';
 import { rid } from '../../lib/ids.ts';
 import { dayOf, shiftDay, instantOf } from '../calendar/time.ts';
@@ -121,9 +122,18 @@ export function objectBody(value: unknown): Record<string, unknown> {
     throw badRequest('a task decision is required');
   return value as Record<string, unknown>;
 }
-function text(value: unknown, label: string, max: number): string {
-  if (typeof value !== 'string' || !value.trim() || value.length > max)
-    throw badRequest(`${label} is required (up to ${max} characters)`);
+/** A task's or a step's name, trimmed. Refused, never cut, when over its limit (#294), unless it is `was`, the name it already has. */
+function text(value: unknown, field: 'task' | 'step', was?: string): string {
+  if (typeof value !== 'string' || !value.trim())
+    throw badRequest(`${field === 'task' ? 'name' : field} is required (up to ${LIMITS[field]} characters)`);
+  const name = value.trim();
+  const problem = name === was ? null : tooLong(field, name);
+  if (problem) throw badRequest(problem);
+  return name;
+}
+function pictureKey(value: unknown): string {
+  if (typeof value !== 'string' || !value.trim() || value.length > 16)
+    throw badRequest('picture is required (up to 16 characters)');
   return value.trim();
 }
 export function editedTask(db: DB, b: Record<string, unknown>, old?: Task): Task {
@@ -131,7 +141,7 @@ export function editedTask(db: DB, b: Record<string, unknown>, old?: Task): Task
   if (Object.keys(b).some(k => !allowed.includes(k)))
     throw badRequest('unknown task field');
   const day = todayKey();
-  const name = b.name === undefined && old ? old.name : text(b.name, 'name', 120);
+  const name = b.name === undefined && old ? old.name : text(b.name, 'task', old?.name);
   let rule: TaskRule;
   try {
     rule = b.rule === undefined ? old?.rule ?? { freq: 'daily', interval: 1 } : typeof b.rule === 'string' ? parseRule(b.rule) : validateRule(b.rule);
@@ -156,13 +166,14 @@ export function editedTask(db: DB, b: Record<string, unknown>, old?: Task): Task
       throw badRequest('choose up to 30 steps');
     steps = b.steps.map(s => {
       if (typeof s === 'string') {
-        const name = text(s, 'step', 120);
-        return { id: old?.steps.find(x => x.name === name)?.id ?? rid('step'), name };
+        const kept = old?.steps.find(x => x.name === s.trim());
+        const name = text(s, 'step', kept?.name);
+        return { id: kept?.id ?? rid('step'), name };
       }
       const entry = objectBody(s);
       if (Object.keys(entry).some(k => !['id', 'name'].includes(k)) || typeof entry.id !== 'string' || !old?.steps.some(x => x.id === entry.id))
         throw badRequest('unknown step');
-      return { id: entry.id, name: text(entry.name, 'step', 120) };
+      return { id: entry.id, name: text(entry.name, 'step', old.steps.find(x => x.id === entry.id)!.name) };
     });
     if (new Set(steps.map(s => s.id)).size !== steps.length)
       throw badRequest('duplicate steps');
@@ -177,7 +188,7 @@ export function editedTask(db: DB, b: Record<string, unknown>, old?: Task): Task
   const worth: number | null = b.worth === undefined ? old?.worth ?? null : b.worth === 0 || b.worth === null ? null : b.worth;
   // A write stores a key of the painted set, never a glyph (wall beats ISC-71, ISC-120): an old glyph becomes its key,
   // anything else the keyword pick of the name. A task that keeps its old picture keeps it as stored.
-  const picture = b.picture === undefined ? old?.picture ?? pictureFor(name) : taskPictureToStore(text(b.picture, 'picture', 16), name);
+  const picture = b.picture === undefined ? old?.picture ?? pictureFor(name) : taskPictureToStore(pictureKey(b.picture), name);
   const changed = !!old && (old.mode !== mode || JSON.stringify(old.who) !== JSON.stringify(roster) || ruleSignature(old.rule) !== ruleSignature(rule));
   const anchor = old && ruleSignature(old.rule) === ruleSignature(rule) ? old.anchor : day;
   let turn_offset = old?.turn_offset ?? 0;

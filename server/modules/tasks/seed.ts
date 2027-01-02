@@ -10,7 +10,7 @@ import { addKoinRow, balanceOf } from './koin.ts';
 import { KOIN_MOST_BY_HAND } from './koin-pay.ts';
 import { shopItems } from './koin-shop.ts';
 import { SHOP_MOST_WAITING } from '../../../shared/koin-shop.ts';
-import { STRESS_BALANCES } from '../../../shared/stress.ts';
+import { STRESS_BALANCES, STRESS_GIVE_REASON } from '../../../shared/stress.ts';
 
 export const ZONES: readonly [string, readonly string[]][] = readFamilyConfigUnchecked().zones;
 
@@ -52,7 +52,7 @@ function seedStressKoin(db: DB, children: string[], parent: string, at: string):
     const toGive = balance + setAside - balanceOf(db, child);
     for (let n = 0; n * KOIN_MOST_BY_HAND < toGive; n++) {
       const amount = Math.min(toGive - n * KOIN_MOST_BY_HAND, KOIN_MOST_BY_HAND);
-      addKoinRow(db, { user_id: child, kind: 'give', amount, reason: 'Made up for the stress family', request_key: `stress-give-${i}-${n}`, by_person: parent, actor: `user:${parent}`, via: 'phone', at });
+      addKoinRow(db, { user_id: child, kind: 'give', amount, reason: STRESS_GIVE_REASON, request_key: `stress-give-${i}-${n}`, by_person: parent, actor: `user:${parent}`, via: 'phone', at });
     }
     asks.forEach((item, n) =>
       addKoinRow(db, { user_id: child, kind: 'hold', amount: -item.price, item_id: item.id, item_name: item.name, request_key: `stress-ask-${i}-${n}`, by_person: child, actor: `user:${child}`, via: 'wall', at }));
