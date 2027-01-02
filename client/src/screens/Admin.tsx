@@ -1092,10 +1092,11 @@ export function PersonFields({
       <Field label="Name" {...lengthNote('name')}>
         <input value={value.name} required maxLength={LIMITS.name} onChange={(event) => onChange('name', event.currentTarget.value)} />
       </Field>
-      <Field label="Username">
+      <Field label="Username" hint={leftHint('username', value.username)}>
         <input
           value={value.username}
           required
+          maxLength={LIMITS.username}
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
