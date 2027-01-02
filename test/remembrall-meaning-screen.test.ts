@@ -15,7 +15,6 @@ import { makeVerse } from './fixtures/remembrall-study.ts';
 import { mounted } from './fixtures/prayer-session-harness.ts';
 import { LIMITS } from '../shared/limits.ts';
 
-
 const KEYS = { gemini: process.env.BURROW_GEMINI_KEY, anthropic: process.env.BURROW_ANTHROPIC_KEY };
 
 /** The writer, faked: call n answers with `counts[n]` invented questions (the last count after that). The painter declines. */

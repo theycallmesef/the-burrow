@@ -23,7 +23,6 @@ import { RemembrallRouter } from '../client/src/screens/remembrall/Router.tsx';
 import type { ReactElement } from 'react';
 import { LIMITS } from '../shared/limits.ts';
 
-
 const MIN = 60_000;
 
 function review(day: string): CardState {

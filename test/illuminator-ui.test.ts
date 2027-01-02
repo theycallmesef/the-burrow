@@ -12,6 +12,7 @@ import type {
   Person,
 } from '../client/src/api.ts';
 import { api } from '../client/src/api.ts';
+import { LIMITS } from '../shared/limits.ts';
 import {
   approvedLearnerIds,
   groupIlluminatorComponents,
@@ -205,6 +206,7 @@ function illuminatorView(
   currentDraft: IlluminatorDraft | null = draft,
   currentPassage: IlluminatorPassage | null = passage,
   editingId: string | null = null,
+  near: { reference?: string; paintPrompt?: string; editPrompt?: string; editAnswer?: string } = {},
 ) {
   return renderToStaticMarkup(
     createElement(IlluminatorView, {
@@ -230,11 +232,31 @@ function illuminatorView(
       onRepaint: () => {},
       onToggleLearner: () => {},
       onApprove: () => {},
+      ...near,
     }),
   );
 }
 
 describe('Illuminator editor UI', () => {
+  test('the passage, paint prompt, question and answer stop at their limits and say how many are left near them (#297)', () => {
+    const idle = illuminatorView();
+    expect(idle).toContain(`maxLength="${LIMITS.esv_reference}"`);
+    expect(idle).toContain(`maxLength="${LIMITS.paint_prompt}"`);
+    expect(idle).not.toContain('data-left');
+    const editing = illuminatorView(draft, passage, 'question:1');
+    expect(editing).toContain(`maxLength="${LIMITS.question}"`);
+    expect(editing).toContain(`maxLength="${LIMITS.answer}"`);
+    const near = illuminatorView(draft, passage, 'question:1', {
+      reference: 'r'.repeat(LIMITS.esv_reference - 4),
+      paintPrompt: 'p'.repeat(LIMITS.paint_prompt - 5),
+      editPrompt: 'q'.repeat(LIMITS.question - 6),
+      editAnswer: 'a'.repeat(LIMITS.answer - 7),
+    });
+    for (const [field, left] of [['esv_reference', 4], ['paint_prompt', 5], ['question', 6], ['answer', 7]] as const) {
+      expect(near.replaceAll('<!-- -->', '')).toMatch(new RegExp(`data-left="${field}"> ${left} left<`));
+    }
+  });
+
   test('generation is absent for members and offered on both faces to admins', () => {
     const memberMarkup = editor(member);
 

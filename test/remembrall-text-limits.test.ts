@@ -2,6 +2,8 @@
 // more is refused in the shared words, never cut; an edit checks only the fields it changes; the
 // writer's meaning questions keep every row that fits and name the rows left out, with why.
 import { afterEach, describe, expect, test } from 'bun:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { resetAiFetch, setAiFetch, type AiFetch, type Question } from '../server/ai.ts';
 import { referenceParts } from '../server/modules/scriptorium/esv.ts';
 import { readQuestions } from '../server/modules/scriptorium/study/meaning.ts';
@@ -47,6 +49,16 @@ describe('a deck name is at most 80 characters', () => {
     expect(made.status).toBe(200);
     expect(made.body.name).toBe(name);
     const over = await h.call(ALEX, 'POST', '/study/decks', { name: 'e'.repeat(LIMITS.deck_name + 1) });
+    expect([over.status, over.body.message]).toEqual([400, says('deck_name')]);
+  });
+
+  test('the old shelf\'s Make it, before the switch: at the limit saves, one more is refused', async () => {
+    const h = routeHouse({ switched: false });
+    const name = `${'s'.repeat(LIMITS.deck_name - 1)}🦊`;
+    const made = await h.call(ALEX, 'POST', '/decks', { name });
+    expect(made.status).toBe(200);
+    expect(h.db.query('SELECT name FROM decks WHERE id = ?').get(made.body.id)).toEqual({ name });
+    const over = await h.call(ALEX, 'POST', '/decks', { name: 't'.repeat(LIMITS.deck_name + 1) });
     expect([over.status, over.body.message]).toEqual([400, says('deck_name')]);
   });
 });
@@ -176,5 +188,18 @@ describe('an ESV reference is at most 200 characters', () => {
     // At the limit, a reference is read (and here found to be no reference), not refused for its length.
     expect(referenceParts('x'.repeat(LIMITS.esv_reference))).toMatchObject({ kind: 'error', code: 'invalid_reference' });
     expect(referenceParts('x'.repeat(LIMITS.esv_reference + 1))).toEqual({ kind: 'error', code: 'reference_too_long', message: says('esv_reference') });
+  });
+});
+
+describe('no Remembrall input writes its own limit', () => {
+  test('every maxLength on its screens reads the shared list', () => {
+    const screens = join(import.meta.dir, '..', 'client', 'src', 'screens');
+    const files = [
+      ...readdirSync(join(screens, 'remembrall')).filter((f) => f.endsWith('.tsx')).map((f) => join(screens, 'remembrall', f)),
+      join(screens, 'Illuminator.tsx'),
+      join(screens, 'Shelf.tsx'),
+    ];
+    const literal = files.filter((file) => /maxLength=\{\s*\d/.test(readFileSync(file, 'utf8')));
+    expect(literal).toEqual([]);
   });
 });
