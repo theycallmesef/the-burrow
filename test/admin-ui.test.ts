@@ -184,7 +184,7 @@ describe('keeper desk client policy', () => {
   test('create and edit expose usernames while every sign-in control is password-only', () => {
     expect(adminSource.length).toBeGreaterThan(1_000);
     expect(apiSource.length).toBeGreaterThan(1_000);
-    expect(adminSource).toContain('<Field label="Username">');
+    expect(adminSource).toContain('<Field label="Username" hint={leftHint(\'username\', value.username)}>');
     expect(adminSource).toContain("onChange('username', event.currentTarget.value)");
     expect(adminSource).toContain('username: person.username');
     expect(adminSource).toContain('username: form.username');
