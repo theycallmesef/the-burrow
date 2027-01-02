@@ -103,7 +103,7 @@ export const WALL_PLACES = {
   note: { lane: 'E', in: 'stage', left: 1342, top: 182, width: 228, height: 270, rotate: -2.4 },
   /** Over the everyday Today's foot, inside its padding (`dinnerBox` for any other): the dinner mark, DINNER and tonight's dish (ISC-92). */
   dinner: { lane: 'D10', in: 'today', left: 76, top: 460, width: 636, height: 66 },
-  /** The Tasks block's foot, in place of "Tap your name": the nearest countdown (ISC-37). */
+  /** The everyday Tasks block's foot, in place of "Tap your name": the nearest countdown (ISC-37). As wide as a widened Tasks. */
   countdown: { lane: 'D4', in: 'tasks', width: 496, height: 62 },
   /** Under each girl's name: her balance (ISC-79). */
   koin: { lane: 'G', in: 'tasks', width: 160, height: 52 },
@@ -156,11 +156,11 @@ export const TODAY_ROW_PX_WITH_PEOPLE: Readonly<Record<TodayRowKind, number>> = 
 /**
  * A girl's column on the Tasks block with her balance under her name: the ring a little smaller, the count on
  * a ribbon over the ring's foot, then her name and her balance. Two rows of three fit with the
- * countdown at the foot; seven or more lists have no Koin place yet.
+ * countdown at the foot; lists that need a third row have no Koin place.
  */
 export const TASKS_WITH_KOIN = {
   padTop: 24, padBottom: 20, label: 27.5, girlsTop: 16, rowGap: 16,
   ring: 132, ribbon: 34, ribbonOverlap: 22, nameGap: 6, name: 37.4, koinGap: 6,
-  /** The most rows of three the Koin place is laid out for. */
+  /** The most rows the Koin place is laid out for. */
   rows: 2,
 } as const;

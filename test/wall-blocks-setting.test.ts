@@ -122,6 +122,17 @@ describe('saving the hidden set', () => {
     expect(rows.map((row) => JSON.parse(row.meta).hidden)).toEqual([['tasks'], ['music', 'tasks'], ['tasks', 'verse'], ['music', 'tasks', 'verse'], []]);
   });
 
+  test('a side column (#285): both its blocks, with one block of the other side too, and back', async () => {
+    const h = koinHouse();
+    for (const hidden of [['today', 'music'], ['today', 'music', 'verse'], ['today', 'music', 'photo'], ['photo', 'verse'], ['music', 'photo', 'verse'], ['today', 'photo', 'verse'], []]) {
+      const res = await h.call('Sam', PATH, 'PUT', { hidden });
+      expect({ hidden, status: res.status }).toEqual({ hidden, status: 200 });
+      expect((await panelOf(h)).hidden).toEqual(hidden);
+    }
+    const refused = await h.call('Sam', PATH, 'PUT', { hidden: ['today', 'music', 'tasks'] });
+    expect((await refused.json() as { message: string }).message).toContain('one column hidden at a time');
+  });
+
   test('every save is audited with the set it saved, a repeat save too', async () => {
     const h = koinHouse();
     for (const hidden of [['music'], ['music'], []]) expect((await h.call('Sam', PATH, 'PUT', { hidden })).status).toBe(200);
@@ -135,9 +146,8 @@ describe('saving the hidden set', () => {
     ['Tasks and the whole left column', ['tasks', 'today', 'music']],
     ['Tasks and the whole right column', ['tasks', 'photo', 'verse']],
     ['an unknown id', ['garage']],
-    ['both blocks of the left column', ['today', 'music']],
-    ['both blocks of the right column', ['photo', 'verse']],
-    ['a whole column with a block of the other', ['music', 'photo', 'verse']],
+    ['both side columns', ['today', 'music', 'photo', 'verse']],
+    ['every block', ['today', 'music', 'tasks', 'photo', 'verse']],
     ['no list', 'music'],
     ['a list of other things', [3]],
   ];
@@ -218,7 +228,7 @@ describe('export and restore', () => {
 
   test('a wall.md the wall cannot draw is refused, naming the file', () => {
     const db = openDb(':memory:', allMigrations());
-    expect(() => restoreWall(db, '# The kitchen wall\n\n- hidden: today, music\n')).toThrow(WALL_EXPORT_PATH);
+    expect(() => restoreWall(db, '# The kitchen wall\n\n- hidden: today, music, tasks\n')).toThrow(WALL_EXPORT_PATH);
     expect(() => restoreWall(db, '# The kitchen wall\n')).toThrow(WALL_EXPORT_PATH);
   });
 });
@@ -252,6 +262,19 @@ describe('settings in a hidden block', () => {
     expect(await given.json()).toMatchObject({ state: 'done' });
     const day = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
     expect((await h.call('Sam', '/api/m/calendar/countdowns', 'POST', { name: 'Made-up trip', day })).status).toBe(200);
+  });
+
+  test('the left column hidden (#285): the faces and the dinner warn, and a dinner save is still taken; the right one: only the note, as with the Photo hidden', async () => {
+    const h = koinHouse();
+    const warned = async () => Object.entries(await summary(await h.call('Sam', '/api/wall-settings'))).filter(([, s]) => s.status.key === 'wallStatusNotOnWall').map(([id]) => id).sort();
+    setHiddenBlocks(h.db, ['today', 'music']);
+    expect(await warned()).toEqual(['dinner', 'faces']);
+    const { houseDayOf } = await import('../server/modules/grocery/dinner.ts');
+    expect((await h.call('Sam', `/api/m/grocery/dinner/${houseDayOf(new Date())}`, 'PUT', { dish: 'Made-up stew' })).status).toBe(200);
+    setHiddenBlocks(h.db, ['photo']);
+    const withPhoto = await warned();
+    setHiddenBlocks(h.db, ['photo', 'verse']);
+    expect(await warned()).toEqual(withPhoto);
   });
 
   test('Music hidden: no setting lives in Music, so nothing warns', async () => {

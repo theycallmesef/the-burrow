@@ -23,7 +23,7 @@ export function breadLayoutKey(bread: DevotionsPanelBlock | null | undefined): s
  * grown sizes; narrow when it is narrower (beside the pinned note), so the label's
  * reference takes its own line rather than an ellipsis. The box's size is part of
  * the fit's key, so a box that changes on a poll fits the verse again. A box that
- * steps around the note (Tasks and the Photo hidden, #284) is full width, not narrow.
+ * steps around the note (the Photo and another column hidden, #284, #285) is full width, not narrow.
  */
 export function verseFit(box: WallBox | undefined): { sizes: readonly number[]; narrow: boolean; key: string } {
   const base = wallBlockBox('verse');
