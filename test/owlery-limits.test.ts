@@ -63,7 +63,7 @@ describe('an owl name', () => {
     expect((await at.json()).owl.name).toBe('🦉'.repeat(LIMITS.owl_name));
   });
 
-  test('a rename: at the limit saves, one more is refused, the same name passes unchecked', async () => {
+  test('a rename: at the limit saves, one more is refused', async () => {
     const app = household();
     claimOwl(app.db, userId('Maya'), 1, 'Athena');
     const parent = cookieFor(app, 'Alex');
@@ -73,6 +73,11 @@ describe('an owl name', () => {
     expect(JSON.stringify(await over.json())).toContain(`owl_name must be at most ${LIMITS.owl_name} characters`);
     expect((await rename('x'.repeat(LIMITS.owl_name))).status).toBe(200);
     expect((await call(app, `/owl/${userId('Maya')}`, 'PATCH', parent, { portrait: 3, name: 'x'.repeat(LIMITS.owl_name) })).status).toBe(200);
+  });
+
+  test("the owls table's own name check holds the same limit, so no owl name is ever longer", () => {
+    const schema = readFileSync(join(import.meta.dir, '..', 'server/modules/owlery/schema.sql'), 'utf8');
+    expect(schema).toContain(`name       TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND ${LIMITS.owl_name})`);
   });
 
   test('a blank name is still asked for', () => {
@@ -178,5 +183,6 @@ describe('the inputs take their limit from the shared list', () => {
     expect(server).not.toMatch(/MAX_POSITIONED_TEXT_LENGTH|\b2_?000\b|> 40\b/);
     expect(client).not.toMatch(/MAX_POSITIONED_TEXT_LENGTH|maxLength=\{\d/);
     expect(client).toContain('maxLength={LIMITS.text_box}');
+    expect(client).toContain("leftHint('text_box', box.text)");
   });
 });

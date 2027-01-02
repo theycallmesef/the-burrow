@@ -1131,7 +1131,7 @@ function editOwl(
   }
   const portrait =
     patch.portrait === undefined ? existing.portrait : validPortrait(patch.portrait);
-  // A name from before the limit stays until it changes (#296).
+  // An unchanged name is not checked again (#296); the table CHECK holds the same limit.
   const name =
     patch.name === undefined ||
     (typeof patch.name === 'string' && patch.name.trim() === existing.name)
