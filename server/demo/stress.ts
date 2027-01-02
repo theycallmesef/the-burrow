@@ -15,7 +15,7 @@ import { EVENT_TITLE_MAX } from '../modules/calendar/types.ts';
 import type { MusicItem } from '../modules/music/store.ts';
 import type { DemoCalendarEventRecord } from './index.ts';
 
-/** How long to write a field the app sets no limit for (a place, a grocery item, a speaker): as long as a person's name. */
+/** How long to write a field the app sets no limit for (a place, a speaker): as long as a person's name. */
 export const UNLIMITED_TEXT = LIMITS.name;
 
 const MORE = ' and then once more from the very beginning for everyone who came in late';
@@ -128,8 +128,8 @@ const GROCERIES = [
 
 export const STRESS_GROCERIES: readonly { id: string; name: string; qty_note: string }[] = GROCERIES.map((name, i) => ({
   id: `demo_stress_gri_${i + 1}`,
-  name: fill(name, UNLIMITED_TEXT, ' from the far end of the market hall'),
-  qty_note: fill(`${i + 2} of the largest`, UNLIMITED_TEXT, ' they have, or else whatever is left'),
+  name: fill(name, LIMITS.item, ' from the far end of the market hall'),
+  qty_note: fill(`${i + 2} of the largest`, LIMITS.qty_note, ' they have, or else whatever is left'),
 }));
 
 // ── faces ────────────────────────────────────────────────────────────────────

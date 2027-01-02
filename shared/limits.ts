@@ -1,7 +1,7 @@
 import { addablePlaceholders, CURRENCY_KEYS, DEFAULT_SKIN, mayDropPlaceholder, NAV_KEYS, PLACEHOLDER, placeholdersOf, ROLE_KEYS, skinWordOf, TITLE_KEYS, type SkinKey } from './skin.ts';
 import { STRESS_BALANCES } from './stress.ts';
 
-/** The most characters a person's profile fields and the house words may have: one list for server, client and tools. */
+/** The most characters a person's profile fields, the house words and other typed text may have: one list for server, client and tools. */
 export const LIMITS = {
   name: 40,
   blurb: 40,
@@ -11,6 +11,10 @@ export const LIMITS = {
   houseName: 40,
   dailyTitle: 40,
   coinName: 40,
+  /** A grocery item's name (#293). */
+  item: 60,
+  /** A grocery item's quantity or note (#293). */
+  qty_note: 40,
 } as const;
 
 export type LimitedField = keyof typeof LIMITS;
@@ -30,10 +34,20 @@ export function overLimit(person: Record<OverLimitField, string | null>): OverLi
   return OVER_LIMIT_FIELDS.filter((field) => tooLong(field, person[field] ?? '') !== null);
 }
 
-/** How many more characters an input for `field` takes, once that is 10 or fewer; else null. Counted as `maxLength` counts. */
+/** How close to a limit of `most` characters an input gets before its "n left" hint shows: 10 for limits up to 200, 10% above. */
+export function hintWithin(most: number): number {
+  return most <= 200 ? 10 : Math.floor(most / 10);
+}
+
+/** How many more characters an input with a limit of `most` takes, once that is within `hintWithin(most)`; else null. Counted as `maxLength` counts. */
+export function charsLeftOf(most: number, value: string): number | null {
+  const left = Math.max(0, most - value.length);
+  return left <= hintWithin(most) ? left : null;
+}
+
+/** `charsLeftOf` for a field in the one list. */
 export function charsLeft(field: LimitedField, value: string): number | null {
-  const left = Math.max(0, LIMITS[field] - value.length);
-  return left <= 10 ? left : null;
+  return charsLeftOf(LIMITS[field], value);
 }
 
 // ── a look's skin words (#212) ──

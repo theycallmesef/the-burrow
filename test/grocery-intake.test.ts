@@ -6,6 +6,7 @@ import { createApp } from '../server/app.ts';
 import { COOKIE } from '../server/auth.ts';
 import { rid, sha256 } from '../server/lib/ids.ts';
 import { seedUsers, userId } from '../server/seed.ts';
+import { LIMITS } from '../shared/limits.ts';
 
 type App = ReturnType<typeof createApp>;
 
@@ -310,6 +311,38 @@ describe('grocery intake lane', () => {
       .toBe(1);
     expect(app.db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM grocery_item_requests').get()!.n)
       .toBe(1);
+  });
+
+  test('an item is at most 60 characters and its note 40, counted in code points, refused never cut (#293)', async () => {
+    const app = freshApp();
+    const cookie = sessionFor(app, userId('Nora'));
+    const refusal = async (body: unknown) => {
+      const { response } = await add(app, { cookie }, body);
+      return [response.status, (await json<{ message: string }>(response)).message];
+    };
+
+    expect((await add(app, { cookie }, { name: 'x'.repeat(LIMITS.item), qty_note: 'n'.repeat(LIMITS.qty_note) })).item)
+      .toMatchObject({ name: 'x'.repeat(LIMITS.item), qty_note: 'n'.repeat(LIMITS.qty_note) });
+    expect((await add(app, { cookie }, { name: `  ${'🍓'.repeat(LIMITS.item)} ` })).item.name).toBe('🍓'.repeat(LIMITS.item));
+    expect(await refusal({ name: 'y'.repeat(LIMITS.item + 1) })).toEqual([400, 'item must be at most 60 characters']);
+    expect(await refusal({ name: '🍋'.repeat(LIMITS.item + 1) })).toEqual([400, 'item must be at most 60 characters']);
+    expect(await refusal({ name: 'Eggs', qty_note: 'n'.repeat(LIMITS.qty_note + 1) })).toEqual([400, 'qty_note must be at most 40 characters']);
+    expect(app.db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM grocery_items').get()!.n).toBe(2);
+  });
+
+  test('checking off a row kept from before the limit leaves its long name as it was (#293)', async () => {
+    const app = freshApp();
+    const nora = userId('Nora');
+    const cookie = sessionFor(app, nora);
+    const long = 'z'.repeat(80);
+    app.db.query(`INSERT INTO grocery_items(id,name,norm_name,qty_note,state,added_by,created_at,resolved_at)
+      VALUES('gri_old',?,?,?,'active',?,?,NULL)`).run(long, long, 'q'.repeat(50), nora, new Date().toISOString());
+
+    const done = await call(app, `${M}/items/gri_old/done`, { method: 'POST', cookie });
+    expect(done.status).toBe(200);
+    expect(app.db.query<{ name: string; qty_note: string; state: string }, []>(
+      "SELECT name, qty_note, state FROM grocery_items WHERE id = 'gri_old'",
+    ).get()).toEqual({ name: long, qty_note: 'q'.repeat(50), state: 'done' });
   });
 
   test('blank names are rejected and an unbound token cannot write an item', async () => {

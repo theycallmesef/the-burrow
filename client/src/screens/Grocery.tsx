@@ -11,7 +11,9 @@ import {
   type GroceryState,
   type Person,
 } from '../api.ts';
+import { LIMITS } from '../../../shared/limits.ts';
 import { readSince, saveLanded } from '../draft.ts';
+import { leftHint } from '../limits.ts';
 import { kept } from '../kept.ts';
 import { TickGuard, tapPoint, type TapPoint } from '../tick.ts';
 import { placeNotice } from '../notice.ts';
@@ -56,6 +58,8 @@ function ItemAddForm({
   const [name, setName] = useState('');
   const [qtyNote, setQtyNote] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
+  const nameLeft = leftHint('item', name);
+  const noteLeft = leftHint('qty_note', qtyNote);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -72,11 +76,13 @@ function ItemAddForm({
   return (
     <form className="card grocery-card grocery-add" onSubmit={(event) => void submit(event)}>
       <label className="grocery-field grocery-item-field">
-        <span>What do we need?</span>
+        <span>What do we need?{nameLeft ? <small data-left="item">{nameLeft}</small> : null}</span>
         <input
           ref={nameRef}
           className="grocery-text-input"
           type="text"
+          name="item"
+          maxLength={LIMITS.item}
           value={name}
           list="grocery-history"
           autoComplete="off"
@@ -87,10 +93,12 @@ function ItemAddForm({
         />
       </label>
       <label className="grocery-field grocery-note-field">
-        <span>Qty / note <small>optional</small></span>
+        <span>Qty / note <small>optional</small>{noteLeft ? <small data-left="qty_note">{noteLeft}</small> : null}</span>
         <input
           className="grocery-text-input"
           type="text"
+          name="qty_note"
+          maxLength={LIMITS.qty_note}
           value={qtyNote}
           enterKeyHint="done"
           disabled={busy}

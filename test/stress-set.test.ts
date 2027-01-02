@@ -16,6 +16,7 @@ import { musicItem } from '../server/modules/music/store.ts';
 import { cleanNames, MAX_NAME, MAX_NAMES } from '../server/modules/pensieve/faces.ts';
 import { peopleInTitle } from '../client/src/wall/people/match.ts';
 import { UNLIMITED_TEXT } from '../server/demo/stress.ts';
+import { LIMITS } from '../shared/limits.ts';
 
 const length = (text: string) => [...text].length;
 const NOON = new Date('2026-07-15T19:00:00.000Z');
@@ -97,7 +98,7 @@ describe('the stress family, demo mode on', () => {
     const wall = await house.get<any>('/api/panel/m/grocery/state');
     expect(wall.items.length).toBeGreaterThanOrEqual(30);
     expect(new Set(wall.items.map((i: { name: string }) => i.name)).size).toBe(wall.items.length);
-    for (const item of wall.items) expect([length(item.name), length(item.qty_note)], item.name).toEqual([UNLIMITED_TEXT, UNLIMITED_TEXT]);
+    for (const item of wall.items) expect([length(item.name), length(item.qty_note)], item.name).toEqual([LIMITS.item, LIMITS.qty_note]);
     expect((await house.get<any>('/api/panel')).blocks.grocery.needs).toBe(wall.items.length);
     expect((await house.get<any>('/api/m/grocery/state', parent)).items.map((i: { id: string }) => i.id)).toEqual(wall.items.map((i: { id: string }) => i.id));
   });

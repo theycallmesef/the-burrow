@@ -2,7 +2,8 @@
 import { describe, expect, test } from 'bun:test';
 import { calledValue } from '../server/lib/person-words.ts';
 import { titleProblem } from '../shared/glyph.ts';
-import { LIMITS, skinWordLimit, skinWordProblems, tooLong, type LimitedField } from '../shared/limits.ts';
+import { STRESS_GROCERIES } from '../server/demo/stress.ts';
+import { charsLeftOf, hintWithin, LIMITS, skinWordLimit, skinWordProblems, tooLong, type LimitedField } from '../shared/limits.ts';
 import { DEFAULT_SKIN, SKIN_KEYS } from '../shared/skin.ts';
 import { STRESS } from './fixtures/stress-family.ts';
 
@@ -14,6 +15,8 @@ const says: Record<LimitedField, string> = {
   houseName: 'houseName must be at most 40 characters',
   dailyTitle: 'dailyTitle must be at most 40 characters',
   coinName: 'coinName must be at most 40 characters',
+  item: 'item must be at most 60 characters',
+  qty_note: 'qty_note must be at most 40 characters',
 };
 
 describe('tooLong', () => {
@@ -43,6 +46,22 @@ describe('tooLong', () => {
   });
 });
 
+describe('the "n left" hint: within 10 up to a limit of 200, within 10% above (#293)', () => {
+  test('how close it shows', () => {
+    expect([40, 200, 201, 2_000, 20_000].map(hintWithin)).toEqual([10, 10, 20, 200, 2_000]);
+  });
+
+  for (const [most, within] of [[40, 10], [200, 10], [2_000, 200], [20_000, 2_000]] as const) {
+    test(`a limit of ${most}`, () => {
+      expect(charsLeftOf(most, 'x'.repeat(most - within - 1))).toBeNull();
+      expect(charsLeftOf(most, 'x'.repeat(most - within))).toBe(within);
+      expect(charsLeftOf(most, 'x'.repeat(most - 1))).toBe(1);
+      expect(charsLeftOf(most, 'x'.repeat(most))).toBe(0);
+      expect(charsLeftOf(most, 'x'.repeat(most + 3))).toBe(0);
+    });
+  }
+});
+
 describe('the stress family sits exactly at every limit', () => {
   const length = (text: string) => [...text.trim()].length;
 
@@ -56,6 +75,27 @@ describe('the stress family sits exactly at every limit', () => {
 
   test('the house words', () => {
     for (const field of ['houseName', 'dailyTitle', 'coinName'] as const) expect(length(STRESS[field]), field).toBe(LIMITS[field]);
+  });
+
+  test('the grocery list: every item at its limit, and its notes', () => {
+    for (const item of STRESS_GROCERIES) expect([length(item.name), length(item.qty_note)], item.name).toEqual([LIMITS.item, LIMITS.qty_note]);
+  });
+
+  test('every limit in the list has a stress value that fills it', () => {
+    const filled: Record<LimitedField, string[]> = {
+      name: STRESS.members.map((m) => m.name),
+      blurb: STRESS.members.map((m) => m.blurb),
+      title: STRESS.members.map((m) => m.title),
+      called: STRESS.members.flatMap((m) => m.called ?? []),
+      houseName: [STRESS.houseName],
+      dailyTitle: [STRESS.dailyTitle],
+      coinName: [STRESS.coinName],
+      item: STRESS_GROCERIES.map((i) => i.name),
+      qty_note: STRESS_GROCERIES.map((i) => i.qty_note),
+    };
+    for (const [field, values] of Object.entries(filled) as [LimitedField, string[]][]) {
+      expect(values.some((value) => length(value) === LIMITS[field]), field).toBe(true);
+    }
   });
 });
 

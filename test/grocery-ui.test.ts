@@ -14,6 +14,7 @@ import {
   GroceryUnavailable,
   GroceryView,
 } from '../client/src/screens/Grocery.tsx';
+import { LIMITS } from '../shared/limits.ts';
 
 const ROOT = join(import.meta.dir, '..');
 
@@ -88,6 +89,9 @@ describe('Phase 7 Grocery family surface', () => {
     expect(html).not.toContain('THE STORES');
     expect(html).toContain('Oat milk');
     expect(html).toContain('two cartons');
+    // The add form's inputs stop at their limits (#293).
+    expect(html).toMatch(new RegExp(`<input[^>]*maxLength="${LIMITS.item}"[^>]*list="grocery-history"`));
+    expect(html).toMatch(new RegExp(`<input[^>]*maxLength="${LIMITS.qty_note}"`));
     expect(html).toContain('Sam + Nora');
     expect(html).toContain('Apples');
     expect(html).toContain('data-grocery-done="item_own"');
