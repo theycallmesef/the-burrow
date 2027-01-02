@@ -7,6 +7,7 @@ import { audit } from '../../audit.ts';
 import { agentPerson } from '../../actor.ts';
 import type { Actor } from '../../auth.ts';
 import type { DB } from '../../db.ts';
+import { tooLong } from '../../../shared/limits.ts';
 import { badRequest, notFound } from '../../lib/http.ts';
 import { rid } from '../../lib/ids.ts';
 import { getMedia } from '../../media.ts';
@@ -80,7 +81,6 @@ const MAX_OBJECT_ID_LENGTH = 64;
 const MAX_POSITIONED_STAMPS = 10;
 /** The most text boxes one letter carries, and the most characters in each. */
 export const MAX_POSITIONED_TEXTS = 8;
-export const MAX_POSITIONED_TEXT_LENGTH = 2_000;
 const MAX_VOICE_BYTES = 5 * 1024 * 1024;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -106,9 +106,9 @@ function validPortrait(portrait: unknown): number {
 function validOwlName(name: unknown): string {
   if (typeof name !== 'string') throw refuse('owleryRefuseNoName');
   const trimmed = name.trim();
-  if (trimmed.length < 1 || trimmed.length > 40) {
-    throw refuse('owleryRefuseNameLength');
-  }
+  if (!trimmed) throw refuse('owleryRefuseNoName');
+  const problem = tooLong('owl_name', trimmed);
+  if (problem) throw badRequest(problem);
   return trimmed;
 }
 
@@ -305,9 +305,9 @@ function parseObjects(input: unknown): { json: string | null; value: LetterObjec
         throw badRequest('the positioned text is malformed');
       }
       const text = object.text.trim();
-      if (text.length < 1 || text.length > MAX_POSITIONED_TEXT_LENGTH) {
-        throw badRequest('positioned text must be between 1 and 2000 characters');
-      }
+      if (!text) throw badRequest('positioned text must not be blank');
+      const problem = tooLong('text_box', text);
+      if (problem) throw badRequest(problem);
       textCount++;
       if (textCount > MAX_POSITIONED_TEXTS) {
         throw badRequest('a letter can carry at most eight positioned text boxes');
@@ -438,6 +438,7 @@ export function sendLetter(
     if (typeof input.body_text !== 'string') throw badRequest('the letter words are malformed');
     bodyText = input.body_text.trim() || null;
   }
+  const bodyTextProblem = bodyText === null ? null : tooLong('body_text', bodyText);
   const ink = parseInk(input.ink_json);
   const stamps = parseStamps(input.stamps_json);
   const objects = parseObjects(input.objects_json);
@@ -449,6 +450,9 @@ export function sendLetter(
       .sort((a, b) => a.y - b.y || a.x - b.x || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
       .map((object) => object.text)
       .join('\n\n');
+  } else if (bodyTextProblem) {
+    // Only a plain body is held to its limit: one built from text boxes is held by theirs.
+    throw badRequest(bodyTextProblem);
   }
 
   let voiceMediaId: string | null = null;
@@ -1127,7 +1131,12 @@ function editOwl(
   }
   const portrait =
     patch.portrait === undefined ? existing.portrait : validPortrait(patch.portrait);
-  const name = patch.name === undefined ? existing.name : validOwlName(patch.name);
+  // A name from before the limit stays until it changes (#296).
+  const name =
+    patch.name === undefined ||
+    (typeof patch.name === 'string' && patch.name.trim() === existing.name)
+      ? existing.name
+      : validOwlName(patch.name);
   db.query('UPDATE owlery_owls SET portrait = ?, name = ? WHERE user_id = ?').run(
     portrait,
     name,

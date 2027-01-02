@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
+import { LIMITS } from '../shared/limits.ts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import type {
@@ -153,8 +154,8 @@ describe('owlery positioned text boxes', () => {
   });
 
   test('growth is bounded by the box text cap and the whole parchment', () => {
-    expect(positionedTextAcceptsGrowth('x'.repeat(2_000), 80, 160, 240)).toBe(true);
-    expect(positionedTextAcceptsGrowth('x'.repeat(2_001), 80, 160, 240)).toBe(false);
+    expect(positionedTextAcceptsGrowth('x'.repeat(LIMITS.text_box), 80, 160, 240)).toBe(true);
+    expect(positionedTextAcceptsGrowth('x'.repeat(LIMITS.text_box + 1), 80, 160, 240)).toBe(false);
     expect(positionedTextAcceptsGrowth('words', 80, 161, 240)).toBe(false);
     expect(positionedTextAcceptsGrowth('words', -1, 20, 240)).toBe(false);
   });

@@ -78,10 +78,8 @@ export const DEFAULT_SKIN = {
   // ── the Owlery's server refusals, read at request time. {name} is the messenger's name. ──
   /** A portrait number outside the four. */
   owleryRefusePortrait: 'choose one of the four owls',
-  /** A claim or rename with no name at all. */
+  /** A claim or rename with no name at all, or only spaces. */
   owleryRefuseNoName: 'give her a name',
-  /** A name too long or blank. */
-  owleryRefuseNameLength: 'an owl name must be between 1 and 40 characters',
   /** Claiming a second messenger. */
   owleryRefuseClaimed: 'this person already has an owl',
   /** Sending with no letter at all. */

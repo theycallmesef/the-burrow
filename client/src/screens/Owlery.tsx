@@ -30,7 +30,9 @@ import { Masthead, PersonGlyph, SHORT_DATE } from '../ui.tsx';
 import { word, Word, type SkinKey } from '../skin.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { careStatusKey } from '../../../shared/owlery-words.ts';
+import { LIMITS } from '../../../shared/limits.ts';
 import { Icon } from '../icons.tsx';
+import { leftHint } from '../limits.ts';
 import { FlyingMessenger, MessengerPicker, MessengerPortrait } from './OwleryMessenger.tsx';
 // The ink pad's pure rules live in one file, shared with the family's note on the kitchen wall (wall/note/).
 import {
@@ -137,7 +139,6 @@ export function voiceLength(seconds: number): string {
 const STAMP_GLYPHS = ['★', '❤', '✿', '☀', '♕', '✦'] as const;
 const MAX_POSITIONED_STAMPS = 10;
 const MAX_POSITIONED_TEXTS = 8;
-const MAX_POSITIONED_TEXT_LENGTH = 2_000;
 
 type DraftVoice = { media_id: string; seconds: number };
 type StampGhost = { clientX: number; clientY: number };
@@ -341,7 +342,7 @@ export function positionedTextAcceptsGrowth(
   parchmentHeight: number,
 ): boolean {
   return (
-    text.length <= MAX_POSITIONED_TEXT_LENGTH &&
+    text.length <= LIMITS.text_box &&
     Number.isFinite(top) &&
     top >= 0 &&
     Number.isFinite(nextHeight) &&
@@ -1616,6 +1617,7 @@ export function ComposeView({
                   className="ow-positioned-text"
                   aria-label={`${Word('letter')} words ${index + 1}`}
                   value={box.text}
+                  maxLength={LIMITS.text_box}
                   readOnly={tool !== 'write'}
                   disabled={draftLocked}
                   tabIndex={tool === 'write' && !draftLocked ? 0 : -1}
@@ -1656,6 +1658,11 @@ export function ComposeView({
                     setNotice(null);
                   }}
                 />
+                {tool === 'write' && !draftLocked && leftHint('text_box', box.text) ? (
+                  <small className="ow-text-left" data-left="text_box" aria-live="polite">
+                    {leftHint('text_box', box.text)}
+                  </small>
+                ) : null}
                 <button
                   className="ow-object-drag-handle"
                   type="button"
@@ -2290,6 +2297,7 @@ export function FirstVisitView({
   pending: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
+  const nameLeft = leftHint('owl_name', owlName);
   return (
     <main className="touch" aria-label={`${me.name}'s ${word('owlery')}`}>
       <h1 className="pvisually-hidden">{Word('theOwlery')}</h1>
@@ -2301,12 +2309,15 @@ export function FirstVisitView({
             <MessengerPicker selected={portrait} onChoose={onPortrait} />
           </fieldset>
 
-          <label className="label ow-name-label" htmlFor="owl-name">{word('owleryNameAsk')}</label>
+          <label className="label ow-name-label" htmlFor="owl-name">
+            {word('owleryNameAsk')}
+            {nameLeft ? <small data-left="owl_name"> {nameLeft}</small> : null}
+          </label>
           <input
             id="owl-name"
             className="field"
             value={owlName}
-            maxLength={40}
+            maxLength={LIMITS.owl_name}
             autoComplete="off"
             onChange={(event) => onName(event.target.value)}
           />
