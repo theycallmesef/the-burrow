@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, type StudyDeckList, type StudyListAction } from '../../api.ts';
+import { LIMITS } from '../../../../shared/limits.ts';
 import { kept } from '../../kept.ts';
+import { leftHint } from '../../limits.ts';
 import { Word } from '../../skin.ts';
+import { Left } from './Left.tsx';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
 
 /**
@@ -105,12 +108,12 @@ export function DeckListView(p: DeckListViewProps) {
                 p.onCreateSend();
               }}
             >
-              <label className="ak-field-label" htmlFor="ak-new-deck">New deck name</label>
+              <label className="ak-field-label" htmlFor="ak-new-deck">New deck name<Left hint={leftHint('deck_name', p.creating.name)} field="deck_name" /></label>
               <input
                 id="ak-new-deck"
                 className="ak-input wide"
                 value={p.creating.name}
-                maxLength={80}
+                maxLength={LIMITS.deck_name}
                 autoComplete="off"
                 onChange={(e) => p.onCreateName(e.target.value)}
               />

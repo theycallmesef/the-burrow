@@ -21,6 +21,8 @@ import { controlsOf, studyHouse, textOf } from './fixtures/remembrall-client.ts'
 import { screen } from './fixtures/remembrall-screens.ts';
 import { RemembrallRouter } from '../client/src/screens/remembrall/Router.tsx';
 import type { ReactElement } from 'react';
+import { LIMITS } from '../shared/limits.ts';
+
 
 const MIN = 60_000;
 
@@ -169,6 +171,11 @@ describe('ISC-16 · Anki\'s deck-list actions (the screen, P8a)', () => {
     const form = list((await h.call(MAYA, 'GET', '/study/decks')).body, [], { name: '', error: null, sending: false });
     expect(controlsOf(form).slice(-3)).toEqual(['input:', 'button:Cancel', 'button:OK']);
     expect(textOf(form)).toContain('New deck name');
+    // The name stops at its limit and says how many are left near it (#297).
+    expect(form).toContain(`maxLength="${LIMITS.deck_name}"`);
+    expect(form).not.toContain('data-left');
+    const near = list((await h.call(MAYA, 'GET', '/study/decks')).body, [], { name: 'n'.repeat(LIMITS.deck_name - 2), error: null, sending: false });
+    expect(textOf(near)).toContain('New deck name 2 left');
   });
 
   test('Browse and Stats in the top bar open the Browse and Stats screens (P8b)', async () => {

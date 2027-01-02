@@ -16,6 +16,15 @@ const says: Record<LimitedField, string> = {
   coinName: 'coinName must be at most 40 characters',
   item: 'item must be at most 60 characters',
   qty_note: 'qty_note must be at most 40 characters',
+  deck_name: 'deck_name must be at most 80 characters',
+  preset_name: 'preset_name must be at most 80 characters',
+  reference: 'reference must be at most 120 characters',
+  card_field: 'card_field must be at most 20000 characters',
+  verse: 'verse must be at most 20000 characters',
+  question: 'question must be at most 300 characters',
+  answer: 'answer must be at most 2000 characters',
+  paint_prompt: 'paint_prompt must be at most 300 characters',
+  esv_reference: 'esv_reference must be at most 200 characters',
 };
 
 describe('tooLong', () => {
@@ -80,8 +89,10 @@ describe('the stress family sits exactly at every limit', () => {
     for (const item of STRESS_GROCERIES) expect([length(item.name), length(item.qty_note)], item.name).toEqual([LIMITS.item, LIMITS.qty_note]);
   });
 
-  test('every limit in the list has a stress value that fills it', () => {
-    const filled: Record<LimitedField, string[]> = {
+  test('every limit the stress set fills has a stress value at it', () => {
+    // The Remembrall's limits (#297) are typed by a parent, not filled by the stress house.
+    type Unfilled = 'deck_name' | 'preset_name' | 'reference' | 'card_field' | 'verse' | 'question' | 'answer' | 'paint_prompt' | 'esv_reference';
+    const filled: Record<Exclude<LimitedField, Unfilled>, string[]> = {
       name: STRESS.members.map((m) => m.name),
       blurb: STRESS.members.map((m) => m.blurb),
       title: STRESS.members.map((m) => m.title),
@@ -92,7 +103,7 @@ describe('the stress family sits exactly at every limit', () => {
       item: STRESS_GROCERIES.map((i) => i.name),
       qty_note: STRESS_GROCERIES.map((i) => i.qty_note),
     };
-    for (const [field, values] of Object.entries(filled) as [LimitedField, string[]][]) {
+    for (const [field, values] of Object.entries(filled) as [Exclude<LimitedField, Unfilled>, string[]][]) {
       expect(values.some((value) => length(value) === LIMITS[field]), field).toBe(true);
     }
   });

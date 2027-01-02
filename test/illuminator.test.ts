@@ -38,6 +38,7 @@ import {
   type IlluminatorDraftPayload,
 } from '../server/modules/scriptorium/index.ts';
 import { seed, userId } from '../server/seed.ts';
+import { LIMITS } from '../shared/limits.ts';
 
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -627,6 +628,14 @@ describe('Illuminator draft sets', () => {
         ],
       });
     });
+    // One character past the painter's limit is refused in the shared words, never cut (#297).
+    const tooLong = await call(app, alex, `/draft/${draft.id}`, 'PATCH', {
+      action: 'illustrate',
+      model: 'nano-banana-2',
+      prompt: 'x'.repeat(LIMITS.paint_prompt + 1),
+    });
+    expect(tooLong.status).toBe(400);
+    expect(((await tooLong.json()) as { message: string }).message).toBe('paint_prompt must be at most 300 characters');
     response = await call(
       app,
       alex,

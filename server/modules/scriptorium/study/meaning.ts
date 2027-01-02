@@ -3,7 +3,8 @@ import type { Actor } from '../../../auth.ts';
 import { requestQuestions, type Question } from '../../../ai.ts';
 import { badRequest, HttpError, notFound } from '../../../lib/http.ts';
 import { rid } from '../../../lib/ids.ts';
-import { hasLineBreak } from '../../../lib/text.ts';
+import { tooLong } from '../../../../shared/limits.ts';
+import { hasLineBreak, refuseTooLong } from '../../../lib/text.ts';
 import { requireSwitched } from './gate.ts';
 import type { CardNode } from './sanitize.ts';
 import {
@@ -43,9 +44,6 @@ import {
 export const MIN_DRAFTS = 2;
 export const MAX_DRAFTS = 4;
 
-const MAX_QUESTION_CHARS = 300;
-const MAX_ANSWER_CHARS = 2000;
-
 /** A drafted question, from the writer; a draft from the old shelf names its old note instead. */
 export const DRAFTED = 'drafted';
 
@@ -69,29 +67,49 @@ export function meaningPrompt(reference: string, text: string): string {
 
 const oneLine = (s: string) => s.normalize('NFC').trim().replace(/\s+/g, ' ');
 
+/** A row of the writer's answer that was not drafted, and why: its place (from 1) and the field at fault, if one. */
+export type LeftOut = { row: number; field: 'question' | 'answer' | null; reason: string };
+
 /**
- * The questions worth drafting from what the writer returned: each a one-line question with an
- * answer, no exercise wording, no question twice, at most four. Fewer than two usable is none: a
- * verse gets two to four drafts or no drafts (ISC-65).
+ * The questions worth drafting from what the writer returned, and every row left out with why (#297):
+ * each kept row a one-line question with an answer, each within its limit, no exercise wording, no
+ * question twice, at most four. One bad row never stops the rest. Fewer than two usable is none: a
+ * verse gets two to four drafts or no drafts (ISC-65), and then the rows that fitted are named too.
  */
-export function usableQuestions(questions: readonly Question[]): Question[] {
-  const seen = new Set<string>();
-  const out: Question[] = [];
-  for (const q of questions) {
-    if (typeof q?.prompt !== 'string' || typeof q?.answer !== 'string') continue;
-    if (hasLineBreak(q.prompt.trim())) continue;
+export function readQuestions(questions: readonly Question[]): { questions: Question[]; leftOut: LeftOut[] } {
+  const seen = new Map<string, number>();
+  const kept: { row: number; q: Question }[] = [];
+  const leftOut: LeftOut[] = [];
+  questions.forEach((q, i) => {
+    const row = i + 1;
+    const out = (field: LeftOut['field'], reason: string) => leftOut.push({ row, field, reason });
+    if (typeof q?.prompt !== 'string') return out('question', 'question is missing');
+    if (typeof q?.answer !== 'string') return out('answer', 'answer is missing');
+    if (hasLineBreak(q.prompt.trim())) return out('question', 'question must be one line');
     const prompt = oneLine(q.prompt);
     const answer = q.answer.normalize('NFC').trim();
-    if (!prompt || !answer) continue;
-    if (prompt.length > MAX_QUESTION_CHARS || answer.length > MAX_ANSWER_CHARS) continue;
-    if (EXERCISE_WORDING.test(prompt)) continue;
+    if (!prompt) return out('question', 'question is empty');
+    if (!answer) return out('answer', 'answer is empty');
+    const long = tooLong('question', prompt);
+    if (long) return out('question', long);
+    const longAnswer = tooLong('answer', answer);
+    if (longAnswer) return out('answer', longAnswer);
+    if (EXERCISE_WORDING.test(prompt)) return out('question', 'question asks for an exercise a flip card cannot hold');
     const key = prompt.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push({ prompt, answer });
-    if (out.length === MAX_DRAFTS) break;
-  }
-  return out.length >= MIN_DRAFTS ? out : [];
+    const first = seen.get(key);
+    if (first !== undefined) return out('question', `question repeats row ${first}`);
+    seen.set(key, row);
+    if (kept.length === MAX_DRAFTS) return out(null, `a verse takes at most ${MAX_DRAFTS} questions`);
+    kept.push({ row, q: { prompt, answer } });
+  });
+  if (kept.length >= MIN_DRAFTS) return { questions: kept.map((k) => k.q), leftOut };
+  const few = kept.map(({ row }) => ({ row, field: null, reason: `a verse takes at least ${MIN_DRAFTS} questions` }));
+  return { questions: [], leftOut: [...leftOut, ...few].sort((a, b) => a.row - b.row) };
+}
+
+/** The questions `readQuestions` keeps. */
+export function usableQuestions(questions: readonly Question[]): Question[] {
+  return readQuestions(questions).questions;
 }
 
 export type DraftingStatus = 'ok' | 'unavailable' | 'declined' | 'failed';
@@ -106,14 +124,14 @@ export async function draftMeaning(
   verseId: string,
   at: string,
   opts: { onlyIfNoneWaiting?: boolean } = {},
-): Promise<{ status: DraftingStatus; drafts: MeaningDraftRow[] }> {
+): Promise<{ status: DraftingStatus; drafts: MeaningDraftRow[]; leftOut: LeftOut[] }> {
   requireSwitched(db);
   const verse = getVerse(db, verseId);
   if (!verse) throw notFound('no such verse');
   const outcome = await requestQuestions(db, actor, { prompt: meaningPrompt(verse.reference, verse.text) });
-  if (outcome.kind !== 'ok') return { status: outcome.kind, drafts: [] };
-  const questions = usableQuestions(outcome.questions);
-  if (questions.length === 0) return { status: 'failed', drafts: [] };
+  if (outcome.kind !== 'ok') return { status: outcome.kind, drafts: [], leftOut: [] };
+  const { questions, leftOut } = readQuestions(outcome.questions);
+  if (questions.length === 0) return { status: 'failed', drafts: [], leftOut };
   const drafts = db.transaction(() => {
     // The verse may have been deleted while the writer was writing; then there is nothing to draft for.
     if (!getVerse(db, verseId)) return [];
@@ -124,7 +142,7 @@ export async function draftMeaning(
     const stem = rid('mdraft');
     return questions.map((q, i) => insertMeaningDraft(db, { id: `${stem}_${i}`, verseId, question: q.prompt, answer: q.answer, origin: DRAFTED, at }));
   })();
-  return drafts.length ? { status: 'ok', drafts } : { status: 'failed', drafts: [] };
+  return drafts.length ? { status: 'ok', drafts, leftOut } : { status: 'failed', drafts: [], leftOut };
 }
 
 /** Drafts waiting for a parent on one verse; a parent asks again only when none is waiting. */
@@ -186,22 +204,22 @@ function waitingDraft(db: DB, draftId: string): MeaningDraftRow {
   return draft;
 }
 
-/** A parent's question: one line, at most 300 characters. */
-export function questionText(value: unknown): string {
+/** A parent's question: one line, within its limit unless it is `before`, the question as saved (#297). */
+export function questionText(value: unknown, before?: string): string {
   if (typeof value !== 'string') throw badRequest('a question is text');
   if (hasLineBreak(value.trim())) throw badRequest('a question is one line');
   const q = oneLine(value);
   if (!q) throw badRequest('a question is required');
-  if (q.length > MAX_QUESTION_CHARS) throw badRequest(`a question is at most ${MAX_QUESTION_CHARS} characters`);
+  if (q !== before) refuseTooLong('question', q);
   return q;
 }
 
-/** A parent's answer: any lines, at most 2000 characters. */
-export function answerText(value: unknown): string {
+/** A parent's answer: any lines, within its limit unless it is `before`, the answer as saved (#297). */
+export function answerText(value: unknown, before?: string): string {
   if (typeof value !== 'string') throw badRequest('an answer is text');
   const a = value.normalize('NFC').replace(/\r\n?/g, '\n').trim();
   if (!a) throw badRequest('an answer is required');
-  if (a.length > MAX_ANSWER_CHARS) throw badRequest(`an answer is at most ${MAX_ANSWER_CHARS} characters`);
+  if (a !== before) refuseTooLong('answer', a);
   return a;
 }
 
@@ -212,10 +230,10 @@ export function editDraft(
 ): MeaningDraftRow {
   requireSwitched(db);
   if (input.question === undefined && input.answer === undefined) throw badRequest('nothing to change: send a question, an answer or both');
-  const question = input.question === undefined ? undefined : questionText(input.question);
-  const answer = input.answer === undefined ? undefined : answerText(input.answer);
   return db.transaction(() => {
     const draft = waitingDraft(db, input.draftId);
+    const question = input.question === undefined ? undefined : questionText(input.question, draft.question);
+    const answer = input.answer === undefined ? undefined : answerText(input.answer, draft.answer);
     db.query("UPDATE scriptorium_meaning_drafts SET question = ?, answer = ?, edited_by = ? WHERE id = ? AND status = 'draft'").run(
       question ?? draft.question,
       answer ?? draft.answer,

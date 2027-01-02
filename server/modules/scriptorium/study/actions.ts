@@ -1,5 +1,6 @@
 import type { DB } from '../../../db.ts';
 import { badRequest, notFound } from '../../../lib/http.ts';
+import { refuseTooLong } from '../../../lib/text.ts';
 import { daySpan, shiftDay } from '../../calendar/time.ts';
 import { cardContext, type Presser } from './answer.ts';
 import { requireSwitched } from './gate.ts';
@@ -176,10 +177,14 @@ const isWholeIn = (x: unknown, lo: number, hi: number) => typeof x === 'number' 
 const isSteps = (x: unknown) =>
   Array.isArray(x) && x.length <= 20 && x.every((m) => typeof m === 'number' && Number.isFinite(m) && m > 0 && m <= 525_600);
 
-/** Anki's deck-options bounds, checked before anything is written. */
-export function checkOptions(o: DeckOptions): void {
+/**
+ * Anki's deck-options bounds, checked before anything is written. The preset name is held to its
+ * limit only when it changes from `before`'s: a longer name from before stays (#297).
+ */
+export function checkOptions(o: DeckOptions, before?: DeckOptions): void {
   const bad = (what: string) => badRequest(`deck options: ${what}`);
-  if (typeof o.presetName !== 'string' || o.presetName.trim() === '' || o.presetName.length > 80) throw bad('a preset name');
+  if (typeof o.presetName !== 'string' || o.presetName.trim() === '') throw bad('a preset name');
+  if (o.presetName !== before?.presetName) refuseTooLong('preset_name', o.presetName);
   if (!isWholeIn(o.newPerDay, 0, 9999)) throw bad('new cards a day is 0 to 9999');
   if (!isWholeIn(o.reviewsPerDay, 0, 9999)) throw bad('reviews a day is 0 to 9999');
   if (!isSteps(o.learningSteps)) throw bad('learning steps are minutes');
@@ -220,7 +225,7 @@ export function changeDeckOptions(db: DB, req: OptionsChangeRequest): { action: 
       if (!known.has(key) || key === 'updatedBy' || key === 'updatedAt') throw badRequest(`deck options: no option ${key}`);
     }
     const next: DeckOptions = { ...current, ...req.change, updatedBy: req.person, updatedAt: at };
-    checkOptions(next);
+    checkOptions(next, current);
     const changed = Object.keys(req.change).filter(
       (k) => JSON.stringify(current[k as keyof DeckOptions]) !== JSON.stringify(next[k as keyof DeckOptions]),
     );

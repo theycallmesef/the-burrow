@@ -2865,8 +2865,14 @@ export type StudyMeaningDraft = {
   approved_through: string | null;
   note_id: string | null;
 };
-/** What the writer did with a verse's meaning questions: its status and the drafts it left waiting. */
-export type StudyMeaningDrafting = { status: 'ok' | 'unavailable' | 'declined' | 'failed'; drafts: StudyMeaningDraft[] };
+/** A row of the writer's answer that was not drafted, and why (#297). */
+export type StudyMeaningLeftOut = { row: number; field: 'question' | 'answer' | null; reason: string };
+/** What the writer did with a verse's meaning questions: its status, the drafts it left waiting and the rows it left out. */
+export type StudyMeaningDrafting = {
+  status: 'ok' | 'unavailable' | 'declined' | 'failed';
+  drafts: StudyMeaningDraft[];
+  left_out: StudyMeaningLeftOut[];
+};
 export type StudySavedVerse = { verse: StudyVersePayload; notes: StudyNotePayload[]; meaning: StudyMeaningDrafting };
 export type StudyVerseOrderRow = { id: string; reference: string; position: number; status: 'live' | 'waiting'; cards: number };
 export type StudyVerseOrder = { deck: StudyDeckRef; verses: StudyVerseOrderRow[]; may_change: boolean };

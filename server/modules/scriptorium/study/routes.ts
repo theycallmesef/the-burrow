@@ -5,7 +5,7 @@ import { actorPerson, boundKeeper, getUser, keeperPerson } from '../../../actor.
 import { audit } from '../../../audit.ts';
 import { badRequest, forbidden, HttpError, notFound } from '../../../lib/http.ts';
 import { maskGuest } from '../../../lib/guests.ts';
-import { hasLineBreak } from '../../../lib/text.ts';
+import { hasLineBreak, refuseTooLong } from '../../../lib/text.ts';
 import { shiftDay, tz } from '../../calendar/time.ts';
 import { userId as seededId } from '../../../seed.ts';
 import { cardAction, changeDeckOptions, CARD_ACTIONS, type CardActionId, type OptionsChange } from './actions.ts';
@@ -110,9 +110,9 @@ function parentBehind(ctx: Ctx): string {
   return parent;
 }
 
-/** A drafting outcome as the screen reads it: the writer's status and the drafts it left waiting. */
+/** A drafting outcome as the screen reads it: the writer's status, the drafts it left waiting and the rows it left out (#297). */
 function meaningReply(db: DB, m: Awaited<ReturnType<typeof draftMeaning>>) {
-  return { status: m.status, drafts: m.drafts.map((d) => draftPayload(db, d)) };
+  return { status: m.status, drafts: m.drafts.map((d) => draftPayload(db, d)), left_out: m.leftOut };
 }
 
 /**
@@ -472,7 +472,8 @@ export const studyRoutes: Route[] = [
       dormant(ctx);
       const b = await bodyOf(ctx);
       const name = text(b.name, 'a deck name').trim();
-      if (hasLineBreak(name) || name.length > 80) throw badRequest('a deck name is one line of at most 80 characters');
+      if (hasLineBreak(name)) throw badRequest('a deck name is one line');
+      refuseTooLong('deck_name', name);
       const { slug } = studyDeckIdentity(name);
       if (!slug) throw badRequest('a deck name needs a letter or a number');
       const person = actorPerson(ctx.actor);
@@ -806,8 +807,9 @@ export const studyRoutes: Route[] = [
       const b = await bodyOf(ctx);
       const reference = text(b.reference, 'a reference').trim();
       const verse = text(b.text, 'the verse');
-      if (reference.length > 120 || hasLineBreak(reference)) throw badRequest('a reference is one line of at most 120 characters');
-      if (verse.length > 20_000) throw badRequest('a verse is at most 20000 characters');
+      if (hasLineBreak(reference)) throw badRequest('a reference is one line');
+      refuseTooLong('reference', reference);
+      refuseTooLong('verse', verse);
       let built;
       let edited: Pile | null = null;
       try {
@@ -881,7 +883,7 @@ export const studyRoutes: Route[] = [
         throw new HttpError(409, `${verse.reference} already has meaning questions waiting for a parent`, 'drafts_waiting');
       }
       const meaning = await draftMeaning(ctx.db, ctx.actor, verse.id, new Date().toISOString(), { onlyIfNoneWaiting: true });
-      audit(ctx.db, ctx.actor, 'scriptorium.study.meaning.draft', verse.id, { status: meaning.status, drafts: meaning.drafts.length });
+      audit(ctx.db, ctx.actor, 'scriptorium.study.meaning.draft', verse.id, { status: meaning.status, drafts: meaning.drafts.length, left_out: meaning.leftOut.length });
       return { verse: versePayload(verse), meaning: meaningReply(ctx.db, meaning) };
     },
   },

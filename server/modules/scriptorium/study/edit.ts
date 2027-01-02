@@ -1,5 +1,6 @@
 import type { DB } from '../../../db.ts';
 import { badRequest, HttpError, notFound } from '../../../lib/http.ts';
+import { refuseTooLong } from '../../../lib/text.ts';
 import { requireSwitched } from './gate.ts';
 import type { StoredFields } from './import.ts';
 import { buildPile, pileNotes, readPile, verseText, type Pile } from './pile.ts';
@@ -47,7 +48,6 @@ import {
 
 // ── fields from the editor ───────────────────────────────────────────────────
 
-const MAX_FIELD_CHARS = 20_000;
 const MAX_CLOZES = 200;
 
 function escapeHtml(s: string): string {
@@ -65,12 +65,13 @@ function mediaIn(nodes: CardNode[], out: Set<string>): void {
 /**
  * One field from the editor: typed text (line breaks kept, Anki's `{{c1::...}}` read as a cloze, no
  * markup) or a node list as a card already holds it, every picture and recording one the Burrow has.
+ * Held to `card_field`'s limit unless it is the field as saved before (`before`): a longer field from
+ * before stays until someone changes it (#297).
  */
-function fieldNodes(db: DB, value: unknown, name: string, kind: NoteKind): CardNode[] {
+function fieldNodes(db: DB, value: unknown, name: string, kind: NoteKind, before?: unknown): CardNode[] {
   let nodes: CardNode[];
   if (value === undefined || value === null) nodes = [];
   else if (typeof value === 'string') {
-    if (value.length > MAX_FIELD_CHARS) throw badRequest(`${name} is at most ${MAX_FIELD_CHARS} characters`);
     const read = sanitizeField(escapeHtml(value.normalize('NFC')), () => null);
     if (read.missing.length) throw badRequest(`${name} names a recording the Burrow does not have: ${read.missing.join(', ')}`);
     nodes = read.nodes;
@@ -79,7 +80,9 @@ function fieldNodes(db: DB, value: unknown, name: string, kind: NoteKind): CardN
   } else {
     throw badRequest(`${name} is text or a card's own field`);
   }
-  if (nodesText(nodes).length > MAX_FIELD_CHARS) throw badRequest(`${name} is at most ${MAX_FIELD_CHARS} characters`);
+  if (before === undefined || JSON.stringify(nodes) !== JSON.stringify(before)) {
+    refuseTooLong('card_field', typeof value === 'string' ? value : nodesText(nodes));
+  }
   if (kind !== 'cloze' && clozeNumbers(nodes).length > 0) throw badRequest(`${name}: a {{c1::...}} blank belongs on a Cloze card`);
   const media = new Set<string>();
   mediaIn(nodes, media);
@@ -93,23 +96,25 @@ function fieldNodes(db: DB, value: unknown, name: string, kind: NoteKind): CardN
 const hasContent = (nodes: CardNode[]) => nodesText(nodes).trim().length > 0;
 
 /** A note's fields from the editor, for its kind: Front and Back, or Text and Extra (Anki's names). */
-export function readFields(db: DB, kind: NoteKind, value: unknown): { fields: StoredFields; media: string[] } {
+export function readFields(db: DB, kind: NoteKind, value: unknown, before?: unknown): { fields: StoredFields; media: string[] } {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw badRequest('fields is an object');
   const o = value as Record<string, unknown>;
+  const was = (key: string): unknown =>
+    before && typeof before === 'object' ? (before as Record<string, unknown>)[key] : undefined;
   const allowed = kind === 'cloze' ? ['extra', 'text'] : ['back', 'front'];
   const extra = Object.keys(o).filter((k) => !allowed.includes(k));
   if (extra.length) throw badRequest(`a ${kind} card has no field ${extra.join(', ')}`);
   let fields: StoredFields;
   if (kind === 'cloze') {
-    const text = fieldNodes(db, o.text, 'Text', kind);
+    const text = fieldNodes(db, o.text, 'Text', kind, was('text'));
     const numbers = clozeNumbers(text);
     if (numbers.length === 0) throw badRequest('a Cloze card needs at least one {{c1::...}} blank in Text');
     if (numbers.length > MAX_CLOZES || numbers.at(-1)! > MAX_CLOZES) throw badRequest(`a Cloze card has at most ${MAX_CLOZES} blanks`);
-    fields = { text, extra: fieldNodes(db, o.extra, 'Extra', kind) };
+    fields = { text, extra: fieldNodes(db, o.extra, 'Extra', kind, was('extra')) };
   } else {
-    const front = fieldNodes(db, o.front, 'Front', kind);
+    const front = fieldNodes(db, o.front, 'Front', kind, was('front'));
     if (!hasContent(front)) throw badRequest('Front is empty');
-    fields = { front, back: fieldNodes(db, o.back, 'Back', kind) };
+    fields = { front, back: fieldNodes(db, o.back, 'Back', kind, was('back')) };
   }
   const media = new Set<string>();
   for (const nodes of Object.values(fields)) mediaIn(nodes as CardNode[], media);
@@ -158,9 +163,10 @@ export function saveVerse(
   if (input.deck.kind !== 'verses') throw badRequest(`${input.deck.name} is not a verses deck; add a card to it instead`);
   const reference = input.reference.trim().replace(/\s+/g, ' ');
   const text = verseText(input.text);
-  if (!reference || reference.length > 120) throw badRequest('a reference is one line of at most 120 characters');
+  if (!reference) throw badRequest('a reference is required');
+  refuseTooLong('reference', reference);
   if (!referenceKey(reference)) throw badRequest('a reference is required');
-  if (text.length > MAX_FIELD_CHARS) throw badRequest(`a verse is at most ${MAX_FIELD_CHARS} characters`);
+  refuseTooLong('verse', text);
   let pile: Pile;
   try {
     pile = readPile(input.pile, text);
@@ -278,7 +284,7 @@ export function editNote(db: DB, input: { noteId: string; fields: unknown; perso
   requireSwitched(db);
   const note = getNote(db, input.noteId);
   if (!note) throw notFound('no such card');
-  const { fields, media } = readFields(db, note.kind, input.fields);
+  const { fields, media } = readFields(db, note.kind, input.fields, note.fields);
   return db.transaction(() => {
     updateNoteFields(db, note.id, fields, input.person, input.at);
     setNoteMedia(db, note.id, media);

@@ -13,6 +13,8 @@ import { SAM, LEO, MAYA, ALEX } from './fixtures/remembrall-routes.ts';
 import { controlsOf, renderToStaticMarkup, studyHouse, textOf } from './fixtures/remembrall-client.ts';
 import { makeVerse } from './fixtures/remembrall-study.ts';
 import { mounted } from './fixtures/prayer-session-harness.ts';
+import { LIMITS } from '../shared/limits.ts';
+
 
 const KEYS = { gemini: process.env.BURROW_GEMINI_KEY, anthropic: process.env.BURROW_ANTHROPIC_KEY };
 
@@ -169,6 +171,13 @@ describe('ISC-67 · a parent can edit a draft\'s question and answer before appr
     w.props().onEdit(d);
     await w.settle();
     expect(controlsOf(w.html())).toEqual(expect.arrayContaining(['textarea:' + d.question, 'textarea:' + d.answer, 'button:Save', 'button:Cancel']));
+    // Both sides stop at their limits and say how many are left near them (#297).
+    expect(w.html()).toContain(`maxLength="${LIMITS.question}"`);
+    expect(w.html()).toContain(`maxLength="${LIMITS.answer}"`);
+    w.props().onEditing({ id: d.id, question: 'q'.repeat(LIMITS.question - 3), answer: 'a'.repeat(LIMITS.answer - 150) });
+    await w.settle();
+    expect(textOf(w.html())).toContain('Front 3 left');
+    expect(textOf(w.html())).toContain('Back 150 left');
     // A question is one line: the server says so and the editor stays.
     w.props().onEditing({ id: d.id, question: 'Two\nlines?', answer: d.answer });
     await w.settle();
