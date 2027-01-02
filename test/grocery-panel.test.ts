@@ -1,4 +1,3 @@
-import { LIMITS } from '../shared/limits.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,6 +18,7 @@ import { createApp } from '../server/app.ts';
 import { COOKIE } from '../server/auth.ts';
 import { rid, sha256 } from '../server/lib/ids.ts';
 import { seedUsers, userId } from '../server/seed.ts';
+import { LIMITS } from '../shared/limits.ts';
 
 type App = ReturnType<typeof createApp>;
 

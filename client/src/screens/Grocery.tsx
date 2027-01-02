@@ -92,7 +92,7 @@ function ItemAddForm({
         />
       </label>
       <label className="grocery-field grocery-note-field">
-        <span>Qty / note <small>{noteLeft ?? 'optional'}</small></span>
+        <span>Qty / note <small>optional</small>{noteLeft ? <small data-left="qty_note">{noteLeft}</small> : null}</span>
         <input
           className="grocery-text-input"
           type="text"

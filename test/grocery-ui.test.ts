@@ -1,4 +1,3 @@
-import { LIMITS } from '../shared/limits.ts';
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,6 +14,7 @@ import {
   GroceryUnavailable,
   GroceryView,
 } from '../client/src/screens/Grocery.tsx';
+import { LIMITS } from '../shared/limits.ts';
 
 const ROOT = join(import.meta.dir, '..');
 
