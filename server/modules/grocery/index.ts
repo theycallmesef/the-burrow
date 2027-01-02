@@ -83,7 +83,8 @@ function itemName(value: unknown): string {
   if (typeof value !== 'string') throw badRequest('name is required');
   const name = value.trim().replace(/\s+/g, ' ');
   if (!name) throw badRequest('name is required');
-  // Refused, never cut (#293). Only a new item is checked: a row already longer stays as it is.
+  // Refused, never cut (#293). Only a new item is checked: a row already longer stays as it is, and an add over the
+  // limit is refused even when it names such a row.
   const problem = tooLong('item', name);
   if (problem) throw badRequest(problem);
   return name;

@@ -96,6 +96,16 @@ describe('a child on their own profile', () => {
     expect(page.wrong('title')).toBe(`Too long. Use up to ${LIMITS.title} characters.`);
     expect(page.writes).toEqual([]);
   });
+
+  test('the title says how many are left near its limit, beside its standing hint (#293)', async () => {
+    const page = await open(child, child);
+    await page.edit();
+    await page.type('title', 't'.repeat(LIMITS.title - 11));
+    expect(page.text()).not.toMatch(new RegExp(`Up to ${LIMITS.title} characters\\. \\d+ left`));
+    await page.type('title', 't'.repeat(LIMITS.title - 2));
+    expect(page.text()).toContain(`Up to ${LIMITS.title} characters. 2 left`);
+    await page.cancel();
+  });
 });
 
 describe('the page', () => {

@@ -81,6 +81,7 @@ function ItemAddForm({
           ref={nameRef}
           className="grocery-text-input"
           type="text"
+          name="item"
           maxLength={LIMITS.item}
           value={name}
           list="grocery-history"
@@ -96,6 +97,7 @@ function ItemAddForm({
         <input
           className="grocery-text-input"
           type="text"
+          name="qty_note"
           maxLength={LIMITS.qty_note}
           value={qtyNote}
           enterKeyHint="done"
