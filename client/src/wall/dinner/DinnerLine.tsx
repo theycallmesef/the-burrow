@@ -7,7 +7,7 @@
  * The line: the dinner mark, DINNER in spaced gold capitals, then the dish in
  * the block's ink, fitted from 32 px down to 24 px on one line and, when it is
  * still too long, set on two lines at 24 px. The server takes 60 letters at
- * most (DISH_MAX), which two lines hold, so a real dish is never cut; the
+ * most (LIMITS.dish in shared/limits.ts), which two lines hold, so a real dish is never cut; the
  * ellipsis is only the backstop past two lines. Before 2026-11-22 18:50 the
  * line cut a long dish at one line. The mark is the kit's painted
  * `mark/dinner` for a cream card, drawn by KitPicture in its 50 px box; when

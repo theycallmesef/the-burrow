@@ -6,6 +6,7 @@ import { createApp } from '../server/app.ts';
 import { COOKIE, setSecret } from '../server/auth.ts';
 import { did, rid, sha256 } from '../server/lib/ids.ts';
 import { seedUsers, userId } from '../server/seed.ts';
+import { LIMITS } from '../shared/limits.ts';
 
 type App = ReturnType<typeof createApp>;
 type RequestInit = {
@@ -308,6 +309,27 @@ describe('the auth door', () => {
       }),
     );
     expect(reset.status).toBe(200);
+  });
+
+  test('a username takes its limit from the shared list; a longer one from before still signs in and may be sent back (#295)', async () => {
+    const app = freshApp();
+    const admin = sessionFor(app, 'Alex');
+    const at = `luna.${'l'.repeat(LIMITS.username - 5)}`;
+    const over = await app.fetch(req('/api/admin/people', { method: 'POST', cookie: admin, body: personInput({ username: `${at}l` }) }));
+    expect(over.status).toBe(400);
+    expect(await responseJson<{ message: string }>(over)).toMatchObject({ message: `username must be at most ${LIMITS.username} characters` });
+    const created = await app.fetch(req('/api/admin/people', { method: 'POST', cookie: admin, body: personInput({ username: at }) }));
+    expect(created.status).toBe(200);
+
+    const long = `nora.${'n'.repeat(LIMITS.username)}`;
+    app.db.query('UPDATE users SET username = ? WHERE id = ?').run(long, userId('Nora'));
+    await setSecret(app.db, userId('Nora'), 'cathedral-4821');
+    expect((await login(app, long, 'cathedral-4821')).status).toBe(200);
+    const kept = await app.fetch(req(`/api/admin/people/${userId('Nora')}`, { method: 'PATCH', cookie: admin, body: { username: long, blurb: 'Still here' } }));
+    expect(kept.status).toBe(200);
+    expect(await responseJson<{ username: string }>(kept)).toMatchObject({ username: long });
+    const longer = await app.fetch(req(`/api/admin/people/${userId('Nora')}`, { method: 'PATCH', cookie: admin, body: { username: `${long}n` } }));
+    expect(longer.status).toBe(400);
   });
 
   test('usernames are normalized, validated, and unique on create and patch', async () => {

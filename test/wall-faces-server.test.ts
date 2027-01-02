@@ -30,6 +30,7 @@ import { pensieve } from '../server/modules/pensieve/index.ts';
 import { RESERVED_MIGRATIONS } from '../server/modules/reserved-migrations.ts';
 import { syncPensieve } from '../server/modules/pensieve/sync.ts';
 import { seedContent, seedUsers, userId } from '../server/seed.ts';
+import { LIMITS } from '../shared/limits.ts';
 import { fakeImmich, JPEG, library, localToday, PEOPLE, ZONE } from './fixtures/pensieve-immich.ts';
 
 const KEY = 'SENTINEL';
@@ -280,6 +281,28 @@ describe('the names a title may call someone (ISC-12, ISC-103)', () => {
     expect((await name(h, 'Nora', Array.from({ length: 9 }, (_, i) => `Bean${'o'.repeat(i)}`))).status).toBe(400);
     expect((await name(h, 'Nora', ["Mil'lie", 'Bean-Sprout', 'Mlle. Bean'])).status).toBe(200);
     expect((await h.call(`${P}/faces/${h.ids.Nora}/names`, 'Sam', { method: 'PUT', body: { names: ['Mils'], extra: true } })).status).toBe(400);
+  });
+});
+
+describe('a name\'s limit comes from the shared list (#295)', () => {
+  test('a name at the limit saves; one more is refused in the shared words', async () => {
+    const h = await house();
+    const at = `Bean${'o'.repeat(LIMITS.face_name - 4)}`;
+    const over = await name(h, 'Nora', [`${at}o`]);
+    expect([over.status, over.body.message]).toEqual([400, `face_name must be at most ${LIMITS.face_name} characters`]);
+    expect((await name(h, 'Nora', [at])).status).toBe(200);
+  });
+
+  test('a longer name from before stays when the list is saved again, and a restore keeps it', async () => {
+    const h = await house();
+    const long = `Sprout${'y'.repeat(LIMITS.face_name)}`;
+    h.db.query('INSERT INTO pensieve_faces (user_id, person_id, names) VALUES (?, NULL, ?)').run(h.ids.Nora!, JSON.stringify([long]));
+    expect((await name(h, 'Nora', [long, 'Mils'])).status).toBe(200);
+    expect((await name(h, 'Nora', [`${long}y`])).status).toBe(400);
+    expect(h.db.query('SELECT names FROM pensieve_faces WHERE user_id = ?').get(h.ids.Nora!)).toEqual({ names: JSON.stringify([long, 'Mils']) });
+    h.db.query('DELETE FROM pensieve_faces').run();
+    faces.restoreFaces(h.db, [{ path: 'pensieve/faces.json', content: JSON.stringify([{ person: 'nora', photo: null, names: [long] }]) }], peopleInDb(h.db), new TextNormalization());
+    expect(h.db.query('SELECT names FROM pensieve_faces WHERE user_id = ?').get(h.ids.Nora!)).toEqual({ names: JSON.stringify([long]) });
   });
 });
 

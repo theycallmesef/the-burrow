@@ -7,13 +7,12 @@ import { stressHouse } from './fixtures/stress-house.ts';
 import { join } from 'node:path';
 import { collectExport } from '../server/export.ts';
 import { MUSIC_TEXT_MAX } from '../server/lib/music-identity.ts';
-import { cleanName, MAX_DAYS_AHEAD, NAME_MAX, PANEL_MAX } from '../server/modules/calendar/countdowns.ts';
-import { EVENT_TITLE_MAX } from '../server/modules/calendar/types.ts';
+import { cleanName, MAX_DAYS_AHEAD, PANEL_MAX } from '../server/modules/calendar/countdowns.ts';
 import { readEventFields } from '../server/modules/calendar/write/add.ts';
-import { DINNER_DAYS_AHEAD, DISH_MAX, dishText } from '../server/modules/grocery/dinner.ts';
+import { DINNER_DAYS_AHEAD, dishText } from '../server/modules/grocery/dinner.ts';
 import { FORECAST_DAYS } from '../server/modules/map/weather.ts';
 import { musicItem } from '../server/modules/music/store.ts';
-import { cleanNames, MAX_NAME, MAX_NAMES } from '../server/modules/pensieve/faces.ts';
+import { cleanNames, MAX_NAMES } from '../server/modules/pensieve/faces.ts';
 import { peopleInTitle } from '../client/src/wall/people/match.ts';
 import { UNLIMITED_TEXT } from '../server/demo/stress.ts';
 import { LIMITS } from '../shared/limits.ts';
@@ -60,7 +59,7 @@ describe('the stress family, demo mode on', () => {
     expect(today.some((e) => e.start !== null && Date.parse(e.start) > NOON.getTime())).toBe(true);
     expect(new Set(today.map((e) => e.id)).size).toBe(today.length);
     for (const { title, location } of today) {
-      expect([length(title), length(location!)], title).toEqual([EVENT_TITLE_MAX, UNLIMITED_TEXT]);
+      expect([length(title), length(location!)], title).toEqual([LIMITS.event_title, UNLIMITED_TEXT]);
       expect(readEventFields({ title, day: blocks.calendar.date, all_day: true }, NOON.getTime()).title).toBe(title);
     }
     expect((await house.get<any>('/api/m/calendar/today', parent)).events.map((e: Event) => e.id)).toEqual(today.map((e) => e.id));
@@ -78,7 +77,7 @@ describe('the stress family, demo mode on', () => {
   test('twelve countdowns, each name at the limit, the furthest as far ahead as one may be', async () => {
     const shown = (await house.get<any>('/api/panel')).blocks.calendar.countdowns as { label: string; days_left: number }[];
     expect(shown).toHaveLength(PANEL_MAX);
-    for (const { label } of shown) expect([length(label), cleanName(label)]).toEqual([NAME_MAX, label]);
+    for (const { label } of shown) expect([length(label), cleanName(label)]).toEqual([LIMITS.countdown_name, label]);
     expect(Math.max(...shown.map((c) => c.days_left))).toBe(MAX_DAYS_AHEAD);
     const page = (await house.get<any>('/api/m/calendar/countdowns', parent)).countdowns as { label: string }[];
     expect(page.map((c) => c.label)).toEqual(shown.map((c) => c.label));
@@ -89,7 +88,7 @@ describe('the stress family, demo mode on', () => {
     const dinners = grocery.dinner as { day: string; dish: string }[];
     expect(dinners).toHaveLength(DINNER_DAYS_AHEAD + 1);
     expect(dinners[0]!.day).toBe(calendar.date);
-    for (const { dish } of dinners) expect([length(dish), dishText(dish)]).toEqual([DISH_MAX, dish]);
+    for (const { dish } of dinners) expect([length(dish), dishText(dish)]).toEqual([LIMITS.dish, dish]);
     const phone = (await house.get<any>('/api/m/grocery/dinner', parent)).days as { day: string; dish: string }[];
     expect(phone.map(({ day, dish }) => ({ day, dish }))).toEqual(dinners);
   });
@@ -112,7 +111,7 @@ describe('the stress family, demo mode on', () => {
       const listed = names.slice(1);
       expect(listed).toHaveLength(MAX_NAMES);
       expect(cleanNames(listed)).toEqual(listed);
-      expect(listed.map(length)).toEqual(Array(MAX_NAMES).fill(MAX_NAME));
+      expect(listed.map(length)).toEqual(Array(MAX_NAMES).fill(LIMITS.face_name));
       expect(face).not.toBeNull();
     }
     expect(new Set(people.flatMap((p) => p.names)).size).toBe(people.length * (MAX_NAMES + 1));
@@ -175,9 +174,9 @@ describe('never over anything else', () => {
     const music = await house.get<any>('/api/panel/m/music/state');
     const label = map.floors[0].rooms.find((r: { id: string }) => r.id === 'kitchen').label;
     return {
-      events: calendar.events.some((e: Event) => length(e.title) === EVENT_TITLE_MAX),
-      countdowns: (calendar.countdowns ?? []).some((c: { label: string }) => length(c.label) === NAME_MAX),
-      dinner: (grocery.dinner ?? []).some((d: { dish: string }) => length(d.dish) === DISH_MAX),
+      events: calendar.events.some((e: Event) => length(e.title) === LIMITS.event_title),
+      countdowns: (calendar.countdowns ?? []).some((c: { label: string }) => length(c.label) === LIMITS.countdown_name),
+      dinner: (grocery.dinner ?? []).some((d: { dish: string }) => length(d.dish) === LIMITS.dish),
       groceries: grocery.needs >= 30,
       faces: pensieve.people.some((p: { names: string[] }) => p.names.length > 1),
       music: music.rooms.some((r: { name: string }) => length(r.name) === UNLIMITED_TEXT) || music.lists.length > 0 && length(music.lists[0].title) === MUSIC_TEXT_MAX,

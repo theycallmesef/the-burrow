@@ -11,7 +11,6 @@ import { LIMITS } from '../../shared/limits.ts';
 import { HA_FORECAST_MAX_DAYS, type HAForecastDay } from '../ha.ts';
 import { MUSIC_TEXT_MAX } from '../lib/music-identity.ts';
 import { daysFromTo, instantOf, shiftDay } from '../modules/calendar/time.ts';
-import { EVENT_TITLE_MAX } from '../modules/calendar/types.ts';
 import type { MusicItem } from '../modules/music/store.ts';
 import type { DemoCalendarEventRecord } from './index.ts';
 
@@ -58,7 +57,7 @@ export function stressCalendarEventRecords(from: string, to: string, zone: strin
     ...ALL_DAY.map((title, i): DemoCalendarEventRecord => ({
       id: `demo-stress-${day}-all-${i}`,
       feed_id: 'family',
-      title: fill(title, EVENT_TITLE_MAX),
+      title: fill(title, LIMITS.event_title),
       location,
       all_day: 1,
       start_at: null,
@@ -69,7 +68,7 @@ export function stressCalendarEventRecords(from: string, to: string, zone: strin
     ...TIMED.map(([start, end, title, feed], i): DemoCalendarEventRecord => ({
       id: `demo-stress-${day}-${i}`,
       feed_id: feed ?? 'family',
-      title: fill(title, EVENT_TITLE_MAX),
+      title: fill(title, LIMITS.event_title),
       location,
       all_day: 0,
       start_at: instantOf(day, `${start}:00`, zone),
@@ -96,8 +95,8 @@ const COUNTDOWNS: readonly (readonly [daysAhead: number, name: string])[] = [
 ];
 
 /** As many countdowns as the wall carries, the furthest as far ahead as one may be. */
-export function stressCountdowns(today: string, nameMax: number): { id: string; label: string; date: string }[] {
-  return COUNTDOWNS.map(([ahead, name], i) => ({ id: `demo-stress-cd-${i}`, label: fill(name, nameMax), date: shiftDay(today, ahead) }));
+export function stressCountdowns(today: string): { id: string; label: string; date: string }[] {
+  return COUNTDOWNS.map(([ahead, name], i) => ({ id: `demo-stress-cd-${i}`, label: fill(name, LIMITS.countdown_name), date: shiftDay(today, ahead) }));
 }
 
 // ── dinner and groceries ─────────────────────────────────────────────────────
@@ -114,8 +113,8 @@ const DISHES = [
 ];
 
 /** A dish for each of `days`. */
-export function stressDinners(days: readonly string[], dishMax: number): { day: string; dish: string }[] {
-  return days.map((day, i) => ({ day, dish: fill(DISHES[i % DISHES.length]!, dishMax) }));
+export function stressDinners(days: readonly string[]): { day: string; dish: string }[] {
+  return days.map((day, i) => ({ day, dish: fill(DISHES[i % DISHES.length]!, LIMITS.dish) }));
 }
 
 const GROCERIES = [
@@ -137,9 +136,17 @@ export const STRESS_GROCERIES: readonly { id: string; name: string; qty_note: st
 const EPITHETS = ['Brave', 'Quick', 'Merry', 'Noble', 'Swift', 'Witty', 'Jolly', 'Clever'];
 
 /** The names a parent listed for the person whose first name is `first`: `count` of them, letters and spaces only. */
-export function stressFaceNames(first: string, count: number, length: number): string[] {
-  return EPITHETS.slice(0, count).map((word) => fill(`${first} the ${word}`, length, ' of the whole house'));
+export function stressFaceNames(first: string, count: number): string[] {
+  return EPITHETS.slice(0, count).map((word) => fill(`${first} the ${word}`, LIMITS.face_name, ' of the whole house'));
 }
+
+// ── spells ───────────────────────────────────────────────────────────────────
+
+/** The first demo spell's words, each at its limit (#295). */
+export const STRESS_SPELL = {
+  display_name: fill('Gather everyone to the kitchen table for supper', LIMITS.spell_name, ', and light the lanterns on the porch'),
+  glyph: '✦✧'.repeat(LIMITS.spell_glyph).slice(0, LIMITS.spell_glyph),
+} as const;
 
 // ── music ────────────────────────────────────────────────────────────────────
 

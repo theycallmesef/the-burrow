@@ -239,6 +239,7 @@
   cursor: pointer;
   touch-action: manipulation;
 }
+.wall-map-spell span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .wall-map-spell svg { flex: none; width: 40px; height: 40px; fill: var(--gold); stroke: var(--ink-2); stroke-width: 1.2; }
 .wall-map-spell i { margin-left: auto; color: var(--ink-2); font-size: 21px; white-space: nowrap; }
 /* Casting is told by its word ("casting…") and a heavier frame, not by colour alone. */

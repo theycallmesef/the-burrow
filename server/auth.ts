@@ -236,7 +236,7 @@ export function requireScope(actor: Actor, scope: string): void {
 // ── identity resolution ──────────────────────────────────────────────────────
 
 export function getUserByUsername(db: DB, raw: unknown): User | null {
-  const username = usernameValue(raw);
+  const username = usernameShape(raw);
   // guests: returns no other person's name: identity or authorization lookup
   return db.query<User, [string]>('SELECT * FROM users WHERE username = ?').get(username) ?? null;
 }
@@ -293,11 +293,17 @@ function roleValue(value: unknown): Role {
   return value;
 }
 
-function usernameValue(value: unknown): string {
+/** A username's shape, whatever its length: what signing in looks up, so a longer one from before still signs in (#295). */
+function usernameShape(value: unknown): string {
   if (typeof value !== 'string') throw badRequest('username must look like first.last');
   const username = cleanUsername(value);
   if (!isUsername(username)) throw badRequest('username must look like first.last');
   return username;
+}
+
+/** A username a person is given: its shape, and at most LIMITS.username. */
+function usernameValue(value: unknown): string {
+  return withinLimit('username', usernameShape(value));
 }
 
 function authKindValue(value: unknown): AuthKind {

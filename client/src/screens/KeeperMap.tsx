@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
+  type ReactNode,
 } from 'react';
 import {
   api,
@@ -25,6 +26,8 @@ import {
 import { edited, readSince, saveLanded, shown, type Edit } from '../draft.ts';
 import { kept } from '../kept.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
+import { LIMITS } from '../../../shared/limits.ts';
+import { leftHint } from '../limits.ts';
 import { word, Word } from '../skin.ts';
 import { MapDeviceGlyph } from './Map.tsx';
 import { MapRoomFlapShell, roomDeviceCoords } from './Map.tsx';
@@ -1303,6 +1306,35 @@ export function KeeperMapEditor({
   );
 }
 
+/** A spell's glyph or name in the spellbook: its limit from the one list, and the "n left" hint near it (#295). */
+function SpellTextField({ className, label, name, field, initial, ariaLabel, disabled, children }: {
+  className: string;
+  label: string;
+  name: 'glyph' | 'display_name';
+  field: 'spell_glyph' | 'spell_name';
+  initial: string;
+  ariaLabel?: string;
+  disabled: boolean;
+  children?: ReactNode;
+}) {
+  const [value, setValue] = useState(initial);
+  const left = leftHint(field, value);
+  return (
+    <label className={className}>
+      <span>{label}{left ? <small data-left={field}>{` · ${left}`}</small> : null}</span>
+      <input
+        name={name}
+        value={value}
+        maxLength={LIMITS[field]}
+        aria-label={ariaLabel}
+        disabled={disabled}
+        onChange={(event) => { const next = event.currentTarget.value; setValue(next); }}
+      />
+      {children}
+    </label>
+  );
+}
+
 export function KeeperSpellsManager({
   spells,
   zones,
@@ -1375,26 +1407,25 @@ export function KeeperSpellsManager({
               key={`${spell.id}:${spell.display_name}:${spell.glyph}:${spell.cast_by}:${spell.zone ?? ''}`}
               onSubmit={(event) => submitEdit(event, spell)}
             >
-              <label className="ad-field ad-map-spell-glyph">
-                <span>Glyph</span>
-                <input
-                  name="glyph"
-                  defaultValue={spell.glyph}
-                  maxLength={8}
-                  aria-label={`Glyph for ${spell.display_name}`}
-                  disabled={busy}
-                />
-              </label>
-              <label className="ad-field ad-map-spell-name">
-                <span>Name</span>
-                <input
-                  name="display_name"
-                  defaultValue={spell.display_name}
-                  maxLength={80}
-                  disabled={busy}
-                />
+              <SpellTextField
+                className="ad-field ad-map-spell-glyph"
+                label="Glyph"
+                name="glyph"
+                field="spell_glyph"
+                initial={spell.glyph}
+                ariaLabel={`Glyph for ${spell.display_name}`}
+                disabled={busy}
+              />
+              <SpellTextField
+                className="ad-field ad-map-spell-name"
+                label="Name"
+                name="display_name"
+                field="spell_name"
+                initial={spell.display_name}
+                disabled={busy}
+              >
                 <small>{spell.entity_id}</small>
-              </label>
+              </SpellTextField>
               <label className="ad-field ad-map-spell-audience">
                 <span>{`Who may ${word('cast')}`}</span>
                 <select name="cast_by" defaultValue={spell.cast_by} disabled={busy}>

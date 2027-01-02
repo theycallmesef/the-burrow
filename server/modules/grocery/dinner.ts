@@ -29,6 +29,7 @@ import type { DB } from '../../db.ts';
 import { audit } from '../../audit.ts';
 import { agentPerson } from '../../actor.ts';
 import { badRequest } from '../../lib/http.ts';
+import { tooLong } from '../../../shared/limits.ts';
 import { patDoor } from '../../lib/pat.ts';
 import { isDemoMode, isStressDemo } from '../../demo/index.ts';
 import { stressDinners } from '../../demo/stress.ts';
@@ -40,8 +41,6 @@ import { houseTimeZone } from '../calendar/time.ts';
 
 /** The days a dinner may be set for: today and the next seven (ISC-91). */
 export const DINNER_DAYS_AHEAD = 7;
-/** The longest line, in characters; the wall's place fits it at its smallest type with an ellipsis past that. */
-export const DISH_MAX = 60;
 /** How many dishes the phone offers as "had before". */
 export const RECENT_DISHES = 8;
 
@@ -88,9 +87,10 @@ const INVISIBLE = /[\p{Cc}\p{Cf}]/u;
 
 /**
  * One dinner line from what was typed or said: spaces collapsed and trimmed,
- * at least one character and at most DISH_MAX. The kitchen wall has no emoji
- * font, so a picture character is refused in words rather than drawn as an
- * empty box; so is anything invisible.
+ * at least one character and at most LIMITS.dish (shared/limits.ts; the
+ * table's CHECK in 003_dinner.sql holds the same number, so no longer line is
+ * ever stored). The kitchen wall has no emoji font, so a picture character is
+ * refused in words rather than drawn as an empty box; so is anything invisible.
  */
 export function dishText(value: unknown): string {
   if (typeof value !== 'string') throw badRequest('dinner needs a line of words');
@@ -100,7 +100,8 @@ export function dishText(value: unknown): string {
   if (INVISIBLE.test(dish)) throw badRequest('dinner is words only');
   // The export writes a dish on its own line beside its `<!-- grocery-dinner:… -->` marker, so a dish may never open a comment.
   if (dish.includes('<!--')) throw badRequest('dinner is words only');
-  if ([...dish].length > DISH_MAX) throw badRequest(`dinner is one short line: ${DISH_MAX} letters at most`);
+  const problem = tooLong('dish', dish);
+  if (problem) throw badRequest(problem);
   return dish;
 }
 
@@ -150,7 +151,7 @@ const anyDinner = (db: DB): boolean => db.query('SELECT 1 FROM grocery_dinners L
 
 /** The stress set's dinners while the house has never set one of its own; null otherwise. */
 function stressWindow(db: DB, today: string): GroceryDinner[] | null {
-  return isStressDemo() && !anyDinner(db) ? stressDinners(dinnerWindow(today), DISH_MAX) : null;
+  return isStressDemo() && !anyDinner(db) ? stressDinners(dinnerWindow(today)) : null;
 }
 
 /** The dinners set for today and the next seven days, by day; a day with none is absent. */
@@ -162,7 +163,7 @@ export function dinnersAhead(db: DB, today: string): GroceryDinner[] {
     .all(today, addDays(today, DINNER_DAYS_AHEAD));
   if (rows.length === 0 && isDemoMode()) {
     if (!anyDinner(db)) {
-      return isStressDemo() ? stressDinners(dinnerWindow(today), DISH_MAX) : [
+      return isStressDemo() ? stressDinners(dinnerWindow(today)) : [
         { day: today, dish: 'Crispy beef tacos with cilantro lime rice' },
         { day: addDays(today, 1), dish: 'Wood-fired margherita pizza night' },
         { day: addDays(today, 2), dish: 'Lemon herb roast chicken and potatoes' },

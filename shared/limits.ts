@@ -12,6 +12,20 @@ export const LIMITS = {
   item: 60,
   /** A grocery item's quantity or note (#293). */
   qty_note: 40,
+  /** A countdown a parent types or Pat hears (#295). */
+  countdown_name: 40,
+  /** An event the wall's Add sheet or Pat adds (#295). */
+  event_title: 120,
+  /** One dinner line (#295); the wall's place fits it at its smallest type. */
+  dish: 60,
+  /** A spell's name in the spellbook (#295). */
+  spell_name: 80,
+  /** A spell's glyph (#295). */
+  spell_glyph: 8,
+  /** One name a title may call a person by, on the faces page (#295). */
+  face_name: 24,
+  /** A sign-in username (#295). */
+  username: 40,
 } as const;
 
 export type LimitedField = keyof typeof LIMITS;

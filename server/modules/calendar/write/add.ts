@@ -18,7 +18,8 @@ import type { DB } from '../../../db.ts';
 import { badRequest } from '../../../lib/http.ts';
 import type { EventRow } from '../sync.ts';
 import { clockLabel, dayOf, instantOf, shiftDay, tz } from '../time.ts';
-import { EVENT_TITLE_MAX, type WallMonthEvent } from '../types.ts';
+import type { WallMonthEvent } from '../types.ts';
+import { tooLong } from '../../../../shared/limits.ts';
 import { toEvent, validDay } from '../view.ts';
 import * as wallEvents from '../wall-events.ts';
 import { WALL_KEY, WALL_SOURCE_TITLE, wallIdFor, wallSourceUrl } from './ids.ts';
@@ -108,16 +109,19 @@ export function readAddBody(raw: unknown, at: number, opts?: { db?: DB; allowCap
 
 export type EventFields = Omit<AddFields, 'key'>;
 
-/** The title, the day and the time, as an add or a change sends them, checked whole. */
-export function readEventFields(raw: unknown, at: number, opts?: { allowPastDay?: boolean; allowCappedEnd?: boolean }): EventFields {
+/**
+ * The title, the day and the time, as an add or a change sends them, checked whole. A change passes the title it has
+ * (`title`): sent again as it is, it is not held to the limit, so a longer title from before stays (#295).
+ */
+export function readEventFields(raw: unknown, at: number, opts?: { allowPastDay?: boolean; allowCappedEnd?: boolean; title?: string | null }): EventFields {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw badRequest('an event is an object');
   const body = raw as Record<string, unknown>;
   const extra = Object.keys(body).filter((k) => !['title', 'day', 'all_day', 'start', 'end', 'days'].includes(k));
   if (extra.length) throw badRequest(`an event has no ${extra.join(', ')}`);
   const title = typeof body.title === 'string' ? body.title.trim() : '';
-  if (title === '' || [...title].length > EVENT_TITLE_MAX || /[\u0000-\u001f\u007f\u2028\u2029]/.test(title)) {
-    throw badRequest(`a title is one line of 1 to ${EVENT_TITLE_MAX} letters`);
-  }
+  if (title === '' || /[\u0000-\u001f\u007f\u2028\u2029]/.test(title)) throw badRequest('a title is one line of words');
+  const long = title === opts?.title?.trim() ? null : tooLong('event_title', title);
+  if (long) throw badRequest(long);
   const day = validDay(body.day, 'day');
   const today = dayOf(at, tz());
   if ((!opts?.allowPastDay && day < today) || day > shiftDay(today, ADD_DAYS_AHEAD)) throw badRequest(`the day is today or up to ${ADD_DAYS_AHEAD} days ahead`);

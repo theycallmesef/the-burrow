@@ -32,7 +32,7 @@ export const READY: boolean = true;
 
 /** The title's type, largest first, on one line while it fits. */
 export const VOICE_TITLE_SIZES = [60, 54, 48, 44] as const;
-/** Then on two lines, and at the very last on three: the longest title (120 letters) fits three at 34 px. */
+/** Then on two lines, and at the very last on three: the longest title (LIMITS.event_title in shared/limits.ts) fits three at 34 px. */
 export const VOICE_TITLE_WRAPPED = [[2, 44], [2, 38], [3, 34]] as const;
 /** wall-voice-undo.css's line height for the title. */
 const TITLE_LINE = 1.2;

@@ -13,6 +13,7 @@ import { setCalendarFetch } from '../server/modules/calendar/google.ts';
 import { userId } from '../server/seed.ts';
 import { EVENTS, STUDIO_IP, cleanupWall, configureWall, keyOf, picnic, removeWallDir, wallHouse } from './fixtures/calendar-wall.ts';
 import { syncFeed } from '../server/modules/calendar/sync.ts';
+import { LIMITS } from '../shared/limits.ts';
 
 afterEach(cleanupWall);
 afterAll(removeWallDir);
@@ -277,5 +278,26 @@ describe('concurrency and tombstone guards (polish)', () => {
     const res2 = await h2.wall('PATCH', path(), { session: h2.pin('Nora'), body: change });
     expect((await res2.json()).state).toBe('not_changed');
     expect(mirror(h2)).toEqual(['Newer phone-wall edit']);
+  });
+});
+
+describe('a title\'s limit comes from the shared list (#295)', () => {
+  test('an add at the limit saves; one more is refused in the shared words', async () => {
+    const h = wallHouse({ allow: true });
+    configureWall();
+    const over = await h.add({ ...picnic(), title: 't'.repeat(LIMITS.event_title + 1) }, { session: h.pin('Nora') });
+    expect([over.status, (await over.json()).message]).toEqual([400, `event_title must be at most ${LIMITS.event_title} characters`]);
+    const at = await h.add({ ...picnic(), title: 't'.repeat(LIMITS.event_title) }, { session: h.pin('Nora') });
+    expect((await at.json()).state).toBe('saved');
+  });
+
+  test('a change that sends a longer title from before back unchanged passes; a new long one is refused', async () => {
+    const h = await added();
+    const long = 'l'.repeat(LIMITS.event_title + 10);
+    h.app.db.query('UPDATE calendar_events SET title = ? WHERE id = ?').run(long, PAYLOAD);
+    const longer = await h.wall('PATCH', path(), { session: h.pin('Nora'), body: { ...change, title: `${long}l` } });
+    expect([longer.status, (await longer.json()).message]).toEqual([400, `event_title must be at most ${LIMITS.event_title} characters`]);
+    const kept = await (await h.wall('PATCH', path(), { session: h.pin('Nora'), body: { ...change, title: long } })).json();
+    expect(kept.state).toBe('changed');
   });
 });

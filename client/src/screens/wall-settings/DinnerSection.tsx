@@ -13,10 +13,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { call } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
 import { houseDay } from '../../wall/home/header.ts';
+import { LIMITS } from '../../../../shared/limits.ts';
+import { leftHint } from '../../limits.ts';
 // Types only from sections.ts: it imports this file, so a value from it would be read before it exists.
 import type { WallSettingsSectionProps } from './sections.ts';
 import {
-  DINNER_HUB, DINNER_PATH, DISH_LETTERS, dayName, dayTile, dinnerProblem, typedDish, type DinnerPage,
+  DINNER_HUB, DINNER_PATH, dayName, dayTile, dinnerProblem, typedDish, type DinnerPage,
 } from './dinner-days.ts';
 import './dinner-section.css';
 
@@ -93,6 +95,7 @@ export function DinnerSectionView(props: DinnerSectionViewProps) {
             const name = dayName(row.day, page.today);
             if (editing === row.day) {
               const line = typedDish(draft);
+              const left = leftHint('dish', draft);
               return (
                 <li key={row.day} className="dinner-row dinner-editing" data-dinner-day={row.day} data-tonight={tonight || undefined}>
                   <span className="dinner-tile" aria-hidden="true"><i>{tile.weekday}</i><b>{tile.date}</b></span>
@@ -101,11 +104,11 @@ export function DinnerSectionView(props: DinnerSectionViewProps) {
                     onSubmit={(event) => { event.preventDefault(); if (line && !busy) props.onSave(row.day, line); }}
                   >
                     <label className="dinner-field">
-                      <span>Dinner {tonight ? 'tonight' : `for ${name}`}</span>
+                      <span>Dinner {tonight ? 'tonight' : `for ${name}`}{left ? <small data-left="dish">{` · ${left}`}</small> : null}</span>
                       <input
                         type="text"
                         value={draft}
-                        maxLength={DISH_LETTERS}
+                        maxLength={LIMITS.dish}
                         autoComplete="off"
                         enterKeyHint="done"
                         autoFocus

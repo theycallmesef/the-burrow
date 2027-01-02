@@ -20,6 +20,7 @@ import {
 import { configureMapHomeAssistant } from '../server/modules/map/index.ts';
 import { allMigrations } from '../server/modules/index.ts';
 import { seedUsers, userId } from '../server/seed.ts';
+import { LIMITS } from '../shared/limits.ts';
 import type {
   MapPanelBlock,
   MapSpell,
@@ -210,6 +211,40 @@ describe("Marauder's Map spells registry", () => {
     } finally {
       migrated.close();
       rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  test('a spell\'s name and glyph take their limits from the shared list; an edit keeps a longer one it leaves alone (#295)', async () => {
+    const client = await fixtureClient();
+    configureMapHomeAssistant(client);
+    const app = appWithPeople();
+    const alex = cookieFor(app, 'Alex');
+    const name = 'n'.repeat(LIMITS.spell_name);
+    const glyph = '✦'.repeat(LIMITS.spell_glyph);
+    const add = (body: Record<string, unknown>) => mapRequest(app, alex, '/spells', { method: 'POST', body: { entity_id: 'scene.kitchen_bright', ...body } });
+    try {
+      let res = await add({ display_name: `${name}n` });
+      expect([res.status, (await res.json()).message]).toEqual([400, `spell_name must be at most ${LIMITS.spell_name} characters`]);
+      res = await add({ glyph: `${glyph}✦` });
+      expect([res.status, (await res.json()).message]).toEqual([400, `spell_glyph must be at most ${LIMITS.spell_glyph} characters`]);
+      res = await add({ display_name: name, glyph });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ display_name: name, glyph });
+
+      // A spell kept from before the limits: an edit that sends its name and glyph back unchanged passes.
+      const longName = 'l'.repeat(LIMITS.spell_name + 5);
+      const longGlyph = '✧'.repeat(LIMITS.spell_glyph + 2);
+      app.db.query('INSERT INTO map_spells (entity_id, display_name, glyph, sort, cast_by, zone) VALUES (?, ?, ?, 5, ?, NULL)')
+        .run('script.bedtime', longName, longGlyph, 'adults');
+      const { id } = app.db.query<{ id: number }, []>("SELECT id FROM map_spells WHERE entity_id = 'script.bedtime'").get()!;
+      const patch = (body: Record<string, unknown>) => mapRequest(app, alex, `/spells/${id}`, { method: 'PATCH', body });
+      res = await patch({ display_name: longName, glyph: longGlyph, cast_by: 'all' });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ display_name: longName, glyph: longGlyph, cast_by: 'all' });
+      expect((await patch({ display_name: `${longName}l` })).status).toBe(400);
+      expect((await patch({ glyph: `${longGlyph}✧` })).status).toBe(400);
+    } finally {
+      client.stop();
     }
   });
 

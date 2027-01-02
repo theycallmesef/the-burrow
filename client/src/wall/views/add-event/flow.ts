@@ -9,6 +9,7 @@
  */
 import { dayAfter, dayWords, timeWords, DEFAULT_TIME, type WallTime } from '../../kit/pickers.ts';
 import { wordInSentence } from '../../../skin.ts';
+import { LIMITS } from '../../../../../shared/limits.ts';
 
 /** The four steps of the approved design, in order. */
 export const STEPS = ['who', 'what', 'day', 'time'] as const;
@@ -17,8 +18,6 @@ export const STEP_NAMES: Readonly<Record<Step, string>> = { who: 'Who', what: 'W
 
 /** The wall adds up to sixty days ahead: the mirror's far edge, the server's own limit. */
 export const DAYS_AHEAD = 60;
-/** The server's longest title. */
-export const TITLE_MAX = 120;
 /** Undo stands this long after a save is shown (the design's bar). */
 export const UNDO_SECONDS = 10;
 
@@ -43,7 +42,7 @@ export function timeFits(time: WallTime): boolean {
 export function blocked(step: Step, draft: Draft, today: string): string | null {
   if (step === 'what') {
     if (draft.title.trim() === '') return 'Type what it is first.';
-    if (Array.from(draft.title.trim()).length > TITLE_MAX) return `A title is at most ${TITLE_MAX} letters.`;
+    if (Array.from(draft.title.trim()).length > LIMITS.event_title) return `A title is at most ${LIMITS.event_title} letters.`;
   }
   if (step === 'day') {
     if (!draft.day) return 'Pick a day first.';

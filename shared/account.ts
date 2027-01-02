@@ -1,5 +1,4 @@
-/** What signing in asks of a username and a password: one set of rules for server and client. */
-export const USERNAME_MAX = 40;
+/** What signing in asks of a username and a password: one set of rules for server and client. A username's length is LIMITS.username (shared/limits.ts). */
 export const PASSWORD_MIN = 8;
 
 /** The one spelling a username is kept in. */
@@ -7,7 +6,7 @@ export const cleanUsername = (text: string): string => text.trim().toLowerCase()
 
 /** Whether a cleaned username is usable: small letters, digits and dots, like `first.last`. */
 export function isUsername(username: string): boolean {
-  return username.length <= USERNAME_MAX && /^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$/.test(username);
+  return /^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$/.test(username);
 }
 
 /** Whether a name can make a page address (`slugify`, server/lib/ids.ts): it has a letter from A to Z or a digit. */

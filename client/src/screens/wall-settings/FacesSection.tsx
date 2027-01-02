@@ -19,7 +19,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../api.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
 import type { WallSettingsSectionProps } from './sections.ts';
-import { facesApi, lineFromNames, namesFromLine, type FacesPage } from './faces-api.ts';
+import { leftHint } from '../../limits.ts';
+import { facesApi, lineFromNames, nameAt, namesFit, namesFromLine, type FacesPage } from './faces-api.ts';
 import './faces.css';
 
 export const READY: boolean = true;
@@ -58,6 +59,8 @@ export function NamesLine({ person, busy, onSave }: { person: Person; busy: bool
   const saved = lineFromNames(person.names);
   const [draft, setDraft] = useState(saved);
   const [problem, setProblem] = useState<string | null>(null);
+  // Where the caret is, so the "n left" hint speaks of the name being typed; null until the line is touched.
+  const [caret, setCaret] = useState<number | null>(null);
   const prevSaved = useRef(saved);
   const editedWhileSaving = useRef(false);
   const savingRef = useRef(false);
@@ -72,6 +75,7 @@ export function NamesLine({ person, busy, onSave }: { person: Person; busy: bool
   }, [saved]);
   const changed = draft.trim() !== saved;
   const inputId = `wsf-names-${person.id}`;
+  const left = caret === null ? undefined : leftHint('face_name', nameAt(draft, caret));
   return (
     <form
       className="wsf-names"
@@ -95,16 +99,22 @@ export function NamesLine({ person, busy, onSave }: { person: Person; busy: bool
         autoCapitalize="words"
         spellCheck={false}
         aria-describedby={`${inputId}-help`}
+        onSelect={(event) => { const at = event.currentTarget.selectionStart; setCaret(at); }}
         onChange={(event) => {
-          if (savingRef.current) editedWhileSaving.current = true;
           const value = event.currentTarget.value;
+          const at = event.currentTarget.selectionStart;
+          // One name stops at its limit, as `maxLength` stops a one-name input (#295).
+          if (!namesFit(draft, value)) return;
+          if (savingRef.current) editedWhileSaving.current = true;
           setDraft(value);
+          setCaret(at);
           setProblem(null);
         }}
       />
       <button type="submit" className="wsf-btn" disabled={busy || !changed}>Save</button>
       <p id={`${inputId}-help`} className={problem ? 'wsf-names-problem' : 'wsf-names-help'} role={problem ? 'alert' : undefined}>
         {problem ?? (person.first_name_only ? 'Their first name. Add nicknames with commas.' : 'Their first name always counts. Add nicknames after it, with commas.')}
+        {!problem && left ? <small data-left="face_name">{` ${left}`}</small> : null}
       </p>
     </form>
   );

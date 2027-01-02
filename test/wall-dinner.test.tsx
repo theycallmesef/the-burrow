@@ -22,9 +22,8 @@ import { DinnerLine, READY as LINE_READY } from '../client/src/wall/dinner/Dinne
 import { DayDinner, READY as DAY_READY } from '../client/src/wall/dinner/DayDinner.tsx';
 import { DISH_SIZES, dinnerOn } from '../client/src/wall/dinner/dinner.ts';
 import { DinnerSectionView, READY as SECTION_READY, type DinnerSectionViewProps } from '../client/src/screens/wall-settings/DinnerSection.tsx';
-import { DINNER_HUB, DISH_LETTERS, dayName, dayTile, typedDish, type DinnerPage } from '../client/src/screens/wall-settings/dinner-days.ts';
+import { DINNER_HUB, dayName, dayTile, typedDish, type DinnerPage } from '../client/src/screens/wall-settings/dinner-days.ts';
 import { WALL_SETTINGS_PATH, WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
-import { DISH_MAX } from '../server/modules/grocery/dinner.ts';
 import { KIT } from '../client/src/wall/kit/kit.ts';
 
 /** The kit's dinner mark as KitPicture draws it, and a kit that holds no dinner mark. */
@@ -339,9 +338,8 @@ describe('ISC-91: the parents\' Dinner page on a signed-in phone', () => {
     expect(wallSettingsPage('/wall-settings/dinner', ['dinner'])).toBe('dinner');
     expect(wallSettingsPage('/wall-settings', ['dinner'])).toBe('hub');
     expect(wallSettingsPage('/wall-settings/dinner', [])).toBeNull();
-    // Two numbers the page keeps beside their homes, held to them.
+    // The address the page keeps beside its home, held to it.
     expect(DINNER_HUB).toBe(WALL_SETTINGS_PATH);
-    expect(DISH_LETTERS).toBe(DISH_MAX);
   });
 
   test('set: eight days, tonight marked in words, nothing yet in words, a line said to Pat says so', () => {

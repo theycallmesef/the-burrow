@@ -15,6 +15,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../api.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
 import { houseDay } from '../../wall/home/header.ts';
+import { LIMITS } from '../../../../shared/limits.ts';
+import { leftHint } from '../../limits.ts';
 import type { WallSettingsSectionProps } from './sections.ts';
 import { countdownsApi, dayTile, dayWords, fromWords, lastDay, type CountdownsPage } from './countdowns-api.ts';
 import './countdowns.css';
@@ -77,6 +79,7 @@ export function AddCountdown({ page, busy, problem, onAddEvent, onAddDate, onBac
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [name, setName] = useState('');
+  const nameLeft = leftHint('countdown_name', name);
   const [day, setDay] = useState('');
   const typed = name.trim() !== '' && day !== '';
   const ready = picked !== null || typed;
@@ -107,9 +110,9 @@ export function AddCountdown({ page, busy, problem, onAddEvent, onAddDate, onBac
       </div>
       <p className="wsc-or">or</p>
       <div className="wsc-card">
-        <label className="wsc-field-label" htmlFor="wsc-name">Name</label>
+        <label className="wsc-field-label" htmlFor="wsc-name">Name{nameLeft ? <small data-left="countdown_name">{` · ${nameLeft}`}</small> : null}</label>
         <input
-          id="wsc-name" className="wsc-field" type="text" value={name} maxLength={40} autoComplete="off" autoCapitalize="sentences"
+          id="wsc-name" className="wsc-field" type="text" value={name} maxLength={LIMITS.countdown_name} autoComplete="off" autoCapitalize="sentences"
           disabled={busy} placeholder="Lake trip" onChange={(event) => { const value = event.currentTarget.value; setName(value); setPicked(null); }}
         />
         <label className="wsc-field-label" htmlFor="wsc-day">Day</label>

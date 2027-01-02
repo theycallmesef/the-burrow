@@ -3,6 +3,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test';
 import type { AdminPerson } from '../client/src/api.ts';
 import { setSkin } from '../client/src/skin.ts';
+import { LIMITS } from '../shared/limits.ts';
 import { DEFAULT_SKIN } from '../shared/skin.ts';
 import { STRESS, type StressMember } from './fixtures/stress-family.ts';
 import { stressHouse } from './fixtures/stress-house.ts';
@@ -53,7 +54,7 @@ describe('the Desk', () => {
     };
     const field = (label: string) => screen.all('.ad-field').find((el) => el.querySelectorAll('span')[0]!.textContent === label)!;
     return {
-      ...screen, row,
+      ...screen, row, field,
       warnings: async (member: StressMember) => (await row(member)).querySelectorAll('.ad-over').map((el) => el.textContent),
       open: async (member: StressMember) => { const button = await row(member); await screen.act(async () => { on(button).onClick!(); }); },
       said: (label: string) => field(label).querySelectorAll('small').map((el) => el.textContent),
@@ -85,6 +86,16 @@ describe('the Desk', () => {
     expect(page.said('A few words')).toEqual([BLURB]);
     await page.typeIn('A few words', 'b'.repeat(40));
     expect(page.said('A few words')).toEqual(['0 left']);
+  });
+
+  test('the username takes its limit and "n left" hint from the shared list (#295)', async () => {
+    const page = await desk();
+    await page.open(longBoth);
+    await page.typeIn('Username', 'u'.repeat(LIMITS.username - 3));
+    expect(page.said('Username')).toEqual(['3 left']);
+    expect(on(page.field('Username').querySelectorAll('input')[0]!).maxLength as unknown).toBe(LIMITS.username);
+    await page.typeIn('Username', 'u.s');
+    expect(page.said('Username')).toEqual([]);
   });
 
   test('the words are the skin\'s', async () => {
