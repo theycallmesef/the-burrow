@@ -11,7 +11,7 @@ import { openDb } from '../server/db.ts';
 import { writeExport } from '../server/export.ts';
 import { rid, sha256 } from '../server/lib/ids.ts';
 import { allMigrations } from '../server/modules/index.ts';
-import { claimOwl, sendLetter } from '../server/modules/owlery/index.ts';
+import { claimOwl, MAX_POSITIONED_TEXTS, sendLetter } from '../server/modules/owlery/index.ts';
 import { restore } from '../server/restore-drill.ts';
 import { seedUsers, userId } from '../server/seed.ts';
 import { FirstVisitView } from '../client/src/screens/Owlery.tsx';
@@ -82,6 +82,10 @@ describe('an owl name', () => {
 });
 
 describe('a letter', () => {
+  test("a plain body holds as much as a letter's text boxes", () => {
+    expect(LIMITS.body_text as number).toBe(MAX_POSITIONED_TEXTS * LIMITS.text_box);
+  });
+
   test('a text box at its limit sends, one more is refused with the shared message', () => {
     const app = household();
     const maya = userId('Maya');

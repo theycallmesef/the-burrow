@@ -1658,7 +1658,7 @@ export function ComposeView({
                     setNotice(null);
                   }}
                 />
-                {tool === 'write' && !draftLocked && leftHint('text_box', box.text) ? (
+                {tool === 'write' && !draftLocked ? (
                   <small className="ow-text-left" data-left="text_box" aria-live="polite">
                     {leftHint('text_box', box.text)}
                   </small>

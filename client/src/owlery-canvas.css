@@ -266,6 +266,9 @@
   display: block;
   padding: 0 7px;
   color: var(--ink-muted);
-  font-size: 0.8rem;
   text-align: right;
+}
+
+.ow-text-left:empty {
+  display: none;
 }

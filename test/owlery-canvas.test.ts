@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
-import { LIMITS } from '../shared/limits.ts';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { LIMITS } from '../shared/limits.ts';
 import { readFileSync } from 'node:fs';
 import type {
   Letter,

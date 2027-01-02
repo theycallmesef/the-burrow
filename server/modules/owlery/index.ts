@@ -79,7 +79,7 @@ const MAX_INK_BYTES = 100 * 1024;
 const MAX_OBJECT_BYTES = 100 * 1024;
 const MAX_OBJECT_ID_LENGTH = 64;
 const MAX_POSITIONED_STAMPS = 10;
-/** The most text boxes one letter carries, and the most characters in each. */
+/** The most text boxes one letter carries (each one's characters: `LIMITS.text_box`). */
 export const MAX_POSITIONED_TEXTS = 8;
 const MAX_VOICE_BYTES = 5 * 1024 * 1024;
 
@@ -438,7 +438,6 @@ export function sendLetter(
     if (typeof input.body_text !== 'string') throw badRequest('the letter words are malformed');
     bodyText = input.body_text.trim() || null;
   }
-  const bodyTextProblem = bodyText === null ? null : tooLong('body_text', bodyText);
   const ink = parseInk(input.ink_json);
   const stamps = parseStamps(input.stamps_json);
   const objects = parseObjects(input.objects_json);
@@ -450,9 +449,10 @@ export function sendLetter(
       .sort((a, b) => a.y - b.y || a.x - b.x || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
       .map((object) => object.text)
       .join('\n\n');
-  } else if (bodyTextProblem) {
+  } else if (bodyText !== null) {
     // Only a plain body is held to its limit: one built from text boxes is held by theirs.
-    throw badRequest(bodyTextProblem);
+    const problem = tooLong('body_text', bodyText);
+    if (problem) throw badRequest(problem);
   }
 
   let voiceMediaId: string | null = null;
