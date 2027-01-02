@@ -83,9 +83,9 @@ export function firstName(name: string): string {
  * most LIMITS.face_name long, never Mom, Dad, Mommy or Daddy; the same name
  * twice is kept once; at most eight. Throws a 400 that says which rule a name
  * broke. A name in `kept`, the list the person has now, is not held to the
- * length limit (#295), and `kept: 'all'` (a restore) holds none to it.
+ * length limit (#295), and `anyLength` (a restore) holds none to it.
  */
-export function cleanNames(raw: unknown, kept: readonly string[] | 'all' = []): string[] {
+export function cleanNames(raw: unknown, { kept = [], anyLength = false }: { kept?: readonly string[]; anyLength?: boolean } = {}): string[] {
   if (!Array.isArray(raw)) throw badRequest('Send { names }: a list of the names this person goes by.');
   const out: string[] = [];
   const seen = new Set<string>();
@@ -94,7 +94,7 @@ export function cleanNames(raw: unknown, kept: readonly string[] | 'all' = []): 
     if (hasLineBreak(value)) throw badRequest('Each name is one line.');
     const name = value.normalize('NFC').trim().replace(/\s+/g, ' ');
     if (!name) continue;
-    const long = kept === 'all' || kept.includes(name) ? null : tooLong('face_name', name);
+    const long = anyLength || kept.includes(name) ? null : tooLong('face_name', name);
     if (long) throw badRequest(long);
     if (!NAME.test(name)) throw badRequest(`"${name}" can hold only letters, with a space, apostrophe or hyphen between them.`);
     if (roleWord(name)) throw badRequest(`"${name}" is everyone's ${fold(name).startsWith('m') ? 'mom' : 'dad'}, so it never picks out one person.`);
@@ -305,7 +305,7 @@ export const ROUTES: Route[] = [
   { method: 'PUT', path: '/faces/:id/names', scope: 'pensieve:write', admin: true, handler: async ctx => {
     const viewer = requireParent(ctx);
     const member = target(ctx);
-    const names = cleanNames(bodyOf(await ctx.body<unknown>(), 'names', 'Send { names }: a list of the names this person goes by.'), faceRows(ctx.db).get(member.id)?.names ?? []);
+    const names = cleanNames(bodyOf(await ctx.body<unknown>(), 'names', 'Send { names }: a list of the names this person goes by.'), { kept: faceRows(ctx.db).get(member.id)?.names ?? [] });
     ctx.db.transaction(() => {
       const effective = namesOf({ ...member, username: null }, names);
       for (const name of effective) {
@@ -360,7 +360,7 @@ export function restoreFaces(db: DB, files: readonly ExportFile[], people: Resto
     if (row.photo !== null && photo !== row.photo) throw new Error(`${where} names no face in the photo library`);
     let names: string[];
     try {
-      names = cleanNames(row.names, 'all');
+      names = cleanNames(row.names, { anyLength: true });
     } catch {
       throw new Error(`${where} has a name a parent could not have listed`);
     }
