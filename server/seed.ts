@@ -16,7 +16,7 @@ import { activeLook, type LookPack } from './looks.ts';
 import { brandingOf, DEFAULT_SKIN, resolveSkin, type HouseBranding, type Skin } from '../shared/skin.ts';
 import { setSecret } from './auth.ts';
 import { glyphProblem, titleProblem } from '../shared/glyph.ts';
-import { tooLong } from '../shared/limits.ts';
+import { skinWordProblems, tooLong } from '../shared/limits.ts';
 import { seedTasks } from './modules/tasks/seed.ts';
 import { seedStressLetters } from './modules/owlery/seed.ts';
 
@@ -173,6 +173,15 @@ export function lookHouseWordProblems(look: LookPack, configPath = resolveFamily
     .map((problem) => `looks/${look.id}/skin.json: ${problem} (with {surname} filled in)`);
 }
 
+/** What is wrong with a look's other words (#212): one over its limit, or a placeholder dropped or invented, with this family's surname filled in. */
+export function lookWordProblems(look: LookPack, configPath = resolveFamilyConfigPath()): string[] {
+  return lookWordProblemsWith(look, familySurname(configPath));
+}
+
+function lookWordProblemsWith(look: LookPack, surname: string): string[] {
+  return skinWordProblems(fillSurname(look.skin, surname)).map((problem) => `looks/${look.id}/skin.json: ${problem}`);
+}
+
 export function readBranding(configPath?: string): HouseBranding {
   return brandingOf(readSkin(configPath));
 }
@@ -231,6 +240,9 @@ export function readSkin(configPath = resolveFamilyConfigPath()): Readonly<Skin>
     // Never a refusal: a typo must not turn the kitchen wall off.
     for (const problem of houseWordProblems(skinCache.skin)) {
       console.warn(`[burrow] WARNING: ${problem}, so screens may cut it. Shorten it in ${configPath}, the environment or the look (bun run verify-custom says which).`);
+    }
+    for (const problem of lookWordProblemsWith(look, surname)) {
+      console.warn(`[burrow] WARNING: ${problem}, so a screen may cut it or show a gap. Fix it in the look (bun run verify-custom says which).`);
     }
   }
   return skinCache.skin;

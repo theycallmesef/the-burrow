@@ -41,7 +41,7 @@ describe('day-complete and empty words', () => {
     expect(words[0]).toMatch(/mission/i);
     expect(words[2]).toMatch(/mission/i);
     const s = resolveSkin(loadLooks(LOOKS_DIR).get('starwars')!.skin);
-    expect(s.tasksDoneCheer).toBe('All missions done. This is the way.');
+    expect(s.tasksDoneCheer).toBe('All missions done, {name}. This is the way.');
     expect(s.tasksEmpty).toBe('No missions. Nap time.');
   });
 });
