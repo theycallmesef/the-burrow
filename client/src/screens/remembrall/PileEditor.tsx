@@ -10,7 +10,9 @@ import {
   type StudyPile,
   type StudySavedVerse,
 } from '../../api.ts';
+import { LIMITS } from '../../../../shared/limits.ts';
 import { kept } from '../../kept.ts';
+import { Left } from '../../Left.tsx';
 import { word, wordInSentence } from '../../skin.ts';
 import { AddCard } from './AddCard.tsx';
 import { mediaPath } from './CardFace.tsx';
@@ -298,12 +300,12 @@ export function PileEditorView(p: PileEditorViewProps) {
           <span className="pe-deck">{p.deck.name}</span>
         </div>
         <div>
-          <label className="pe-label" htmlFor="pe-ref">Reference</label>
-          <input className="ak-input wide" id="pe-ref" autoComplete="off" value={p.reference} onChange={(e) => p.onReference(e.target.value)} />
+          <label className="pe-label" htmlFor="pe-ref">Reference<Left field="reference" value={p.reference} /></label>
+          <input className="ak-input wide" id="pe-ref" autoComplete="off" maxLength={LIMITS.reference} value={p.reference} onChange={(e) => p.onReference(e.target.value)} />
         </div>
         <div>
-          <label className="pe-label" htmlFor="pe-text">Text</label>
-          <textarea className="ak-input" id="pe-text" rows={4} value={p.text} onChange={(e) => p.onText(e.target.value)} />
+          <label className="pe-label" htmlFor="pe-text">Text<Left field="verse" value={p.text} /></label>
+          <textarea className="ak-input" id="pe-text" rows={4} maxLength={LIMITS.verse} value={p.text} onChange={(e) => p.onText(e.target.value)} />
         </div>
         {p.confirmRebuild ? (
           <div className="pe-confirm" role="group" aria-label="Build the pile again">
@@ -434,6 +436,13 @@ export function PileEditorView(p: PileEditorViewProps) {
               Meaning: no questions were drafted for {saved.verse.reference}.
               <span className="meta">{p.parent ? `Draft again asks ${wordInSentence('houseName')} once more.` : 'Daddy or Mommy can ask for them again.'}</span>
             </p>
+          )}
+          {meaning.left_out.length > 0 && (
+            <ul className="meta" aria-label="Left out">
+              {meaning.left_out.map((l) => (
+                <li key={l.row}>Question {l.row} was left out: {l.reason}.</li>
+              ))}
+            </ul>
           )}
           {meaning.drafts.length > 0 ? (
             <a className="ak-btn" href={REMEMBRALL_PATHS.waiting(p.deck.slug)} onClick={goTo(p.go, REMEMBRALL_PATHS.waiting(p.deck.slug))}>Waiting for a parent</a>

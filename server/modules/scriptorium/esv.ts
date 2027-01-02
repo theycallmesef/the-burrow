@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DB } from '../../db.ts';
+import { tooLong } from '../../../shared/limits.ts';
 
 export type EsvCorpus = Record<string, Record<string, Record<string, string>>>;
 
@@ -47,7 +48,6 @@ export type ExistingPassage = {
 };
 
 const CORPUS_PATH = join(import.meta.dir, '..', '..', '..', 'data', 'esv.json');
-const MAX_REFERENCE_LENGTH = 200;
 
 const ABBREVIATIONS: Record<string, string> = {
   Gen: 'Genesis',
@@ -274,9 +274,8 @@ export function referenceParts(input: unknown): ReferenceParts | ReferenceFailur
   if (typeof input !== 'string') {
     return failure('invalid_reference', 'Enter a reference like Philippians 4:6-7.');
   }
-  if (input.length > MAX_REFERENCE_LENGTH) {
-    return failure('reference_too_long', 'That reference is too long.');
-  }
+  const long = tooLong('esv_reference', input);
+  if (long) return failure('reference_too_long', long);
   if (!input.trim()) {
     return failure('invalid_reference', 'Enter a reference like Philippians 4:6-7.');
   }

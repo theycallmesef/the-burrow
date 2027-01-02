@@ -405,3 +405,10 @@ describe('keeper desk client policy', () => {
     expect(appSource).toContain("path !== '/admin' || !me || me.role === 'admin'");
   });
 });
+
+describe('the shelf\'s new deck name (#297)', () => {
+  test('stops at the shared limit and shows the shared hint', () => {
+    expect(shelfSource).toContain('maxLength={LIMITS.deck_name}');
+    expect(shelfSource).toContain('<Left field="deck_name" value={name} />');
+  });
+});

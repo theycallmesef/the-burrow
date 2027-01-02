@@ -10,7 +10,9 @@ import {
   type ScriptoriumWidget,
   waitingLine,
 } from '../api.ts';
+import { LIMITS } from '../../../shared/limits.ts';
 import { kept, keptPage } from '../kept.ts';
+import { Left } from '../Left.tsx';
 import { TickGuard, tapPoint, type TapPoint } from '../tick.ts';
 import { Masthead, plural } from '../ui.tsx';
 import { Word } from '../skin.ts';
@@ -196,14 +198,14 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
 
         {making ? (
           <form className="card" onSubmit={create}>
-            <p className="label">A new deck</p>
+            <p className="label">A new deck<Left field="deck_name" value={name} /></p>
             <input
               className="field"
               autoFocus
               placeholder="what is it about?"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              maxLength={80}
+              maxLength={LIMITS.deck_name}
             />
             <div style={{ height: 12 }} />
             <button className="cta" type="submit" disabled={busy || !name.trim()}>Make it</button>

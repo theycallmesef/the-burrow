@@ -9,6 +9,8 @@ import {
   type IlluminatorDraftPatch,
   type IlluminatorPassage,
 } from '../api.ts';
+import { LIMITS } from '../../../shared/limits.ts';
+import { Left } from '../Left.tsx';
 import { Masthead, PersonGlyph, plural } from '../ui.tsx';
 import { Word } from '../skin.ts';
 
@@ -317,10 +319,11 @@ export function IlluminatorView({
     <label className="il-paint-prompt">
       <span className="il-paint-prompt-label">
         Paint it your way — your words go to the painter exactly as written
+        <Left field="paint_prompt" value={paintPrompt} />
       </span>
       <input
         type="text"
-        maxLength={300}
+        maxLength={LIMITS.paint_prompt}
         value={paintPrompt}
         placeholder="any picture that will make this verse stick — cartoon, photo, anything"
         disabled={busy || phase === 'approved'}
@@ -342,11 +345,13 @@ export function IlluminatorView({
       <form className="card il-reference" onSubmit={onGenerate}>
         <label className="il-cap" htmlFor="illuminator-reference">
           The passage
+          <Left field="esv_reference" value={reference} />
         </label>
         <div className="il-reference-row">
           <input
             id="illuminator-reference"
             className="il-reference-input"
+            maxLength={LIMITS.esv_reference}
             value={reference}
             onChange={(event) => onReference(event.target.value)}
             placeholder="Philippians 4:6–7"
@@ -654,21 +659,23 @@ function IlluminatorCard({
       {editing ? (
         <>
           <label className="il-edit-label">
-            Question
+            Question<Left field="question" value={editPrompt} />
             <textarea
               className="il-editbox"
               name="question-prompt"
               rows={3}
+              maxLength={LIMITS.question}
               value={editPrompt}
               onChange={(event) => onEditPrompt(event.target.value)}
             />
           </label>
           <label className="il-edit-label">
-            Answer
+            Answer<Left field="answer" value={editAnswer} />
             <textarea
               className="il-editbox"
               name="question-answer"
               rows={3}
+              maxLength={LIMITS.answer}
               value={editAnswer}
               onChange={(event) => onEditAnswer(event.target.value)}
             />

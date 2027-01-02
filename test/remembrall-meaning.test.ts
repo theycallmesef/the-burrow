@@ -120,7 +120,19 @@ describe('ISC-65 · adding a verse produces between two and four drafted meaning
     );
     const few = await save(h, SAM, { reference: 'John 3:16', text: 'For God so loved the world, that he gave his only Son.' });
     expect(few.status).toBe(200);
-    expect(few.body.meaning).toEqual({ status: 'failed', drafts: [] });
+    // Nothing is drafted, and every row is named with why (#297).
+    expect(few.body.meaning).toEqual({
+      status: 'failed',
+      drafts: [],
+      left_out: [
+        { row: 1, field: null, reason: 'a verse takes at least 2 questions' },
+        { row: 2, field: 'question', reason: 'question repeats row 1' },
+        { row: 3, field: 'question', reason: 'question is empty' },
+        { row: 4, field: 'question', reason: 'question asks for an exercise a flip card cannot hold' },
+        { row: 5, field: 'question', reason: 'question must be one line' },
+        { row: 6, field: 'answer', reason: 'answer is empty' },
+      ],
+    });
     const verseId = few.body.verse.id;
     expect(meaningDrafts(h.db, verseId)).toEqual([]);
 
@@ -142,11 +154,11 @@ describe('ISC-65 · adding a verse produces between two and four drafted meaning
     delete process.env.BURROW_ANTHROPIC_KEY;
     const off = await save(h, MAYA);
     expect(off.status).toBe(200);
-    expect(off.body.meaning).toEqual({ status: 'unavailable', drafts: [] });
+    expect(off.body.meaning).toEqual({ status: 'unavailable', drafts: [], left_out: [] });
     fakeWriter('refuse');
     const refused = await save(h, ALEX, { reference: 'John 3:16', text: 'For God so loved the world, that he gave his only Son.' });
     expect(refused.status).toBe(200);
-    expect(refused.body.meaning).toEqual({ status: 'unavailable', drafts: [] });
+    expect(refused.body.meaning).toEqual({ status: 'unavailable', drafts: [], left_out: [] });
     expect(notesOfVerse(h.db, refused.body.verse.id).length).toBeGreaterThan(0);
   });
 

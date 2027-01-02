@@ -1,7 +1,7 @@
 import type { DB } from '../db.ts';
 import { titleProblem } from '../../shared/glyph.ts';
-import { tooLong, type LimitedField } from '../../shared/limits.ts';
 import { badRequest } from './http.ts';
+import { withinLimit } from './text.ts';
 
 /**
  * The words the house uses about a person, beyond their name (Phase 48,
@@ -86,13 +86,6 @@ export function calledWord(db: DB, personId: string | null, viewerId: string | n
     .query<{ called: string | null }, [string]>('SELECT called FROM users WHERE id = ?')
     .get(personId);
   return row?.called?.trim() ? row.called.trim() : null;
-}
-
-/** `value`, refused when it is longer than `field` may be. */
-export function withinLimit(field: LimitedField, value: string): string {
-  const problem = tooLong(field, value);
-  if (problem) throw badRequest(problem);
-  return value;
 }
 
 /** Normalise a desk value: trimmed, one line, at most LIMITS.called; blank is null. */

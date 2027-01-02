@@ -12,6 +12,24 @@ export const LIMITS = {
   item: 60,
   /** A grocery item's quantity or note (#293). */
   qty_note: 40,
+  /** The Remembrall (#297): a deck's name. */
+  deck_name: 80,
+  /** A deck options preset's name. */
+  preset_name: 80,
+  /** A verse's reference, as Add a verse saves it. */
+  reference: 120,
+  /** One field of a card (Front, Back, Text, Extra). */
+  card_field: 20_000,
+  /** A verse's text, a card field by another name. */
+  verse: 20_000,
+  /** A meaning card's question. */
+  question: 300,
+  /** A meaning card's answer. */
+  answer: 2_000,
+  /** The words a parent gives the painter for a verse's picture. */
+  paint_prompt: 300,
+  /** A reference the ESV lookup reads. */
+  esv_reference: 200,
 } as const;
 
 export type LimitedField = keyof typeof LIMITS;

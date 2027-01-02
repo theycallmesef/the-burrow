@@ -24,6 +24,7 @@ import { SAM, LEO, MAYA, ALEX } from './fixtures/remembrall-routes.ts';
 import { controlsOf, renderToStaticMarkup, studyHouse, textOf } from './fixtures/remembrall-client.ts';
 import { makeVerse } from './fixtures/remembrall-study.ts';
 import { mounted } from './fixtures/prayer-session-harness.ts';
+import { LIMITS } from '../shared/limits.ts';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
 const KEYS = { gemini: process.env.BURROW_GEMINI_KEY, anthropic: process.env.BURROW_ANTHROPIC_KEY };
@@ -394,5 +395,48 @@ describe('ISC-61 · Build pile again on the same verse keeps its painting', () =
     await s.settle();
     expect(ai.paints).toBe(2);
     expect(s.props().picture.media).not.toBe(first);
+  });
+});
+
+describe('#297 · the Remembrall\'s inputs stop at their limits, and the questions left out are named (screen)', () => {
+  test('Add a verse: reference and text stop at their limits with the hint; a question left out is named with why', async () => {
+    const h = house();
+    const s = await adder(h, ALEX, true);
+    expect(s.html()).toContain(`maxLength="${LIMITS.reference}"`);
+    expect(s.html()).toContain(`maxLength="${LIMITS.verse}"`);
+    expect(s.html()).not.toContain('data-left');
+    s.props().onReference('r'.repeat(LIMITS.reference - 5));
+    await s.settle();
+    expect(textOf(s.html())).toContain('Reference 5 left');
+
+    // The writer answers three rows, the second with an answer past its limit.
+    setAiFetch(async () => {
+      const questions = [
+        { prompt: 'Who fills us with joy?', answer: 'God does.' },
+        { prompt: 'What makes us abound in hope?', answer: 'a'.repeat(LIMITS.answer + 1) },
+        { prompt: 'What does God give us?', answer: 'Hope.' },
+      ];
+      return Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ questions }) }] });
+    });
+    await s.build();
+    s.props().onSave();
+    await s.settle();
+    expect(s.props().saved!.meaning.left_out).toEqual([{ row: 2, field: 'answer', reason: `answer must be at most ${LIMITS.answer} characters` }]);
+    expect(textOf(s.html())).toContain(`Question 2 was left out: answer must be at most ${LIMITS.answer} characters.`);
+  });
+
+  test('Add: each card field stops at its limit with the hint', async () => {
+    const h = house();
+    h.signIn(LEO);
+    const route = await mount(() => PileEditor({ slug: h.cat.slug, go: () => {} }));
+    const el = route.view();
+    const s = await mount(() => (el.type as typeof AddCard)(el.props));
+    const props = () => s.view().props as Parameters<typeof AddCardView>[0];
+    expect(s.html().match(new RegExp(`maxLength="${LIMITS.card_field}"`, 'g'))).toHaveLength(2);
+    expect(s.html()).not.toContain('data-left');
+    props().onField('front', 'f'.repeat(LIMITS.card_field - 12));
+    await s.settle();
+    expect(s.html()).toContain('data-left="card_field"');
+    expect(textOf(s.html())).toContain('12 left');
   });
 });

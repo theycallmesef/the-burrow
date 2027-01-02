@@ -38,6 +38,7 @@ import {
   type IlluminatorDraftPayload,
 } from '../server/modules/scriptorium/index.ts';
 import { seed, userId } from '../server/seed.ts';
+import { LIMITS } from '../shared/limits.ts';
 
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -627,6 +628,21 @@ describe('Illuminator draft sets', () => {
         ],
       });
     });
+    // One character past the painter's limit is refused in the shared words, never cut (#297).
+    const tooLong = await call(app, alex, `/draft/${draft.id}`, 'PATCH', {
+      action: 'illustrate',
+      model: 'nano-banana-2',
+      prompt: 'x'.repeat(LIMITS.paint_prompt + 1),
+    });
+    expect(tooLong.status).toBe(400);
+    expect(((await tooLong.json()) as { message: string }).message).toBe('paint_prompt must be at most 300 characters');
+    const atLimit = await call(app, alex, `/draft/${draft.id}`, 'PATCH', {
+      action: 'illustrate',
+      model: 'nano-banana-2',
+      prompt: 'x'.repeat(LIMITS.paint_prompt),
+    });
+    expect(atLimit.status).toBe(200);
+    expect(((await atLimit.json()) as DraftResponse).payload.custom_prompt).toBe('x'.repeat(LIMITS.paint_prompt));
     response = await call(
       app,
       alex,
@@ -648,6 +664,42 @@ describe('Illuminator draft sets', () => {
     );
     expect(painted.body).not.toContain(HOUSE_STYLE.slice(0, 40));
     expect(painted.body).not.toContain('the scene of');
+  });
+
+  test('a question edit is held to the meaning card limits; a longer one from before stays (#297)', async () => {
+    installProviderFake([
+      [
+        { prompt: 'Old question one?', answer: 'Old answer one.' },
+        { prompt: 'Old question two?', answer: 'Old answer two.' },
+      ],
+    ]);
+    const app = freshApp();
+    const alex = cookieFor(app, 'Alex');
+    const draft = await generate(app, alex);
+    const edit = (body: Record<string, string>) =>
+      call(app, alex, `/draft/${draft.id}`, 'PATCH', { component_id: 'question:1', ...body });
+    const message = async (response: Response) => ((await response.json()) as { message: string }).message;
+
+    const overQ = await edit({ prompt: 'w'.repeat(LIMITS.question + 1) });
+    expect([overQ.status, await message(overQ)]).toEqual([400, `question must be at most ${LIMITS.question} characters`]);
+    const overA = await edit({ answer: 'a'.repeat(LIMITS.answer + 1) });
+    expect([overA.status, await message(overA)]).toEqual([400, `answer must be at most ${LIMITS.answer} characters`]);
+    const atLimit = await edit({ prompt: 'w'.repeat(LIMITS.question), answer: 'a'.repeat(LIMITS.answer) });
+    expect(atLimit.status).toBe(200);
+
+    // A question longer than the limit from before stays while its answer changes.
+    const long = 'l'.repeat(LIMITS.question + 4);
+    const row = app.db.query('SELECT payload FROM draft_sets WHERE id = ?').get(draft.id) as { payload: string };
+    const payload = JSON.parse(row.payload) as IlluminatorDraftPayload;
+    const question = payload.components.find((component) => component.id === 'question:1')!;
+    Object.assign(question, { prompt: long });
+    app.db.query('UPDATE draft_sets SET payload = ? WHERE id = ?').run(JSON.stringify(payload), draft.id);
+    const kept = await edit({ prompt: long, answer: 'A new answer.' });
+    expect(kept.status).toBe(200);
+    expect(((await kept.json()) as DraftResponse).payload.components.find((c) => c.id === 'question:1')).toMatchObject({
+      prompt: long,
+      answer: 'A new answer.',
+    });
   });
 
   test('a question worded like an on-screen exercise never reaches the draft', async () => {

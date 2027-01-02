@@ -1,9 +1,9 @@
 import type { DB } from './db.ts';
-import { singleLine } from './lib/text.ts';
+import { singleLine, withinLimit } from './lib/text.ts';
 import { cleanUsername, isUsername, NAME_TAKEN, PASSWORD_MIN, USERNAME_TAKEN } from '../shared/account.ts';
 import { BADGE_PREFIX, glyphProblem, isOneEmoji } from '../shared/glyph.ts';
 import { PROFILE_FIELDS_BY_ROLE } from '../shared/profile.ts';
-import { calledValue, pronounValue, titleValue, withinLimit, type Pronoun } from './lib/person-words.ts';
+import { calledValue, pronounValue, titleValue, type Pronoun } from './lib/person-words.ts';
 import { getUser } from './actor.ts';
 import { did, rid, now, sha256, slugify } from './lib/ids.ts';
 import { badRequest, forbidden, notFound, tooMany, unauthorized } from './lib/http.ts';

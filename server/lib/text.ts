@@ -1,4 +1,12 @@
+import { tooLong, type LimitedField } from '../../shared/limits.ts';
 import { badRequest } from './http.ts';
+
+/** `value`, refused in the shared words when it is longer than `field`'s limit in the one list (#148, #297). */
+export function withinLimit(field: LimitedField, value: string): string {
+  const problem = tooLong(field, value);
+  if (problem) throw badRequest(problem);
+  return value;
+}
 
 export function hasLineBreak(text: string): boolean {
   return /[\r\n\u2028\u2029]/.test(text);
