@@ -57,6 +57,7 @@ import {
 } from './ownership.ts';
 import { roomsWithSomeone } from './presence.ts';
 import { AREAS, ROOMS } from './rooms.ts';
+import { tooLong } from '../../../shared/limits.ts';
 import {
   houseDisplayName,
   mapSeedAreas,
@@ -921,16 +922,18 @@ async function castSpell(
   return { spell, verb, result };
 }
 
+/** A spell's name or glyph: required, trimmed, at most its limit (#295). `kept`, what it is now, sent again, is not held to the limit. */
 function spellText(
   value: unknown,
   field: 'display_name' | 'glyph',
-  maximum: number,
+  kept: string | null = null,
 ): string {
   if (typeof value !== 'string' || !value.trim()) {
     throw badRequest(`${field} is required`);
   }
   const trimmed = value.trim();
-  if ([...trimmed].length > maximum) throw badRequest(`${field} is too long`);
+  const problem = trimmed === kept ? null : tooLong(field === 'glyph' ? 'spell_glyph' : 'spell_name', trimmed);
+  if (problem) throw badRequest(problem);
   return trimmed;
 }
 
@@ -973,10 +976,10 @@ async function addSpell(db: DB, input: unknown): Promise<MapSpellRow> {
   }
   const displayName = body.display_name === undefined
     ? houseDisplayName(candidate)
-    : spellText(body.display_name, 'display_name', 80);
+    : spellText(body.display_name, 'display_name');
   const glyph = body.glyph === undefined
     ? '✦'
-    : spellText(body.glyph, 'glyph', 8);
+    : spellText(body.glyph, 'glyph');
   const castBy = body.cast_by === undefined
     ? 'adults'
     : spellAudience(body.cast_by);
@@ -1009,11 +1012,11 @@ function editSpell(
     zone: current.zone,
   };
   if ('display_name' in body) {
-    next.display_name = spellText(body.display_name, 'display_name', 80);
+    next.display_name = spellText(body.display_name, 'display_name', current.display_name);
     if (next.display_name !== current.display_name) changed.display_name = next.display_name;
   }
   if ('glyph' in body) {
-    next.glyph = spellText(body.glyph, 'glyph', 8);
+    next.glyph = spellText(body.glyph, 'glyph', current.glyph);
     if (next.glyph !== current.glyph) changed.glyph = next.glyph;
   }
   if ('cast_by' in body) {

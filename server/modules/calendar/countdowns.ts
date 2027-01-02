@@ -42,6 +42,7 @@ import type { CalendarCountdown } from './types.ts';
 import { eventsBetween, toEvent, validDay } from './view.ts';
 import { isCalendarDemo, isStressDemo } from '../../demo/index.ts';
 import { stressCountdowns } from '../../demo/stress.ts';
+import { tooLong } from '../../../shared/limits.ts';
 
 export const READY: boolean = true;
 
@@ -60,8 +61,6 @@ export const AUTO_HORIZON_DAYS = 60;
 export const MAX_DAYS_AHEAD = 366;
 /** The most countdowns the wall's panel carries; the home board turns through them. */
 export const PANEL_MAX = 12;
-/** The longest name a parent may type or Pat may hear. */
-export const NAME_MAX = 40;
 
 // ── the words ───────────────────────────────────────────────────────────────
 
@@ -123,13 +122,17 @@ export function withoutAge(title: string): string {
 /** No emoji on the wall: the Pi has no font to draw one. */
 const PICTOGRAPH = /\p{Extended_Pictographic}/u;
 
-/** A name a parent typed or Pat heard: one line, trimmed, 1 to 40 letters, no emoji. Throws a 400 saying which rule it broke. */
+/**
+ * A name a parent typed or Pat heard: one line, trimmed, 1 to LIMITS.countdown_name letters (shared/limits.ts; the
+ * table's CHECK in 003_countdowns.sql holds the same number), no emoji. Throws a 400 saying which rule it broke.
+ */
 export function cleanName(raw: unknown): string {
   if (typeof raw !== 'string') throw badRequest('Send a name for the countdown.');
   if (hasLineBreak(raw)) throw badRequest('A countdown name is one line.');
   const name = squash(raw);
   if (!name) throw badRequest('Send a name for the countdown.');
-  if (name.length > NAME_MAX) throw badRequest(`A countdown name is at most ${NAME_MAX} letters.`);
+  const problem = tooLong('countdown_name', name);
+  if (problem) throw badRequest(problem);
   if (PICTOGRAPH.test(name)) throw badRequest('A countdown name is words only: the wall cannot draw pictures in it.');
   return name;
 }
@@ -255,7 +258,7 @@ function addedItems(db: DB, today: string, people: readonly Member[]): Item[] {
   const rows = db.query<CountdownRow, []>('SELECT id, kind, event_id, name, day, added_by, via FROM calendar_countdowns ORDER BY day, id').all();
   if (rows.length === 0 && isCalendarDemo(db)) {
     if (isStressDemo()) {
-      return stressCountdowns(today, NAME_MAX).map((item) => ({
+      return stressCountdowns(today).map((item) => ({
         ...item, source: 'date', person: null, added_by: people[0]?.id ?? null, via: 'phone', event: null, stress: true,
       }));
     }

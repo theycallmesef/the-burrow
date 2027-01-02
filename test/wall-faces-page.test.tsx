@@ -10,11 +10,13 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Chooser, FacesSection, NamesLine, READY as SECTION } from '../client/src/screens/wall-settings/FacesSection.tsx';
-import { facesApi, lineFromNames, namesFromLine, type FacesPage } from '../client/src/screens/wall-settings/faces-api.ts';
+import { facesApi, lineFromNames, nameAt, namesFit, namesFromLine, type FacesPage } from '../client/src/screens/wall-settings/faces-api.ts';
 import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
 import type { FacesPage as ServerFacesPage } from '../server/modules/pensieve/faces.ts';
 import { element, mounted } from './fixtures/prayer-session-harness.ts';
 import { STRESS } from './fixtures/stress-family.ts';
+import { on } from './fixtures/stress-screen.ts';
+import { LIMITS } from '../shared/limits.ts';
 import { installTinyDom } from './fixtures/tiny-dom.ts';
 
 const ROOT = join(import.meta.dir, '..');
@@ -274,5 +276,48 @@ describe('the parents\' Faces page (ISC-11, ISC-12)', () => {
     expect(rule('.wsf-title h2')).toContain('overflow-wrap: break-word');
     expect(rule('.wsf-preview b')).toContain('overflow-wrap: break-word');
     expect(rule('.wsf-names input')).toContain('text-overflow: ellipsis');
+  });
+});
+
+describe('one name stops at its limit, with the "n left" hint (#295)', () => {
+  test('the name the caret sits in, and whether a line still fits', () => {
+    expect(nameAt('Cora, Corky , Bean', 0)).toBe('Cora');
+    expect(nameAt('Cora, Corky , Bean', 8)).toBe('Corky');
+    expect(nameAt('Cora, Corky , Bean', 18)).toBe('Bean');
+    const at = 'x'.repeat(LIMITS.face_name);
+    expect(namesFit('', `Cora, ${at}`)).toBe(true);
+    expect(namesFit(`Cora, ${at}`, `Cora, ${at}x`)).toBe(false);
+    // A longer name from before may stay, or get shorter, but never longer.
+    const old = 'y'.repeat(LIMITS.face_name + 3);
+    expect(namesFit(old, `${old}, Bean`)).toBe(true);
+    expect(namesFit(old, old.slice(1))).toBe(true);
+    expect(namesFit(old, `${old}y`)).toBe(false);
+  });
+
+  test('mounted: the names input takes no name past the limit and says how many are left', async () => {
+    const dom = installTinyDom();
+    const { createRoot } = await import('react-dom/client');
+    const { act } = await import('react');
+    const root = createRoot(dom.container as unknown as HTMLElement);
+    const person = PAGE.people.find((p) => p.id === 'u-cora')!;
+    const input = () => dom.container.querySelectorAll('input')[0]!;
+    const type = (value: string) => act(async () => { on(input()).onChange!({ currentTarget: { value, selectionStart: value.length } }); });
+    const left = () => dom.container.querySelectorAll('[data-left="face_name"]')[0]?.textContent?.trim() ?? null;
+    try {
+      await act(async () => { root.render(createElement(NamesLine, { person, busy: false, onSave: async () => null })); });
+      expect(left()).toBeNull();
+      const at = `Cora, ${'B'.repeat(LIMITS.face_name - 3)}`;
+      await type(at);
+      expect(left()).toBe('3 left');
+      await type(`Cora, ${'B'.repeat(LIMITS.face_name)}`);
+      expect(left()).toBe('0 left');
+      await type(`Cora, ${'B'.repeat(LIMITS.face_name + 1)}`);
+      expect(on(input()).value as unknown).toBe(`Cora, ${'B'.repeat(LIMITS.face_name)}`);
+      await type(`Cora, ${'B'.repeat(LIMITS.face_name)}, Be`);
+      expect(left()).toBeNull();
+    } finally {
+      await act(async () => { root.unmount(); });
+      dom.restore();
+    }
   });
 });

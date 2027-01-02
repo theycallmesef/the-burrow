@@ -9,6 +9,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createElement } from 'react';
+import { LIMITS } from '../shared/limits.ts';
 import { createApp } from '../server/app.ts';
 import { COOKIE, createUser, mintToken, setGrants } from '../server/auth.ts';
 import { openDb, type DB } from '../server/db.ts';
@@ -18,7 +19,7 @@ import { PAT_HOUSE_SCOPES } from '../server/lib/pat.ts';
 import { allMigrations } from '../server/modules/index.ts';
 import { grocery } from '../server/modules/grocery/index.ts';
 import {
-  addDays, DISH_MAX, dishText, houseDayOf, saidBack, setDinnerClock, spokenDay,
+  addDays, dishText, houseDayOf, saidBack, setDinnerClock, spokenDay,
 } from '../server/modules/grocery/dinner.ts';
 import { DinnerSection, rolloverDinnerPage, setDinnerSectionClock } from '../client/src/screens/wall-settings/DinnerSection.tsx';
 import type { DinnerPage } from '../client/src/screens/wall-settings/dinner-days.ts';
@@ -126,6 +127,16 @@ describe('ISC-91 set: a parent on a phone, or Pat, sets dinner for today or any 
     expect(JSON.stringify(audits(app.db))).not.toMatch(/tacos|Leftovers/i);
   });
 
+  test('set: a dish at the shared limit saves, one more is refused in the shared words (#295)', async () => {
+    const app = freshApp();
+    const alex = sessionFor(app, userId('Alex'));
+    const at = 'x'.repeat(LIMITS.dish);
+    const over = await send(app, `${M}/dinner/${TODAY}`, { method: 'PUT', cookie: alex, body: { dish: `${at}y` } });
+    expect(over).toEqual({ status: 400, body: expect.objectContaining({ message: `dish must be at most ${LIMITS.dish} characters` }) });
+    expect((await send(app, `${M}/dinner/${TODAY}`, { method: 'PUT', cookie: alex, body: { dish: ` ${at} ` } })).status).toBe(200);
+    expect(rows(app.db).map(({ dish }) => dish)).toEqual([at]);
+  });
+
   test('set: a second line for a day replaces the first, and a parent clears a day', async () => {
     const app = freshApp();
     const alex = sessionFor(app, userId('Alex'));
@@ -141,8 +152,8 @@ describe('ISC-91 set: a parent on a phone, or Pat, sets dinner for today or any 
 
   test('set: one line of words, at most 60 letters, no emoji the wall cannot draw', () => {
     expect(dishText('  Roast \n chicken  ')).toBe('Roast chicken');
-    expect(dishText('x'.repeat(DISH_MAX))).toHaveLength(DISH_MAX);
-    for (const bad of ['', '   ', 'x'.repeat(DISH_MAX + 1), 'Tacos \u{1F32E}', 'Pie​', 7, null]) {
+    expect(dishText('x'.repeat(LIMITS.dish))).toHaveLength(LIMITS.dish);
+    for (const bad of ['', '   ', 'x'.repeat(LIMITS.dish + 1), 'Tacos \u{1F32E}', 'Pie​', 7, null]) {
       expect(() => dishText(bad), String(bad)).toThrow();
     }
   });

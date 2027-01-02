@@ -27,6 +27,7 @@ import { inNets } from '../../lib/nets.ts';
 import { nameFor } from '../../lib/guests.ts';
 import { exactKeys, fileText, jsonRows } from '../../lib/restore.ts';
 import { hasLineBreak, type TextNormalization } from '../../lib/text.ts';
+import { tooLong } from '../../../shared/limits.ts';
 import type { Ctx, ExportFile, PanelApiCtx, RestorePeople, Route, ViewCtx } from '../../module.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -55,8 +56,6 @@ export type WallPersonView = { id: string; name: string; names: string[]; face: 
 
 /** The most names one person may go by. */
 export const MAX_NAMES = 8;
-/** The longest one name may be. */
-export const MAX_NAME = 24;
 
 /**
  * Words that name a parent by their role. They are everyone's mom or dad, so a
@@ -81,10 +80,12 @@ export function firstName(name: string): string {
 /**
  * The names a parent typed, cleaned: each trimmed, its spaces folded to one,
  * letters only (with a space, apostrophe, full stop or hyphen between them), at
- * most 24 long, never Mom, Dad, Mommy or Daddy; the same name twice is kept
- * once; at most eight. Throws a 400 that says which rule a name broke.
+ * most LIMITS.face_name long, never Mom, Dad, Mommy or Daddy; the same name
+ * twice is kept once; at most eight. Throws a 400 that says which rule a name
+ * broke. A name in `kept`, the list the person has now, is not held to the
+ * length limit (#295), and `kept: 'all'` (a restore) holds none to it.
  */
-export function cleanNames(raw: unknown): string[] {
+export function cleanNames(raw: unknown, kept: readonly string[] | 'all' = []): string[] {
   if (!Array.isArray(raw)) throw badRequest('Send { names }: a list of the names this person goes by.');
   const out: string[] = [];
   const seen = new Set<string>();
@@ -93,7 +94,8 @@ export function cleanNames(raw: unknown): string[] {
     if (hasLineBreak(value)) throw badRequest('Each name is one line.');
     const name = value.normalize('NFC').trim().replace(/\s+/g, ' ');
     if (!name) continue;
-    if (name.length > MAX_NAME) throw badRequest(`"${name.slice(0, MAX_NAME)}..." is longer than ${MAX_NAME} letters.`);
+    const long = kept === 'all' || kept.includes(name) ? null : tooLong('face_name', name);
+    if (long) throw badRequest(long);
     if (!NAME.test(name)) throw badRequest(`"${name}" can hold only letters, with a space, apostrophe or hyphen between them.`);
     if (roleWord(name)) throw badRequest(`"${name}" is everyone's ${fold(name).startsWith('m') ? 'mom' : 'dad'}, so it never picks out one person.`);
     if (seen.has(fold(name))) continue;
@@ -121,7 +123,7 @@ function faceRows(db: DB): Map<string, { personId: string | null; names: string[
  */
 function shownNames(db: DB, rows: ReturnType<typeof faceRows>): (member: Member) => readonly string[] | undefined {
   const stress = rows.size === 0 && isPensieveDemo(db) && isStressDemo();
-  return (member) => (stress ? stressFaceNames(firstName(member.name), MAX_NAMES, MAX_NAME) : rows.get(member.id)?.names);
+  return (member) => (stress ? stressFaceNames(firstName(member.name), MAX_NAMES) : rows.get(member.id)?.names);
 }
 
 /** Everyone in the family, in family order: enabled, never a guest. */
@@ -303,7 +305,7 @@ export const ROUTES: Route[] = [
   { method: 'PUT', path: '/faces/:id/names', scope: 'pensieve:write', admin: true, handler: async ctx => {
     const viewer = requireParent(ctx);
     const member = target(ctx);
-    const names = cleanNames(bodyOf(await ctx.body<unknown>(), 'names', 'Send { names }: a list of the names this person goes by.'));
+    const names = cleanNames(bodyOf(await ctx.body<unknown>(), 'names', 'Send { names }: a list of the names this person goes by.'), faceRows(ctx.db).get(member.id)?.names ?? []);
     ctx.db.transaction(() => {
       const effective = namesOf({ ...member, username: null }, names);
       for (const name of effective) {
@@ -358,7 +360,7 @@ export function restoreFaces(db: DB, files: readonly ExportFile[], people: Resto
     if (row.photo !== null && photo !== row.photo) throw new Error(`${where} names no face in the photo library`);
     let names: string[];
     try {
-      names = cleanNames(row.names);
+      names = cleanNames(row.names, 'all');
     } catch {
       throw new Error(`${where} has a name a parent could not have listed`);
     }

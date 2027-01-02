@@ -35,10 +35,12 @@ import { wallCalls, type WallPerson } from './calls.ts';
 import { FaceChips } from './FaceChips.tsx';
 import {
   blocked, draftOf, EMPTY_DRAFT, eventBody, eventWhen, failureOf, HEADLINES, LOST_WORDS, newSheetKey, outcomeOf, STEP_NAMES, STEPS,
-  stepState, TITLE_MAX, UNDO_SECONDS, whenWords, DAYS_AHEAD, type Answer, type Draft, type Step, type WallEvent,
+  stepState, UNDO_SECONDS, whenWords, DAYS_AHEAD, type Answer, type Draft, type Step, type WallEvent,
 } from './flow.ts';
 import './wall-add-event.css';
 import { wordInSentence } from '../../../skin.ts';
+import { LIMITS } from '../../../../../shared/limits.ts';
+import { leftHint } from '../../../limits.ts';
 
 export const READY: boolean = true;
 
@@ -213,13 +215,14 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
   if (phase.kind === 'busy') return <section className="wall-add" aria-busy="true"><p className="wall-add-busy" role="status">{phase.words}</p></section>;
 
   const adder = person?.name ?? null;
+  const titleLeft = step === 'what' ? leftHint('event_title', draft.title) : undefined;
   return (
     <section className="wall-add" aria-label={target ? 'Change or remove an event' : 'Add an event'}>
       <header className="wall-add-card">
         {/* Whose event it is, read from the title as the whole wall reads it: the faces it names, or the family's mark. */}
         <span className="wall-add-ring" data-faces=""><EventPeople title={draft.title} past={false} /></span>
         <div className="wall-add-what">
-          <small>{target ? 'Changing an event' : 'The new event'}{step ? ` · step ${STEPS.indexOf(step) + 1} of 4, ${STEP_NAMES[step]}` : ''}</small>
+          <small>{target ? 'Changing an event' : 'The new event'}{step ? ` · step ${STEPS.indexOf(step) + 1} of 4, ${STEP_NAMES[step]}` : ''}{titleLeft ? ` · ${titleLeft}` : ''}</small>
           <strong className={draft.title ? '' : 'is-empty'}>{draft.title || 'What is it? · not yet'}</strong>
           <span>{phase.kind === 'list' ? 'Pick one the wall added' : whenWords(draft, step ?? 'time')}</span>
         </div>
@@ -271,8 +274,8 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
               )
                 : step === 'what' ? (
                   <div className="wall-add-type">
-                    <FaceChips title={draft.title} family={people ?? []} max={TITLE_MAX} onChange={(title) => edit({ ...draft, title })} />
-                    <Keyboard value={draft.title} onChange={(title) => edit({ ...draft, title })} max={TITLE_MAX} label="Keyboard for the event's title" />
+                    <FaceChips title={draft.title} family={people ?? []} max={LIMITS.event_title} onChange={(title) => edit({ ...draft, title })} />
+                    <Keyboard value={draft.title} onChange={(title) => edit({ ...draft, title })} max={LIMITS.event_title} label="Keyboard for the event's title" />
                   </div>
                 )
                   : step === 'day' ? <DayPicker today={today} value={draft.day} last={dayAfter(today, DAYS_AHEAD)} onChange={(day) => edit({ ...draft, day })} />

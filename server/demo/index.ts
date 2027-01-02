@@ -21,6 +21,7 @@ import { agoWords, type StoredItem } from '../modules/pensieve/items.ts';
 import type { LibraryYear } from '../modules/pensieve/sync.ts';
 import {
   STRESS_PLAYLISTS,
+  STRESS_SPELL,
   STRESS_TRACKS,
   STRESS_WEATHER,
   stressCalendarEventRecords,
@@ -1296,5 +1297,6 @@ export function demoMapEntities(visibleOnly = false): DemoMapEntityRow[] {
 }
 
 export function demoMapSpells(): DemoMapSpellRow[] {
-  return [...DEMO_SPELLS];
+  // The stress set's first spell carries the longest name and glyph (#295).
+  return isStressDemo() ? DEMO_SPELLS.map((spell, i) => (i === 0 ? { ...spell, ...STRESS_SPELL } : spell)) : [...DEMO_SPELLS];
 }

@@ -191,9 +191,14 @@ export async function writePanelApi(ctx: PanelApiCtx): Promise<Response | null> 
     return json(answer.body, { status: answer.status });
   }
   const answer = ctx.method === 'PATCH'
-    ? await changeEvent(ctx.db, params.id!, readEventFields(await ctx.body(), Date.now()), editor)
+    ? await changeEvent(ctx.db, params.id!, readEventFields(await ctx.body(), Date.now(), { title: mirroredTitle(ctx.db, params.id!) }), editor)
     : await removeEvent(ctx.db, params.id!, editor);
   return json(answer.body, { status: answer.status });
+}
+
+/** The title the mirror holds for `family:<id>`, or null: a change that sends it again keeps it, however long (#295). */
+function mirroredTitle(db: DB, payloadId: string): string | null {
+  return db.query<{ title: string }, [string]>('SELECT title FROM calendar_events WHERE id = ?').get(payloadId)?.title ?? null;
 }
 
 /** The wall panel's `adds`; no key at all until the wall's Google account is set up (or standalone mode is active), so the panel is as it was. */

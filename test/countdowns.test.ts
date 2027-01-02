@@ -24,6 +24,7 @@ import { calendar } from '../server/modules/calendar/index.ts';
 import { RESERVED_MIGRATIONS } from '../server/modules/reserved-migrations.ts';
 import { upsertDeck, upsertNote } from '../server/modules/scriptorium/index.ts';
 import { contentDifferences } from '../server/restore-drill.ts';
+import { LIMITS } from '../shared/limits.ts';
 
 const ZONE = 'America/Chicago';
 const M = '/api/m/calendar';
@@ -411,6 +412,19 @@ describe('a parent picks on a phone (ISC-35)', () => {
     for (const [body, status] of tries) expect((await h.call(`${M}/countdowns`, ada, { method: 'POST', body })).status, JSON.stringify(body)).toBe(status);
     expect(h.db.query('SELECT COUNT(*) AS n FROM calendar_countdowns').get()).toEqual({ n: 0 });
     expect((await h.call(`${M}/countdowns`, ada, { method: 'POST', body: { name: 'Lake trip', day: '2027-11-23' } })).status).toBe(200);
+  });
+});
+
+describe('the name\'s limit comes from the shared list (#295)', () => {
+  test('a name at the limit saves; one more is refused in the shared words', async () => {
+    const h = house();
+    const ada = { cookie: h.cookie('Ada') };
+    const at = 'x'.repeat(LIMITS.countdown_name);
+    let res = await h.call(`${M}/countdowns`, ada, { method: 'POST', body: { name: `${at}y`, day: '2026-12-12' } });
+    expect([res.status, res.body.message]).toEqual([400, `countdown_name must be at most ${LIMITS.countdown_name} characters`]);
+    res = await h.call(`${M}/countdowns`, ada, { method: 'POST', body: { name: ` ${at} `, day: '2026-12-12' } });
+    expect(res.status).toBe(200);
+    expect(res.body.countdowns.some((row: any) => row.label === at)).toBe(true);
   });
 });
 

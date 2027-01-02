@@ -4,10 +4,12 @@
  * create. A PIN and keeper scopes are set later, on the Desk.
  */
 import { useId, useRef, useState, type FormEvent } from 'react';
-import { canMakeAddress, cleanUsername, isUsername, NAME_TAKEN, PASSWORD_MIN, USERNAME_MAX, USERNAME_TAKEN } from '../../../shared/account.ts';
+import { canMakeAddress, cleanUsername, isUsername, NAME_TAKEN, PASSWORD_MIN, USERNAME_TAKEN } from '../../../shared/account.ts';
+import { LIMITS, tooLong } from '../../../shared/limits.ts';
 import { fillWords } from '../../../shared/wall-settings.ts';
 import { api, ApiError, sortAfter, type AdminPerson } from '../api.ts';
 import { Icon } from '../icons.tsx';
+import { leftHint } from '../limits.ts';
 import { word } from '../skin.ts';
 import { Field, fieldsOf, ProfileFieldset, profileMistakes, SaveBar, usePersonForm, whyFailed, type CheckedField, type ProfileForm } from './PersonForm.tsx';
 
@@ -44,7 +46,7 @@ export function AddPerson({ onAdded, onCancel }: { onAdded: (slug: string) => vo
     ...mistakes,
     name: mistakes.name
       ?? (!canMakeAddress(form.name) ? word('familyNameUnusable') : taken.name ? word('familyNameTaken') : null),
-    username: !isUsername(cleanUsername(form.username)) ? word('familyUsernameBad') : taken.username ? word('familyUsernameTaken') : null,
+    username: !isUsername(cleanUsername(form.username)) || tooLong('username', form.username) ? word('familyUsernameBad') : taken.username ? word('familyUsernameTaken') : null,
     password: form.password.length < PASSWORD_MIN ? fillWords(word('familyPasswordShort'), { n: PASSWORD_MIN }) : null,
   };
   const { formBox, button, failure, savingWidth, isSaving, error, say, unsay, accepts, send, leave } = usePersonForm(wrong);
@@ -105,13 +107,13 @@ export function AddPerson({ onAdded, onCancel }: { onAdded: (slug: string) => vo
           <h2>{word('familySignIn')}</h2>
           <p className="pf-hint">{word('familySignInLead')}</p>
         </div>
-        <Field id={`${id}-username`} label={word('familyUsername')} hint={fillWords(word('familyUsernameHint'), { n: USERNAME_MAX })} error={error('username')}>
+        <Field id={`${id}-username`} label={word('familyUsername')} hint={[fillWords(word('familyUsernameHint'), { n: LIMITS.username }), leftHint('username', form.username)].filter(Boolean).join(' ')} error={error('username')}>
           {(aria) => (
             <input
               {...aria}
               name="username"
               required
-              maxLength={USERNAME_MAX}
+              maxLength={LIMITS.username}
               autoComplete="off"
               autoCapitalize="none"
               autoCorrect="off"

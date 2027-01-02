@@ -1,8 +1,10 @@
 // The one list of length limits and its check (#209), and the stress family held to sit exactly at each.
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { calledValue } from '../server/lib/person-words.ts';
 import { titleProblem } from '../shared/glyph.ts';
-import { STRESS_GROCERIES } from '../server/demo/stress.ts';
+import { STRESS_GROCERIES, STRESS_SPELL, stressCalendarEventRecords, stressCountdowns, stressDinners, stressFaceNames } from '../server/demo/stress.ts';
 import { charsLeftOf, hintWithin, LIMITS, tooLong, type LimitedField } from '../shared/limits.ts';
 import { STRESS } from './fixtures/stress-family.ts';
 
@@ -16,6 +18,13 @@ const says: Record<LimitedField, string> = {
   coinName: 'coinName must be at most 40 characters',
   item: 'item must be at most 60 characters',
   qty_note: 'qty_note must be at most 40 characters',
+  countdown_name: 'countdown_name must be at most 40 characters',
+  event_title: 'event_title must be at most 120 characters',
+  dish: 'dish must be at most 60 characters',
+  spell_name: 'spell_name must be at most 80 characters',
+  spell_glyph: 'spell_glyph must be at most 8 characters',
+  face_name: 'face_name must be at most 24 characters',
+  username: 'username must be at most 40 characters',
 };
 
 describe('tooLong', () => {
@@ -91,9 +100,56 @@ describe('the stress family sits exactly at every limit', () => {
       coinName: [STRESS.coinName],
       item: STRESS_GROCERIES.map((i) => i.name),
       qty_note: STRESS_GROCERIES.map((i) => i.qty_note),
+      countdown_name: stressCountdowns('2027-01-01').map((c) => c.label),
+      event_title: stressCalendarEventRecords('2027-01-01', '2027-01-08', 'UTC').map((e) => e.title),
+      dish: stressDinners(['2027-01-01']).map((d) => d.dish),
+      spell_name: [STRESS_SPELL.display_name],
+      spell_glyph: [STRESS_SPELL.glyph],
+      face_name: stressFaceNames('Bartholomew', 8),
+      username: STRESS.members.map((m) => m.username),
     };
     for (const [field, values] of Object.entries(filled) as [LimitedField, string[]][]) {
       expect(values.some((value) => length(value) === LIMITS[field]), field).toBe(true);
     }
   });
+});
+
+describe('the inputs of #295 read their limits from the one list', () => {
+  const ROOT = join(import.meta.dir, '..');
+  const FILES = [
+    'client/src/screens/wall-settings/CountdownsSection.tsx',
+    'client/src/screens/wall-settings/DinnerSection.tsx',
+    'client/src/screens/wall-settings/FacesSection.tsx',
+    'client/src/screens/KeeperMap.tsx',
+    'client/src/screens/AddPerson.tsx',
+    'client/src/wall/views/add-event/WallAddEvent.tsx',
+  ];
+  for (const file of FILES) {
+    test(file, () => {
+      const text = readFileSync(join(ROOT, file), 'utf8');
+      expect(text.match(/maxLength=\{\s*\d/g), 'a written-out maxLength').toBeNull();
+      expect(text.match(/\bmax=\{\s*\d/g), 'a written-out keyboard max').toBeNull();
+    });
+  }
+
+  test('no module keeps its own copy of these limits', () => {
+    const gone = ['NAME_MAX', 'EVENT_TITLE_MAX', 'DISH_MAX', 'DISH_LETTERS', 'TITLE_MAX', 'MAX_NAME', 'USERNAME_MAX'];
+    for (const file of ['server/modules/calendar/countdowns.ts', 'server/modules/calendar/types.ts', 'server/modules/grocery/dinner.ts', 'server/modules/pensieve/faces.ts', 'shared/account.ts', 'client/src/screens/wall-settings/dinner-days.ts', 'client/src/wall/views/add-event/flow.ts']) {
+      const text = readFileSync(join(ROOT, file), 'utf8');
+      for (const name of gone) expect(new RegExp(`\\b${name}\\b`).test(text), `${file}: ${name}`).toBe(false);
+    }
+  });
+});
+
+describe('a table that holds a limit in its CHECK holds the one in the list (#295)', () => {
+  // SQL cannot read shared/limits.ts, so these migrations write the number out; this holds them the same.
+  const ROOT = join(import.meta.dir, '..');
+  for (const [file, pattern, field] of [
+    ['server/modules/calendar/003_countdowns.sql', /length\(trim\(name\)\) BETWEEN 1 AND (\d+)/, 'countdown_name'],
+    ['server/modules/grocery/003_dinner.sql', /length\(dish\) BETWEEN 1 AND (\d+)/, 'dish'],
+  ] as const) {
+    test(`${file}: ${field}`, () => {
+      expect(Number(readFileSync(join(ROOT, file), 'utf8').match(pattern)?.[1])).toBe(LIMITS[field]);
+    });
+  }
 });
