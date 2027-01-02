@@ -101,18 +101,20 @@ describe('the stress house', () => {
     expect(kinds).toEqual(['earn', 'give', 'hold']);
   });
 
-  type Mail = { owl: { name: string } | null; sealed: { sender: string; body_text: string; objects: { objects: { type: string; text: string }[] } }[]; flights_in: number };
+  type Mail = { owl: { name: string } | null; sealed: { sender: string; body_text: string; objects?: { objects: { type: string; text: string }[] } }[]; flights_in: number };
   const mailbox = (member: (typeof STRESS.members)[number]) => house.get<Mail>('/api/m/owlery/mailbox', member);
 
-  test('one child has 120 unread letters, landed, each with eight text boxes of 2,000 characters', async () => {
+  test('one child has 120 unread letters, landed, one a plain body at its limit, each other with eight text boxes at theirs', async () => {
     const box = await mailbox(STRESS.reader);
     expect(STRESS.letters).toBe(120);
     expect(box.sealed).toHaveLength(120);
     expect(box.flights_in).toBe(0);
     // Without an owl of her own the mailbox shows the claim page, not her letters.
-    expect(length(box.owl!.name)).toBe(40);
-    for (const letter of box.sealed) {
-      expect(letter.objects.objects.map((o) => [o.type, length(o.text)])).toEqual(Array(8).fill(['text', 2_000]));
+    expect(length(box.owl!.name)).toBe(LIMITS.owl_name);
+    const plain = box.sealed.filter((letter) => !letter.objects);
+    expect(plain.map((letter) => length(letter.body_text))).toEqual([LIMITS.body_text]);
+    for (const letter of box.sealed.filter((l) => l.objects)) {
+      expect(letter.objects!.objects.map((o) => [o.type, length(o.text)])).toEqual(Array(8).fill(['text', LIMITS.text_box]));
     }
     expect(new Set(box.sealed.map((letter) => letter.body_text)).size).toBe(120);
     expect(new Set(box.sealed.map((letter) => letter.sender)).size).toBe(STRESS.members.length - 2);

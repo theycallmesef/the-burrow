@@ -2058,7 +2058,6 @@ describe("the first visit and the refusals speak the look's words (#102)", () =>
   test('every owl-worded Owlery refusal is a skin word, and the default words are today’s', () => {
     expect(DEFAULT_SKIN.owleryRefusePortrait).toBe('choose one of the four owls');
     expect(DEFAULT_SKIN.owleryRefuseNoName).toBe('give her a name');
-    expect(DEFAULT_SKIN.owleryRefuseNameLength).toBe('an owl name must be between 1 and 40 characters');
     expect(DEFAULT_SKIN.owleryRefuseClaimed).toBe('this person already has an owl');
     expect(DEFAULT_SKIN.owleryRefuseNoCargo).toBe('say what the owl should carry');
     expect(DEFAULT_SKIN.owleryRefuseNoOwl).toBe('choose your owl first');

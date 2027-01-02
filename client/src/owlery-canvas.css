@@ -260,3 +260,15 @@
     display: none;
   }
 }
+
+/* The "n left" hint under a text box near its limit (#296). */
+.ow-text-left {
+  display: block;
+  padding: 0 7px;
+  color: var(--ink-muted);
+  text-align: right;
+}
+
+.ow-text-left:empty {
+  display: none;
+}

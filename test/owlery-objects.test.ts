@@ -25,6 +25,7 @@ import {
 import { allMigrations } from '../server/modules/index.ts';
 import { seedUsers, userId } from '../server/seed.ts';
 import { composePayload } from '../client/src/screens/Owlery.tsx';
+import { LIMITS } from '../shared/limits.ts';
 
 const LIVE_COPY = '/tmp/sample-user/code/burrow/var/live-copy-20260803.sqlite';
 const FIXED_NOW = new Date('2026-08-03T18:00:00.000Z');
@@ -203,7 +204,7 @@ describe('owlery positioned-object validation and canonical storage', () => {
         }),
       ),
       ...Array.from({ length: 8 }, (_, index) =>
-        textBox(`text_${index}`, index === 0 ? 'x'.repeat(2_000) : `box ${index}`, {
+        textBox(`text_${index}`, index === 0 ? 'x'.repeat(LIMITS.text_box) : `box ${index}`, {
           x: index,
           y: 900 - index,
         }),
@@ -252,7 +253,7 @@ describe('owlery positioned-object validation and canonical storage', () => {
       ['rotation above bound', objectsJson([stamp('rotation', { rotation: 181 })])],
       ['stamp extra payload', objectsJson([stamp('extra', { text: 'no' })])],
       ['blank text', objectsJson([textBox('blank', '   ')])],
-      ['long text', objectsJson([textBox('long', 'x'.repeat(2_001))])],
+      ['long text', objectsJson([textBox('long', 'x'.repeat(LIMITS.text_box + 1))])],
       ['text extra payload', objectsJson([textBox('extra', 'yes', { g: '✿' })])],
       [
         'over 100 KiB',

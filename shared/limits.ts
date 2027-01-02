@@ -12,6 +12,12 @@ export const LIMITS = {
   item: 60,
   /** A grocery item's quantity or note (#293). */
   qty_note: 40,
+  /** A messenger's name in the Owlery (#296). */
+  owl_name: 40,
+  /** One text box on a letter (#296). */
+  text_box: 2_000,
+  /** A letter's plain body, sent with no text boxes: as much as its eight text boxes (#296). */
+  body_text: 16_000,
 } as const;
 
 export type LimitedField = keyof typeof LIMITS;

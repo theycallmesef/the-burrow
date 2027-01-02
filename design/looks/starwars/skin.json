@@ -71,7 +71,6 @@
 
   "owleryRefusePortrait": "choose one of the four droids",
   "owleryRefuseNoName": "give it a designation",
-  "owleryRefuseNameLength": "a droid designation must be between 1 and 40 characters",
   "owleryRefuseClaimed": "this person already has a droid",
   "owleryRefuseNoCargo": "say what the droid should carry",
   "owleryRefuseNoOwl": "choose your droid first",

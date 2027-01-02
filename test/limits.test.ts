@@ -3,6 +3,8 @@ import { describe, expect, test } from 'bun:test';
 import { calledValue } from '../server/lib/person-words.ts';
 import { titleProblem } from '../shared/glyph.ts';
 import { STRESS_GROCERIES } from '../server/demo/stress.ts';
+import { stressLetter, stressOwlName } from '../server/modules/owlery/seed.ts';
+import { STRESS_LETTERS } from '../shared/stress.ts';
 import { charsLeftOf, hintWithin, LIMITS, tooLong, type LimitedField } from '../shared/limits.ts';
 import { STRESS } from './fixtures/stress-family.ts';
 
@@ -16,6 +18,9 @@ const says: Record<LimitedField, string> = {
   coinName: 'coinName must be at most 40 characters',
   item: 'item must be at most 60 characters',
   qty_note: 'qty_note must be at most 40 characters',
+  owl_name: 'owl_name must be at most 40 characters',
+  text_box: 'text_box must be at most 2000 characters',
+  body_text: 'body_text must be at most 16000 characters',
 };
 
 describe('tooLong', () => {
@@ -80,6 +85,16 @@ describe('the stress family sits exactly at every limit', () => {
     for (const item of STRESS_GROCERIES) expect([length(item.name), length(item.qty_note)], item.name).toEqual([LIMITS.item, LIMITS.qty_note]);
   });
 
+  const letters = Array.from({ length: STRESS_LETTERS }, (_, n) => stressLetter(n));
+
+  test('the Owlery: every owl name, text box and plain body at its limit (#296)', () => {
+    for (const [i] of STRESS.members.entries()) expect(length(stressOwlName(i)), 'owl_name').toBe(LIMITS.owl_name);
+    for (const letter of letters) {
+      if ('body_text' in letter) expect(length(letter.body_text), 'body_text').toBe(LIMITS.body_text);
+      else for (const box of (JSON.parse(letter.objects_json) as { objects: { text: string }[] }).objects) expect(length(box.text), 'text_box').toBe(LIMITS.text_box);
+    }
+  });
+
   test('every limit in the list has a stress value that fills it', () => {
     const filled: Record<LimitedField, string[]> = {
       name: STRESS.members.map((m) => m.name),
@@ -91,6 +106,9 @@ describe('the stress family sits exactly at every limit', () => {
       coinName: [STRESS.coinName],
       item: STRESS_GROCERIES.map((i) => i.name),
       qty_note: STRESS_GROCERIES.map((i) => i.qty_note),
+      owl_name: STRESS.members.map((_, i) => stressOwlName(i)),
+      text_box: letters.flatMap((l) => ('objects_json' in l ? (JSON.parse(l.objects_json) as { objects: { text: string }[] }).objects.map((o) => o.text) : [])),
+      body_text: letters.flatMap((l) => ('body_text' in l ? [l.body_text] : [])),
     };
     for (const [field, values] of Object.entries(filled) as [LimitedField, string[]][]) {
       expect(values.some((value) => length(value) === LIMITS[field]), field).toBe(true);
