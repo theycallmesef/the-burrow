@@ -59,6 +59,10 @@
    2026-11-22 15:41): for the arrival alone her Koin place stops clipping and sits above the ring. Outside an
    arrival it clips as every place does, and nothing else is unclipped. */
 .wall-tasks[data-koin="true"] .wall-girl > .wall-place[data-place="koin"]:has(.wall-koin-arrive) { overflow: visible; position: relative; z-index: 2; }
+/* A widened Tasks (home/tasks-grid.ts): her title goes under her name, and the ring gives it the room, so two rows
+   and the countdown still fit. */
+.wall-tasks[data-wide][data-koin="true"] .wall-person-title { order: 2; }
+.wall-tasks[data-wide][data-koin="true"]:has(.wall-person-title) .wall-ring { width: 108px; height: 108px; }
 .wall-tasks > .wall-place[data-place="countdown"] {
   flex: none; display: flex; align-items: center; height: 62px; margin-top: auto; padding-top: 14px;
   border-top: 1.5px solid var(--surface-3);

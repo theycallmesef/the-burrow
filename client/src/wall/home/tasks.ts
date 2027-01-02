@@ -46,8 +46,9 @@ export function taskRings(board: TasksBoard): TaskRing[] {
   });
 }
 
-/** The block's small label: the count covers the whole day; the part of the day that is now, when the board has one. */
-export function tasksPartLine(board: TasksBoard): string {
+/** The block's small label: the count covers the whole day; the part of the day that is now, when the board has one. `brief`, beside the note, keeps only that part: the step leaves it little room. */
+export function tasksPartLine(board: TasksBoard, brief = false): string {
   if (board.current_part === 'anytime') return 'today';
-  return `today · ${TASK_PART_LABEL[board.current_part].toLowerCase()} now`;
+  const now = `${TASK_PART_LABEL[board.current_part].toLowerCase()} now`;
+  return brief ? now : `today · ${now}`;
 }

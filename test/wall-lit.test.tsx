@@ -311,6 +311,27 @@ describe('each wall setting lights what it changed (#135)', () => {
     expect(w.find('.wall-lit-step path')).toHaveLength(2);
   }));
 
+  test('with the left column hidden a dinner or faces save lights nothing, then or once it is back (#285)', () => board(async (w) => {
+    const saves = [save('dinner', 1), save('faces', 2), save('calendar', 3)];
+    await w.show(full([], { hidden: ['today', 'music'] }));
+    await w.show(full(saves, { hidden: ['today', 'music'] }));
+    expect(w.rings()).toEqual([]);
+    expect(w.pending()).toBe(0);
+    await w.show(full(saves));
+    expect(w.rings()).toEqual([]);
+  }));
+
+  test('hiding a side column lights the blocks that widened, a stepped Tasks by its outline (#285)', () => board(async (w) => {
+    await w.show(full([]));
+    await w.show(full([save('blocks', 1)], { hidden: ['today', 'music'] }));
+    expect(w.boxes()).toEqual([['tasks', '44px', '152px', '1268px', '688px']]);
+    await w.wait(15_000);
+    await w.show(full([]));
+    await w.show(full([save('blocks', 2)], { hidden: ['photo', 'verse'] }));
+    expect(w.boxes()).toEqual([['today', '44px', '152px', '832px', '400px'], ['music', '44px', '580px', '832px', '260px'], ['tasks', '904px', '152px', '972px', '688px']]);
+    expect(w.find('.wall-lit-step path')).toHaveLength(2);
+  }));
+
   test('a place that is not on the board today lights nothing, and neither do the night hours', () => board(async (w) => {
     const bare = { calendar: { ...blocks.calendar, events: [], countdowns: [] }, tasks: null };
     await w.show(full([], bare));

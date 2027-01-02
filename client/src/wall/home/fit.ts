@@ -33,7 +33,10 @@ export function fitNowAndOnceFaceLoads(fit: () => void): () => void {
   return () => { live = false; };
 }
 
-/** Fits now, once the look's face has loaded, and again whenever the element's width changes; the answer is the effect's cleanup. */
+/**
+ * Fits now, once the look's face has loaded, and again whenever the element's width changes; the answer is the
+ * effect's cleanup. The element is the one that gives the text its room: a box as wide as its own words never tells of more room.
+ */
 export function refitOnWidth(element: HTMLElement, fit: () => void): () => void {
   let width = element.clientWidth;
   let stop = fitNowAndOnceFaceLoads(fit);
