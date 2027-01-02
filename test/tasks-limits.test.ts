@@ -34,8 +34,10 @@ describe('a task and its steps', () => {
     expect(await answer(await task(h, { name: x(LIMITS.task, '🦊') }))).toEqual([200, 'ok']);
     expect(await answer(await task(h, { name: x(LIMITS.task + 1) }))).toEqual([400, 'task must be at most 120 characters']);
     expect(await answer(await task(h, { name: x(LIMITS.task + 1, '🦊') }))).toEqual([400, 'task must be at most 120 characters']);
+    expect(await answer(await task(h, { name: 'Sweep', steps: [x(LIMITS.step, '🧽')] }))).toEqual([200, 'ok']);
     expect(await answer(await task(h, { name: 'Sweep', steps: [x(LIMITS.step + 1)] }))).toEqual([400, 'step must be at most 120 characters']);
-    expect(count()).toBe(before + 2);
+    expect(await answer(await task(h, { name: 'Sweep', steps: [x(LIMITS.step + 1, '🧽')] }))).toEqual([400, 'step must be at most 120 characters']);
+    expect(count()).toBe(before + 3);
   });
 
   test('an edit that leaves a longer name or step from before as it is passes; changing it to another long one is refused', async () => {
@@ -66,6 +68,14 @@ test('a send-back note at the limit saves, one more is refused', async () => {
   expect(h.db.query<{ note: string }, []>("SELECT note FROM tasks_events WHERE kind = 'send_back'").get()!.note).toBe(x(LIMITS.note, '🌿'));
 });
 
+test('a send-back note of only spaces is stored as no note', async () => {
+  const h = koinHouse();
+  const id = await h.task({ name: 'Water the made-up fern', who: [userId('Nora')] });
+  await h.tick('Nora', id);
+  expect((await h.call('Sam', '/api/m/tasks/send-backs', 'POST', { task_id: id, user_id: userId('Nora'), part: 'anytime', note: '   ' })).status).toBe(200);
+  expect(h.db.query<{ note: string | null }, []>("SELECT note FROM tasks_events WHERE kind = 'send_back'").get()!.note).toBeNull();
+});
+
 describe('coin', () => {
   test('a hand reason at the limit saves, one more is refused', async () => {
     const h = koinHouse();
@@ -74,7 +84,8 @@ describe('coin', () => {
     expect(await answer(await hand(x(LIMITS.reason + 1)))).toEqual([400, 'reason must be at most 140 characters']);
     expect(await answer(await hand(x(LIMITS.reason + 1, '🪙')))).toEqual([400, 'reason must be at most 140 characters']);
     expect(await answer(await hand(x(LIMITS.reason, '🪙')))).toEqual([200, 'ok']);
-    expect(h.balance('Nora')).toBe(3);
+    expect(await answer(await hand(x(LIMITS.reason)))).toEqual([200, 'ok']);
+    expect(h.balance('Nora')).toBe(6);
   });
 
   test('a shop thing at the limit saves, one more is refused, and keeping its name passes', async () => {
@@ -95,7 +106,9 @@ describe('Zone Mode', () => {
     const h = koinHouse();
     expect(await answer(await zone(h, { music: x(LIMITS.zone_music, '🎵'), lines: { start: x(LIMITS.zone_line, '🧹') } }))).toEqual([200, 'ok']);
     expect(await answer(await zone(h, { music: x(LIMITS.zone_music + 1) }))).toEqual([400, 'zone_music must be at most 500 characters']);
+    expect(await answer(await zone(h, { music: x(LIMITS.zone_music + 1, '🎵') }))).toEqual([400, 'zone_music must be at most 500 characters']);
     expect(await answer(await zone(h, { lines: { stop: x(LIMITS.zone_line + 1) } }))).toEqual([400, 'zone_line must be at most 400 characters']);
+    expect(await answer(await zone(h, { lines: { stop: x(LIMITS.zone_line + 1, '🧹') } }))).toEqual([400, 'zone_line must be at most 400 characters']);
   });
 
   test('saving with a longer line or music from before left as it is passes', async () => {

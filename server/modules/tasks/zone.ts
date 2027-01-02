@@ -18,7 +18,7 @@ import type { Actor } from '../../auth.ts';
 import { actorPerson } from '../../actor.ts';
 import { audit } from '../../audit.ts';
 import { badRequest } from '../../lib/http.ts';
-import { LIMITS, tooLongUnlessKept } from '../../../shared/limits.ts';
+import { tooLongUnlessKept } from '../../../shared/limits.ts';
 import { rid } from '../../lib/ids.ts';
 import { sharedHomeAssistant, type HomeAssistantClient } from '../../ha.ts';
 import { dayOf } from '../calendar/time.ts';
@@ -349,7 +349,7 @@ export function saveZoneSettings(db: DB, body: Record<string, unknown>, at: numb
       throw badRequest('lines are the ten spoken lines');
     for (const [key, value] of Object.entries(lines)) {
       if (!(ZONE_CUES as readonly string[]).includes(key)) throw badRequest(`there is no ${key} line`);
-      if (!validLine(value)) throw badRequest(`the ${key} line needs words (up to ${LIMITS.zone_line} characters) and only {name}, {minutes} or {open}`);
+      if (!validLine(value)) throw badRequest(`the ${key} line needs words and only {name}, {minutes} or {open}`);
       const line = value.trim();
       const problem = tooLongUnlessKept('zone_line', line, next.lines[key as ZoneCue]);
       if (problem) throw badRequest(problem);
