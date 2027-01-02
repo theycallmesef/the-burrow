@@ -1,5 +1,5 @@
 /**
- * Blocks on the wall (#116 for #45, a whole column #284 for #119): which of the kitchen
+ * Blocks on the wall (#116 for #45, a whole column #284 and #285 for #119): which of the kitchen
  * wall's content blocks a parent may hide, and which hidden sets the wall can draw. The
  * server's write route and the setting page both read these rules, so the page never
  * offers a switch the route refuses.
@@ -19,8 +19,10 @@ export type ContentBlock = (typeof CONTENT_BLOCKS)[number];
 const COLUMNS = { left: ['today', 'music'], middle: ['tasks'], right: ['photo', 'verse'] } as const satisfies Record<string, readonly ContentBlock[]>;
 export type WallColumn = keyof typeof COLUMNS;
 
-/** The columns the wall has a layout for without them. Tasks' only, until #285 draws the side columns' and this goes. */
-const CAN_HIDE: readonly WallColumn[] = ['middle'];
+/** The column a block stands in; null for the header and the dock. */
+export function columnOf(id: string): WallColumn | null {
+  return (Object.keys(COLUMNS) as WallColumn[]).find((column) => (COLUMNS[column] as readonly string[]).includes(id)) ?? null;
+}
 
 /** The block sharing a column: it grows into a hidden block's space. Tasks has none. */
 export const BLOCK_PARTNER: Readonly<Partial<Record<ContentBlock, ContentBlock>>> = {
@@ -48,15 +50,13 @@ export type WallBlocksAnswer = { hidden: ContentBlock[]; notSetUp: ContentBlock[
 /** Why a block cannot be switched off beside the ones hidden, as a skin key, or null when it can. A hidden block can always come back. */
 export function blockLock(id: ContentBlock, hidden: readonly ContentBlock[]): SkinKey | null {
   if (hidden.includes(id)) return null;
-  const columns = hiddenColumns([...hidden, id]);
-  if (columns.length > 1) return 'wallBlocksLockSecond';
-  return columns.every((column) => CAN_HIDE.includes(column)) ? null : 'wallBlocksLockPartner';
+  return hiddenColumns([...hidden, id]).length > 1 ? 'wallBlocksLockSecond' : null;
 }
 
 /**
  * A hidden set as the route takes it: the ids, checked and put in the page's order,
- * or the reason it is refused. Header, Dock, unknown ids, a second hidden column and a
- * column the wall cannot hide yet are each refused in words.
+ * or the reason it is refused. Header, Dock, unknown ids and a second hidden column are
+ * each refused in words.
  */
 export function checkHidden(raw: unknown): { hidden: ContentBlock[] } | { problem: string } {
   if (!Array.isArray(raw)) return { problem: 'hidden must be a list of blocks' };
@@ -70,8 +70,6 @@ export function checkHidden(raw: unknown): { hidden: ContentBlock[] } | { proble
   const hidden = CONTENT_BLOCKS.filter((id) => ids.has(id));
   const columns = hiddenColumns(hidden);
   if (columns.length > 1) return { problem: `${columns.map((column) => COLUMNS[column].join(' and ')).join(', and ')} cannot all be hidden: one column hidden at a time` };
-  const undrawn = columns.find((column) => !CAN_HIDE.includes(column));
-  if (undrawn) return { problem: `${COLUMNS[undrawn].join(' and ')} cannot both be hidden yet: one of the two stays` };
   return { hidden };
 }
 

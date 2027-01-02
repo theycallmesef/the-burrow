@@ -20,7 +20,7 @@ export const NAME_SIZES = [32, 30, 28, 26] as const;
 
 /**
  * A name still too long for one line at the smallest step goes on two lines at
- * this size. The place is a fixed 496 by 62 with 46.5 px inside, and two lines of
+ * this size. The place is 62 px tall (496 wide, more in a widened Tasks) with 46.5 px inside, and two lines of
  * 22 px at 1.05 are 46.2 px, so the whole name is read where one line would cut it.
  */
 export const NAME_TWO_LINES_PX = 22;

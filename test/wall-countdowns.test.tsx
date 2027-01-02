@@ -19,6 +19,7 @@ import type { WallPanel } from '../client/src/wall/contract.ts';
 import { todaysPanel } from '../client/src/wall/home/reader.ts';
 import { WALL_PLACES, wallPlacesOn } from '../client/src/wall/home/places.ts';
 import { KIT } from '../client/src/wall/kit/kit.ts';
+import { installTinyDom, patchElements, type TinyElement } from './fixtures/tiny-dom.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const source = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -101,6 +102,48 @@ describe('the words (ISC-37)', () => {
       expect(ticks).toHaveLength(0);
     } finally {
       Object.assign(globalThis, saved);
+    }
+  });
+});
+
+describe('the name\'s type follows the line\'s room (#285)', () => {
+  test('mounted: a name stepped down in the everyday Tasks grows back when Tasks widens, and steps down again when it narrows', async () => {
+    const dom = installTinyDom();
+    let room = 560;
+    const words = (el: TinyElement) => String(el.textContent).length * (parseFloat(String(el.style.fontSize)) || 32) * .5;
+    const isName = (el: TinyElement) => el.getAttribute('class') === 'wall-countdown-name';
+    // As the browser lays it out: the line is as wide as the block, the name as wide as its words (32 px in the stylesheet) up to that.
+    const restoreSizes = patchElements({
+      clientWidth: { configurable: true, get(this: TinyElement) { return isName(this) ? Math.min(room, words(this)) : room; } },
+      scrollWidth: { configurable: true, get(this: TinyElement) { return isName(this) ? words(this) : room; } },
+    });
+    const observerBefore = globalThis.ResizeObserver;
+    const told = new Set<() => void>();
+    globalThis.ResizeObserver = class {
+      constructor(private tell: () => void) {}
+      observe() { told.add(this.tell); }
+      unobserve() {}
+      disconnect() { told.delete(this.tell); }
+    } as unknown as typeof ResizeObserver;
+    const { createRoot } = await import('react-dom/client');
+    const { act } = await import('react');
+    const root = createRoot(dom.container as unknown as HTMLElement);
+    const size = () => dom.container.querySelectorAll('.wall-countdown-name')[0]!.style.fontSize;
+    const resize = (to: number) => { room = to; for (const tell of [...told]) tell(); };
+    try {
+      await act(async () => { root.render(<CountdownLine countdowns={[cd('c9', 'The enormous village pumpkin competition', '2026-11-22', 0, 'Today!')]} now={AT} />); });
+      // A browser's observer tells once as it starts watching.
+      resize(560);
+      expect(size()).toBe('26px');
+      resize(1000);
+      expect(size()).toBe('32px');
+      resize(560);
+      expect(size()).toBe('26px');
+    } finally {
+      await act(async () => { root.unmount(); });
+      globalThis.ResizeObserver = observerBefore;
+      restoreSizes();
+      dom.restore();
     }
   });
 });

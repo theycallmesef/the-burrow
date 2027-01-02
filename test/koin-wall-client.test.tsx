@@ -109,6 +109,19 @@ describe('when she earns: coins by motion and "+N" in words (ISC-80)', () => {
   });
 });
 
+describe('a balance of five digits is set smaller, so it is never cut (#285)', () => {
+  test('from 10,000 the badge is marked long, and its type is smaller but still readable', () => {
+    const badge = (balance: number) => render(createElement(KoinBadgeView, { koin: { balance, waiting: 0, newest: null }, name: 'Cora', kit: BARE }));
+    for (const balance of [10_000, STRESS.balances[0]!]) expect(badge(balance)).toContain('data-long="true"');
+    for (const balance of [9_999, 0, -5]) expect(badge(balance)).not.toContain('data-long');
+    const koinCss = readFileSync(join(import.meta.dir, '../client/src/wall/koin/koin-wall.css'), 'utf8');
+    const size = (rule: RegExp) => Number(rule.exec(koinCss)![1]);
+    const long = size(/\.wall-koin\[data-long="true"\] > b \{ font-size: (\d+)px/);
+    expect(long).toBeLessThan(size(/\.wall-koin > b \{ font-size: (\d+)px/));
+    expect(long).toBeGreaterThanOrEqual(20);
+  });
+});
+
 describe('a debt is said in words, whole (ISC-88, ISC-136)', () => {
   test('below zero the badge says "owes N" with no coin mark, never hidden or rounded', () => {
     const html = render(createElement(KoinBadgeView, { koin: { balance: -1234, waiting: 0, newest: null }, name: 'Faye' }));

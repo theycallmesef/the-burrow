@@ -1,7 +1,7 @@
 /**
  * The nearest countdown on the home board (run ISA wall-kit
  * F4, ISC-37, ISC-38, ISC-106): lane D4's file, at the foot of the Tasks block
- * in its countdown place (home/places.ts, WALL_PLACES.countdown, 496 by 62),
+ * in its countdown place (home/places.ts, WALL_PLACES.countdown, 496 by 62 in the everyday block),
  * turning through the others when there are several.
  *
  * The line: the countdown mark, the name with a dot after it, fitted from
@@ -20,6 +20,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CalendarCountdown } from '../../api.ts';
+import { refitOnWidth } from '../home/fit.ts';
 import { houseDay } from '../home/header.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
 import type { KitLists } from '../kit/kit.ts';
@@ -32,7 +33,7 @@ export const READY: boolean = true;
 export type CountdownLineProps = { countdowns: CalendarCountdown[] | undefined; now: Date; kit?: KitLists };
 
 /**
- * Steps the name's type down until it fits its line, measured after layout and again once the fonts are in.
+ * Steps the name's type down until it fits its line, measured after layout, again once the fonts are in, and when Tasks widens.
  * A name too long for one line at the smallest step goes on two lines (`data-lines="2"`, wall-countdowns.css).
  */
 function useNameFit(name: React.RefObject<HTMLElement | null>, text: string) {
@@ -48,10 +49,8 @@ function useNameFit(name: React.RefObject<HTMLElement | null>, text: string) {
       element.style.fontSize = `${NAME_TWO_LINES_PX}px`;
       element.setAttribute('data-lines', '2');
     };
-    fit();
-    let live = true;
-    void document.fonts?.ready.then(() => { if (live) fit(); });
-    return () => { live = false; };
+    // The name is only as wide as its words: the line around it says when there is more room.
+    return refitOnWidth(element.parentElement ?? element, fit);
   }, [name, text]);
 }
 
